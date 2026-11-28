@@ -30,6 +30,7 @@
   margin-top: clamp(42px, 5.8vw, 92px);
 }
 .index-projects > h2 {
+  scroll-margin-top: 16px;
   font:
     470 clamp(31px, 3.2vw, 55px)/1.07 Geist,
     sans-serif;

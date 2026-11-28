@@ -71,6 +71,13 @@ function DinnerExhibit() {
 
 export function WorkIndex() {
   useWorkIndexReturn();
+  useLayoutEffect(() => {
+    if (location.hash !== '#projects-heading') return;
+    const navigation = performance.getEntriesByType('navigation')[0] as
+      PerformanceNavigationTiming | undefined;
+    if (navigation?.type === 'back_forward') return;
+    document.getElementById('projects-heading')?.scrollIntoView({ behavior: 'instant' });
+  }, []);
   return (
     <div className="index-page">
       <header className="index-nav">

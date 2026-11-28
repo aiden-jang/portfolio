@@ -34,12 +34,14 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
       0,
     );
     await expect(listing.locator('#batching-study, #f40-study')).toHaveCount(0);
-    await listing.getByRole('link', { name: 'Projects index' }).click();
+    await listing.getByRole('link', { name: 'Browse all projects' }).click();
     await expect(page).toHaveURL(/\/work\/#projects-heading$/);
     await expect(page.getByRole('link', { name: 'Shared sign-in — Project notes' })).toBeVisible();
     await expect(page.locator('.index-project')).toHaveCount(9);
     await expect(page.getByRole('link', { name: /^(120 calls → 1|F40 study)/ })).toHaveCount(0);
     const projects = page.getByRole('heading', { name: 'Projects', exact: true });
+    await expect(projects).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.index-project').first()).toBeInViewport();
     expect(
       await projects.evaluate((heading) =>
         Boolean(
