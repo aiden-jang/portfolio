@@ -109,7 +109,13 @@ export function BloomPreview({
             </button>
           </h2>
           {url && (
-            <a href={url} target="_blank" rel="noopener" aria-label="Open app: bloomnote">
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener"
+              aria-label="Open app: bloomnote"
+              aria-describedby="external-link-hint"
+            >
               Open app
               <Icon name="external" size={14} />
             </a>

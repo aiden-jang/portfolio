@@ -62,6 +62,10 @@ export function App() {
     isCleanMode || garageStudio || lineup || photoMode || renderStudy || !corvette,
   );
   useSceneUrl();
+  const theme = useAppStore((state) => state.themeName);
+  useEffect(() => {
+    document.body.dataset.theme = theme;
+  }, [theme]);
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     if (params.get('garage') === 'studio' && !location.hash && !useGarageStudio.getState().active) {

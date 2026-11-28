@@ -81,11 +81,11 @@ for (const width of [1440, 390]) {
           await page.setViewportSize({ width: phoneWidth, height: 900 });
           const bounds = (await reset.boundingBox())!;
           const layoutWidth = await page.evaluate(() => document.documentElement.clientWidth);
-          const zoom = (await page.locator('#mobile-bar .car-zoom-controls').boundingBox())!;
+          const dock = (await page.locator('#mobile-bar .car-controls-row').boundingBox())!;
           expect(bounds.width).toBeGreaterThanOrEqual(44);
           expect(bounds.x + bounds.width).toBeLessThanOrEqual(layoutWidth);
           expect(bounds.height).toBeGreaterThanOrEqual(44);
-          expect(bounds.y).toBeLessThan(zoom.y);
+          expect(bounds.y + bounds.height).toBeLessThanOrEqual(dock.y);
         }
         await page.setViewportSize({ width, height: 900 });
       }
@@ -260,7 +260,7 @@ for (const width of [1440, 390]) {
       await expect(page.getByRole('button', { name: 'Garage controls', exact: true })).toHaveCount(
         0,
       );
-      await expect(page.locator('.portfolio-scene')).toBeVisible();
+      await expect(page.locator('.rear-paint')).toHaveCSS('opacity', '1');
       await page.mouse.move(8, 450);
       await page.mouse.down();
       await page.mouse.move(16, 490, { steps: 4 });

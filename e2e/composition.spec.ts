@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { captureShowroom } from './showroomFrame';
+import { PNG } from 'pngjs';
 
 for (const [width, height] of [
   [1440, 900],
@@ -68,10 +68,9 @@ for (const [width, height] of [
       page.locator('.contact-policy-links').getByRole('link', { name: 'Terms' }),
     ).toHaveCount(0);
 
+    await expect(page.locator('.rear-paint')).toHaveCSS('opacity', '1');
     await expect(async () => {
-      // Use a fresh renderer frame so page chrome cannot affect the pixel measurements.
-      const frame = await page.locator('.portfolio-scene canvas').boundingBox();
-      const pixels = await captureShowroom(page);
+      const pixels = PNG.sync.read(await page.screenshot({ scale: 'css', timeout: 5000 }));
       let outside = 0;
       let carLeft = Infinity;
       let carTop = Infinity;
@@ -83,15 +82,13 @@ for (const [width, height] of [
             pixels.data[i] > pixels.data[i + 1] * 1.4 &&
             pixels.data[i] > pixels.data[i + 2] * 1.4
           ) {
-            const pageX = frame!.x + (x * frame!.width) / pixels.width;
-            const pageY = frame!.y + (y * frame!.height) / pixels.height;
-            carLeft = Math.min(carLeft, pageX);
-            carTop = Math.min(carTop, pageY);
+            carLeft = Math.min(carLeft, x);
+            carTop = Math.min(carTop, y);
             if (
-              pageX < copy!.x ||
-              pageX > copy!.x + copy!.width ||
-              pageY < copy!.y ||
-              pageY > copy!.y + copy!.height
+              x < copy!.x ||
+              x > copy!.x + copy!.width ||
+              y < copy!.y ||
+              y > copy!.y + copy!.height
             )
               outside++;
           }

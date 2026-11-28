@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { LIGHTING_LABELS, nextLighting } from '../lighting';
 import { useAppStore } from '../store';
 
@@ -28,14 +27,7 @@ function MoonIcon() {
   );
 }
 
-// Owns the body[data-theme] sync, so CSS-only consumers stay in step whichever control flips it.
 export function ThemeToggle() {
-  const themeName = useAppStore((s) => s.themeName);
-
-  useEffect(() => {
-    document.body.dataset.theme = themeName;
-  }, [themeName]);
-
   return <LightingButton />;
 }
 

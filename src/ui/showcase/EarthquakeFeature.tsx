@@ -160,7 +160,12 @@ export function EarthquakeFeature({ item, preview }: Props) {
           <div className="earthquake-footer">
             <span className="earthquake-record">
               Recorded layers · USGS · NOAA ·{' '}
-              <a href="https://www.rainviewer.com/" target="_blank" rel="noopener noreferrer">
+              <a
+                href="https://www.rainviewer.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-describedby="external-link-hint"
+              >
                 Radar by RainViewer
               </a>
             </span>
