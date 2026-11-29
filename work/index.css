@@ -71,8 +71,7 @@ footer {
   gap: clamp(12px, 3vw, 24px);
 }
 .index-nav a,
-footer a,
-.index-about a {
+footer a {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -171,7 +170,6 @@ footer a,
     monospace;
   color: #bcbcae;
 }
-.index-history,
 .index-about {
   margin-top: clamp(75px, 9vw, 145px);
 }
@@ -243,9 +241,6 @@ footer a,
 .index-about p {
   line-height: 1.6;
   color: #c4c5b9;
-}
-.index-about a {
-  text-decoration: underline;
 }
 .index-page footer {
   margin-top: 64px;

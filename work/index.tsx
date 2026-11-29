@@ -90,19 +90,15 @@ export function WorkIndex() {
       </header>
       <main>
         <h1>Work index</h1>
-        <a
-          className="index-migration"
-          href="/#work/monolith-django-rest-react-rewrite"
-          data-work-row="migration-proof"
-          onClick={followWorkRow}
+        <section
+          className="index-history"
+          id="experience"
+          aria-labelledby="experience-history-title"
         >
-          <strong>30,000+</strong>
-          <span>
-            Active newsletters on the publisher platform we migrated from PHP to Django REST.
-          </span>
-          <span aria-hidden="true">↗</span>
-        </a>
-        <section className="index-history" id="experience">
+          <div className="index-history-header">
+            <h2 id="experience-history-title">Experience</h2>
+            <a href="/Aiden_Jang_Resume.pdf">Résumé ↗</a>
+          </div>
           <ExperienceHistory onOpen={(item, row) => openWorkRow(row, '/#work/' + workId(item))} />
         </section>
         <section className="index-projects" aria-labelledby="projects-heading">
@@ -170,7 +166,6 @@ export function WorkIndex() {
               <br />
               Software engineer in New York.
             </p>
-            <a href="/Aiden_Jang_Resume.pdf">Résumé ↗</a>
           </div>
           <AboutReel />
         </section>

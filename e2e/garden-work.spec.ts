@@ -68,6 +68,11 @@ for (const [width, height] of [
       await page.goto('/work/');
       await page.getByRole('link', { name: 'Experience', exact: true }).click();
       await expect(page.getByRole('heading', { name: 'Experience', exact: true })).toBeInViewport();
+      const experience = page.getByRole('region', { name: 'Experience', exact: true });
+      const resume = experience.getByRole('link', { name: /Résumé/ });
+      await expect(resume).toBeInViewport();
+      await expect(resume).toHaveAttribute('href', '/Aiden_Jang_Resume.pdf');
+      await expect(page.getByText('30,000+', { exact: true })).toHaveCount(1);
       const first = page.getByRole('button', { name: /Replaced a live PHP backend/ });
       if (width < 700) {
         const story = await first.locator('.experience-story').boundingBox();

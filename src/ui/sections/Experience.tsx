@@ -119,7 +119,6 @@ export function ExperienceSection({ onOpen }: Props) {
 export function ExperienceHistory({ onOpen }: Props) {
   return (
     <div className="experience-content">
-      <h2 id="experience-history-title">Experience</h2>
       <ExperienceOutcomes onOpen={onOpen} />
       <div className="experience-grid">
         <ExperienceRoles />

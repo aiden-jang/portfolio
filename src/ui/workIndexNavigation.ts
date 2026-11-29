@@ -105,8 +105,10 @@ export function useWorkIndexReturn() {
       const place = (history.state?.workIndexPlace ?? (anchor && { row: anchor[1], top: 48 })) as
         ReadingPlace | undefined;
       if (!active || !place || typeof place.row !== 'string' || !Number.isFinite(place.top)) return;
+      const rowId =
+        place.row === 'migration-proof' ? 'monolith-django-rest-react-rewrite' : place.row;
       const row = document.querySelector<HTMLElement>(
-        '[data-work-row="' + CSS.escape(place.row) + '"]',
+        '[data-work-row="' + CSS.escape(rowId) + '"]',
       );
       if (!row) return;
       const details = row.closest('details');
