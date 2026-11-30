@@ -15,25 +15,18 @@ import { prefersReducedMotion } from '../hooks/reducedMotion';
 import { smoothTowards } from '../math';
 import { useCarDetails } from './useCarDetails';
 import { prepareModelHeadlights } from './popupHeadlights';
-import { prepareModelFinish } from './modelFinishes';
 import { scheduleCompanionPrefetch } from './modelPrefetch';
 import { useShowroomModel } from './useShowroomModel';
 import { reportCarDownload } from './carDownload';
 import { loadCarModel } from './loadCarModel';
+import { discardCarModel, prepareCarModel } from './prepareCarModel';
+import { useGarageF40Warmup } from './useGarageF40Warmup';
 import { smoothColorHex } from './colorMath';
 import { useAppStore } from '../store';
 import { useGarageStudio } from '../garageStudio/state';
 import { useLineup } from '../lineup/state';
 import { useRenderFinish } from './useRenderFinish';
-import {
-  autoFitToLength,
-  prepareModelGlass,
-  buildLamps,
-  detectBodyMaterial,
-  disposeModel,
-  hideBakedPlanes,
-  makeRadialGlowTexture,
-} from './carHelpers';
+import { detectBodyMaterial, disposeModel, makeRadialGlowTexture } from './carHelpers';
 
 import { isOpeningStudio } from '../lighting';
 import { usesVehicleLampPreset } from '../garageStudio/lighting';
@@ -76,6 +69,8 @@ export function Car() {
     l.setMeshoptDecoder(MeshoptDecoder);
     return l;
   }, []);
+
+  const takeWarmup = useGarageF40Warmup(loader);
 
   const underglowMat = useMemo(() => {
     return new THREE.MeshBasicMaterial({
@@ -123,51 +118,50 @@ export function Car() {
     let readyFrame = 0;
 
     reportCarDownload(carIndex, null);
-    void loadCarModel(loader, `/models/${modelFile}`, controller.signal, (percent) => {
-      if (!cancelled) reportCarDownload(carIndex, percent);
-    }).then(
-      (gltf) => {
+    const warmed = takeWarmup(carIndex);
+    const load = () =>
+      loadCarModel(loader, `/models/${modelFile}`, controller.signal, (percent) => {
+        if (!cancelled) reportCarDownload(carIndex, percent);
+      }).then((gltf) => {
+        if (!cancelled) return prepareCarModel(gltf, carIndex);
+        disposeModel(gltf.scene);
+        return null;
+      });
+    const incoming = warmed
+      ? warmed.task.then((car) => car ?? (cancelled ? null : load()))
+      : load();
+    void incoming.then(
+      (car) => {
+        if (!car) return;
         if (cancelled) {
-          disposeModel(gltf.scene);
+          discardCarModel(car);
           return;
         }
-
+        const { model, lamps } = car;
         releaseDetails();
         headlights.current?.dispose();
-        headlights.current = null;
         if (modelRef.current) {
           group.remove(modelRef.current);
           disposeModel(modelRef.current);
-          modelRef.current = null;
         }
-        for (const l of refs.lamps) group.remove(l.light);
-        refs.lamps = [];
+        for (const lamp of refs.lamps) group.remove(lamp.light);
 
-        const model = gltf.scene;
-        const { scale, orientedSize } = autoFitToLength(model, spec.orientationYaw);
-        if (!spec.preserveFlatMeshes) hideBakedPlanes(model);
-        prepareModelGlass(model);
-        prepareModelFinish(model, spec.file);
-        reviewFinish.current = tuneStudyMaterials(model, spec.file);
+        reviewFinish.current = car.review;
         exhibitWheel.point = null;
         brake.current = carIndex === 20 ? prepareBrakePivot(model) : undefined;
         wear.current = carIndex === 20 ? prepareRaceWear(model) : undefined;
         wearAmount.current = 0;
-        studioFinish.current = carIndex === 0 ? tuneStudioFerrari(model) : null;
-        studioFinish.current?.(isOpeningStudio(useAppStore.getState()));
-        afterHoursSurfaces.current = prepareAfterHoursSurfaces(model, spec.file);
-        headlights.current = prepareModelHeadlights(model, gltf.animations, spec);
+        studioFinish.current = car.studio;
+        studioFinish.current?.(!!warmed || isOpeningStudio(useAppStore.getState()));
+        afterHoursSurfaces.current = car.surfaces;
+        headlights.current = car.headlights;
         headlights.current?.setRaised(useAppStore.getState().headlightsRaised, true);
         useAppStore.setState({ hasPopupHeadlights: !!headlights.current });
-        group.add(model);
+        group.add(model, ...lamps.map(({ light }) => light));
         modelRef.current = model;
         refs.carModel = model;
         displayedIndex.current = carIndex;
-
-        refs.lamps =
-          spec.roadLights === false
-            ? []
-            : buildLamps(group, orientedSize, scale, !spec.popupHeadlights || !headlights.current);
+        refs.lamps = lamps;
         attachDetails(model, spec);
         const app = useAppStore.getState();
         refs.bodyMaterial =
@@ -202,6 +196,7 @@ export function Car() {
     return () => {
       cancelled = true;
       controller.abort();
+      warmed?.controller.abort();
       window.clearTimeout(prefetchTimer);
       cancelAnimationFrame(readyFrame);
       setCarLoading(false);
@@ -216,6 +211,7 @@ export function Car() {
     invalidate,
     attachDetails,
     releaseDetails,
+    takeWarmup,
   ]);
 
   useEffect(() => {

@@ -1,3 +1,5 @@
+import { F40_INDEX } from '../config';
+import { f40PickerWarmup } from './f40Warmup';
 import { clearSignatureBookmark } from './studioTour';
 import { useEffect, useRef, useState } from 'react';
 import { captureScene } from '../ui/photo/capture';
@@ -20,6 +22,7 @@ export function StudioCarPicker({
   useEffect(() => {
     const { isCarLoading, carLoadError } = useAppStore.getState();
     if (!matched || isCarLoading || carLoadError) return;
+    const warmFrame = requestAnimationFrame(() => f40PickerWarmup.dispatchEvent(new Event('open')));
     let current = true;
     let url = '';
     void captureScene().then(
@@ -32,6 +35,8 @@ export function StudioCarPicker({
     );
     return () => {
       current = false;
+      cancelAnimationFrame(warmFrame);
+      if (selection.current !== F40_INDEX) f40PickerWarmup.dispatchEvent(new Event('cancel'));
       if (url) URL.revokeObjectURL(url);
     };
   }, [matched]);
