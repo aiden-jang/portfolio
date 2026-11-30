@@ -10,7 +10,7 @@ import { reportCarDownload } from './carDownload';
 import { disposeModel } from './carHelpers';
 import { loadCarModel } from './loadCarModel';
 import { discardCarModel, prepareCarModel } from './prepareCarModel';
-import { prepareF40Shaders } from './prepareF40Shaders';
+import { prepareCarShaders } from './prepareCarShaders';
 
 type Preparation = {
   controller: AbortController;
@@ -53,7 +53,7 @@ export function useGarageF40Warmup(loader: GLTFLoader) {
           car.headlights?.setRaised(useAppStore.getState().headlightsRaised, true);
           car.studio?.(true);
           try {
-            await prepareF40Shaders(gl, scene, camera, car.staging, app.refs.lamps, signal);
+            await prepareCarShaders(gl, scene, camera, car.staging, app.refs.lamps, signal);
             signal.throwIfAborted();
             return car;
           } catch {

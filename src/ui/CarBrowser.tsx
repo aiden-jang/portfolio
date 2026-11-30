@@ -14,9 +14,17 @@ type Props = {
   onChoose?: (id: number) => void;
   matched?: boolean;
   still?: string;
+  stillAlt?: string;
 };
 
-export function CarBrowser({ onClose: finishClose, returnFocus, onChoose, matched, still }: Props) {
+export function CarBrowser({
+  onClose: finishClose,
+  returnFocus,
+  onChoose,
+  matched,
+  still,
+  stillAlt,
+}: Props) {
   const index = useAppStore((state) => state.carIndex);
   const choose = useAppStore((state) => state.setCarIndex);
   const loading = useAppStore((state) => state.isCarLoading);
@@ -167,7 +175,7 @@ export function CarBrowser({ onClose: finishClose, returnFocus, onChoose, matche
           <img
             className="car-browser-studio-still"
             src={still}
-            alt={CARS[index].name + ' from the current Studio camera'}
+            alt={stillAlt ?? CARS[index].name + ' from the current Studio camera'}
           />
         )}
         <div className="car-browser-grid" aria-label="Featured cars">

@@ -18,9 +18,8 @@ import { prepareModelHeadlights } from './popupHeadlights';
 import { scheduleCompanionPrefetch } from './modelPrefetch';
 import { useShowroomModel } from './useShowroomModel';
 import { reportCarDownload } from './carDownload';
-import { loadCarModel } from './loadCarModel';
-import { discardCarModel, prepareCarModel } from './prepareCarModel';
-import { useGarageF40Warmup } from './useGarageF40Warmup';
+import { discardCarModel } from './prepareCarModel';
+import { useGarageCarPreparation } from './useGarageCarPreparation';
 import { smoothColorHex } from './colorMath';
 import { useAppStore } from '../store';
 import { useGarageStudio } from '../garageStudio/state';
@@ -70,7 +69,7 @@ export function Car() {
     return l;
   }, []);
 
-  const takeWarmup = useGarageF40Warmup(loader);
+  const { prepare, retainOutgoing } = useGarageCarPreparation(loader);
 
   const underglowMat = useMemo(() => {
     return new THREE.MeshBasicMaterial({
@@ -118,19 +117,9 @@ export function Car() {
     let readyFrame = 0;
 
     reportCarDownload(carIndex, null);
-    const warmed = takeWarmup(carIndex);
-    const load = () =>
-      loadCarModel(loader, `/models/${modelFile}`, controller.signal, (percent) => {
-        if (!cancelled) reportCarDownload(carIndex, percent);
-      }).then((gltf) => {
-        if (!cancelled) return prepareCarModel(gltf, carIndex);
-        disposeModel(gltf.scene);
-        return null;
-      });
-    const incoming = warmed
-      ? warmed.task.then((car) => car ?? (cancelled ? null : load()))
-      : load();
-    void incoming.then(
+    void prepare(carIndex, modelFile, controller.signal, (percent) => {
+      if (!cancelled) reportCarDownload(carIndex, percent);
+    }).then(
       (car) => {
         if (!car) return;
         if (cancelled) {
@@ -139,12 +128,14 @@ export function Car() {
         }
         const { model, lamps } = car;
         releaseDetails();
-        headlights.current?.dispose();
-        if (modelRef.current) {
-          group.remove(modelRef.current);
-          disposeModel(modelRef.current);
+        if (!retainOutgoing(car, carIndex)) {
+          headlights.current?.dispose();
+          if (modelRef.current) {
+            group.remove(modelRef.current);
+            disposeModel(modelRef.current);
+          }
+          for (const lamp of refs.lamps) group.remove(lamp.light);
         }
-        for (const lamp of refs.lamps) group.remove(lamp.light);
 
         reviewFinish.current = car.review;
         exhibitWheel.point = null;
@@ -152,7 +143,7 @@ export function Car() {
         wear.current = carIndex === 20 ? prepareRaceWear(model) : undefined;
         wearAmount.current = 0;
         studioFinish.current = car.studio;
-        studioFinish.current?.(!!warmed || isOpeningStudio(useAppStore.getState()));
+        studioFinish.current?.(car.warmedF40 || isOpeningStudio(useAppStore.getState()));
         afterHoursSurfaces.current = car.surfaces;
         headlights.current = car.headlights;
         headlights.current?.setRaised(useAppStore.getState().headlightsRaised, true);
@@ -196,7 +187,6 @@ export function Car() {
     return () => {
       cancelled = true;
       controller.abort();
-      warmed?.controller.abort();
       window.clearTimeout(prefetchTimer);
       cancelAnimationFrame(readyFrame);
       setCarLoading(false);
@@ -205,13 +195,13 @@ export function Car() {
     carIndex,
     modelFile,
     retryVersion,
-    loader,
     group,
     armIntro,
     invalidate,
     attachDetails,
     releaseDetails,
-    takeWarmup,
+    prepare,
+    retainOutgoing,
   ]);
 
   useEffect(() => {

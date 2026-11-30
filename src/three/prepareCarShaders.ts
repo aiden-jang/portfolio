@@ -16,7 +16,7 @@ function nextFrame(signal: AbortSignal) {
   });
 }
 
-export async function prepareF40Shaders(
+export async function prepareCarShaders(
   gl: THREE.WebGLRenderer,
   scene: THREE.Scene,
   camera: THREE.Camera,
