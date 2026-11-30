@@ -52,9 +52,9 @@ export function WorkModal({ item, onClose, onPrevious, onNext }: Props) {
           </h3>
         </header>
         <ScrollBody key={item.title} storyId={item.title}>
-          <span data-nosnippet className="sr-only">
+          <p data-nosnippet className={item.showByline ? 'work-byline' : 'sr-only'}>
             {item.context}
-          </span>
+          </p>
           <WorkStoryOpening item={item} />
           <WorkStory item={item} />
           <p className="work-technologies">{item.stack.join(' · ')}</p>

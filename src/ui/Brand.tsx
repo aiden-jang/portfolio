@@ -4,7 +4,7 @@ export function Brand({ onHome }: { onHome: () => void }) {
       <button
         type="button"
         onClick={onHome}
-        aria-label="Aiden Jang, back to the top"
+        aria-label="AJ — Aiden Jang, back to the top"
         className="pointer-events-auto cursor-pointer block p-0 m-0 bg-transparent border-0 text-left"
       >
         <span className="garage-brand">AJ</span>

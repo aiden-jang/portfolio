@@ -37,8 +37,16 @@ function demoHref(id: string) {
   return '/#project-' + id;
 }
 function DinnerExhibit() {
+  useWorkIndexReturn();
   useLayoutEffect(() => {
     acceptWorkOrigin();
+    if (
+      history.state?.workIndexPlace?.row === 'dinner' &&
+      Number.isFinite(history.state.dinnerScroll)
+    ) {
+      window.scrollTo({ top: history.state.dinnerScroll, behavior: 'instant' });
+      return;
+    }
     if (location.hash === '#project-owewell' || location.hash === '#project-worth') {
       document
         .getElementById(location.hash.slice(1))
@@ -46,7 +54,7 @@ function DinnerExhibit() {
     }
   }, []);
   function read(id: string, trigger: HTMLElement) {
-    trigger.dataset.workRow = 'dinner';
+    history.replaceState({ ...history.state, dinnerScroll: scrollY }, '');
     openWorkRow(trigger, '/#work/' + id);
   }
   return (
@@ -58,6 +66,7 @@ function DinnerExhibit() {
         <a href="/#sec-contact">Contact</a>
       </nav>
       <DinnerTable
+        rememberVisit
         dinner="https://wherever.aidenjang.com"
         bill="https://owewell.aidenjang.com"
         worth="https://worth.aidenjang.com"
@@ -138,7 +147,7 @@ export function WorkIndex() {
                         href={demo}
                         data-work-row={'demo-' + id}
                         onClick={followWorkRow}
-                        aria-label={title + ' demo: ' + description}
+                        aria-label={'Try ' + title + ' — ' + description}
                       >
                         Try <span aria-hidden="true">↗</span>
                       </a>

@@ -51,14 +51,11 @@
   --supper-paper-w: 34cqw;
   background: #58483b;
 }
-#project-wherever .meal-photo,
-#project-wherever .meal-pick {
+#project-wherever .meal-photo {
   left: var(--supper-photo-x);
   top: var(--supper-photo-y);
   width: var(--supper-photo-w);
   height: var(--supper-photo-h);
-}
-#project-wherever .meal-photo {
   padding: clamp(5px, 0.65cqw, 11px);
   background: #f2e5ca;
   transform-origin: center;

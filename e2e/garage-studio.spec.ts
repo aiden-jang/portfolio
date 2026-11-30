@@ -83,7 +83,7 @@ for (const width of [1440, 390]) {
 
     test('restores a shared mechanical shot and returns to the portfolio', async ({ page }) => {
       const { studio, button, ready } = await openStudio(page);
-      await button('Details').click();
+      await button('RB16B details').click();
       await ready();
       await button('Open DRS').click();
       await clickStudioAdvanced(studio, 'Share shot');

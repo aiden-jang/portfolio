@@ -6,6 +6,7 @@ import { useBoxCut } from './useBoxCut';
 import './supper-cut.css';
 
 type Props = {
+  rememberVisit?: boolean;
   dinner: string;
   bill: string;
   worth: string;
@@ -39,14 +40,22 @@ function MealIcon({ name }: { name: 'external' | 'swipe' | 'check' | 'split' | '
   );
 }
 
-export function DinnerTable({ dinner, bill, worth, onReadDinner, onReadBill, onReadWorth }: Props) {
+export function DinnerTable({
+  dinner,
+  bill,
+  worth,
+  onReadDinner,
+  onReadBill,
+  onReadWorth,
+  rememberVisit = false,
+}: Props) {
   const track = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const drag = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
   const ignoreClick = useRef(false);
   useBoxCut(track, stage);
-  const { moment, paid, act } = useDinnerSequence(track, stage);
+  const { moment, paid, act } = useDinnerSequence(track, stage, rememberVisit);
   const [announcement, announce] = useState('');
   const [missingPhoto, setMissingPhoto] = useState(false);
   const voting = moment === 'vote';
@@ -74,13 +83,19 @@ export function DinnerTable({ dinner, bill, worth, onReadDinner, onReadBill, onR
     announce(restaurant + (isFavorite ? ' removed from Favorites.' : ' is a Favorite in Places.'));
   }
 
-  function start(event: PointerEvent<HTMLButtonElement>) {
+  function start(event: PointerEvent<HTMLElement>) {
+    if (
+      !voting ||
+      !(event.target instanceof Element) ||
+      !event.target.closest('.meal-pick, .meal-photo')
+    )
+      return;
     if (event.button !== 0 || !event.isPrimary) return;
     ignoreClick.current = false;
     drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
   }
 
-  function move(event: PointerEvent<HTMLButtonElement>) {
+  function move(event: PointerEvent<HTMLElement>) {
     const gesture = drag.current;
     if (!gesture || gesture.id !== event.pointerId) return;
     const dx = event.clientX - gesture.x;
@@ -98,7 +113,7 @@ export function DinnerTable({ dinner, bill, worth, onReadDinner, onReadBill, onR
     stage.current?.style.setProperty('--card-drag', Math.max(-88, Math.min(88, dx * 0.68)) + 'px');
   }
 
-  function finish(event: PointerEvent<HTMLButtonElement>) {
+  function finish(event: PointerEvent<HTMLElement>) {
     const gesture = drag.current;
     if (!gesture || gesture.id !== event.pointerId) return;
     drag.current = null;
@@ -121,7 +136,15 @@ export function DinnerTable({ dinner, bill, worth, onReadDinner, onReadBill, onR
       <span className="supper-entrance" aria-hidden="true" />
       <span id="project-owewell" className="meal-anchor meal-anchor-bill" aria-hidden="true" />
       <span id="project-worth" className="meal-anchor meal-anchor-entry" aria-hidden="true" />
-      <div className="meal-stage" ref={stage} data-study-pin>
+      <div
+        className="meal-stage"
+        ref={stage}
+        onPointerDown={start}
+        onPointerMove={move}
+        onPointerUp={finish}
+        onPointerCancel={finish}
+        data-study-pin
+      >
         <div className="meal-linen" aria-hidden="true">
           <div />
         </div>
@@ -136,7 +159,7 @@ export function DinnerTable({ dinner, bill, worth, onReadDinner, onReadBill, onR
             <i />
           </div>
         </div>
-        <div className="meal-photo">
+        <label className="meal-photo" htmlFor={voting ? 'pick-dinner' : undefined}>
           {missingPhoto ? (
             <span className="meal-photo-missing">Pizza for two</span>
           ) : (
@@ -151,7 +174,7 @@ export function DinnerTable({ dinner, bill, worth, onReadDinner, onReadBill, onR
               onError={() => setMissingPhoto(true)}
             />
           )}
-        </div>
+        </label>
         <header className="meal-head">
           <a
             href={href}
@@ -167,7 +190,8 @@ export function DinnerTable({ dinner, bill, worth, onReadDinner, onReadBill, onR
           <button
             type="button"
             className="meal-notes"
-            aria-label={'How I built it: ' + app}
+            data-work-row={rememberVisit ? 'dinner' : undefined}
+            aria-label={'Project notes for ' + app}
             onClick={(event) =>
               (atWorth ? onReadWorth : atBill ? onReadBill : onReadDinner)(event.currentTarget)
             }
@@ -248,22 +272,19 @@ export function DinnerTable({ dinner, bill, worth, onReadDinner, onReadBill, onR
               </div>
             </div>
           </div>
+          {voting && (
+            <button
+              id="pick-dinner"
+              className="meal-pick"
+              type="button"
+              aria-label={'Pick ' + restaurant}
+              onClick={(event) => {
+                if (!ignoreClick.current || event.detail === 0) pick(event.detail === 0);
+                ignoreClick.current = false;
+              }}
+            />
+          )}
         </div>
-        {voting && (
-          <button
-            className="meal-pick"
-            type="button"
-            aria-label={'Pick ' + restaurant}
-            onPointerDown={start}
-            onPointerMove={move}
-            onPointerUp={finish}
-            onPointerCancel={finish}
-            onClick={(event) => {
-              if (!ignoreClick.current || event.detail === 0) pick(event.detail === 0);
-              ignoreClick.current = false;
-            }}
-          />
-        )}
         <span className="sr-only" role="status">
           {announcement}
         </span>

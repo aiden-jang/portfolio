@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-type PreparedProgram = { getUniforms(): unknown; getAttributes(): unknown };
+type PreparedProgram = { isReady(): boolean; getUniforms(): unknown; getAttributes(): unknown };
 function nextFrame(signal: AbortSignal) {
   signal.throwIfAborted();
   return new Promise<void>((resolve, reject) => {
@@ -23,6 +23,7 @@ export async function prepareCarShaders(
   staged: THREE.Group,
   outgoingLamps: readonly { light: THREE.Light }[],
   signal: AbortSignal,
+  waitForLink = false,
 ) {
   const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
   try {
@@ -36,13 +37,14 @@ export async function prepareCarShaders(
     const mipLevel = gl.getActiveMipmapLevel();
     const lampVisibility = outgoingLamps.map(({ light }) => light.visible);
     // Compile with the incoming lamp count and the same linear target as the Garage composer.
-    scene.add(staged);
+    if (!waitForLink) scene.add(staged);
     try {
       outgoingLamps.forEach(({ light }) => (light.visible = false));
       gl.setRenderTarget(target);
-      gl.compile(scene, camera);
+      if (waitForLink) gl.compile(staged, camera, scene);
+      else gl.compile(scene, camera);
     } finally {
-      scene.remove(staged);
+      if (!waitForLink) scene.remove(staged);
       outgoingLamps.forEach(({ light }, index) => (light.visible = lampVisibility[index]));
       gl.setRenderTarget(previous, cubeFace, mipLevel);
     }
@@ -57,28 +59,39 @@ export async function prepareCarShaders(
     });
 
     // Let cheap work share a frame while spreading blocking first-use calls over several frames.
-    const jobs = [
-      ...queuedPrograms.map((program) => () => {
-        if (programs.includes(program)) {
-          program.getUniforms();
-          program.getAttributes();
-        }
-      }),
-      ...Array.from(textures, (texture) => () => gl.initTexture(texture)),
-    ];
-    let spent = 0;
-    await nextFrame(signal);
-    for (const job of jobs) {
-      signal.throwIfAborted();
-      const start = performance.now();
-      job();
-      spent += performance.now() - start;
-      if (spent >= 8) {
-        await nextFrame(signal);
-        spent = 0;
+    const bindings = queuedPrograms.map((program) => () => {
+      if (programs.includes(program)) {
+        program.getUniforms();
+        program.getAttributes();
       }
+    });
+    const uploads = Array.from(textures, (texture) => () => gl.initTexture(texture));
+    const jobs = waitForLink ? uploads : [...bindings, ...uploads];
+    await runJobs(jobs, signal);
+    if (waitForLink) {
+      while (
+        !gl.getContext().isContextLost() &&
+        queuedPrograms.some((p) => programs.includes(p) && !p.isReady())
+      )
+        await nextFrame(signal);
+      await runJobs(bindings, signal);
     }
   } finally {
     target.dispose();
+  }
+}
+
+async function runJobs(jobs: (() => void)[], signal: AbortSignal) {
+  let spent = 0;
+  await nextFrame(signal);
+  for (const job of jobs) {
+    signal.throwIfAborted();
+    const start = performance.now();
+    job();
+    spent += performance.now() - start;
+    if (spent >= 8) {
+      await nextFrame(signal);
+      spent = 0;
+    }
   }
 }

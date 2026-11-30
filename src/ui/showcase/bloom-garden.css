@@ -14,7 +14,8 @@ html:root #sec-more-work:has(.bloom-gallery) {
   width: 100%;
 }
 html:root .bloom-gallery .bloom-gallery-rest {
-  width: calc(100% - var(--portfolio-gutter) * 2);
+  width: 100%;
+  max-width: none;
   padding-top: clamp(42px, 6.2vw, 78px);
 }
 

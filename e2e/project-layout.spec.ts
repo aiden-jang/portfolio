@@ -18,12 +18,13 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
     const projectFrames = await page
       .locator('#project-bloomnote, #project-iguess, #project-mrrp, #project-wherever')
       .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
+    const contentWidth = await page.evaluate(() => document.documentElement.clientWidth);
     for (const frame of projectFrames) {
       expect(frame.left).toBeCloseTo(0);
-      expect(frame.width).toBeCloseTo(width, 0);
+      expect(frame.width).toBeCloseTo(contentWidth, 0);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-      width + 1,
+      contentWidth + 1,
     );
     await page.getByRole('link', { name: 'Projects', exact: true }).click();
     await expect(page).toHaveURL(/#sec-more-work$/);
@@ -50,8 +51,10 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
         ),
       ),
     ).toBe(true);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-      width + 1,
-    );
+    const indexOverflow = await page.evaluate(() => {
+      const root = document.documentElement;
+      return root.scrollWidth - root.clientWidth;
+    });
+    expect(indexOverflow).toBeLessThanOrEqual(1);
   });
 }

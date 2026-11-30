@@ -9,8 +9,9 @@ for (const [width, height] of [
   [1440, 900],
   [390, 844],
   [375, 667],
+  [375, 568],
 ]) {
-  test.describe(`showroom motion at ${width}px`, () => {
+  test.describe(`showroom motion at ${width} × ${height}`, () => {
     test.use({
       viewport: { width, height },
       hasTouch: width < 768,
@@ -53,6 +54,12 @@ for (const [width, height] of [
           ),
         )
         .toBe(true);
+      const globe = page.locator('#project-everythingisfine');
+      const title = globe.getByRole('heading', { name: 'meanwhile.', exact: true });
+      await expect(title).toBeInViewport();
+      const headerEdge = await page.getByRole('banner').first().boundingBox();
+      if (headerEdge)
+        expect((await title.boundingBox())!.y).toBeGreaterThanOrEqual(headerEdge.height - 2);
       await expect(stage).toHaveCSS('opacity', '1');
 
       await work.evaluate((section) => {

@@ -1,3 +1,4 @@
+import { chapters, detailCarFor, detailYaw, supportsDetail, type Chapter } from './chapters';
 import { prefersReducedMotion } from '../hooks/reducedMotion';
 import { clearStudioCut } from './studioCut';
 import { useMatchedSwap } from './matchedSwap';
@@ -12,19 +13,12 @@ import { CARS } from '../config';
 import { clamp } from '../math';
 import { SCENE_ACTIVITY_EVENT } from '../three/useSceneActivity';
 
-export type Chapter = 'walk' | 'detail' | 'light' | 'lineup';
+export { chapters, detailCars, detailYaw, supportsDetail, type Chapter } from './chapters';
+
 export type Study = 'finished' | 'clay' | 'shadows' | 'reflection';
 export type PhotoShape = 'portrait' | 'landscape';
 export type Orbit = { yaw: number; shownYaw: number; pitch: number; zoom: number };
 
-export const chapters: Record<Chapter, string> = {
-  walk: 'Walkaround',
-  detail: 'Details',
-  light: 'Blackout',
-  lineup: 'Lineup',
-};
-export const detailCars = [15, 16, 10] as const;
-export const detailYaw = (car: number) => (car === 10 ? 0.02 : car === 16 ? 2.81 : 2.61);
 export const photoRatio = (shape: PhotoShape) => (shape === 'portrait' ? 4 / 5 : 16 / 9);
 
 function setup() {
@@ -74,9 +68,10 @@ type StudioState = {
   pairOrbit: Orbit;
   saved: ReturnType<typeof setup> | null;
   beforeDetail: ReturnType<typeof setup> | null;
+  walkLighting: ReturnType<typeof useGarageStudy.getState>['look'];
   open: () => void;
   close: () => void;
-  select: (chapter: Chapter) => void;
+  select: (chapter: Chapter, holdingShot?: boolean) => void;
   selectCar: (id: number) => void;
 };
 
@@ -96,6 +91,7 @@ export const useGarageStudio = create<StudioState>((set, get) => ({
   detailOrbit: pose(),
   pairOrbit: pose(),
   saved: null,
+  walkLighting: null,
   beforeDetail: null,
   open: () => {
     if (get().active) return;
@@ -105,6 +101,7 @@ export const useGarageStudio = create<StudioState>((set, get) => ({
       active: true,
       ...openingView,
       saved: setup(),
+      walkLighting: null,
       beforeDetail: null,
       orbit: pose(),
       detailOrbit: pose(),
@@ -151,14 +148,17 @@ export const useGarageStudio = create<StudioState>((set, get) => ({
     }
     set({ active: false, saved: null, beforeDetail: null, photo: null, study: null });
   },
-  select: (chapter) => {
+  select: (chapter, holdingShot = false) => {
     const { chapter: last, beforeDetail } = get();
+    if (!holdingShot) clearStudioCut();
     if (last === chapter) return;
-    clearStudioCut();
+    const walkLighting = last === 'walk' ? useGarageStudy.getState().look : get().walkLighting;
+    set({ walkLighting });
     useMatchedSwap.setState({ swap: null });
     useGarageStudy.setState({ look: null });
     resetExhibit();
     resetStudyCamera();
+    if (chapter === 'walk') useGarageStudy.setState({ look: walkLighting });
     if (last === 'detail' && beforeDetail) restoreCameraAndCar(beforeDetail);
     if (last === 'lineup') useLineup.getState().close();
     if (chapter === 'lineup') {
@@ -170,7 +170,7 @@ export const useGarageStudio = create<StudioState>((set, get) => ({
     }
     if (chapter === 'detail') {
       const prior = setup();
-      const id = supportsDetail(prior.carIndex) ? prior.carIndex : 15;
+      const id = detailCarFor(prior.carIndex);
       get().selectCar(id);
       set({ chapter, beforeDetail: prior, photo: null, study: null });
     } else set({ chapter, beforeDetail: null, photo: null, study: null });
@@ -185,8 +185,6 @@ export const useGarageStudio = create<StudioState>((set, get) => ({
     if (supportsDetail(id)) Object.assign(get().detailOrbit, pose(detailYaw(id)));
   },
 }));
-
-export const supportsDetail = (id: number) => detailCars.some((car) => car === id);
 
 export function activeOrbit(state = useGarageStudio.getState()) {
   return state.chapter === 'lineup'

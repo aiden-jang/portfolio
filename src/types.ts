@@ -88,6 +88,7 @@ export type WorkDetail = {
   title: string;
   summary: string;
   context: string;
+  showByline?: boolean;
   body: string[];
   stack: string[];
   link?: { label: string; url: string };

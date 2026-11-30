@@ -54,14 +54,11 @@ export function RearFinish() {
     const input = slider.current!;
     const contact = root.querySelector<HTMLElement>('#sec-contact')!;
     const emailLink = contact.querySelector<HTMLAnchorElement>('.contact-email-link')!;
-    const baseContext = base.getContext('2d', { alpha: false });
-    const blendContext = blend.getContext('2d', { alpha: false });
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const short = matchMedia(formats.short);
     const narrow = matchMedia(formats.phone);
     let format = '';
     let frames: HTMLImageElement[] = [];
-    let ready = false;
     let next = 0;
     let manual = 0;
     let alive = true;
@@ -79,7 +76,7 @@ export function RearFinish() {
     }
 
     function load(size: string) {
-      ready = false;
+      frames = [];
       baseIndex = blendIndex = -1;
       root.removeAttribute('data-frames-ready');
       const pending = Array.from({ length: lastFrame + 1 }, (_, index) => {
@@ -93,7 +90,6 @@ export function RearFinish() {
           frames = pending;
           base.width = blend.width = frames[0].naturalWidth;
           base.height = blend.height = frames[0].naturalHeight;
-          ready = Boolean(baseContext && blendContext);
           schedule();
         },
         () => {
@@ -108,11 +104,14 @@ export function RearFinish() {
     }
 
     function paintArtwork(progress: number) {
-      if (!ready || !baseContext || !blendContext || progress <= 0 || progress >= 1) {
+      if (!frames.length || progress <= 0 || progress >= 1) {
         root.removeAttribute('data-frames-ready');
         return;
       }
 
+      const baseContext = base.getContext('2d', { alpha: false });
+      const blendContext = blend.getContext('2d', { alpha: false });
+      if (!baseContext || !blendContext) return;
       const position = progress * lastFrame;
       const low = Math.floor(position);
       const high = low + 1;
@@ -147,7 +146,7 @@ export function RearFinish() {
       const closing = fixed
         ? handoff
         : easedProgress(timeline, paintTo, (0.9 - savedTravel) / travel);
-      const contactEntered = handoff > 0;
+      const contactEntered = handoff >= 0.5;
 
       const offset = clamp(contactTop, 0, innerHeight);
       if (offset !== lastOffset) {
@@ -191,7 +190,7 @@ export function RearFinish() {
         if (input.getAttribute('aria-valuetext') !== label)
           input.setAttribute('aria-valuetext', label);
       }
-      if (changed || (ready && baseIndex < 0 && progress > 0 && progress < 1)) {
+      if (changed || (frames.length && baseIndex < 0 && progress > 0 && progress < 1)) {
         paintArtwork(progress);
       }
     }

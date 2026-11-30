@@ -6,6 +6,8 @@
 .rear-finish-layer {
   grid-area: 1 / 1 / 3 / 2;
   min-height: 0;
+  /* Keep the still pinned across rounding at the last fractional scroll position. */
+  margin-block-end: -1px;
   pointer-events: none;
 }
 .rear-finish #sec-about {
@@ -52,9 +54,8 @@ html:root .portfolio-chrome .rear-finish #sec-about .scroll-film::before,
 html:root .portfolio-chrome .rear-finish #sec-contact::after {
   content: none;
 }
-.rear-finish .film-heading {
-  opacity: calc(1 - var(--finish-exit, 0));
-  transform: translateY(calc(-12px * var(--finish-exit, 0)));
+.rear-finish[data-contact-entered] .film-heading {
+  visibility: hidden;
 }
 html:root .rear-finish .film-heading h3 {
   max-width: 19ch;
@@ -101,8 +102,7 @@ html:root .rear-finish #sec-contact .contact-copy-block {
 }
 html:root .rear-finish #sec-contact .contact-email {
   margin: 0;
-  opacity: var(--handoff, 0);
-  transform: translateY(calc((1 - var(--handoff, 0)) * 16px));
+  opacity: 1;
 }
 html:root .rear-finish #sec-contact .contact-email-actions {
   gap: clamp(6px, 1vw, 16px);

@@ -57,7 +57,7 @@ html:root #project-iodine .recovery[data-restored='true'] .recovery-line {
     min-height: min(60svh, 510px);
   }
 }
-@media (max-width: 767px) and (620px <= height < 700px) and (prefers-reduced-motion: no-preference) {
+@media (max-width: 767px) and (500px <= height < 700px) and (prefers-reduced-motion: no-preference) {
   html:root #sec-work .quake-journey-run::after {
     display: block;
     height: 138px;

@@ -26,7 +26,11 @@ for (const viewport of [
       dock.getByRole('button', { name: 'Paint: Bordeaux. Choose paint', exact: true }),
     ).toBeFocused();
     await expect.poll(() => new URL(page.url()).searchParams.get('paint')).toBe('#702c43');
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+    const overflow = await page.evaluate(() => {
+      const root = document.documentElement;
+      return root.scrollWidth - root.clientWidth;
+    });
+    expect(overflow).toBe(0);
   });
 }
 

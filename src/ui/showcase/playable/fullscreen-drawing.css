@@ -12,9 +12,8 @@ html:root #sec-more-work .studio-route {
   --room-mix: 0;
   --tools-mix: 0;
   position: relative;
-  width: 100vw;
+  width: 100%;
   height: calc(var(--studio-view) + var(--studio-travel) + var(--studio-dwell));
-  margin-left: calc(50% - 50vw);
   text-align: left;
   text-shadow: none;
   isolation: isolate;

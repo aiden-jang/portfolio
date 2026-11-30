@@ -49,8 +49,12 @@ function reveal(duration: number) {
   void animation.finished.then(remove, remove);
 }
 
+export function hasHeldStudioFrame() {
+  return waiting && previous?.isConnected === true;
+}
+
 export function paintStudioCut(canvas: HTMLCanvasElement, loading: boolean, error: boolean) {
-  if (previous && waiting && !loading && !error) clearStudioCut(false);
+  if (previous && waiting && (!loading || error)) clearStudioCut(false);
   const cut = next;
   if (!cut) return;
   clearTimeout(cut.timer);

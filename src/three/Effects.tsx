@@ -1,4 +1,4 @@
-import { paintStudioCut } from '../garageStudio/studioCut';
+import { hasHeldStudioFrame, paintStudioCut } from '../garageStudio/studioCut';
 import { useGarageExhibit } from '../garageExhibits/state';
 import { useGarageStudio } from '../garageStudio/state';
 import { isOpeningStudio } from '../lighting';
@@ -17,7 +17,8 @@ import {
 import { memo, useLayoutEffect, useRef } from 'react';
 import { HalfFloatType, NoToneMapping } from 'three';
 import type { EventDispatcher } from 'three';
-import { THEMES } from '../config';
+import { useLineup } from '../lineup/state';
+import { DEFAULT_CAR_INDEX, THEMES } from '../config';
 import { SCENE_ACTIVITY_EVENT } from './useSceneActivity';
 import { smoothTowards } from '../math';
 import { useAppStore } from '../store';
@@ -96,7 +97,19 @@ export const Effects = memo(function Effects() {
   useFrame((state, dt) => {
     const graph = pipeline.current;
     if (!graph) return;
-    const { isCarLoading, carLoadError, refs } = useAppStore.getState();
+    const { isCarLoading, carLoadError, carIndex, refs } = useAppStore.getState();
+    const pair = useLineup.getState();
+    const studio = useGarageStudio.getState();
+    // The arrival poster or held frame already covers this render. Leave the GPU free for uploads.
+    if (
+      studioActive &&
+      ((pair.active && pair.status === 'loading' && hasHeldStudioFrame()) ||
+        (!studio.firstFrameShown &&
+          studio.chapter === 'walk' &&
+          isCarLoading &&
+          carIndex === DEFAULT_CAR_INDEX))
+    )
+      return;
     const target = THEMES.studio;
     const k = Math.min(1, dt * TRANSITION_RATE);
     currentStrength.current = smoothTowards(currentStrength.current, target.bloomStrength, k);
@@ -113,7 +126,11 @@ export const Effects = memo(function Effects() {
     }
     blendCarSwap(gl.domElement);
     if (studioActive) {
-      paintStudioCut(gl.domElement, isCarLoading, !!carLoadError);
+      paintStudioCut(
+        gl.domElement,
+        pair.active ? pair.status === 'loading' : isCarLoading,
+        pair.active ? pair.status === 'failed' : !!carLoadError,
+      );
       const app = useAppStore.getState();
       if (
         !useGarageStudio.getState().firstFrameShown &&

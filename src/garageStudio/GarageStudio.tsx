@@ -1,6 +1,7 @@
 import { StudioTour } from './StudioTourPanel';
 import { restoreStudioFocus } from './restoreStudioFocus';
 import { useMatchedCar } from './matchedSwap';
+import { stageStudioCut } from './studioCut';
 import { GarageArrivalPoster } from './GarageArrivalPoster';
 import { StudioLoading } from './StudioLoading';
 import { isMechanical } from '../garageExhibits/mechanical';
@@ -69,7 +70,6 @@ export function GarageStudio() {
   const louvers = useGarageExhibit((state) => state.louvers);
   const porsche = useGarageExhibit((state) => state.exhibit === 'porsche' && state.after);
   const pair = chapter === 'lineup';
-  const car = CARS[id];
   const waiting = pair
     ? pairReady !== 'ready'
     : !firstFrameShown || loading || !!error || (swap !== null && swap.incoming !== id);
@@ -125,7 +125,10 @@ export function GarageStudio() {
   }
   function selectChapter(next: Chapter) {
     leaveTool();
-    select(next);
+    if (next === 'lineup' && chapter !== next) {
+      stageStudioCut(() => select(next, true), true);
+      repaintStudio();
+    } else select(next);
   }
   function dismissLink() {
     shareVersion.current++;
@@ -278,7 +281,7 @@ export function GarageStudio() {
         <StudioPhotoReview
           image={image}
           shape={photo}
-          name={pair ? 'lineup' : car.file.replace('.glb', '')}
+          name={pair ? 'lineup' : CARS[id].file.replace('.glb', '')}
           print={studioPrintDetails(id, chapter, subtitle)}
           onShape={(shape) => useGarageStudio.setState({ photo: shape })}
           onRetake={() => setImage(null)}

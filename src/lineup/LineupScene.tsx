@@ -1,3 +1,5 @@
+import { Group } from 'three';
+import { prepareCarShaders } from '../three/prepareCarShaders';
 import { prefersReducedMotion } from '../hooks/reducedMotion';
 import { pairFrame } from '../garageExhibits/geometry';
 import { useGarageExhibit } from '../garageExhibits/state';
@@ -12,9 +14,9 @@ import { LineupRig } from './LineupRig';
 import { useGarageStudio } from '../garageStudio/state';
 import { useLineup } from './state';
 
-type Models = Awaited<ReturnType<typeof loadLineup>>;
+export type LineupModels = Awaited<ReturnType<typeof loadLineup>>;
 
-export function LineupScene() {
+export function LineupScene({ parked }: { parked: { current: LineupModels | null } }) {
   const preview = useGarageStudio((state) => state.active);
   const kind: LineupKind = useGarageExhibit((state) => {
     if (!preview) return 'original';
@@ -26,18 +28,48 @@ export function LineupScene() {
   const refined = useGarageStudy((state) => state.refined);
   const guides = useGarageStudio((state) => state.active && state.proposed && state.guides);
   const attempt = useLineup((state) => state.attempt);
-  const [models, setModels] = useState<Models | null>(null);
+  const [models, setModels] = useState<LineupModels | null>(null);
   const mobile = useThree((state) => state.size.width < 768);
   const invalidate = useThree((state) => state.invalidate);
 
+  const getScene = useThree((state) => state.get);
   useEffect(() => {
     const controller = new AbortController();
-    let loaded: Models | undefined;
+    let loaded: LineupModels | undefined;
     setModels(null);
     pairFrame.bounds.makeEmpty();
     pairFrame.cars = [];
     useLineup.setState({ status: 'loading' });
-    void loadLineup(controller.signal, kind).then(
+    const cached = preview && kind === 'original' ? parked.current : null;
+    if (cached) parked.current = null;
+    async function prepare() {
+      if (cached) return cached;
+      const result = await loadLineup(controller.signal, kind);
+      if (preview && kind === 'original' && !controller.signal.aborted) {
+        const { gl, scene, camera, size } = getScene();
+        const staging = new Group();
+        result.tuneFerrari?.(
+          true,
+          getStudioProjection(size.width < 768),
+          useGarageStudy.getState().refined,
+        );
+        result.tuneRedBull?.(useGarageStudy.getState().refined);
+        staging.add(...result.cars.map((car) => car.group));
+        try {
+          await prepareCarShaders(gl, scene, camera, staging, [], controller.signal, true);
+        } catch (error) {
+          if (controller.signal.aborted) {
+            result.dispose();
+            throw error;
+          }
+          // A renderer without precompilation can still draw the decoded pair normally.
+        } finally {
+          staging.clear();
+        }
+      }
+      return result;
+    }
+    void prepare().then(
       (result) => {
         if (controller.signal.aborted) {
           result.dispose();
@@ -57,9 +89,12 @@ export function LineupScene() {
     );
     return () => {
       controller.abort();
-      loaded?.dispose();
+      if (loaded && preview && kind === 'original' && useGarageStudio.getState().active) {
+        parked.current?.dispose();
+        parked.current = loaded;
+      } else loaded?.dispose();
     };
-  }, [attempt, invalidate, kind]);
+  }, [attempt, invalidate, kind, getScene, preview, parked]);
 
   useEffect(() => {
     models?.tuneFerrari?.(true, getStudioProjection(mobile), preview && refined);

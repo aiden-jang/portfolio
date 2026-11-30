@@ -93,7 +93,7 @@ export function MoreProjectsSection({ onOpen }: Props) {
                   <AppLink item={mrrp} label="mrrp" />
                   <button
                     type="button"
-                    aria-label="How I built it: mrrp"
+                    aria-label="Project notes for mrrp"
                     onClick={(event) => onOpen(mrrp, event.currentTarget)}
                   >
                     Project notes

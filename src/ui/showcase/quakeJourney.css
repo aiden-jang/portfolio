@@ -1,4 +1,4 @@
-@media (prefers-reduced-motion: no-preference) and (min-height: 620px) {
+@media (prefers-reduced-motion: no-preference) and (min-height: 500px) {
   .quake-journey-run::after {
     display: block;
     content: '';

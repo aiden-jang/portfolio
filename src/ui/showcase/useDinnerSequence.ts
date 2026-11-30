@@ -22,7 +22,11 @@ function ramp(value: number, from: number, to: number) {
   return t * t * (3 - 2 * t);
 }
 
-export function useDinnerSequence(track: RefObject<HTMLElement>, stage: RefObject<HTMLDivElement>) {
+export function useDinnerSequence(
+  track: RefObject<HTMLElement>,
+  stage: RefObject<HTMLDivElement>,
+  rememberVisit = false,
+) {
   const [moment, setMoment] = useState<DinnerMoment>(linkedMoment);
   const [paid, setPaid] = useState(false);
   const apply = useRef<(action: DinnerAction, keyboard: boolean) => void>(() => {});
@@ -41,8 +45,9 @@ export function useDinnerSequence(track: RefObject<HTMLElement>, stage: RefObjec
     let inset = parseFloat(getComputedStyle(pin).top) || 0;
     let guide: Guide | null = null;
     let focusTarget: string | null = null;
-    let hasSplit = false;
-    let favorite = false;
+    let hasSplit = rememberVisit && history.state?.dinnerChoices?.paid === true;
+    let favorite = rememberVisit && history.state?.dinnerChoices?.favorite === true;
+    setPaid(hasSplit);
     let lastMoment: DinnerMoment | undefined;
     let previousLens = -1;
     let previousFile = -1;
@@ -145,6 +150,9 @@ export function useDinnerSequence(track: RefObject<HTMLElement>, stage: RefObjec
         setPaid(hasSplit);
         guide = { action, keyboard, fromY: scrollY, lastY: scrollY, start: performance.now() };
       }
+      if (rememberVisit) {
+        history.replaceState({ ...history.state, dinnerChoices: { paid: hasSplit, favorite } }, '');
+      }
       queue();
     };
     const interrupt = ['wheel', 'pointerdown', 'touchstart', 'keydown', 'hashchange', 'pagehide'];
@@ -170,7 +178,7 @@ export function useDinnerSequence(track: RefObject<HTMLElement>, stage: RefObjec
       window.removeEventListener('pageshow', queue);
       motion.removeEventListener('change', queue);
     };
-  }, [track, stage]);
+  }, [track, stage, rememberVisit]);
 
   return {
     moment,

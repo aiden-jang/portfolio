@@ -71,10 +71,20 @@ export function useGarageCarPreparation(loader: GLTFLoader) {
         return null;
       }
       const car = prepareCarModel(gltf, carIndex);
-      if (prepareSL) {
+      const garageCorvette =
+        file === 'corvette-c8r-tf-sport.glb' && useGarageStudio.getState().active;
+      if (prepareSL || garageCorvette) {
         const { lamps } = useAppStore.getState().refs;
         // An interrupted or failed preparation can use the original swap path.
-        await prepareCarShaders(gl, scene, camera, car.staging, lamps, signal).catch(() => {});
+        await prepareCarShaders(
+          gl,
+          scene,
+          camera,
+          car.staging,
+          lamps,
+          signal,
+          garageCorvette,
+        ).catch(() => {});
       }
       return { ...car, cacheInGarage, warmedF40: !!warmed };
     },

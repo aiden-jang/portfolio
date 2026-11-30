@@ -194,6 +194,7 @@ export const WORK_ITEMS: WorkDetail[] = [
     navigationTitle: 'PHP rewrite',
     displayTitle: 'Replacing a live publisher backend',
     context: 'Zeta Global · 2024–present',
+    showByline: true,
     summary:
       'In six months, another engineer and I replaced the PHP backend for publisher onboarding. I owned the PostgreSQL models, Django serializers, and the React components and TypeScript hooks that used that data.',
     body: [
@@ -262,6 +263,7 @@ export const WORK_ITEMS: WorkDetail[] = [
   },
   {
     title: 'Publisher account migrations',
+    showByline: true,
     navigationTitle: 'Migrations',
     context: 'LiveIntent · 2023–2024',
     summary: 'Ran 13 publisher migrations, including BuzzFeed and Dotdash Meredith.',

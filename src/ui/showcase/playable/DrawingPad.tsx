@@ -34,6 +34,7 @@ type Props = {
   board: RefObject<HTMLCanvasElement>;
   master: HTMLCanvasElement;
   geometry: MutableRefObject<SheetGeometry>;
+  warm: boolean;
   active: boolean;
   drawingChanged: () => void;
   title: ReactNode;
@@ -45,6 +46,7 @@ export function DrawingPad({
   board,
   master,
   geometry,
+  warm,
   active,
   drawingChanged,
   title,
@@ -52,11 +54,7 @@ export function DrawingPad({
   hang,
 }: Props) {
   const [scratch] = useState(makeInkSurface);
-  const [guide] = useState(() => {
-    const c = createPaper();
-    paintBase(c.getContext('2d')!, scratch, pointCount);
-    return c;
-  });
+  const [guide] = useState(createPaper);
   const [initial] = useState(restore);
   const strokes = useRef<Stroke[]>(initial);
   const [snapshot, setSnapshot] = useState(initial);
@@ -81,7 +79,7 @@ export function DrawingPad({
 
   useEffect(() => {
     let live = true;
-    if (!snapshot.length) setGuess('');
+    if (!warm || !snapshot.length) setGuess('');
     else
       void import('./guessDrawing')
         .then(({ guessDrawing }) => {
@@ -93,7 +91,7 @@ export function DrawingPad({
     return () => {
       live = false;
     };
-  }, [snapshot]);
+  }, [snapshot, warm]);
 
   const paintScreen = useCallback(() => {
     frame.current = 0;
@@ -142,6 +140,8 @@ export function DrawingPad({
   }, [printSheet, schedulePaint]);
 
   useLayoutEffect(() => {
+    if (!warm) return;
+    paintBase(guide.getContext('2d')!, scratch, pointCount);
     const canvas = board.current!;
     function size() {
       const width = canvas.clientWidth,
@@ -167,7 +167,7 @@ export function DrawingPad({
       cancelAnimationFrame(frame.current);
       canvas.removeEventListener('studio-ink', reveal);
     };
-  }, [board, geometry, paintScreen, printSheet, schedulePaint]);
+  }, [board, geometry, guide, paintScreen, printSheet, schedulePaint, scratch, warm]);
 
   useEffect(() => {
     if (active) return;

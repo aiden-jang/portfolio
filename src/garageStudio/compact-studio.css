@@ -268,14 +268,14 @@
     margin-top: 5px;
   }
   .studio-compact-lighting {
-    flex: 0 0 100%;
+    flex: 0 1 auto;
   }
   .studio-compact-lighting .studio-preset-switch {
-    width: 100%;
-    padding: 0 0 4px;
     border: 0;
-    border-bottom: 1px solid var(--rim);
-    border-radius: 0;
+    padding: 0;
+  }
+  .studio-compact-lighting .studio-preset-switch button {
+    padding-inline: 5px;
   }
   .studio-compact-dock > button {
     flex: 1 1 0;
@@ -284,13 +284,13 @@
     display: flex;
   }
   .garage-studio:not([data-studio-tool]) .garage-studio-dock {
-    max-height: min(46dvh, 392px);
+    max-height: min(30svh, 240px);
   }
   .garage-studio .studio-angles button[aria-label^='Zoom'] {
     display: none;
   }
   .garage-studio[data-controls-open='true'] .studio-invitation {
-    visibility: hidden;
+    display: none;
   }
 }
 @media (min-width: 360px) and (max-width: 767px) and (orientation: portrait) {
@@ -303,6 +303,18 @@
     .garage-studio-dock:has(.studio-angles)
     > :not(.studio-angles, .studio-tools) {
     grid-column: 1 / -1;
+  }
+  .garage-studio:not([data-studio-tool])[data-controls-open='true']
+    .garage-studio-dock:has(.studio-angles) {
+    scroll-padding-bottom: 52px;
+  }
+  .garage-studio:not([data-studio-tool])[data-controls-open='true']
+    .garage-studio-dock:has(.studio-angles)
+    > :is(.studio-angles, .studio-tools) {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    background: var(--shell);
   }
   .garage-studio:not([data-studio-tool]) .studio-tools {
     border-top: 0;
@@ -349,7 +361,7 @@
     mask-image: linear-gradient(#000 80%, transparent);
   }
   .garage-studio:not([data-studio-tool])[data-controls-open='true'] .garage-studio-dock {
-    max-height: min(36svh, 246px);
+    max-height: min(29svh, 180px);
   }
   .garage-studio .studio-advanced {
     inset: auto 14px max(8px, env(safe-area-inset-bottom));

@@ -54,7 +54,8 @@ export function Duet({
   const [marked, setMarked] = useState(false);
   const [state, setState] = useState<'desk' | 'flight' | 'room' | 'static'>('desk');
   const [warm, setWarm] = useState(
-    location.hash === '#project-mrrp' || location.hash.startsWith('#sill/'),
+    ['#project-iguess', '#project-mrrp'].includes(location.hash) ||
+      location.hash.startsWith('#sill/'),
   );
   const [reduced, setReduced] = useState(
     () => matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -228,6 +229,7 @@ export function Duet({
           <DrawingPad
             master={master}
             board={board}
+            warm={warm}
             geometry={geometry}
             active={state === 'desk' || state === 'static'}
             drawingChanged={redraw}

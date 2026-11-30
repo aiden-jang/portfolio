@@ -34,7 +34,7 @@ for (const width of [1440, 390]) {
 
     for (const [label, id] of [
       ['How I built it: iguess', 'iguess'],
-      ['How I built it: worth', 'worth'],
+      ['Project notes for worth', 'worth'],
     ]) {
       if (id === 'worth') {
         await page

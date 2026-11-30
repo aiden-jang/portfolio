@@ -62,7 +62,12 @@ for (const width of [1440, 390]) {
     const batch = page.locator('.batching-spread');
     await seekScene('.batch-lane', 0.25);
     const position = () => batch.evaluate((el) => Number(el.getAttribute('data-pulse')));
-    await expect.poll(position).toBeGreaterThan(0.25);
+    await expect
+      .poll(async () => {
+        const value = await position();
+        return value > 0.25 && value < 0.5;
+      })
+      .toBe(true);
     const partialBatch = await position();
     // Wait longer than the former settle animation to catch a diagram that still moves at rest.
     await page.waitForTimeout(460);

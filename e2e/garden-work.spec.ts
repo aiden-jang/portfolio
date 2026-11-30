@@ -64,6 +64,29 @@ for (const [width, height] of [
       await inside.click();
       await expect(scope).toContainText('Approval reused');
     });
+    test('closing dinner notes restores the saved Favorite and original Try link', async ({
+      page,
+    }) => {
+      await page.goto('/work/#projects-heading');
+      const origin = page.getByRole('link', { name: /^Try wherever/ });
+      await origin.click();
+      const dinner = page.locator('.meal-story');
+      const instruction = dinner.getByText('Swipe or tap to pick', { exact: true });
+      const paper = await instruction.boundingBox();
+      expect(paper).not.toBeNull();
+      await page.mouse.click(paper!.x + paper!.width / 2, paper!.y + paper!.height / 2);
+      await expect(dinner).toHaveAttribute('data-moment', 'bill');
+      await dinner.getByRole('button', { name: 'Split $48' }).click();
+      const favorite = dinner.getByRole('button', { name: 'Favorite', exact: true });
+      await favorite.click();
+      const notes = dinner.getByRole('button', { name: 'Project notes for worth' });
+      await notes.click();
+      await page.getByRole('button', { name: 'Close', exact: true }).click();
+      await expect(favorite).toHaveAttribute('aria-pressed', 'true');
+      await expect(notes).toBeFocused();
+      await page.getByRole('link', { name: '← Work index' }).click();
+      await expect(origin).toBeFocused();
+    });
     test('Close and Back restore the selected index row and disclosure', async ({ page }) => {
       await page.goto('/work/');
       await page.getByRole('link', { name: 'Experience', exact: true }).click();
@@ -106,3 +129,18 @@ for (const [width, height] of [
     });
   });
 }
+
+test('a failed Work entry still offers experience, résumé and email', async ({ page }) => {
+  await page.route('**/assets/work-*.js', (route) => route.abort());
+  await page.goto('/work/');
+  await expect(page.getByRole('heading', { name: 'Experience' })).toBeVisible();
+  await expect(page.locator('a[href^="/#work/"]')).toHaveCount(3);
+  await expect(page.getByRole('link', { name: 'Résumé' })).toHaveAttribute(
+    'href',
+    '/Aiden_Jang_Resume.pdf',
+  );
+  await expect(page.getByRole('link', { name: 'me@aidenjang.com' })).toHaveAttribute(
+    'href',
+    'mailto:me@aidenjang.com',
+  );
+});

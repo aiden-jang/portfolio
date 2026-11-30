@@ -1,4 +1,4 @@
-import { useCallback, useContext, useRef, useState, type RefObject } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState, type RefObject } from 'react';
 import { useReducedMotion } from '../../hooks/reducedMotion';
 import { useScrollStudy } from '../../hooks/useScrollStudy';
 import { RequestPulse } from './RequestPulse';
@@ -11,6 +11,20 @@ export function BatchingSpread({ lane }: { lane: RefObject<HTMLDivElement> }) {
   const [phase, setPhase] = useState<'before' | 'batching' | 'after'>('before');
   const open = useContext(OpenEvidence);
   const figure = useRef<HTMLElement>(null);
+  const [nearby, setNearby] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNearby(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '600px 0px' },
+    );
+    observer.observe(figure.current!);
+    return () => observer.disconnect();
+  }, []);
   const reducedMotion = useReducedMotion();
   const draw = useCallback(
     (stage: HTMLElement, progress: number, span: number) => {
@@ -44,7 +58,7 @@ export function BatchingSpread({ lane }: { lane: RefObject<HTMLDivElement> }) {
     >
       <div className="batch-graphic" aria-hidden="true">
         <span className="batch-fallback">{after ? '1' : '120'}</span>
-        <RequestPulse onPaint={onPulsePaint} />
+        {nearby && <RequestPulse onPaint={onPulsePaint} />}
         <div className="batch-end-time">
           <strong>2s</strong>
           <span>to open Ad Slot Details</span>

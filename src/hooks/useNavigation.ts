@@ -88,7 +88,7 @@ export function useNavigation(sceneOnly = false) {
         'dialog[open], [role="dialog"][aria-modal="true"]:not([aria-hidden="true"])',
       );
     const stickyGlobe = window.matchMedia?.(
-      '(min-height: 620px) and (prefers-reduced-motion: no-preference)',
+      '(min-height: 500px) and (prefers-reduced-motion: no-preference)',
     );
     // Clearing the lock as well as the tween is what stops the section highlight from staying
     // frozen on the jump target once the user scrolls away from it.

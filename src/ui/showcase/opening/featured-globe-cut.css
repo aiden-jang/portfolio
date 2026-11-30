@@ -40,7 +40,7 @@ html[data-featured-globe-cut]
     isolation: isolate;
   }
 }
-@media (prefers-reduced-motion: no-preference) and (min-height: 620px) {
+@media (prefers-reduced-motion: no-preference) and (min-height: 500px) {
   /* Start the sticky globe at the cut. Return its leading space at the end
      of the track so the Work anchor and the following editor keep their positions. */
   html[data-featured-globe-cut] #sec-work .quake-journey-run {

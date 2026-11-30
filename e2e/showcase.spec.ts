@@ -21,7 +21,9 @@ for (const [width, height] of [
     await canvas.press('Shift+ArrowUp');
     await expect(canvas).toHaveAttribute('data-mark-count', '2');
     await expect(canvas).toBeInViewport({ ratio: 0.98 });
-    expect((await canvas.boundingBox())?.width).toBe(width);
+    expect((await canvas.boundingBox())?.width).toBe(
+      await page.evaluate(() => document.documentElement.clientWidth),
+    );
     await desk.getByRole('button', { name: 'Hang my drawing' }).click();
     const room = page.locator('#project-mrrp');
     const frame = room.locator('.framed-print');

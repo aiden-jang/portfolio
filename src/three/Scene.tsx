@@ -6,7 +6,8 @@ import * as THREE from 'three';
 import { F40_INDEX, THEMES } from '../config';
 import { Car } from './Car';
 import { CameraRig } from './CameraRig';
-import { lazy, Suspense } from 'react';
+import type { LineupModels } from '../lineup/LineupScene';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { Floor } from './Floor';
 import { Lights } from './Lights';
 import { useAppStore } from '../store';
@@ -43,6 +44,14 @@ export function Scene({ getScrollT }: Props) {
   const openingStudio = useAppStore(isOpeningStudio);
   const lineup = useLineup((state) => state.active);
   const garageStudio = useGarageStudio((state) => state.active);
+  const parked = useRef<LineupModels | null>(null);
+  useEffect(() => {
+    if (!garageStudio) return;
+    return () => {
+      parked.current?.dispose();
+      parked.current = null;
+    };
+  }, [garageStudio]);
   const studio = openingStudio || lineup || garageStudio;
   return (
     <>
@@ -73,7 +82,7 @@ export function Scene({ getScrollT }: Props) {
         {studio && !loadingInitialF40 && <StudioRoom />}
         {lineup ? (
           <Suspense fallback={<Floor studio lineup={null} />}>
-            <LineupScene />
+            <LineupScene parked={parked} />
           </Suspense>
         ) : (
           !loadingInitialF40 && (
