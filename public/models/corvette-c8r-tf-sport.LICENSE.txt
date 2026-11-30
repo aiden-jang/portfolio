@@ -16,9 +16,10 @@ https://sketchfab.com/MattDoesBlender
 No specific base asset is linked. Underlying authorship and vehicle rights
 are not independently verified. These records describe published terms.
 
-Web adaptation: full source mesh, vertex precision, texture dimensions,
-material settings and original racing livery retained. Geometry reordered and
-losslessly meshopt compressed. High-quality texture compression applied;
-alpha retained exactly. Portfolio framing and lighting applied at runtime.
+Web adaptation: full source mesh, vertex precision, material settings and
+original racing livery retained. Geometry reordered and losslessly meshopt
+compressed. Eight textures retain their original dimensions. Seventeen
+supporting maps are resampled to 1024 × 1024 and encoded as lossless WebP.
+Portfolio framing and lighting applied at runtime.
 Adaptation license: Creative Commons Attribution 4.0 International.
 The website source code's MIT license does not replace these asset terms.

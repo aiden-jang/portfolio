@@ -668,13 +668,13 @@
       "runtimeAdaptation": "Portfolio framing and lighting; fixed original TF Sport livery with repainting disabled. Flat aero and underbody meshes retained.",
       "optimization": {
         "referenceBytes": 78375424,
-        "optimizedBytes": 44385812,
+        "optimizedBytes": 24197748,
         "triangles": 218147,
-        "textures": "All 25 source textures retain their 2048 × 2048 dimensions. Near-lossless WebP is used only where smaller and alpha-exact; original images are retained otherwise. Measured maximum RGB error is 2/255; alpha is unchanged.",
+        "textures": "Eight textures, including the exterior livery, retain their 2048 × 2048 dimensions. Seventeen supporting maps are resampled to 1024 × 1024 and encoded as lossless WebP.",
         "vertexAttributes": "Exact decoded source values retained, allowing vertex and triangle reordering and deduplication of identical accessors.",
         "materials": "Source material parameters and node hierarchy retained.",
         "animations": "Source contains no animation clips.",
-        "assetSha256": "7275bed6b9acde1f86b0d951e3bc46244bd6c4e5ba98f2f627e3bcd2f2cf8f63",
+        "assetSha256": "3e67b0108836b13c850b7993c4f968043c1e1e3f1d91eaa0ba91c067f40f7c13",
         "gltfErrors": 0,
         "gltfWarnings": 0
       }

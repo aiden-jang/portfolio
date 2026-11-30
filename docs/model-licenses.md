@@ -285,14 +285,14 @@ review and modification notice. See the [asset notice](../public/models/corvette
 
 All 218,147 triangles, decoded vertex attributes, material parameters and node
 hierarchy are retained. Identical accessors are deduplicated and geometry is
-losslessly meshopt-compressed. All 25 textures retain their 2048 × 2048 dimensions.
-Near-lossless WebP is used only when smaller, with measured RGB differences no
-greater than 2/255 and alpha preserved exactly; otherwise the original image stays.
-The source GLB is 78,448,624 bytes and the optimized asset is 44,385,812 bytes.
+losslessly meshopt-compressed. Eight important textures, including the exterior
+livery, remain at 2048 × 2048. Seventeen supporting maps are resampled to
+1024 × 1024 and encoded as lossless WebP. The Garage asset is 24,197,748 bytes.
 The yellow TF Sport livery is fixed, with no repaint controls or authored animations.
 Flat aero and underbody meshes remain visible. The homepage uses a separate
-[lighter copy](../public/models/corvette-opening.glb) with simplified geometry and smaller
-WebP textures. It retains the original hierarchy, embedded credits and racing livery. Garage Studio loads the full-resolution model for close-ups.
+[lighter copy](../public/models/corvette-opening.glb) with simplified geometry and
+smaller WebP textures. It retains the original hierarchy, embedded credits and
+racing livery. Garage Studio loads the full mesh for close-ups.
 
 ## BMW M1 Turbo
 
