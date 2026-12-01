@@ -29,10 +29,22 @@ for (const [width, height] of [
         });
       }, progress);
     await seek(0.5);
-    await expect(dinner).toHaveAttribute('data-cut', 'opening');
-    await expect(dinner.locator('.meal-stage')).toHaveJSProperty('inert', true);
-    await seek(-0.2);
     await expect(dinner).toHaveAttribute('data-cut', 'waiting');
+    await expect(dinner.locator('.meal-stage')).toHaveJSProperty('inert', true);
+    await expect(dinner.getByRole('img', { name: /Pepperoni pizza/ })).toBeHidden();
+    await expect(bean).toBeInViewport();
+    await seek(1.08);
+    await expect(dinner).toHaveAttribute('data-cut', 'open');
+    await expect(dinner.locator('.meal-stage')).toHaveJSProperty('inert', false);
+    await expect(dinner.getByRole('img', { name: /Pepperoni pizza/ })).toBeInViewport();
+    const instruction = dinner.getByText('Swipe or tap to pick', { exact: true });
+    await expect(instruction).toBeInViewport();
+    const paper = (await instruction.boundingBox())!;
+    await page.mouse.click(paper.x + paper.width / 2, paper.y + paper.height / 2);
+    await expect(dinner).toHaveAttribute('data-moment', 'bill');
+    await seek(0.5);
+    await expect(dinner).toHaveAttribute('data-cut', 'waiting');
+    await expect(bean).toBeInViewport();
 
     await page.goto('/#project-wherever');
     await expect(dinner.getByRole('img', { name: /Pepperoni pizza/ })).toBeInViewport();
