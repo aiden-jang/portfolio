@@ -9,7 +9,10 @@ The featured still marks an August 2026 Kamchatka earthquake from real USGS and 
 readings recorded in the meanwhile. reconciliation fixture. Compare the Kamchatka
 reports shows both depths without WebGL. Selecting an agency carries that reading
 into the shareable case study. Back returns to the globe and the comparison control.
-The still renders the existing Natural Earth mesh, coastlines, and tectonic boundaries.
+The still and interactive globe use NASA Earth Observatory’s [Blue Marble Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography/)
+terrain and [Black Marble](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/)
+night lights from meanwhile. Coastlines and tectonic boundaries remain visible.
+If the texture requests fail, the interactive globe uses the Natural Earth surface.
 The app’s [recorded agency reports](https://github.com/aiden-jang/meanwhile/blob/main/src/sources/fixtures/one-quake-both-feeds.json)
 include the source IDs, original precision and measured separation.
 
@@ -35,9 +38,8 @@ recede as the globe focuses on Kamchatka and reveals both recorded depths beside
 The day–night boundary, stars and aurora use the same recorded sky time,
 17 November 2026 at 23:00 UTC. The aurora is a 2° grid sampled from a saved NOAA
 SWPC OVATION forecast. The stationary stars are projections of the Yale Bright
-Star Catalogue from the table bundled with the meanwhile. observatory. The opening WebP files
-are lossless captures from the embedded scene at 1120 × 732 and 390 × 440. The
-poster and the canvas share a frame at each breakpoint.
+Star Catalogue from the table bundled with the meanwhile. observatory. The opening WebP files capture the embedded satellite scene at the
+desktop, phone, and short-phone opening frames.
 
 The geography asset from meanwhile. includes the Natural Earth land mesh,
 coastlines, tectonic boundaries and graticule. The layout of its compressed

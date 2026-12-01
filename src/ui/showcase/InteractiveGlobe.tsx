@@ -6,7 +6,7 @@ import { ScreenshotViewer } from '../ScreenshotViewer';
 import { GlobeArtwork, GlobeCaption } from './GlobeArtwork';
 import { previewLink } from '../previewLinks';
 import { setQuakeManual, syncQuakeCamera } from './quakeProgress';
-import { loadRecordedWeather } from './globe/recordedWeatherAssets';
+import { loadGlobeAssets } from './globe/loadAssets';
 import type { EvidenceFrame } from '../creative/evidenceNavigation';
 
 type Engine = ReturnType<(typeof import('./globe-engine'))['createOrbitGlobe']>;
@@ -137,42 +137,33 @@ export function InteractiveGlobe({
           requestAnimationFrame(() => launch.current?.focus({ preventScroll: true }));
       }
     };
-    Promise.all([
-      import('./globe-engine').then(async (engine) => {
-        const [geography, aurora] = await Promise.all([
-          engine.loadGeography(abort.signal),
-          engine.loadAurora(abort.signal),
-        ]);
-        return { engine, geography, aurora };
-      }),
-      fetch('/projects/atlas-events.json', {
-        signal: abort.signal,
-      }).then((response) => {
-        if (!response.ok) throw Error('Snapshot unavailable');
-        return response.json();
-      }),
-      loadRecordedWeather(abort.signal).catch(() => undefined),
-    ])
-      .then(([{ engine, geography, aurora }, snapshot, weather]) => {
+    void loadGlobeAssets(abort.signal)
+      .then(({ engine, geography, aurora, snapshot, weather, satellite, release }) => {
         if (disposed) {
-          weather?.radar.close();
+          release();
           return;
         }
-        handle.current = engine.createOrbitGlobe(target, snapshot, geography, aurora, {
-          weather,
-          autoRotate: mode === 'auto',
-          onManual: journey ? () => setQuakeManual(target, true) : undefined,
-          onRotation: setRotating,
-          paused: () =>
-            !visible.current ||
-            document.hidden ||
-            !!document.querySelector(
-              'dialog[open], [role="dialog"][aria-modal="true"]:not([aria-hidden="true"])',
-            ),
-          failed,
-          select: setSelected,
-          exit: () => exitRef.current(),
-        });
+        try {
+          handle.current = engine.createOrbitGlobe(target, snapshot, geography, aurora, {
+            weather,
+            satellite,
+            autoRotate: mode === 'auto',
+            onManual: journey ? () => setQuakeManual(target, true) : undefined,
+            onRotation: setRotating,
+            paused: () =>
+              !visible.current ||
+              document.hidden ||
+              !!document.querySelector(
+                'dialog[open], [role="dialog"][aria-modal="true"]:not([aria-hidden="true"])',
+              ),
+            failed,
+            select: setSelected,
+            exit: () => exitRef.current(),
+          });
+        } catch (error) {
+          release();
+          throw error;
+        }
         if (journey) syncQuakeCamera(target);
         const date = new Date(snapshot.metadata.generated);
         setCaptured(date.toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' }));

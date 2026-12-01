@@ -1,3 +1,4 @@
+import type { SatelliteTextures } from './globe/satelliteSurface';
 import { alignGlobeReading, visibleGlobeEvents } from './globe/projection';
 import { lerp, lerpAngle } from '../../math';
 import { kamchatkaExample } from '../../data/kamchatkaExample';
@@ -47,6 +48,7 @@ type Options = {
   exit: () => void;
   select: (event: PickedEvent | null) => void;
   weather?: RecordedWeather;
+  satellite?: SatelliteTextures;
 };
 export function createOrbitGlobe(
   canvas: HTMLCanvasElement,
@@ -68,6 +70,7 @@ export function createOrbitGlobe(
     vector(sun.lon, sun.lat),
     aurora,
     options.weather,
+    options.satellite,
   );
   const initial = {
     lon: 149,

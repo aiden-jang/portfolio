@@ -40,7 +40,7 @@ export function GlobeArtwork({
           alt={
             fallback
               ? 'meanwhile. product interface'
-              : 'Globe centered on the North Pacific, with the Kamchatka earthquake marked'
+              : 'Globe centered on the North Pacific, with the Kamchatka earthquake marked on satellite imagery'
           }
           onReady={fallback ? undefined : onPosterReady}
           onUnavailable={fallback ? onScreenshotUnavailable : onPosterUnavailable}

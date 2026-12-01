@@ -1,3 +1,4 @@
+import { paintSatellite, type SatelliteTextures } from './satelliteSurface';
 import {
   AdditiveBlending,
   BackSide,
@@ -58,6 +59,7 @@ export function createGlobeScene(
   sun: Vector3,
   auroraGrid: Uint8Array<ArrayBuffer>,
   weather?: RecordedWeather,
+  satellite?: SatelliteTextures,
 ) {
   const renderer = new WebGLRenderer({
     canvas,
@@ -95,6 +97,7 @@ export function createGlobeScene(
   });
   const land = new Mesh(landGeometry, landMaterial);
   land.renderOrder = 1;
+  land.visible = !satellite;
   scene.add(land);
   geometries.push(landGeometry);
   materials.push(landMaterial);
@@ -105,6 +108,8 @@ export function createGlobeScene(
   const terminatorStrength = weather ? 0.28 : 1;
   lightSurface(oceanMaterial, sun, { value: 0 }, true, { value: 1 }, aurora, terminatorStrength);
   lightSurface(landMaterial, sun, { value: 0 }, false, { value: 1 }, aurora, terminatorStrength);
+  const satelliteFocus = { value: 0 };
+  if (satellite) paintSatellite(oceanMaterial, satellite, satelliteFocus);
   for (const [name, color, order] of [
     ['graticule', 0x1d3741, 0.5],
     ['plates', 0x92aeb4, 3],
@@ -114,8 +119,12 @@ export function createGlobeScene(
     geometry.setAttribute('position', attribute(name));
     const material = new LineBasicMaterial({
       color,
-      transparent: name === 'plates',
-      opacity: name === 'plates' ? 0.9 : 1,
+      transparent: Boolean(satellite) || name === 'plates',
+      opacity: satellite
+        ? { graticule: 0.28, plates: 0.42, coast: 0.44 }[name]
+        : name === 'plates'
+          ? 0.9
+          : 1,
     });
     const object = new LineSegments(geometry, material);
     object.renderOrder = order;
@@ -175,6 +184,7 @@ export function createGlobeScene(
     featuredMarker.resize(scale);
   };
   const render = (pose: GlobePose, journey = 0, pulseTime = 0, sweepTime = 0) => {
+    satelliteFocus.value = journey;
     if (overlays) {
       const detail = Math.min(1, Math.max(0, (journey - 0.04) / 0.6));
       const strength = 1 - detail * detail * (3 - 2 * detail);
@@ -208,6 +218,8 @@ export function createGlobeScene(
       markers.dispose();
       featuredMarker.dispose();
       aurora.dispose();
+      satellite?.terrain.dispose();
+      satellite?.lights.dispose();
       geometries.forEach((g) => g.dispose());
       materials.forEach((m) => m.dispose());
       renderer.dispose();

@@ -18,13 +18,17 @@ function revealMarker(poster: HTMLElement, rect: DOMRect, viewport: number) {
 
   const { clientWidth: width, clientHeight: height } = poster;
   if (!height || !width) return false;
-  // The shared poster and canvas frame uses a different camera crop on phones.
-  const narrow = image.naturalWidth < image.naturalHeight;
+  const [pinX, pinY] = image.currentSrc.endsWith('-short.webp')
+    ? [202 / 375, 96 / 273]
+    : image.currentSrc.endsWith('-phone.webp')
+      ? [214 / 390, 122 / 346]
+      : [628 / 1170, 264 / 765];
   const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
-  const imageWidth = narrow ? image.naturalWidth * scale : width;
-  const imageHeight = narrow ? image.naturalHeight * scale : height;
-  const x = (width - imageWidth) / 2 + imageWidth * (narrow ? 177 / 390 : 585 / 1120);
-  const y = (height - imageHeight) / 2 + imageHeight * (narrow ? 159 / 440 : 287 / 732);
+  const contain = getComputedStyle(image).objectFit === 'contain';
+  const imageWidth = contain ? image.naturalWidth * scale : width;
+  const imageHeight = contain ? image.naturalHeight * scale : height;
+  const x = (width - imageWidth) / 2 + imageWidth * pinX;
+  const y = (height - imageHeight) / 2 + imageHeight * pinY;
   const viewportY = rect.top + (y / height) * rect.height;
   if (viewportY < viewport * 0.22 || viewportY > viewport * 0.68) return false;
 
