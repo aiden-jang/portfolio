@@ -55,6 +55,7 @@ export function Room({
 }) {
   const host = useRef<HTMLDivElement>(null);
   const hotspots = useRef<HTMLDivElement>(null);
+  const covered = useRef(false);
   const sillTarget = useRef<HTMLButtonElement>(null);
   const [reserve, setReserve] = useState(150);
   const [paintPixels, setPaintPixels] = useState(true);
@@ -88,14 +89,25 @@ export function Room({
       { rootMargin: '360px 0px' },
     );
     nearby.observe(el.closest('.studio-route') ?? el);
+    const dinner = el.closest('.studio-route')?.nextElementSibling;
+    const cut = new MutationObserver(updateCover);
+    function updateCover() {
+      covered.current = !reduced && dinner?.getAttribute('data-cut') === 'open';
+    }
+    if (dinner?.matches('.meal-story')) {
+      cut.observe(dinner, { attributes: true, attributeFilter: ['data-cut'] });
+      updateCover();
+    }
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     measure();
     return () => {
+      cut.disconnect();
+      covered.current = false;
       observer.disconnect();
       nearby.disconnect();
     };
-  }, []);
+  }, [reduced]);
 
   const position = useCallback(
     (p: RoomPositions) => {
@@ -216,6 +228,8 @@ export function Room({
                   onFirstFrame: onReady,
                   toy,
                   print: master,
+                  covered,
+                  glance: marked && !reduced,
                   flower: sillFlower,
                   landing: parts.landing,
                 }}
@@ -260,7 +274,8 @@ export function Room({
                   aria-label={`Read ${flower.example ? 'the' : 'your'} ${gardenFlowers[flower.index].name} note on the windowsill`}
                   aria-expanded={reply?.plant === flower && !!reply.note}
                   onClick={(event) => {
-                    setReply({ plant: flower, text: flower.note, note: true });
+                    const message = flower.example ? 'Maya’s note · ' + flower.note : flower.note;
+                    setReply({ plant: flower, text: message, note: true });
                     if (event.detail === 0)
                       requestAnimationFrame(() => {
                         document

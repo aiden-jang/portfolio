@@ -17,8 +17,9 @@ export function useGardenVisit() {
   const { plants, plant } = usePlantedGarden();
   const [visit, setVisit] = useState(readVisit);
   const [selected, select] = useState(visit?.index ?? plants.at(-1)?.index ?? 1);
+  const [sampled, sample] = useState<number | null>(null);
   const [carried, carry] = useState<number | null>(visit?.place === 'sill' ? visit.index : null);
-  const sill = carried ?? plants.at(-1)?.index;
+  const sill = carried ?? plants.at(-1)?.index ?? sampled ?? undefined;
   const flower = useMemo(() => {
     if (sill === undefined) return null;
     return (
@@ -84,6 +85,8 @@ export function useGardenVisit() {
     showGarden: visit?.place === 'garden',
     choose(index: number) {
       select(index);
+      sample(index);
+      carry(null);
       if (readVisit()?.place === 'garden') {
         history.replaceState(history.state, '', address('garden', index));
       }

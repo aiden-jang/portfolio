@@ -40,6 +40,7 @@ const openingZoom = (compact?: boolean) => {
 
 type Options = {
   compact?: boolean;
+  prepare?: boolean;
   autoRotate: boolean;
   onRotation: (rotating: boolean) => void;
   onManual?: () => void;
@@ -82,7 +83,8 @@ export function createOrbitGlobe(
   let frame = 0,
     previous = 0,
     holdUntil = 0,
-    disposed = false;
+    disposed = false,
+    initialized = false;
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
   let rotating = options.autoRotate && !reduced.matches;
   let lastShown: string | undefined;
@@ -123,7 +125,8 @@ export function createOrbitGlobe(
     }
   };
   const wake = () => {
-    if (!disposed && !frame && !options.paused()) frame = requestAnimationFrame(draw);
+    if (initialized && !disposed && !frame && !options.paused())
+      frame = requestAnimationFrame(draw);
   };
   const stop = () => {
     cancelAnimationFrame(frame);
@@ -216,10 +219,18 @@ export function createOrbitGlobe(
     options.failed();
   };
   canvas.addEventListener('webglcontextlost', lost);
-  globe.render(pose);
-  holdUntil = performance.now() + OPENING_HOLD_MS;
-  wake();
+  function paintFirstFrame() {
+    if (disposed) return;
+    globe.render(pose);
+    initialized = true;
+    holdUntil = performance.now() + OPENING_HOLD_MS;
+    wake();
+  }
+  const firstFrame = options.prepare
+    ? globe.compile().then(paintFirstFrame)
+    : Promise.resolve(paintFirstFrame());
   return {
+    firstFrame,
     inspectFeatured: () => {
       const saved = { pose: { ...pose }, journey, rotating, origin, retained };
       inspecting = true;

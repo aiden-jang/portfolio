@@ -76,8 +76,17 @@ export function InteractiveGlobe({
       handle.current?.sync();
     });
     observer.observe(figure.current!);
+    // The intro clip hides the entire next section from IntersectionObserver.
+    // Its real document position still lets us prepare the first orbit frame.
+    const stage = journey ? figure.current?.closest('#sec-work') : null;
+    const nearOpening = () => {
+      if (!stage) return false;
+      const bounds = stage.getBoundingClientRect();
+      return bounds.bottom > 0 && bounds.top <= innerHeight * 1.35;
+    };
+    setApproaching(!document.hidden && nearOpening());
     const warm = new IntersectionObserver(
-      ([entry]) => setApproaching(!!entry?.isIntersecting && !document.hidden),
+      ([entry]) => setApproaching(!document.hidden && (!!entry?.isIntersecting || nearOpening())),
       { rootMargin: '110% 0px' },
     );
     warm.observe(figure.current!);
@@ -91,6 +100,12 @@ export function InteractiveGlobe({
       warm.observe(figure.current!);
     };
     document.addEventListener('visibilitychange', onVisibility);
+    const cut = new MutationObserver(sync);
+    if (journey)
+      cut.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-before-globe-cut'],
+      });
     const dialogs = new MutationObserver(sync);
     dialogs.observe(document.body, {
       childList: true,
@@ -103,9 +118,10 @@ export function InteractiveGlobe({
       observer.disconnect();
       warm.disconnect();
       dialogs.disconnect();
+      cut.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, []);
+  }, [journey]);
   useEffect(() => {
     if (
       mayAutoStart.current &&
@@ -138,7 +154,7 @@ export function InteractiveGlobe({
       }
     };
     void loadGlobeAssets(abort.signal)
-      .then(({ engine, geography, aurora, snapshot, weather, satellite, release }) => {
+      .then(async ({ engine, geography, aurora, snapshot, weather, satellite, release }) => {
         if (disposed) {
           release();
           return;
@@ -148,10 +164,12 @@ export function InteractiveGlobe({
             weather,
             satellite,
             autoRotate: mode === 'auto',
+            prepare: journey && mode === 'auto',
             onManual: journey ? () => setQuakeManual(target, true) : undefined,
             onRotation: setRotating,
             paused: () =>
               !visible.current ||
+              (!!journey && document.documentElement.hasAttribute('data-before-globe-cut')) ||
               document.hidden ||
               !!document.querySelector(
                 'dialog[open], [role="dialog"][aria-modal="true"]:not([aria-hidden="true"])',
@@ -164,6 +182,8 @@ export function InteractiveGlobe({
           release();
           throw error;
         }
+        await handle.current.firstFrame;
+        if (disposed) return;
         if (journey) syncQuakeCamera(target);
         const date = new Date(snapshot.metadata.generated);
         setCaptured(date.toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' }));

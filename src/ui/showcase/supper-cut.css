@@ -133,7 +133,7 @@
     --supper-photo-x: 11cqw;
     --supper-photo-y: 17cqh;
     --supper-photo-w: 78cqw;
-    --supper-photo-h: 33cqh;
+    --supper-photo-h: calc(33cqh - 10px);
     --supper-paper-x: 11cqw;
     --supper-paper-y: 51cqh;
     --supper-paper-w: 78cqw;
@@ -173,7 +173,7 @@
 @media (max-width: 740px) and (max-height: 715px) {
   #project-wherever .meal-stage {
     --supper-photo-y: 18cqh;
-    --supper-photo-h: 25cqh;
+    --supper-photo-h: calc(25cqh - 12px);
     --supper-paper-y: 44cqh;
   }
   #project-wherever .meal-ticket .meal-name span {
@@ -183,37 +183,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .studio-route + #project-wherever .meal-stage {
-    --supper-photo-x: calc(8cqw + 11cqw * var(--photo-card));
-    --supper-photo-w: calc(42cqw + 8cqw * var(--photo-card));
-    --supper-photo-y: calc(23cqh + 21cqh * var(--photo-card));
-    --supper-photo-h: calc(56cqh - 5cqh * var(--photo-card));
-    --supper-paper-x: calc(56cqw + 15cqw * var(--photo-card));
-    --supper-paper-w: calc(34cqw - 9cqw * var(--photo-card));
-    --supper-paper-y: calc(25cqh + 3cqh * var(--photo-card));
-  }
   .studio-route + .meal-story .meal-archive {
     pointer-events: none;
   }
 }
-@media (max-width: 740px) and (prefers-reduced-motion: no-preference) {
-  .studio-route + #project-wherever .meal-stage {
-    --supper-photo-x: calc(11cqw - 3cqw * var(--photo-card));
-    --supper-photo-w: calc(78cqw + 6cqw * var(--photo-card));
-    --supper-photo-y: calc(17cqh + 40cqh * var(--photo-card));
-    --supper-photo-h: calc(33cqh + 5cqh * var(--photo-card));
-    --supper-paper-x: 11cqw;
-    --supper-paper-w: 78cqw;
-    --supper-paper-y: calc(51cqh - 38cqh * var(--photo-card));
-  }
+@media (max-width: 740px) {
   .studio-route + #project-wherever .meal-intro {
     display: none;
-  }
-}
-@media (max-width: 740px) and (max-height: 715px) and (prefers-reduced-motion: no-preference) {
-  .studio-route + #project-wherever .meal-stage {
-    --supper-photo-y: calc(18cqh + 39cqh * var(--photo-card));
-    --supper-photo-h: calc(25cqh + 13cqh * var(--photo-card));
-    --supper-paper-y: calc(44cqh - 31cqh * var(--photo-card));
   }
 }

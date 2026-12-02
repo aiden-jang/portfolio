@@ -89,6 +89,7 @@ export function useShowroomTransition() {
       root.toggleAttribute('data-showroom-handoff', handingOff);
       const beforeCut = !reduced && workTop > h * GLOBE_CUT_VIEWPORT_FRACTION;
       root.toggleAttribute('data-before-globe-cut', beforeCut);
+      root.toggleAttribute('data-past-globe-cut', !reduced && !beforeCut);
       // Use the section's natural position. Its pinned position can stay still while scrolling.
       if (quake) {
         const target = reduced ? 1 : smoothProgress(-workTop / h, -0.72, 0.08);
@@ -176,6 +177,7 @@ export function useShowroomTransition() {
       root.removeAttribute('data-showroom-handoff');
       root.removeAttribute('data-featured-globe-cut');
       root.removeAttribute('data-before-globe-cut');
+      root.removeAttribute('data-past-globe-cut');
       for (const name of ['--header-scrim', '--stage-opacity', '--garage-controls-opacity']) {
         root.style.removeProperty(name);
       }

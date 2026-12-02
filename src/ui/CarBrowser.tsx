@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CARS, GARAGE_INDICES } from '../config';
 import { useAppStore } from '../store';
+import { scheduleCompanionPrefetch } from '../three/modelPrefetch';
 import { usePageScrollLock } from './usePageScrollLock';
 import { ControlIcon } from './ControlIcon';
 
@@ -55,6 +56,15 @@ export function CarBrowser({
   const options = useRef<(HTMLButtonElement | null)[]>([]);
   const [archiveOpen, setArchiveOpen] = useState(archiveCars.includes(index));
   usePageScrollLock(true);
+  useEffect(() => {
+    if (matched) return;
+    const controller = new AbortController();
+    const timer = scheduleCompanionPrefetch(CARS[index].file, controller.signal);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [matched, index]);
   useEffect(() => {
     dialog.current?.showModal();
     options.current[catalogueOrder.indexOf(index)]?.focus({ preventScroll: true });

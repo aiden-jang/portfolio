@@ -1,4 +1,3 @@
-diff --git a/Cat.tsx b/Cat.tsx
 --- a/Cat.tsx
 +++ b/Cat.tsx
 @@ -208,6 +208,40 @@
@@ -50,13 +49,15 @@ diff --git a/Cat.tsx b/Cat.tsx
  }: {
    label: string;
    look: CatLook;
-@@ -320,7 +355,18 @@
+@@ -320,7 +355,20 @@
    dreamContext?: DreamContext;
    onDream?: (dream: Dream) => void;
    collectionKey?: string;
 +  roomPlay?: {
 +    action: RoomPlayAction | null;
 +    landing?: { current: number | null };
++    covered?: { current: boolean };
++    glance?: boolean;
 +    print?: HTMLCanvasElement | null;
 +    flower?: HTMLCanvasElement;
 +    onFirstFrame?: () => void;
@@ -69,17 +70,25 @@ diff --git a/Cat.tsx b/Cat.tsx
    const ref = useRef<HTMLCanvasElement>(null);
    const capture = useCanvasCapture(ref, onCapture);
    const captureRef = useRef(capture);
-@@ -1260,6 +1306,9 @@
+@@ -1260,14 +1308,53 @@
 
      let raf = 0;
      const minFrameMs = reduce ? 250 : 0;
 +    let notifiedFirstFrame = false;
++    let wasLanding = false;
++    let glanceUntil = 0;
 +    let previousAction: RoomPlayAction | null = null;
 +    let actionStartedAt = -Infinity;
      let lastFrame = -Infinity;
 
      const frame = (t: number) => {
-@@ -1268,6 +1317,35 @@
++      if (roomPlayRef.current?.covered?.current) {
++        raf = requestAnimationFrame(frame);
++        return;
++      }
++
+       if (t - lastFrame < minFrameMs) {
+         raf = requestAnimationFrame(frame);
          return;
        }
        lastFrame = t;
@@ -115,7 +124,7 @@ diff --git a/Cat.tsx b/Cat.tsx
        const nowMs = Date.now();
        const openAt = doorRef.current;
        let doorProg: number;
-@@ -1284,7 +1362,10 @@
+@@ -1284,7 +1371,10 @@
            ? (GW - viewport) / 2
            : Math.max(
                0,
@@ -127,7 +136,7 @@ diff --git a/Cat.tsx b/Cat.tsx
              );
        const pull = doorProg / 3;
        cam = raster.camera = Math.round((camBase * (1 - pull) + Math.min(camBase, 2) * pull) * 2) / 2;
-@@ -1292,7 +1373,7 @@
+@@ -1292,7 +1382,7 @@
        const L = lookRef.current;
        const hourly = decorateScene(
          sceneFor(clockRef.current, Date.now(), moodRef.current, togetherRef.current, spotRef.current),
@@ -136,7 +145,7 @@ diff --git a/Cat.tsx b/Cat.tsx
        );
        const sc = waitingRef.current ? { ...hourly, catX: DOOR_X, atDoor: true, sleepy: 0.1 } : hourly;
        const beamX = Math.round(sc.beam * GW);
-@@ -1314,7 +1395,7 @@
+@@ -1314,7 +1404,7 @@
        sceneArt.joinery(rect, sc);
        sceneArt.floor(rect, sc);
 
@@ -145,7 +154,7 @@ diff --git a/Cat.tsx b/Cat.tsx
        const under = rugBody;
        polish.rugSurface(rect, sc, rugBody, rugEdge);
 
-@@ -1326,7 +1407,7 @@
+@@ -1326,7 +1416,7 @@
          rect(wx - 5, FLOOR + 21, 11, 1, worn);
        }
 
@@ -154,7 +163,7 @@ diff --git a/Cat.tsx b/Cat.tsx
        const occupied = togetherRef.current && sittingRef.current ? 1 : 0;
        companionDepth.current = reduce
          ? occupied
-@@ -1355,6 +1436,7 @@
+@@ -1355,6 +1445,7 @@
 
        const night = sc.lightPhase === "night";
        const wx = WIN_X + shake("window");
@@ -162,7 +171,7 @@ diff --git a/Cat.tsx b/Cat.tsx
        const rainRemaining = plantTaps.current.rainUntil - t;
        if (raining && !reduce && rainRemaining > 700 && t > rainHeard.current) {
          rainHeard.current = t + 2100;
-@@ -1678,6 +1760,22 @@
+@@ -1678,6 +1769,22 @@
            colors.forEach((color, band) => px(wx + x, wy(1 + band + curve), color));
          }
        }
@@ -185,7 +194,7 @@ diff --git a/Cat.tsx b/Cat.tsx
        raster.layer = "shelf";
        if (night) {
          sceneArt.lampGlow(rect, sc);
-@@ -1694,7 +1792,12 @@
+@@ -1694,7 +1801,12 @@
          px(90, FLOOR - 29, "#ffd79a");
        }
        if (!downRef.current || trip.mugStillUp) {
@@ -199,7 +208,7 @@ diff --git a/Cat.tsx b/Cat.tsx
          const steamAge = t - mugSteamedAt.current;
          if (!reduce && steamAge >= 0 && steamAge < MUG_STEAM_MS) {
            const p = steamAge / MUG_STEAM_MS;
-@@ -1750,10 +1853,13 @@
+@@ -1750,10 +1862,13 @@
          px(nx + 5, ny + 2, INK);
          px(nx + 2, ny + 1, `rgba(198,154,99,${a})`);
        }
@@ -216,7 +225,7 @@ diff --git a/Cat.tsx b/Cat.tsx
          blit(FRAME_EMPTY, fx, 12, { w: INK, f: "#c69a63", h: "#cfe0e4" });
          for (let dy = 0; dy < FRAME_HOLE.h; dy++) {
            for (let dx = 0; dx < FRAME_HOLE.w; dx++) {
-@@ -1912,6 +2018,14 @@
+@@ -1912,6 +2027,14 @@
        const boxPlaying = !reduce && boxHere && t < boxTaps.current.playUntil;
        if (boxHere) {
          blit(BOX_BACK, BOX_X + shake("box"), BOX_Y, { w: INK, k: "#c69a63", s: "#a97f4d" });
@@ -231,7 +240,7 @@ diff --git a/Cat.tsx b/Cat.tsx
        }
 
        if (!reduce) {
-@@ -2032,9 +2146,23 @@
+@@ -2032,9 +2155,23 @@
                                    ? warmSeat(sc.catX * GW)
                                    : sc.catX * GW;
        const bounded = (x: number) => Math.max(CAT_REACH_LEFT, Math.min(GW - CAT_REACH_RIGHT, x));
@@ -257,7 +266,7 @@ diff --git a/Cat.tsx b/Cat.tsx
        let kx = Math.round(catX.current);
 
        const m = reduce ? null : mothAt(t, beamX);
-@@ -2114,12 +2242,18 @@
+@@ -2114,12 +2251,18 @@
          slowBlink.current.until = t + SLOW_BLINK_MS;
        }
 
@@ -277,7 +286,7 @@ diff --git a/Cat.tsx b/Cat.tsx
          eyesRef.current ||
          nameCalled ||
          mouseVisiting ||
-@@ -2170,7 +2304,7 @@
+@@ -2170,7 +2313,7 @@
          play("bell");
        }
        wasWalking.current = walking;
@@ -286,7 +295,7 @@ diff --git a/Cat.tsx b/Cat.tsx
          boxPlaying || peeking
            ? "peek"
            : stretching
-@@ -2201,6 +2335,20 @@
+@@ -2201,6 +2344,25 @@
                            : sittingRef.current && !walking
                              ? "loaf"
                              : (sc.pose ?? (sc.atDoor ? "stand" : posed ? "sit" : "loaf"));
@@ -298,6 +307,11 @@ diff --git a/Cat.tsx b/Cat.tsx
 +      else if (relaxing || (roomPet && !walking)) pose = "loaf";
 +      else if (greeting) pose = age > 300 && age < 1120 ? "stretch" : "perk";
 +      const shot = room?.landing?.current;
++      if (shot == null && wasLanding && room?.glance && !reduce) glanceUntil = t + 520;
++      wasLanding = shot != null && shot > 0.5;
++      if (action || toy?.held || !room?.glance) glanceUntil = 0;
++      const glance = t < glanceUntil && shot == null;
++      if (glance) pose = "perk";
 +      const flight = shot == null ? 1 : Math.max(0, Math.min(1, (shot - 0.46) / 0.37));
 +      const lift = (1 - flight) * 21 + Math.sin(flight * Math.PI) * 8;
 +      if (shot != null && shot < 0.9) {
@@ -307,7 +321,7 @@ diff --git a/Cat.tsx b/Cat.tsx
        const sp = POSES[pose]!;
        const comfort = comfortMoment({
          time: t,
-@@ -2213,7 +2361,7 @@
+@@ -2213,7 +2375,7 @@
        });
        kx += comfort.lean;
        const y =
@@ -316,7 +330,7 @@ diff --git a/Cat.tsx b/Cat.tsx
          comfort.lift +
          bodyOffset(t, {
            reduced: reduce,
-@@ -2225,10 +2373,45 @@
+@@ -2225,10 +2387,45 @@
            boxPlaying,
            peeking,
            peekUntil: boxPeekUntil.current,
@@ -365,7 +379,7 @@ diff --git a/Cat.tsx b/Cat.tsx
        const litSpan =
          sc.lightPhase === "night"
            ? 0
-@@ -2276,6 +2459,22 @@
+@@ -2276,6 +2473,22 @@
          }
        }
 
@@ -388,7 +402,7 @@ diff --git a/Cat.tsx b/Cat.tsx
        polish.cozyLight(rect, sc, kx, ky);
        if (sc.moodVisual === "warm-pool") {
          const warmth = mixHex(sc.floorNear, "#f3c985", 0.62);
-@@ -2316,6 +2515,12 @@
+@@ -2316,6 +2529,12 @@
          px(step.x + 2, ky + 2, ink);
        }
 
@@ -401,7 +415,7 @@ diff --git a/Cat.tsx b/Cat.tsx
        const lean = (beamX - WINDOW_CENTER_X) / GW;
        const cast = Math.round(lean * 7 * Math.min(1, sc.sun * 1.4));
        const shadowX = kx - (sp.w >> 1);
-@@ -2328,7 +2533,7 @@
+@@ -2328,7 +2547,7 @@
          : Math.round(Math.sin(t / (620 - sc.play * 380)) * (1 + sc.play * 2 + n) * comfort.tailEase);
        const tailX =
          pose === "loaf" ? kx + 8 : pose === "stretch" ? kx + 14 : pose === "pounce" ? kx + 9 : kx + 5;
@@ -410,7 +424,16 @@ diff --git a/Cat.tsx b/Cat.tsx
        if (pose !== "peek") blit(TAIL, pose === "stand" ? kx - 12 : tailX, tailY + wag, pal, pose === "stand");
        if (raining && atTheGlass && awake) wetPaws.current = t + WET_PAWS_MS;
        if (walking && t < wetPaws.current && t > nextPrint.current) {
-@@ -2557,6 +2762,45 @@
+@@ -2417,7 +2636,7 @@
+             : ptr.in
+               ? ptr.x
+               : null;
+-      const gaze = pose === "stand" || at === null ? 0 : Math.sign(at - kx) * (Math.abs(at - kx) > 4 ? 1 : 0);
++      const gaze = glance ? Math.sign(fx - kx) : pose === "stand" || at === null ? 0 : Math.sign(at - kx) * (Math.abs(at - kx) > 4 ? 1 : 0);
+       paintCatEyes(rect, pose, kx, y, pal, {
+         awake: awake && !comfort.softEyes,
+         wink: !reduce && awake && expression.wink && !forced && !walking && !grooming,
+@@ -2557,6 +2776,45 @@
            rect(hx, hy + 2, 3, 1, c);
            px(hx + 1, hy + 3, c);
          }
@@ -456,7 +479,7 @@ diff --git a/Cat.tsx b/Cat.tsx
        }
        if (boxHere) {
          blit(BOX_FRONT, BOX_X + shake("box"), BOX_Y + 3, { w: INK, k: "#d8ab72" });
-@@ -2642,7 +2886,12 @@
+@@ -2642,7 +2900,12 @@
 
        // Only the cat goes behind BOX_FRONT; otherwise the box hides floor treats.
        if (downRef.current && !trip.mugStillUp) {
@@ -470,7 +493,7 @@ diff --git a/Cat.tsx b/Cat.tsx
        }
        if (treating) {
          const ty = FLOOR + 18;
-@@ -2795,10 +3044,35 @@
+@@ -2795,10 +3058,35 @@
          }
        }
 
@@ -508,7 +531,7 @@ diff --git a/Cat.tsx b/Cat.tsx
          const by = y + sp.oy - 12;
          rect(bx + 1, by, BW - 2, BH, WHITE);
          rect(bx, by + 1, BW, BH - 2, WHITE);
-@@ -2911,6 +3185,10 @@
+@@ -2911,6 +3199,10 @@
        }
 
        captureRef.current.painted();
@@ -519,7 +542,7 @@ diff --git a/Cat.tsx b/Cat.tsx
        raf = requestAnimationFrame(frame);
      };
      raf = requestAnimationFrame(frame);
-@@ -2940,7 +3218,7 @@
+@@ -2940,7 +3232,7 @@
          borderRadius: 12,
          imageRendering: "pixelated",
          userSelect: "none",

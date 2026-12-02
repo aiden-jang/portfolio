@@ -211,6 +211,7 @@ export function createGlobeScene(
   return {
     resize,
     render,
+    compile: () => renderer.compileAsync(scene, camera),
     project,
     highlight,
     dispose: () => {

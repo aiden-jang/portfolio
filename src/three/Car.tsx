@@ -171,7 +171,8 @@ export function Car() {
 
         if (!refs.introArmed) armIntro();
 
-        prefetchTimer = scheduleCompanionPrefetch(spec.file, controller.signal);
+        if (useGarageStudio.getState().active)
+          prefetchTimer = scheduleCompanionPrefetch(spec.file, controller.signal);
       },
       (err) => {
         if (cancelled) return;

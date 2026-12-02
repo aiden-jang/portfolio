@@ -35,6 +35,8 @@ export const Cat: ComponentType<{
   spot: number | null;
   roomPlay: {
     action: { kind: RoomAction; count: number } | null;
+    covered?: { current: boolean };
+    glance?: boolean;
     landing?: { current: number | null };
     print?: HTMLCanvasElement | null;
     flower?: HTMLCanvasElement;

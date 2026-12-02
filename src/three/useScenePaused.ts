@@ -1,5 +1,19 @@
 import { useSyncExternalStore } from 'react';
 
+function pastCut() {
+  return document.documentElement.hasAttribute('data-past-globe-cut');
+}
+function listenForCut(update: () => void) {
+  const observer = new MutationObserver(update);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-past-globe-cut'],
+  });
+  return () => observer.disconnect();
+}
+export function usePastGlobeCut() {
+  return useSyncExternalStore(listenForCut, pastCut, () => false);
+}
 function snapshot(): boolean {
   return (
     document.hidden ||

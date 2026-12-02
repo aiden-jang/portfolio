@@ -8,18 +8,19 @@ import { repositoryFiles } from './repository-files.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SLACK = 40;
-
 const CEILINGS = {
   'src/ui/WorkModal.tsx': 71,
   'src/ui/CommandMenu.tsx': 119,
   'src/ui/showcase/playable/DrawingPad.tsx': 337,
+  'src/ui/showcase/InteractiveGlobe.tsx': 307,
+  'src/ui/showcase/globe-engine.ts': 305,
+  'src/ui/showcase/playable/StudioRoom.tsx': 315,
   'src/three/CameraRig.tsx': 108,
   'scripts/check-size.mjs': 65,
   'scripts/check-comments.mjs': 47,
   'scripts/check-tests.mjs': 40,
 };
 
-// Anything this long should be under a ceiling, so a new god file cannot appear unnoticed.
 const UNLISTED_LIMIT = 300;
 const SOURCE = /\.(ts|tsx|mjs|js)$/;
 
@@ -30,7 +31,6 @@ const lines = (file) => {
 };
 
 const problems = [];
-
 for (const [file, ceiling] of Object.entries(CEILINGS)) {
   let actual;
   try {

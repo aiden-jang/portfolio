@@ -1,3 +1,4 @@
+import { usePhotoMode } from '../ui/photo/state';
 import { useFinishStudy } from './finishStudy';
 import { PhotoCapture } from './PhotoCapture';
 import { LoadingBar } from '../ui/LoadingBar';
@@ -11,7 +12,7 @@ import { lazy, Suspense, useEffect, useRef } from 'react';
 import { Floor } from './Floor';
 import { Lights } from './Lights';
 import { useAppStore } from '../store';
-import { useScenePaused } from './useScenePaused';
+import { usePastGlobeCut, useScenePaused } from './useScenePaused';
 import { useSceneActivity } from './useSceneActivity';
 import { isOpeningStudio } from '../lighting';
 import { StudioRoom } from './studio/StudioRoom';
@@ -40,10 +41,13 @@ export function Scene({ getScrollT }: Props) {
   const paused = useScenePaused();
   const active = useSceneActivity();
   const closing = useFinishStudy((state) => state.active);
+  const pastCut = usePastGlobeCut();
   const sectionIndex = useAppStore((state) => state.sectionIndex);
   const openingStudio = useAppStore(isOpeningStudio);
   const lineup = useLineup((state) => state.active);
   const garageStudio = useGarageStudio((state) => state.active);
+  const photo = usePhotoMode((state) => state.active);
+  const coveredOpening = pastCut && !photo && !lineup && !garageStudio && !closing;
   const parked = useRef<LineupModels | null>(null);
   useEffect(() => {
     if (!garageStudio) return;
@@ -58,7 +62,7 @@ export function Scene({ getScrollT }: Props) {
       <Canvas
         aria-hidden="true"
         frameloop={
-          loadingInitialF40
+          loadingInitialF40 || coveredOpening
             ? 'never'
             : paused || !active || (sectionIndex > 0 && !closing && !lineup && !garageStudio)
               ? 'demand'

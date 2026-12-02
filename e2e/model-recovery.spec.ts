@@ -36,9 +36,7 @@ for (const [width, height] of [
     });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('.opening-poster img')).toHaveCount(0, { timeout: 60_000 });
-    await expect
-      .poll(() => modelRequests.includes('/models/mercedes-benz-w198-300-sl.glb'))
-      .toBe(true);
+    expect(modelRequests).toContain('/models/corvette-opening.glb');
     expect(modelRequests).not.toContain('/models/ferrari-f120-f40.glb');
     await page.evaluate(() => document.fonts.ready.then(() => {}));
     const track = page.locator('.scroll-film-track');
@@ -88,6 +86,7 @@ for (const [width, height] of [
     await track.getByRole('slider').fill('100');
     await expect(track.getByRole('slider')).toHaveAttribute('aria-valuetext', 'Paint');
     await expect(page.locator('.rear-paint')).toHaveCSS('opacity', '1');
+    expect(modelRequests).not.toContain('/models/mercedes-benz-w198-300-sl.glb');
     expect(modelRequests).not.toContain('/models/ferrari-f120-f40.glb');
   });
 }

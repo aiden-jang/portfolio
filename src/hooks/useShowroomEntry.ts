@@ -55,7 +55,7 @@ export function useOpeningRenderer(entered: boolean, required: boolean) {
   const [start, setStart] = useState(false);
   const warm = useAppStore((s) => Boolean(s.refs.carModel || s.carLoadError || s.sceneUnavailable));
   useEffect(() => {
-    if (!entered || required || warm) return;
+    if (!entered || required || warm || start) return;
     const work = document.getElementById('sec-work');
     if (!work) return;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -65,10 +65,12 @@ export function useOpeningRenderer(entered: boolean, required: boolean) {
       innerHeight * (motion.matches ? 0.15 : GLOBE_CUT_VIEWPORT_FRACTION);
     function check() {
       clearTimeout(timer);
-      if (!onCar()) setStart(false);
-      else {
-        timer = window.setTimeout(() => setStart(onCar()), 240);
-      }
+      // Avoid tearing down an in-flight WebGL context during the first swipe.
+      // Before startup, skip it entirely if the visitor already reached the globe.
+      if (onCar())
+        timer = window.setTimeout(() => {
+          if (onCar()) setStart(true);
+        }, 240);
     }
     check();
     window.addEventListener('scroll', check, { passive: true });
@@ -80,6 +82,6 @@ export function useOpeningRenderer(entered: boolean, required: boolean) {
       window.removeEventListener('resize', check);
       motion.removeEventListener('change', check);
     };
-  }, [entered, required, warm]);
+  }, [entered, required, warm, start]);
   return entered && (required || warm || start);
 }
