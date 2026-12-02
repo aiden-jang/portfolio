@@ -1,6 +1,6 @@
 import { GLOBE_CUT_VIEWPORT_FRACTION } from '../config';
 import { useAppStore } from '../store';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 function opensAtIntro() {
   return (
@@ -53,9 +53,11 @@ export function useShowroomEntry(requested: boolean) {
 // Keep a loaded car for the return trip. A cold renderer can wait behind the opening still.
 export function useOpeningRenderer(entered: boolean, required: boolean) {
   const [start, setStart] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const onSceneCreated = useCallback(() => setMounted(true), []);
   const warm = useAppStore((s) => Boolean(s.refs.carModel || s.carLoadError || s.sceneUnavailable));
   useEffect(() => {
-    if (!entered || required || warm || start) return;
+    if (!entered || required || warm || mounted) return;
     const work = document.getElementById('sec-work');
     if (!work) return;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -65,9 +67,9 @@ export function useOpeningRenderer(entered: boolean, required: boolean) {
       innerHeight * (motion.matches ? 0.15 : GLOBE_CUT_VIEWPORT_FRACTION);
     function check() {
       clearTimeout(timer);
-      // Avoid tearing down an in-flight WebGL context during the first swipe.
-      // Before startup, skip it entirely if the visitor already reached the globe.
-      if (onCar())
+      // The scene import can finish after the visitor has moved on.
+      if (!onCar()) setStart(false);
+      else if (!start)
         timer = window.setTimeout(() => {
           if (onCar()) setStart(true);
         }, 240);
@@ -82,6 +84,6 @@ export function useOpeningRenderer(entered: boolean, required: boolean) {
       window.removeEventListener('resize', check);
       motion.removeEventListener('change', check);
     };
-  }, [entered, required, warm, start]);
-  return entered && (required || warm || start);
+  }, [entered, required, warm, mounted, start]);
+  return { renderScene: entered && (required || warm || start || mounted), onSceneCreated };
 }

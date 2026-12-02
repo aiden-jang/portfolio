@@ -31,9 +31,10 @@ const LineupScene = lazy(() =>
 
 type Props = {
   getScrollT: () => number;
+  onCreated: () => void;
 };
 
-export function Scene({ getScrollT }: Props) {
+export function Scene({ getScrollT, onCreated }: Props) {
   // Let the F40 download and decode before compiling the showroom and its reflection.
   const loadingInitialF40 = useAppStore(
     (state) => state.carIndex === F40_INDEX && state.isCarLoading && !state.refs.carModel,
@@ -78,6 +79,7 @@ export function Scene({ getScrollT }: Props) {
           gl.toneMapping = THREE.ACESFilmicToneMapping;
           gl.toneMappingExposure = THEMES.dusk.exposure;
           gl.setClearColor(THEMES.dusk.bg, 1);
+          onCreated();
         }}
       >
         <SceneHealth />

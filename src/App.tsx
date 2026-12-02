@@ -57,7 +57,7 @@ export function App() {
   const garageStudio = useGarageStudio((state) => state.active);
   const showScene = useShowroomEntry(isCleanMode || garageStudio || lineup);
   const corvette = useAppStore((s) => s.carIndex === DEFAULT_CAR_INDEX);
-  const renderScene = useOpeningRenderer(
+  const { renderScene, onSceneCreated } = useOpeningRenderer(
     showScene,
     isCleanMode || garageStudio || lineup || photoMode || renderStudy || !corvette,
   );
@@ -100,7 +100,7 @@ export function App() {
               </p>
             }
           >
-            <Scene getScrollT={getScrollT} />
+            <Scene getScrollT={getScrollT} onCreated={onSceneCreated} />
           </Suspense>
         </SceneBoundary>
       )}
