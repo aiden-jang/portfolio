@@ -68,9 +68,23 @@ for (const [width, height] of [
       page.locator('.contact-policy-links').getByRole('link', { name: 'Terms' }),
     ).toHaveCount(0);
 
-    await expect(page.locator('.rear-paint')).toHaveCSS('opacity', '1');
+    const paint = page.locator('.rear-finish-stage .rear-paint');
+    await expect(paint).toHaveCSS('opacity', '1');
+    await paint.locator('img').evaluate((image: HTMLImageElement) => image.decode());
     await expect(async () => {
-      const pixels = PNG.sync.read(await page.screenshot({ scale: 'css', timeout: 5000 }));
+      const copyBounds = (await page.locator('.contact-copy-block').boundingBox())!;
+      // Isolate the painted still for capture while preserving its viewport crop and position.
+      const pixels = PNG.sync.read(
+        await page.screenshot({
+          scale: 'css',
+          timeout: 5000,
+          style: `
+            body, body * { visibility: hidden !important; }
+            .rear-finish-stage .rear-paint,
+            .rear-finish-stage .rear-paint img { visibility: visible !important; }
+          `,
+        }),
+      );
       let outside = 0;
       let carLeft = Infinity;
       let carTop = Infinity;
@@ -85,18 +99,18 @@ for (const [width, height] of [
             carLeft = Math.min(carLeft, x);
             carTop = Math.min(carTop, y);
             if (
-              x < copy!.x ||
-              x > copy!.x + copy!.width ||
-              y < copy!.y ||
-              y > copy!.y + copy!.height
+              x < copyBounds.x ||
+              x > copyBounds.x + copyBounds.width ||
+              y < copyBounds.y ||
+              y > copyBounds.y + copyBounds.height
             )
               outside++;
           }
         }
       }
       expect(outside, 'the red car remains visible outside the text area').toBeGreaterThan(500);
-      if (width >= 900) expect(carLeft).toBeGreaterThan(copy!.x + copy!.width + 8);
-      else expect(carTop).toBeGreaterThan(copy!.y + copy!.height + 8);
+      if (width >= 900) expect(carLeft).toBeGreaterThan(copyBounds.x + copyBounds.width + 8);
+      else expect(carTop).toBeGreaterThan(copyBounds.y + copyBounds.height + 8);
     }).toPass({ timeout: 20_000 });
     await page.screenshot({ path: test.info().outputPath(`contact-${width}.png`) });
     await page.getByRole('link', { name: 'Privacy', exact: true }).scrollIntoViewIfNeeded();
