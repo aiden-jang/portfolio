@@ -74,7 +74,7 @@ export function StudioRig() {
     const current = frame.current;
     const bumperGlide = chapter === 'walk' && id === 1;
     if ((bumperGlide || (pair && !proposed)) && view === 'glide') {
-      frameGlide(camera, current.target, mobile, dt, readableMotion, bumperGlide);
+      frameGlide(camera, current.target, size, dt, readableMotion, bumperGlide);
       const delta = offset.current.copy(camera.position).sub(current.target);
       current.yaw = Math.atan2(delta.x, delta.z);
       current.lift = delta.y;
@@ -83,6 +83,7 @@ export function StudioRig() {
       current.ready = true;
       return;
     }
+    if (camera.view?.enabled) camera.clearViewOffset();
     const short = MathUtils.clamp((520 - size.height) / 190, 0, 1);
     const narrow = MathUtils.clamp((390 - size.width) / 70, 0, 1);
     const verticalBias = detailPart

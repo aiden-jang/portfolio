@@ -1,6 +1,8 @@
 import { prefersReducedMotion } from '../hooks/reducedMotion';
 import { repaintStudio } from '../garageStudio/state';
 import { CatmullRomCurve3, MathUtils, PerspectiveCamera, Vector3 } from 'three';
+import { pairOpening } from './lineupOpening';
+import { LINEUP_OPENING_END, LINEUP_SECONDS } from './lineupTiming';
 import { track, useGarageStudy } from './state';
 import { truckFocus, truckPhone, truckWide } from './lineupTruck';
 import { useLineup } from '../lineup/state';
@@ -22,11 +24,12 @@ const look = new Vector3();
 export function frameGlide(
   camera: PerspectiveCamera,
   currentTarget: Vector3,
-  phoneSize: boolean,
+  size: { width: number; height: number },
   dt: number,
   reduced: boolean,
   bumperGlide: boolean,
 ) {
+  const phoneSize = size.width < 768;
   const { playing } = useGarageStudy.getState();
   if (playing && reduced) useGarageStudy.setState({ playing: false });
   const delta = Math.min(dt, bumperGlide ? 0.064 : 0.2);
@@ -47,10 +50,23 @@ export function frameGlide(
     (bumperGlide || useLineup.getState().status === 'ready') &&
     !document.hidden
   ) {
-    track.position = Math.min(1, track.position + delta / (bumperGlide ? 3.4 : 4.25));
+    track.position = Math.min(1, track.position + delta / (bumperGlide ? 3.4 : LINEUP_SECONDS));
     if (track.position === 1) useGarageStudy.setState({ playing: false });
   }
-  const time = track.position;
+  const position = track.position;
+  if (!bumperGlide && position < LINEUP_OPENING_END) {
+    pairOpening(
+      camera,
+      currentTarget,
+      position / LINEUP_OPENING_END,
+      size.width,
+      size.height,
+      window.innerHeight,
+    );
+    return;
+  }
+  if (camera.view?.enabled) camera.clearViewOffset();
+  const time = bumperGlide ? position : (position - LINEUP_OPENING_END) / (1 - LINEUP_OPENING_END);
   const t = time * time * (3 - 2 * time);
   const entry = track.entry * track.entry * (3 - 2 * track.entry);
   (bumperGlide ? bumper : phoneSize ? truckPhone : truckWide).getPoint(t, eye);

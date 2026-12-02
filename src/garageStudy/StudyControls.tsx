@@ -38,7 +38,7 @@ export function StudyControls({ waiting }: { waiting: boolean }) {
       useGarageStudy.setState({ playing: !playing && !reduced });
     } else {
       track.position = 0;
-      track.entry = 0;
+      track.entry = 1;
       useGarageStudio.setState({ proposed: false });
       useGarageStudy.setState({
         camera: 'glide',

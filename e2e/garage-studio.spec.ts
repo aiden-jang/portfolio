@@ -234,7 +234,7 @@ for (const width of [1440, 390]) {
       const field = studio.getByRole('textbox', { name: 'Exact shot link' });
       const glide = new URL(await field.inputValue());
       expect(glide.searchParams.get('camera')).toBe('glide');
-      expect(Number(glide.searchParams.get('glide'))).toBeGreaterThan(0);
+      expect(Number(glide.searchParams.get('opening'))).toBeGreaterThan(0);
       await button('Free orbit').click();
       await button('Overhead').click();
       await expect(button('Overhead')).toHaveAttribute('aria-pressed', 'true');

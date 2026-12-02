@@ -1,3 +1,4 @@
+import { readLineupPosition, writeCameraLink } from '../garageStudy/lineupTiming';
 import { chapters, detailCarFor, detailYaw, supportsDetail, type Chapter } from './chapters';
 import { prefersReducedMotion } from '../hooks/reducedMotion';
 import { clearStudioCut } from './studioCut';
@@ -142,6 +143,7 @@ export const useGarageStudio = create<StudioState>((set, get) => ({
         'finish',
         'camera',
         'glide',
+        'opening',
       ])
         url.searchParams.delete(name);
       window.history.replaceState(window.history.state, '', url);
@@ -239,10 +241,7 @@ export function shotUrl() {
   const optics = useGarageStudy.getState();
   url.searchParams.set('finish', optics.refined ? 'refined' : 'current');
   saveStudioLighting(url.searchParams, app.themeName, state, optics.look);
-  if (optics.camera !== 'orbit') url.searchParams.set('camera', optics.camera);
-  else url.searchParams.delete('camera');
-  if (optics.camera === 'glide') url.searchParams.set('glide', track.position.toFixed(4));
-  else url.searchParams.delete('glide');
+  writeCameraLink(url.searchParams, optics.camera, track.position, state.chapter === 'lineup');
   if (state.guides) url.searchParams.set('guides', '1');
   else url.searchParams.delete('guides');
   return url.toString();
@@ -274,8 +273,7 @@ export function startFromLink(params: URLSearchParams) {
   ) {
     useGarageStudy.setState({ camera });
   } else if (view === 'lineup' && !proposed && camera === 'glide') {
-    const position = Number(params.get('glide'));
-    track.position = Number.isFinite(position) ? clamp(position, 0, 1) : 0;
+    track.position = readLineupPosition(params);
     track.entry = 1;
     useGarageStudy.setState({ camera, playing: false });
   }
