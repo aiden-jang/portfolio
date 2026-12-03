@@ -22,10 +22,25 @@ for (const viewport of [
       } as typeof get;
     });
     await page.goto('/#sec-work', { waitUntil: 'domcontentloaded' });
-    await page.evaluate(() => document.fonts.ready.then(() => {}));
+    const featuredWork = page.locator('#sec-work');
+    // The initial hash landing runs on a frame and may be restored after a font reflow.
+    await expect
+      .poll(
+        () =>
+          featuredWork.evaluate(async (section) => {
+            await document.fonts.ready;
+            await new Promise<void>((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+            );
+            return Math.abs(section.getBoundingClientRect().top);
+          }),
+        { message: 'Featured Work finishes its hash landing before the first scrub' },
+      )
+      .toBeLessThanOrEqual(1);
     const lane = page.locator('#batching-study');
     const figure = lane.getByRole('figure', { name: 'Request batching comparison' });
     const measures = figure.locator('.batch-measure');
+    const result = figure.getByText('2s', { exact: true });
     const expectMeasures = async () => {
       await expect(measures.nth(0)).toHaveText('120 → 1API requests');
       await expect(measures.nth(1)).toHaveText('60sOriginal load');
@@ -77,6 +92,8 @@ for (const viewport of [
     }
     await scrub(0.7);
     await expect(figure).toHaveAttribute('data-phase', 'after');
+    await expect(result).toBeVisible();
+    await expect(result).toBeInViewport({ ratio: 1 });
     await expectMeasures();
     await expect.poll(requestInk).toBeLessThan(start * 0.68);
     await scrub(0);
@@ -88,6 +105,8 @@ for (const viewport of [
     await expect(canvas).not.toBeInViewport();
     await scrub(0.72, true);
     await expect(figure).toHaveAttribute('data-phase', 'after');
+    await expect(result).toBeVisible();
+    await expect(result).toBeInViewport({ ratio: 1 });
     await expectMeasures();
     await expect(canvas).toBeInViewport({ ratio: 0.6 });
     await expect.poll(requestInk).toBeLessThan(start * 0.68);
