@@ -4,7 +4,6 @@ html:root .portfolio-chrome #sec-more-work:has(.meal-story) {
 }
 html:root #sec-more-work .meal-story#project-wherever {
   --worth-tail: 36svh;
-  height: calc(var(--meal-height) + var(--box-travel, 0px) + var(--meal-run) + var(--worth-tail));
 }
 html:root .meal-story .worth-lamp-tail {
   display: block;

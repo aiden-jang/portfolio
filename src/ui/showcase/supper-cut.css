@@ -14,7 +14,7 @@
   html:root #sec-more-work .studio-route + #project-wherever.meal-story {
     margin-top: calc(-1 * (var(--box-view) + var(--box-travel)));
     scroll-margin-top: calc(var(--meal-inset) - var(--box-travel) - 4px);
-    height: calc(var(--box-view) + var(--box-travel) + var(--meal-run));
+    height: calc(var(--box-view) + var(--box-travel) + var(--meal-run) + var(--worth-tail, 0px));
     z-index: 2;
     background: transparent;
     pointer-events: none;
