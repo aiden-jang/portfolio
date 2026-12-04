@@ -127,7 +127,8 @@ for (const width of [1440, 390]) {
     ).toBe('none');
     await scrub(0.79);
     await expect.poll(progress).toBe(1);
-    await expect(email).toBeHidden();
+    await expect(email.getByRole('link')).toBeInViewport();
+    await expect(track.getByRole('heading')).toBeHidden();
     await scrub(0.92);
     const paintedStill = stage.locator('.rear-paint img');
     const paint = await paintedStill.evaluate((el: HTMLImageElement) => el.currentSrc);

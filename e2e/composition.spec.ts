@@ -46,7 +46,7 @@ for (const [width, height] of [
       });
       if (width >= 900) {
         expect(copy.right).toBeLessThan(layoutWidth / 2);
-        expect(copy.top - contact.top).toBeCloseTo(height * 0.25, 0);
+        expect(copy.top - contact.top).toBeCloseTo(height * 0.2, 0);
       } else {
         expect(email.left).toBeGreaterThan(0);
         expect(email.top - header.bottom).toBeGreaterThanOrEqual(25);

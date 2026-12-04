@@ -1,0 +1,282 @@
+/* The light moves from open sky to a window to the surface of the dinner table. */
+html:has(.portfolio-chrome) {
+  & #sec-more-work #project-bloomnote.studio-garden {
+    isolation: isolate;
+    background-position:
+      center,
+      65% 59%;
+  }
+  & #project-bloomnote.studio-garden::before,
+  & .full-garden .garden-spread::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(93deg, #111826dc, #161b3048 46%, transparent 71%),
+      linear-gradient(0deg, #0f211d7a, transparent 27%);
+  }
+  & #project-bloomnote .studio-garden-page,
+  & .full-garden :is(.garden-spread-head, .garden-letter, .garden-specimens) {
+    position: relative;
+  }
+  & #project-bloomnote .studio-garden-body {
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+    gap: 2.5vw;
+  }
+  & #project-bloomnote .studio-garden-letter blockquote {
+    max-width: 14ch;
+    font-size: clamp(40px, min(5.35vw, 8svh), 85px);
+    line-height: 1.045;
+    color: #fff2dc;
+  }
+  & #project-bloomnote .studio-flower-bed {
+    padding-bottom: 2svh;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 0.94fr);
+    align-items: end;
+  }
+  & #project-bloomnote[data-selected-flower='0'] .studio-flower-bed {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 0.94fr);
+  }
+  & #project-bloomnote[data-selected-flower='2'] .studio-flower-bed {
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1fr) minmax(0, 1.45fr);
+  }
+  & #project-bloomnote .studio-flower[aria-pressed='true'] {
+    --plant-size: clamp(260px, 56svh, 620px);
+  }
+  &
+    :is(
+      #project-bloomnote .studio-flower,
+      .full-garden .garden-specimens button
+    )[aria-pressed='true']
+    .studio-flower-head {
+    scale: 1.62;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+  & #project-bloomnote .studio-flower[aria-pressed='false'] svg {
+    filter: saturate(0.71) brightness(0.79);
+  }
+  & #project-bloomnote .studio-flower:nth-child(1) .studio-botanical {
+    rotate: -5deg;
+    transform-origin: bottom;
+  }
+  & #project-bloomnote .studio-flower:nth-child(3) .studio-botanical {
+    rotate: 5deg;
+    transform-origin: bottom;
+  }
+  & #project-bloomnote .studio-flower-name {
+    color: #f6e6cd;
+  }
+  & #project-bloomnote .studio-flower[aria-pressed='true'] .studio-flower-name {
+    text-decoration-color: #f3bb82;
+  }
+  & #project-bloomnote .studio-garden-head h2 {
+    font-size: clamp(39px, 4.55vw, 80px);
+    letter-spacing: -0.05em;
+  }
+  & #project-iguess .ink-stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 63% 26%, #d58b6321, transparent 55%),
+      linear-gradient(116deg, #09111d63, transparent 43%, transparent 68%, #100c1b57);
+  }
+  & #project-iguess :is(.ink-tip, .ink-mast, .ink-footer) {
+    z-index: 2;
+  }
+  & #sec-more-work #project-iguess .ink-mast h2 button {
+    color: #d9c3b0;
+    font-size: clamp(36px, 3.6vw, 60px);
+  }
+  & #sec-more-work #project-iguess .ink-guess {
+    color: #ffefdc;
+  }
+
+  /* Keep the light in the room's own coordinates so it follows the framed print through the pullback. */
+  & #project-mrrp .room-unit[data-light='evening'] .native-room::after {
+    background: none;
+  }
+  & #project-mrrp .room-unit[data-light='evening'] .room-objects::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        ellipse 39% 65% at var(--sill-x, 76%) var(--sill-y, 45%),
+        #ffdd9e29,
+        transparent 83%
+      ),
+      linear-gradient(110deg, #20192c64, #33203235 30%, transparent 58%, #843f2014 83%, #231b3138);
+  }
+  & #project-mrrp .studio-room-foot {
+    background: #231c21;
+    box-shadow: inset 0 1px #d8ae7a33;
+  }
+  & #project-mrrp .studio-room-foot[data-reading] .studio-room-feedback {
+    color: #ffe9c9;
+    font-family: Fraunces, Georgia, serif;
+  }
+  & #project-wherever .meal-stage {
+    --supper-photo-x: 5.5cqw;
+    --supper-photo-y: 21cqh;
+    --supper-photo-w: 48cqw;
+    --supper-photo-h: 62cqh;
+    --supper-paper-x: 57cqw;
+    --supper-paper-y: 26cqh;
+    --supper-paper-w: 34cqw;
+  }
+  & #project-wherever .meal-linen {
+    background: radial-gradient(
+      ellipse 57% 90% at 68% 45%,
+      #a15c37 0%,
+      #70422e 35%,
+      #392727 72%,
+      #211d25
+    );
+  }
+  & #project-wherever .meal-linen div {
+    left: 53%;
+    top: -42%;
+    width: 73%;
+    height: 190%;
+    transform: rotate(14deg);
+    background-color: #94684b;
+    background-image:
+      repeating-linear-gradient(0deg, #682e257a 0 14px, transparent 14px 30px),
+      repeating-linear-gradient(90deg, #682e257a 0 14px, transparent 14px 30px);
+  }
+  & #project-wherever .meal-linen::before {
+    opacity: 0;
+  }
+  & #project-wherever .meal-linen::after {
+    z-index: 1;
+    background:
+      radial-gradient(ellipse 44% 79% at 66% 35%, #ffd4a34b 0%, #fac08c1c 42%, transparent 70%),
+      radial-gradient(ellipse 68% 85% at 64% 47%, transparent 35%, #261c246b 76%, #14131ae8);
+  }
+  & #project-wherever .meal-intro {
+    left: 6.7cqw;
+    top: 11.6cqh;
+  }
+  & #project-wherever .meal-photo {
+    padding: clamp(4px, 0.35cqw, 7px);
+    background: #e1cab0;
+    box-shadow: 1.3cqw 2.4cqh 3cqh #160d1185;
+  }
+  & #project-wherever .meal-ticket-stock {
+    filter: drop-shadow(1.1cqw 2cqh 1.6cqh #20101468);
+  }
+  & #project-wherever .meal-ticket-stock::before {
+    background: linear-gradient(110deg, #fff2d9, #f7e5c5 48%, #e9d2b1);
+  }
+  & #project-wherever .meal-ticket-stock::after {
+    background:
+      linear-gradient(135deg, #f3e0c1 25%, transparent 25%) 0 0/12px 12px repeat-x,
+      linear-gradient(225deg, #f3e0c1 25%, transparent 25%) 0 0/12px 12px repeat-x;
+  }
+  & #project-wherever .meal-archive {
+    background: radial-gradient(ellipse at 66% 38%, #9a7350 0%, #534437 49%, #252226 82%);
+  }
+  & #project-wherever .meal-book {
+    inset: 12cqh 3cqw 6cqh;
+    background: linear-gradient(
+      92deg,
+      #422e2b,
+      #62443a 5%,
+      #755343 37%,
+      #604136 47%,
+      #352725 49.8%,
+      #70503e 50.5%,
+      #865e49 70%,
+      #5d4035 98%
+    );
+    box-shadow:
+      0 2px #d9b68e,
+      0 4px #8c6b53,
+      0 6px #be9774,
+      0 8px #50392b,
+      3px 19px 22px #1a1316a3;
+  }
+  & #project-wherever .meal-book i {
+    opacity: 0.3;
+  }
+}
+@media (max-width: 740px) {
+  html:has(.portfolio-chrome) {
+    & #sec-more-work #project-bloomnote.studio-garden {
+      background-position:
+        center,
+        67% bottom;
+    }
+    & #project-bloomnote.studio-garden::before,
+    & .full-garden .garden-spread::before {
+      background: linear-gradient(
+        155deg,
+        #111b2bb3,
+        #1e263a33 42%,
+        transparent 65%,
+        #1b242e41 100%
+      );
+    }
+    & #project-bloomnote .studio-garden-body {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+    & #project-bloomnote .studio-garden-letter blockquote {
+      font-size: clamp(31px, min(9.25vw, 5.6svh), 49px);
+    }
+    & #project-bloomnote .studio-flower-bed {
+      padding-bottom: 0;
+    }
+    & #project-bloomnote .studio-flower[aria-pressed='true'] {
+      --plant-size: 28svh;
+    }
+    & #project-bloomnote .studio-flower[aria-pressed='false'] {
+      --plant-size: 15svh;
+    }
+    & #project-bloomnote .studio-garden-head h2 {
+      font-size: clamp(36px, 10.4vw, 49px);
+    }
+    & #project-wherever .meal-stage {
+      --supper-photo-x: 4.7cqw;
+      --supper-photo-y: 16cqh;
+      --supper-photo-w: 85cqw;
+      --supper-photo-h: 32cqh;
+      --supper-paper-x: 12.8cqw;
+      --supper-paper-y: 49cqh;
+      --supper-paper-w: 81cqw;
+    }
+    & #project-wherever .meal-linen div {
+      left: 45%;
+      top: -12%;
+      height: 150%;
+      border: none;
+    }
+    & #project-wherever .meal-book {
+      inset: 12cqh 3cqw 3cqh;
+    }
+  }
+}
+@media (max-width: 740px) and (max-height: 715px) {
+  html:has(.portfolio-chrome) {
+    & #project-bloomnote .studio-garden-letter blockquote {
+      font-size: clamp(26px, 7.7vw, 32px);
+    }
+    & #project-bloomnote .studio-flower[aria-pressed='true'] {
+      --plant-size: 22svh;
+    }
+    & #project-bloomnote .studio-flower[aria-pressed='false'] {
+      --plant-size: 12.5svh;
+    }
+    & #project-wherever .meal-stage {
+      --supper-photo-y: 13.3cqh;
+      --supper-photo-h: 26cqh;
+      --supper-paper-y: 41cqh;
+    }
+  }
+}
