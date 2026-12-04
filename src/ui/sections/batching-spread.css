@@ -84,7 +84,9 @@ html:root #sec-experience #batching-study .batch-print-sheet {
   font: 790 clamp(100px, 29vw, 420px)/0.8 var(--font-display);
   letter-spacing: -0.07em;
 }
-.batch-print[data-print-ready] .batch-fallback {
+.batch-print[data-print-ready] .batch-fallback,
+.batch-print[data-phase='after'] .batch-fallback-before,
+.batch-print:not([data-phase='after']) .batch-fallback-after {
   display: none;
 }
 #batching-study .batch-caption {

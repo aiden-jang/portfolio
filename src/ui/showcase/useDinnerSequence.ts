@@ -40,6 +40,9 @@ export function useDinnerSequence(
     const journal = section.querySelector<HTMLElement>('#project-worth');
     if (!bill || !journal) return;
     const entranceMarker = section.querySelector<HTMLElement>('.supper-entrance');
+    const lampTail = section.querySelector<HTMLElement>('.worth-lamp-tail');
+    const finale = section.closest('main')?.querySelector<HTMLElement>('.rear-finish');
+    let previousLamp = -1;
     let frame = 0;
     let active = true;
     let inset = parseFloat(getComputedStyle(pin).top) || 0;
@@ -65,7 +68,19 @@ export function useDinnerSequence(
       }
       const bounds = section.getBoundingClientRect();
       const entrance = entranceMarker?.offsetHeight ?? 0;
-      const run = Math.max(1, bounds.height - pin.clientHeight - entrance);
+      const tail = lampTail?.offsetHeight ?? 0;
+      const run = Math.max(1, bounds.height - pin.clientHeight - entrance - tail);
+      if (tail && finale) {
+        const distance = finale.getBoundingClientRect().top;
+        const lamp = motion.matches
+          ? Number(distance <= tail * 0.7)
+          : 1 - ramp(distance, tail * 0.12, tail);
+        if (lamp !== previousLamp) {
+          previousLamp = lamp;
+          pin.style.setProperty('--worth-lamp', String(lamp));
+        }
+        finale.toggleAttribute('data-before-worth-cut', distance > 0.5);
+      }
       const startY = scrollY + bounds.top - inset + entrance;
       let p = clamp((scrollY - startY) / run, 0, 1);
       const offscreen = bounds.top > innerHeight + 32 || bounds.bottom < -32;
@@ -148,7 +163,13 @@ export function useDinnerSequence(
       else {
         hasSplit = action === 'split';
         setPaid(hasSplit);
-        guide = { action, keyboard, fromY: scrollY, lastY: scrollY, start: performance.now() };
+        guide = {
+          action,
+          keyboard,
+          fromY: scrollY,
+          lastY: scrollY,
+          start: performance.now(),
+        };
       }
       if (rememberVisit) {
         history.replaceState({ ...history.state, dinnerChoices: { paid: hasSplit, favorite } }, '');
@@ -176,6 +197,8 @@ export function useDinnerSequence(
       window.removeEventListener('scroll', queue);
       window.removeEventListener('resize', resize);
       window.removeEventListener('pageshow', queue);
+      pin.style.removeProperty('--worth-lamp');
+      finale?.removeAttribute('data-before-worth-cut');
       motion.removeEventListener('change', queue);
     };
   }, [track, stage, rememberVisit]);

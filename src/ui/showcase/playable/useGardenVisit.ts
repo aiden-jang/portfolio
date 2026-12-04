@@ -19,9 +19,8 @@ export function useGardenVisit() {
   const [selected, select] = useState(visit?.index ?? plants.at(-1)?.index ?? 1);
   const [sampled, sample] = useState<number | null>(null);
   const [carried, carry] = useState<number | null>(visit?.place === 'sill' ? visit.index : null);
-  const sill = carried ?? plants.at(-1)?.index ?? sampled ?? undefined;
+  const sill = carried ?? plants.at(-1)?.index ?? sampled ?? selected;
   const flower = useMemo(() => {
-    if (sill === undefined) return null;
     return (
       plants.find((item) => item.index === sill) ?? {
         index: sill,

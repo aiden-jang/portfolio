@@ -5,14 +5,9 @@ import { ContactSection } from './Contact';
 import { Section } from './shared';
 import './about.css';
 import './about-framing.css';
+import { formats, framePath, lastFrame } from './rear-finish-art';
 import './rear-finish.css';
 
-const artwork = import.meta.glob('../../../wing-art/*/*.jpg', {
-  eager: true,
-  import: 'default',
-  query: '?url',
-}) as Record<string, string>;
-const lastFrame = 12;
 const paintStart = 0.035;
 const originalPaintEnd = 0.82;
 const paintDistance = (originalPaintEnd - paintStart) * 0.75;
@@ -20,14 +15,6 @@ const savedTravel = originalPaintEnd - paintStart - paintDistance;
 const travel = 1 - savedTravel;
 const paintFrom = paintStart / travel;
 const paintTo = (paintStart + paintDistance) / travel;
-const formats = {
-  short: '(max-width: 599px) and (max-height: 779px)',
-  phone: '(max-width: 599px)',
-};
-
-function framePath(size: string, frame: number) {
-  return artwork[`../../../wing-art/${size}-rear/${frame}.jpg`];
-}
 
 function FinishStill({ frame }: { frame: number }) {
   return (
@@ -211,6 +198,12 @@ export function RearFinish() {
       if (nearby) schedule();
     }
 
+    function showFocusedStudy() {
+      if (document.activeElement === input && root.hasAttribute('data-before-worth-cut')) {
+        lane.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    }
+
     function showFocusedContact() {
       if (!root.hasAttribute('data-contact-entered') && document.activeElement === emailLink) {
         contact.scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -232,6 +225,7 @@ export function RearFinish() {
     addEventListener('resize', measure);
     reduced.addEventListener('change', schedule);
     input.addEventListener('input', scrub);
+    input.addEventListener('focus', showFocusedStudy);
     contact.addEventListener('focusin', showFocusedContact);
     measure();
     return () => {
@@ -243,6 +237,7 @@ export function RearFinish() {
       removeEventListener('resize', measure);
       reduced.removeEventListener('change', schedule);
       input.removeEventListener('input', scrub);
+      input.removeEventListener('focus', showFocusedStudy);
       contact.removeEventListener('focusin', showFocusedContact);
     };
   }, []);
@@ -255,6 +250,9 @@ export function RearFinish() {
           <FinishStill frame={lastFrame} />
           <canvas ref={baseFrame} />
           <canvas ref={blendFrame} />
+          <div className="rear-lamplit">
+            <FinishStill frame={0} />
+          </div>
         </div>
       </div>
       <Section id="sec-about" side="left" desktopVertical="top" mobileVertical="top">

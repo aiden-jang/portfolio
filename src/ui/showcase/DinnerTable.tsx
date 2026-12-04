@@ -4,6 +4,7 @@ import { useDinnerSequence } from './useDinnerSequence';
 import './dinner-table.css';
 import { useDinnerCut } from './useDinnerCut';
 import './supper-cut.css';
+import './worth-clay-cut.css';
 
 type Props = {
   rememberVisit?: boolean;
@@ -134,6 +135,7 @@ export function DinnerTable({
       aria-label="Dinner with wherever, owewell, and worth"
     >
       <span className="supper-entrance" aria-hidden="true" />
+      <span className="worth-lamp-tail" aria-hidden="true" />
       <span id="project-owewell" className="meal-anchor meal-anchor-bill" aria-hidden="true" />
       <span id="project-worth" className="meal-anchor meal-anchor-entry" aria-hidden="true" />
       <div

@@ -1,5 +1,4 @@
 import { useCallback, useContext, useEffect, useRef, useState, type RefObject } from 'react';
-import { useReducedMotion } from '../../hooks/reducedMotion';
 import { useScrollStudy } from '../../hooks/useScrollStudy';
 import { RequestPulse } from './RequestPulse';
 import { ControlIcon } from '../ControlIcon';
@@ -8,7 +7,6 @@ import { evidenceHref } from '../creative/storyRoutes';
 import './batching-spread.css';
 
 export function BatchingSpread({ lane }: { lane: RefObject<HTMLDivElement> }) {
-  const [phase, setPhase] = useState<'before' | 'batching' | 'after'>('before');
   const open = useContext(OpenEvidence);
   const figure = useRef<HTMLElement>(null);
   const [nearby, setNearby] = useState(false);
@@ -25,40 +23,28 @@ export function BatchingSpread({ lane }: { lane: RefObject<HTMLDivElement> }) {
     observer.observe(figure.current!);
     return () => observer.disconnect();
   }, []);
-  const reducedMotion = useReducedMotion();
-  const draw = useCallback(
-    (stage: HTMLElement, progress: number, span: number) => {
-      const element = figure.current;
-      if (!element) return;
-      const trim = parseFloat(getComputedStyle(stage).getPropertyValue('--batch-hold-trim')) || 0;
-      // Use the original distance for the collapse even when its final hold is shorter.
-      const collapseProgress = (progress * span) / (span + trim);
-      const value = reducedMotion
-        ? 1
-        : Math.max(0, Math.min(1, (collapseProgress - 0.035) / 0.685));
-      element.dataset.pulse = String(value);
-      element.dispatchEvent(
-        new CustomEvent('pulse-position', { detail: { value, instant: reducedMotion } }),
-      );
-    },
-    [reducedMotion],
-  );
+  const draw = useCallback((_stage: HTMLElement, progress: number) => {
+    const element = figure.current;
+    if (!element) return;
+    const value = Math.max(0, Math.min(1, (progress - 0.035) / 0.685));
+    element.dataset.pulse = String(value);
+    // The final outline starts filling at 0.88. Expose its time in the same frame.
+    element.dataset.phase = value >= 0.9 ? 'after' : value >= 0.25 ? 'batching' : 'before';
+    element.dispatchEvent(new Event('pulse-position'));
+  }, []);
   useScrollStudy(lane, true, draw);
 
-  const onPulsePaint = useCallback((position: number) => {
-    setPhase(position >= 0.95 ? 'after' : position >= 0.25 ? 'batching' : 'before');
-  }, []);
-  const after = phase === 'after';
   return (
     <figure
       ref={figure}
       className="batching-spread batch-print"
-      data-phase={phase}
+      data-phase="before"
       aria-label="Request batching comparison"
     >
       <div className="batch-graphic" aria-hidden="true">
-        <span className="batch-fallback">{after ? '1' : '120'}</span>
-        {nearby && <RequestPulse onPaint={onPulsePaint} />}
+        <span className="batch-fallback batch-fallback-before">120</span>
+        <span className="batch-fallback batch-fallback-after">1</span>
+        {nearby && <RequestPulse />}
         <div className="batch-end-time">
           <strong>2s</strong>
           <span>to open Ad Slot Details</span>

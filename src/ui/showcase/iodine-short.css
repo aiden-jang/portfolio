@@ -1,0 +1,64 @@
+@media (max-width: 767px) and (max-height: 699px) {
+  html:root #sec-more-work {
+    --projects-bar-height: 60px;
+  }
+
+  html:root #sec-more-work .projects-opening {
+    min-height: var(--projects-bar-height);
+    align-items: center;
+    padding-block: 8px;
+  }
+
+  html:root #sec-more-work .projects-opening h2 {
+    font-size: clamp(31px, 9vw, 40px);
+  }
+
+  html:root #sec-more-work .projects-opening a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  html:root #sec-more-work #project-iodine .undo-sheet {
+    min-height: calc(100svh - var(--portfolio-header-height) - var(--projects-bar-height));
+    align-content: center;
+    gap: 12px;
+    padding-block: 12px 16px;
+  }
+
+  html:root #sec-more-work #project-iodine .undo-heading {
+    display: flex;
+    flex-flow: row nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  html:root .portfolio-chrome #sec-more-work #project-iodine.portfolio-undo .undo-heading h3 {
+    font-size: clamp(46px, 16.7vw, 70px);
+  }
+
+  html:root #sec-more-work #project-iodine .undo-heading a {
+    align-self: center;
+    max-width: 10.8em;
+    text-wrap: balance;
+  }
+
+  html:root #sec-more-work #project-iodine .undo-file {
+    padding-block: 6px;
+  }
+
+  html:root #sec-more-work #project-iodine .undo-lines {
+    gap: 7px;
+    padding-block: 10px;
+  }
+
+  html:root #sec-more-work #project-iodine .undo-actions {
+    padding-block: 3px 9px;
+  }
+
+  html:root #sec-more-work #project-iodine .undo-agent-context {
+    gap: 4px;
+    padding-block: 9px 0;
+  }
+}

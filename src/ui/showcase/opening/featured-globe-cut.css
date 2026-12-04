@@ -206,3 +206,25 @@ html[data-featured-globe-cut]
     object-fit: contain;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:root #sec-intro {
+    opacity: var(--garage-controls-opacity, 1);
+  }
+  html:root #sec-intro .garage-intro {
+    translate: 0 var(--intro-title-offset, 0px);
+  }
+  html:root .orbit-feature:not([data-globe-phase='ready']) .quake-reading-track {
+    --pin-x: var(--poster-pin-x, 54%);
+    --pin-y: var(--poster-pin-y, 35%);
+  }
+  html:root .opening-loop-control {
+    opacity: var(--garage-controls-opacity, 1);
+  }
+  html[data-intro-cleared] #sec-intro .garage-intro,
+  html[data-intro-cleared]
+    body:not([data-photo-mode], .modal-open)
+    :is(#mobile-bar, #desktop-dock, .opening-loop-control, .orbit-invitation, .orbit-status) {
+    visibility: hidden;
+  }
+}

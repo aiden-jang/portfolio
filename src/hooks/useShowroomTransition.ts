@@ -12,12 +12,12 @@ function smoothProgress(value: number, start: number, end: number) {
   return t * t * (3 - 2 * t);
 }
 
-function revealMarker(poster: HTMLElement, rect: DOMRect, viewport: number) {
+function posterMarker(poster: HTMLElement) {
   const image = poster.querySelector('img');
-  if (!image?.naturalWidth) return false;
+  if (!image?.naturalWidth) return;
 
   const { clientWidth: width, clientHeight: height } = poster;
-  if (!height || !width) return false;
+  if (!height || !width) return;
   const [pinX, pinY] = image.currentSrc.endsWith('-short.webp')
     ? [202 / 375, 96 / 273]
     : image.currentSrc.endsWith('-phone.webp')
@@ -29,6 +29,16 @@ function revealMarker(poster: HTMLElement, rect: DOMRect, viewport: number) {
   const imageHeight = contain ? image.naturalHeight * scale : height;
   const x = (width - imageWidth) / 2 + imageWidth * pinX;
   const y = (height - imageHeight) / 2 + imageHeight * pinY;
+  return { x, y, height };
+}
+
+function revealMarker(
+  poster: HTMLElement,
+  marker: NonNullable<ReturnType<typeof posterMarker>>,
+  rect: DOMRect,
+  viewport: number,
+) {
+  const { x, y, height } = marker;
   const viewportY = rect.top + (y / height) * rect.height;
   if (viewportY < viewport * 0.22 || viewportY > viewport * 0.68) return false;
 
@@ -47,6 +57,9 @@ export function useShowroomTransition() {
     if (!intro || !work || !contact) return;
 
     const quake = work.querySelector<HTMLElement>('.quake-journey-run');
+    const track = quake?.querySelector<HTMLElement>('.quake-reading-track');
+    const reading = quake?.querySelector<HTMLElement>('.quake-journey-readings');
+    const header = document.querySelector<HTMLElement>('.portfolio-header');
     const root = document.documentElement;
     root.setAttribute('data-featured-globe-cut', '');
     const { refs } = useAppStore.getState();
@@ -92,7 +105,9 @@ export function useShowroomTransition() {
       root.toggleAttribute('data-past-globe-cut', !reduced && !beforeCut);
       // Use the section's natural position. Its pinned position can stay still while scrolling.
       if (quake) {
-        const target = reduced ? 1 : smoothProgress(-workTop / h, -0.72, 0.08);
+        // Leave room for the wide rotating globe before centering the recorded event.
+        const travelAfterCut = GLOBE_CUT_VIEWPORT_FRACTION - workTop / h;
+        const target = reduced ? 1 : smoothProgress(travelAfterCut, 0.14, 0.52);
         const gap = target - focus;
         const dt = Math.min(80, Math.max(8, now - previousTime));
         const visible = !beforeCut && workTop > -h;
@@ -102,12 +117,20 @@ export function useShowroomTransition() {
             : focus + gap * (1 - Math.exp(-dt / 64));
         previousTime = now;
         advanceQuake(quake, focus, reduced);
+        if (!reduced && workTop <= 0 && workTop > -h * 2 && reading && header) {
+          const clearance =
+            reading.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+          quake.style.setProperty('--globe-depth-reveal', String(smoothProgress(clearance, 4, 32)));
+        } else {
+          quake.style.removeProperty('--globe-depth-reveal');
+        }
         if (focus !== target) schedule();
       }
 
-      // Finish the fade where the dock stops fitting in the Intro viewport.
-      const dockEnd = Math.max(0.015, (intro.offsetHeight + 0.5) / h - 1);
-      const dock = reduced ? -1 : 1 - smoothProgress(progress, dockEnd * 0.64, dockEnd);
+      const cutScroll = Math.max(1, scrollY + workTop - h * GLOBE_CUT_VIEWPORT_FRACTION);
+      const dock = reduced ? -1 : 1 - smoothProgress(scrollY / cutScroll, 0.04, 0.72);
+      intro.style.setProperty('--intro-title-offset', `${clamp(scrollY, 0, cutScroll)}px`);
+      root.toggleAttribute('data-intro-cleared', dock === 0);
       if (dock !== lastDock) {
         lastDock = dock;
         if (reduced) root.style.removeProperty('--garage-controls-opacity');
@@ -119,23 +142,21 @@ export function useShowroomTransition() {
       }
 
       const poster =
-        !reduced && (pulsingPoster || (!beforeCut && !highlighted && workTop > -h))
+        !reduced && (pulsingPoster || (!beforeCut && workTop > -h))
           ? work.querySelector<HTMLElement>(ART)
           : null;
-      const rect = poster?.getBoundingClientRect();
+      const pending =
+        poster?.closest('.orbit-feature')?.getAttribute('data-globe-phase') !== 'ready';
+      const marker = poster && pending ? posterMarker(poster) : undefined;
+      if (marker && track) {
+        track.style.setProperty('--poster-pin-x', `${marker.x}px`);
+        track.style.setProperty('--poster-pin-y', `${marker.y}px`);
+      }
 
       if (pulsingPoster && (pulsingPoster !== poster || !movingForward)) clearPulse();
-      if (
-        !beforeCut &&
-        !highlighted &&
-        visitedIntro &&
-        movingForward &&
-        poster &&
-        rect &&
-        rect.top < h &&
-        poster.closest('.orbit-feature')?.getAttribute('data-globe-phase') !== 'ready'
-      ) {
-        highlighted = revealMarker(poster, rect, h);
+      if (!beforeCut && !highlighted && visitedIntro && movingForward && poster && marker) {
+        const rect = poster.getBoundingClientRect();
+        highlighted = rect.top < h && revealMarker(poster, marker, rect, h);
         if (highlighted) pulsingPoster = poster;
       }
     };
@@ -167,6 +188,11 @@ export function useShowroomTransition() {
       cancelAnimationFrame(frame);
       removeEventListener('scroll', schedule);
       removeEventListener('resize', schedule);
+      root.removeAttribute('data-intro-cleared');
+      intro.style.removeProperty('--intro-title-offset');
+      quake?.style.removeProperty('--globe-depth-reveal');
+      track?.style.removeProperty('--poster-pin-x');
+      track?.style.removeProperty('--poster-pin-y');
       media.removeEventListener('change', schedule);
       work.removeEventListener('load', schedule, true);
       work.removeEventListener('focusin', revealFocusedGlobe);

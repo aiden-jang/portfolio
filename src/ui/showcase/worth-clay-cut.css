@@ -1,0 +1,143 @@
+/* Keep the open journal pinned until the incoming camera has reached the same frame. */
+html:root .portfolio-chrome #sec-more-work:has(.meal-story) {
+  padding-bottom: 0;
+}
+html:root #sec-more-work .meal-story#project-wherever {
+  --worth-tail: 36svh;
+  height: calc(var(--meal-height) + var(--box-travel, 0px) + var(--meal-run) + var(--worth-tail));
+}
+html:root .meal-story .worth-lamp-tail {
+  display: block;
+  position: absolute;
+  bottom: 0;
+  height: var(--worth-tail);
+  width: 1px;
+  pointer-events: none;
+}
+html:root .portfolio-chrome .rear-finish {
+  margin-top: -100svh;
+  position: relative;
+  z-index: 3;
+}
+html:root .rear-finish[data-before-worth-cut] {
+  clip-path: inset(100% 0 0);
+}
+
+/* The objects lose their fill light. The ticket, controls and printed shadows stay in place. */
+html:root #project-wherever .meal-stage {
+  --worth-lamp: 0;
+  --table-light-x: 73%;
+  --table-light-y: 54%;
+  --paper-light-x: 38%;
+  --paper-light-y: 28%;
+}
+html:root #project-wherever .meal-photo {
+  filter: brightness(calc(1 - var(--worth-lamp) * 0.9)) saturate(calc(1 - var(--worth-lamp) * 0.5));
+}
+html:root #project-wherever :is(.meal-archive, .meal-linen) {
+  filter: brightness(calc(1 - var(--worth-lamp) * 0.78));
+}
+html:root #project-wherever .meal-stage::after {
+  content: '';
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--worth-lamp);
+  background: radial-gradient(
+    ellipse 48% 63% at var(--table-light-x) var(--table-light-y),
+    transparent 10%,
+    #0c09064a 49%,
+    #030303c9 100%
+  );
+}
+html:root #project-wherever .meal-ticket-stock::before {
+  background:
+    radial-gradient(
+      ellipse 71% 81% at var(--paper-light-x) var(--paper-light-y),
+      rgb(255 240 213 / calc(var(--worth-lamp) * 0.94)) 0%,
+      rgb(255 238 208 / calc(var(--worth-lamp) * 0.74)) 21%,
+      rgb(137 102 73 / calc(var(--worth-lamp) * 0.21)) 66%,
+      rgb(62 42 34 / calc(var(--worth-lamp) * 0.5)) 100%
+    ),
+    linear-gradient(110deg, #fff2d9, #f7e5c5 48%, #e9d2b1);
+}
+html:root #project-wherever .meal-ticket-stock::after {
+  filter: brightness(calc(1 - var(--worth-lamp) * 0.3));
+}
+html:root #project-wherever .meal-head {
+  color: color-mix(in srgb, #fff3d9, #ba9b7a calc(var(--worth-lamp) * 100%));
+}
+
+/* Grade the actual Clay photograph. Its crop is shared by the stills, paint frames and Contact. */
+html:root .rear-finish-stage .rear-lamplit {
+  --key-x: 70%;
+  --key-y: 51%;
+  --key-width: 29%;
+  --key-height: 24%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: clamp(0, calc(1 - var(--finish-paint, 0) * 5), 1);
+}
+html:root .rear-lamplit img {
+  filter: brightness(1.48) sepia(0.23) saturate(1.28);
+}
+html:root .rear-lamplit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse var(--key-width) var(--key-height) at var(--key-x) var(--key-y),
+      transparent 13%,
+      #27150619 37%,
+      #1c110b70 68%,
+      #080706ca 100%
+    ),
+    linear-gradient(150deg, transparent 42%, #150c0610 60%, #0907067a 89%);
+  mix-blend-mode: multiply;
+}
+html:root .rear-finish .film-heading h3 {
+  opacity: clamp(0.64, calc(0.64 + var(--finish-paint, 0) * 3), 1);
+}
+@media (max-width: 740px) {
+  html:root #project-wherever .meal-stage {
+    --table-light-x: 54%;
+    --table-light-y: 55%;
+    --paper-light-x: 53%;
+    --paper-light-y: 23%;
+  }
+  html:root #project-wherever .meal-ticket {
+    top: calc(var(--supper-paper-y) - 8cqh * var(--photo-entry));
+  }
+}
+@media (max-width: 599px) {
+  html:root .rear-finish-stage .rear-lamplit {
+    --key-x: 51%;
+    --key-y: 55%;
+    --key-width: 53%;
+    --key-height: 13%;
+  }
+}
+@media (max-width: 599px) and (max-height: 779px) {
+  html:root .rear-finish-stage .rear-lamplit {
+    --key-y: 65%;
+    --key-width: 55%;
+    --key-height: 17%;
+  }
+}
+@media (max-width: 740px) and (max-height: 715px) {
+  html:root #project-wherever .meal-stage {
+    --paper-light-x: 48%;
+    --paper-light-y: 35%;
+  }
+  html:root #project-wherever .meal-ticket {
+    top: calc(var(--supper-paper-y) - 2cqh * var(--photo-entry));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:root #sec-more-work .meal-story#project-wherever {
+    --worth-tail: 20svh;
+  }
+}
