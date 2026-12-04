@@ -47,8 +47,7 @@ for (const [index, name, action] of [
       await expect(button()).toHaveAttribute('aria-pressed', width === 320 ? 'true' : 'false');
       await expectControlLayout(page, lastLayout);
     }
-    await page.locator('h1').click();
-    await page.keyboard.press('1');
+    await page.getByRole('main').press('1');
     await expect(page.getByRole('button', { name: action, exact: true })).toHaveCount(0);
     await expect(page.locator('.car-choice-status').first()).toHaveText('', { timeout: 60_000 });
     await expectCompactControls(page);

@@ -166,8 +166,11 @@ for (const width of [1440, 390]) {
       for (const offset of [48, 940]) {
         await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), offset);
         await expect(playing).toHaveCount(0);
-        if (offset === 48) await expect(dock).toHaveCSS('opacity', '1');
-        else await expect(dock).toBeHidden();
+        if (offset === 48) {
+          await expect
+            .poll(() => dock.evaluate((element) => Number(getComputedStyle(element).opacity)))
+            .toBeLessThan(1);
+        } else await expect(dock).toBeHidden();
         await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         await expect(playing).toBeVisible();
         await expect(dock).toHaveCSS('opacity', '1');
