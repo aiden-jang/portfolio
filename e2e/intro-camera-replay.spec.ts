@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 // Full Chromium's headless mode keeps the desktop WebGL replay responsive.
 const desktopReplay = test.extend({
@@ -10,16 +10,67 @@ const desktopReplay = test.extend({
   ],
 });
 
+async function openIntro(page: Page, width: number) {
+  await page.setViewportSize({ width, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
+  await page.route('**/projects/globe-geography.bin.gz', (route) => route.abort());
+  await page.goto('/');
+}
+
+async function timedStep<T>(name: string, timeout: number, action: () => Promise<T>) {
+  return test.step(
+    name,
+    async () => {
+      const start = performance.now();
+      try {
+        return await action();
+      } finally {
+        console.log(
+          `Desktop Intro replay: ${name} took ${Math.round(performance.now() - start)} ms`,
+        );
+      }
+    },
+    { timeout },
+  );
+}
+
+desktopReplay(
+  'Desktop Intro drag interrupts and restarts the opening camera at 1440px',
+  async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'The desktop WebKit replay covers the drag inline.');
+    const camera = page.locator('.opening-loop-control');
+    const playing = page.getByRole('button', { name: 'Pause opening camera' });
+    const restart = page.getByRole('button', { name: 'Restart camera' });
+
+    const position = await timedStep('Open Intro and wait for playback', 120_000, async () => {
+      await openIntro(page, 1440);
+      await expect(playing).toBeVisible({ timeout: 60_000 });
+      return camera.boundingBox();
+    });
+
+    await timedStep('Drag the Corvette', 60_000, async () => {
+      await page.mouse.move(720, 450);
+      await page.mouse.down();
+      await page.mouse.move(774, 450);
+      await page.mouse.up();
+      await expect(restart).toBeEnabled();
+      expect(await camera.boundingBox()).toEqual(position);
+    });
+
+    await timedStep('Restart the opening camera', 30_000, async () => {
+      await restart.click();
+      await expect(playing).toBeVisible();
+    });
+  },
+);
+
 for (const width of [1440, 390]) {
   const replay = width === 1440 ? desktopReplay : test;
   replay(
     `Intro, brand and one camera control replay the camera at ${width}px`,
-    async ({ page }) => {
-      await page.setViewportSize({ width, height: 844 });
-      await page.emulateMedia({ reducedMotion: 'no-preference' });
-      await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
-      await page.route('**/projects/globe-geography.bin.gz', (route) => route.abort());
-      await page.goto('/');
+    async ({ page, browserName }) => {
+      await openIntro(page, width);
 
       const camera = page.locator('.opening-loop-control');
       const playing = page.getByRole('button', { name: 'Pause opening camera' });
@@ -82,14 +133,16 @@ for (const width of [1440, 390]) {
       await homepage.click();
       await expect(playing).toBeVisible();
 
-      await page.mouse.move(width / 2, 450);
-      await page.mouse.down();
-      await page.mouse.move(width / 2 + 54, 450, { steps: 4 });
-      await page.mouse.up();
-      await expect(restart).toBeEnabled();
-      expect(await camera.boundingBox()).toEqual(position);
-      await restart.click();
-      await expect(playing).toBeVisible();
+      if (width !== 1440 || browserName !== 'chromium') {
+        await page.mouse.move(width / 2, 450);
+        await page.mouse.down();
+        await page.mouse.move(width / 2 + 54, 450, { steps: 4 });
+        await page.mouse.up();
+        await expect(restart).toBeEnabled();
+        expect(await camera.boundingBox()).toEqual(position);
+        await restart.click();
+        await expect(playing).toBeVisible();
+      }
 
       let finishLoad!: () => void;
       const loading = new Promise<void>((resolve) => {
