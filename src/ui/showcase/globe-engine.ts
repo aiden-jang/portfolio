@@ -40,7 +40,7 @@ const openingZoom = (compact?: boolean) => {
 
 type Options = {
   compact?: boolean;
-  prepare?: boolean;
+  prepare?: () => boolean | Promise<boolean>;
   autoRotate: boolean;
   onRotation: (rotating: boolean) => void;
   onManual?: () => void;
@@ -73,11 +73,7 @@ export function createOrbitGlobe(
     options.weather,
     options.satellite,
   );
-  const initial = {
-    lon: 149,
-    lat: 36,
-    zoom: openingZoom(options.compact),
-  };
+  const initial = { lon: 149, lat: 36, zoom: openingZoom(options.compact) };
   const pose: GlobePose = { ...initial };
   const art = canvas.closest<HTMLElement>('.preview-thumbnail');
   let frame = 0,
@@ -213,21 +209,22 @@ export function createOrbitGlobe(
     wake();
   });
   resize.observe(canvas.parentElement!);
-  const lost = (e: Event) => {
+  function lost(e: Event) {
     e.preventDefault();
     stop();
     options.failed();
-  };
+  }
   canvas.addEventListener('webglcontextlost', lost);
-  function paintFirstFrame() {
-    if (disposed) return;
+  function paintFirstFrame(ready = true) {
+    if (disposed || !ready) return false;
     globe.render(pose);
     initialized = true;
     holdUntil = performance.now() + OPENING_HOLD_MS;
     wake();
+    return true;
   }
   const firstFrame = options.prepare
-    ? globe.compile().then(paintFirstFrame)
+    ? globe.compile().then(options.prepare).then(paintFirstFrame)
     : Promise.resolve(paintFirstFrame());
   return {
     firstFrame,

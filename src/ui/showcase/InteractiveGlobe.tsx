@@ -7,6 +7,9 @@ import { GlobeArtwork, GlobeCaption } from './GlobeArtwork';
 import { previewLink } from '../previewLinks';
 import { setQuakeManual, syncQuakeCamera } from './quakeProgress';
 import { loadGlobeAssets } from './globe/loadAssets';
+import { useGlobeVisibility } from './globe/useGlobeVisibility';
+import { waitForGlobeRest } from './globe/waitForGlobeRest';
+import { prefersReducedMotion } from '../../hooks/reducedMotion';
 import type { EvidenceFrame } from '../creative/evidenceNavigation';
 
 type Engine = ReturnType<(typeof import('./globe-engine'))['createOrbitGlobe']>;
@@ -33,15 +36,14 @@ export function InteractiveGlobe({
     canvas = useRef<HTMLCanvasElement>(null),
     launch = useRef<HTMLButtonElement>(null),
     inspect = useRef<HTMLButtonElement>(null);
-  const handle = useRef<Engine | null>(null),
-    visible = useRef(false),
-    mayAutoStart = useRef(true),
+  const handle = useRef<Engine | null>(null);
+  const { visible, onScreen } = useGlobeVisibility(figure, handle, journey);
+  const mayAutoStart = useRef(true),
     requestedFocus = useRef(false);
   const capture = useCallback(() => handle.current?.capture(), []);
   useImperativeHandle(frameRef, () => ({ capture }), [capture]);
   const [mode, setMode] = useState<'auto' | 'manual' | null>(null),
     [phase, setPhase] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
-  const [approaching, setApproaching] = useState(false);
   const [reduced, setReduced] = useState(
     () => matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
@@ -71,61 +73,13 @@ export function InteractiveGlobe({
       if (media.matches) handle.current?.setRotating(false);
     };
     media.addEventListener('change', update);
-    const observer = new IntersectionObserver(([entry]) => {
-      visible.current = !!entry?.isIntersecting;
-      handle.current?.sync();
-    });
-    observer.observe(figure.current!);
-    // The intro clip hides the entire next section from IntersectionObserver.
-    // Its real document position still lets us prepare the first orbit frame.
-    const stage = journey ? figure.current?.closest('#sec-work') : null;
-    const nearOpening = () => {
-      if (!stage) return false;
-      const bounds = stage.getBoundingClientRect();
-      return bounds.bottom > 0 && bounds.top <= innerHeight * 1.35;
-    };
-    setApproaching(!document.hidden && nearOpening());
-    const warm = new IntersectionObserver(
-      ([entry]) => setApproaching(!document.hidden && (!!entry?.isIntersecting || nearOpening())),
-      { rootMargin: '110% 0px' },
-    );
-    warm.observe(figure.current!);
-    const sync = () => handle.current?.sync();
-    const onVisibility = () => {
-      sync();
-      // Re-observe so a foreground tab can start when the figure was already in view.
-      observer.disconnect();
-      observer.observe(figure.current!);
-      warm.disconnect();
-      warm.observe(figure.current!);
-    };
-    document.addEventListener('visibilitychange', onVisibility);
-    const cut = new MutationObserver(sync);
-    if (journey)
-      cut.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['data-before-globe-cut'],
-      });
-    const dialogs = new MutationObserver(sync);
-    dialogs.observe(document.body, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['open', 'aria-modal', 'aria-hidden'],
-    });
-    return () => {
-      media.removeEventListener('change', update);
-      observer.disconnect();
-      warm.disconnect();
-      dialogs.disconnect();
-      cut.disconnect();
-      document.removeEventListener('visibilitychange', onVisibility);
-    };
-  }, [journey]);
+    return () => media.removeEventListener('change', update);
+  }, []);
   useEffect(() => {
     if (
+      !mode &&
       mayAutoStart.current &&
-      approaching &&
+      onScreen &&
       !reduced &&
       !document.hidden &&
       (posterReady || posterUnavailable)
@@ -133,12 +87,18 @@ export function InteractiveGlobe({
       mayAutoStart.current = false;
       setMode('auto');
     }
-  }, [approaching, posterReady, posterUnavailable, reduced]);
+  }, [mode, onScreen, posterReady, posterUnavailable, reduced]);
   useEffect(() => {
     if (!mode || !canvas.current) return;
     const target = canvas.current;
     let disposed = false;
     const abort = new AbortController();
+    const stage = journey && mode === 'auto' ? target.closest<HTMLElement>('#sec-work') : null;
+    const defer = () => {
+      mayAutoStart.current = true;
+      setPhase('idle');
+      setMode(null);
+    };
     setPhase('loading');
     const failed = () => {
       if (!disposed) {
@@ -153,52 +113,65 @@ export function InteractiveGlobe({
           requestAnimationFrame(() => launch.current?.focus({ preventScroll: true }));
       }
     };
-    void loadGlobeAssets(abort.signal)
-      .then(async ({ engine, geography, aurora, snapshot, weather, satellite, release }) => {
-        if (disposed) {
-          release();
-          return;
-        }
-        try {
-          handle.current = engine.createOrbitGlobe(target, snapshot, geography, aurora, {
-            weather,
-            satellite,
-            autoRotate: mode === 'auto',
-            prepare: journey && mode === 'auto',
-            onManual: journey ? () => setQuakeManual(target, true) : undefined,
-            onRotation: setRotating,
-            paused: () =>
-              !visible.current ||
-              (!!journey && document.documentElement.hasAttribute('data-before-globe-cut')) ||
-              document.hidden ||
-              !!document.querySelector(
-                'dialog[open], [role="dialog"][aria-modal="true"]:not([aria-hidden="true"])',
-              ),
-            failed,
-            select: setSelected,
-            exit: () => exitRef.current(),
-          });
-        } catch (error) {
-          release();
-          throw error;
-        }
-        await handle.current.firstFrame;
-        if (disposed) return;
-        if (journey) syncQuakeCamera(target);
-        const date = new Date(snapshot.metadata.generated);
-        setCaptured(date.toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' }));
-        setPhase('ready');
-      })
-      .catch((error) => {
+    const waitForArrival = () => !stage || waitForGlobeRest(stage, abort.signal);
+    const prepare = async () => {
+      if (!(await waitForArrival()) || disposed) return;
+      const startY = scrollY;
+      const stillHere = () =>
+        visible.current && !document.hidden && !prefersReducedMotion() && scrollY === startY;
+      const { engine, geography, aurora, snapshot, weather, satellite, release } =
+        await loadGlobeAssets(abort.signal);
+      const canRender = !stage || stillHere() || (await waitForArrival());
+      if (disposed || !canRender) {
+        release();
+        return;
+      }
+      try {
+        handle.current = engine.createOrbitGlobe(target, snapshot, geography, aurora, {
+          weather,
+          satellite,
+          autoRotate: mode === 'auto',
+          prepare: stage ? () => stillHere() || waitForArrival() : undefined,
+          onManual: journey ? () => setQuakeManual(target, true) : undefined,
+          onRotation: setRotating,
+          paused: () =>
+            !visible.current ||
+            (!!journey && document.documentElement.hasAttribute('data-before-globe-cut')) ||
+            document.hidden ||
+            !!document.querySelector(
+              'dialog[open], [role="dialog"][aria-modal="true"]:not([aria-hidden="true"])',
+            ),
+          failed,
+          select: setSelected,
+          exit: () => exitRef.current(),
+        });
+      } catch (error) {
+        release();
+        throw error;
+      }
+      const painted = await handle.current.firstFrame;
+      if (!painted || disposed) return;
+      if (journey) syncQuakeCamera(target);
+      const date = new Date(snapshot.metadata.generated);
+      setCaptured(date.toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' }));
+      setPhase('ready');
+      return true;
+    };
+    void prepare().then(
+      (painted) => {
+        if (!disposed && !painted) defer();
+      },
+      (error) => {
         if (error?.name !== 'AbortError') failed();
-      });
+      },
+    );
     return () => {
       disposed = true;
       abort.abort();
       handle.current?.dispose();
       handle.current = null;
     };
-  }, [mode, journey]);
+  }, [mode, journey, visible]);
   const ready = !!mode && phase === 'ready';
   useEffect(() => {
     if (ready && inspecting) return handle.current?.inspectFeatured();
@@ -237,7 +210,7 @@ export function InteractiveGlobe({
                 ref={launch}
                 type="button"
                 className="orbit-launch"
-                disabled={phase === 'loading'}
+                disabled={mode === 'manual' && phase === 'loading'}
                 onClick={() => {
                   mayAutoStart.current = false;
                   requestedFocus.current = true;
@@ -245,7 +218,7 @@ export function InteractiveGlobe({
                   setMode('manual');
                 }}
               >
-                {phase === 'loading'
+                {mode === 'manual' && phase === 'loading'
                   ? 'Preparing globe…'
                   : phase === 'error'
                     ? 'Retry globe'

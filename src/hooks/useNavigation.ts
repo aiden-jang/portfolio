@@ -49,7 +49,7 @@ export function useNavigation(sceneOnly = false) {
     if (sceneOnly) return 0;
     return sectionProgress(
       window.scrollY,
-      SECTION_IDS.map((id) => document.getElementById(id)?.offsetTop ?? 0),
+      pageSectionBounds().map(({ top }) => top + window.scrollY),
     );
   }, [sceneOnly]);
 
@@ -177,13 +177,7 @@ export function useNavigation(sceneOnly = false) {
       cancelSmoothScroll();
       snapLockUntil.current = 0;
       prepareSectionArrival(section.id);
-      window.scrollTo({
-        top:
-          section.id === 'sec-more-work' || section.id === 'sec-experience'
-            ? sectionLanding(section)
-            : section.offsetTop,
-        behavior: 'instant',
-      });
+      window.scrollTo({ top: sectionLanding(section), behavior: 'instant' });
       currentSection.current = index;
       setSectionIndex(index);
     };
