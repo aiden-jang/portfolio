@@ -129,6 +129,12 @@ export function useNavigation(sceneOnly = false) {
       cancelAnimationFrame(scrollFrame);
       scrollFrame = 0;
       const bounds = pageSectionBounds();
+      const html = document.documentElement;
+      if (html.hasAttribute('data-work-deep-link')) {
+        const work = bounds.find(({ id }) => id === 'sec-work');
+        if (location.hash !== '#sec-work' || (work && work.top < -innerHeight))
+          html.removeAttribute('data-work-deep-link');
+      }
       const contactVisible = contactIsVisible(window.innerHeight, bounds);
       const contactView = contactVisible ? 'visible' : 'hidden';
       const dataset = document.body.dataset;

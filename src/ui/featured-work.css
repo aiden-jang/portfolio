@@ -11,6 +11,14 @@ html:root .portfolio-chrome #sec-work {
   padding-block: 0;
   overflow-x: clip;
 }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  html[data-work-deep-link] {
+    /* Keep WebKit's scroll anchoring from moving the deep link when the heading reflows. */
+    overflow-anchor: none;
+  }
+}
+
 html:root #sec-work .project-featured-group {
   gap: clamp(18px, 3svh, 30px);
 }

@@ -20,6 +20,8 @@ if (!root) throw new Error('#root element not found');
 
 acceptWorkOrigin();
 const story = storyAtLocation(location);
+if (!story && location.hash === '#sec-work')
+  document.documentElement.setAttribute('data-work-deep-link', '');
 
 createRoot(root).render(
   <StrictMode>{story ? <StoryPage id={story} /> : <EvidenceRoute />}</StrictMode>,
