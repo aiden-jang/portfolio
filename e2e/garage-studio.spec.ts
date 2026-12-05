@@ -7,6 +7,8 @@ import {
 } from './studioControls';
 import { readFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
+import { captureShowroom } from './showroomFrame';
+import { softwareSceneTest } from './softwareSceneTest';
 
 for (const width of [1440, 390]) {
   const phone = width < 768;
@@ -151,71 +153,75 @@ for (const width of [1440, 390]) {
   test.describe(`Studio materials and cameras at ${width}px`, () => {
     test.use({ viewport: { width, height: 844 }, isMobile: phone, hasTouch: phone });
 
-    test('compares finishes, zooms into the F40 deck, and shares the camera', async ({ page }) => {
-      await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
-      await page.goto('/?garage=studio&car=0');
-      const studio = page.getByRole('dialog', { name: 'Garage Studio', exact: true });
-      const button = (name: string) =>
-        studio.getByRole('button', { name, exact: true }).filter({ visible: true });
-      const ready = () => expect(studio).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
-      await ready();
-      await openStudioControls(studio);
+    softwareSceneTest(
+      'compares finishes, zooms into the F40 deck, and shares the camera',
+      async ({ page }) => {
+        await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
+        await page.goto('/?garage=studio&car=0');
+        const studio = page.getByRole('dialog', { name: 'Garage Studio', exact: true });
+        const button = (name: string) =>
+          studio.getByRole('button', { name, exact: true }).filter({ visible: true });
+        const ready = () =>
+          expect(studio).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
+        await ready();
+        await openStudioControls(studio);
 
-      const clip = { x: 0, y: 248, width, height: 342 };
-      const capture = async () => {
-        await page.evaluate(
-          () =>
-            new Promise<void>((resolve) => {
-              requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-            }),
+        const capture = () => captureShowroom(page, process.env.CI ? 20_000 : 8_000);
+        const expectSceneChange = async (before: PNG, minimum: number) => {
+          await expect(async () => {
+            const after = await capture();
+            expect(after.width).toBe(before.width);
+            expect(after.height).toBe(before.height);
+            const row = after.width * 4;
+            const start = Math.round((248 / 844) * after.height) * row;
+            const end = Math.round((590 / 844) * after.height) * row;
+            let changed = 0;
+            for (let i = start; i < end; i += 4)
+              if (Math.abs(before.data[i] - after.data[i]) > 12) changed++;
+            expect(changed * ((width * 844) / (after.width * after.height))).toBeGreaterThan(
+              minimum,
+            );
+          }).toPass({ timeout: process.env.CI ? 45_000 : 20_000 });
+        };
+        await clickStudioAdvanced(studio, 'Render study');
+        const refined = await capture();
+        await button('Current').click();
+        await expectSceneChange(refined, 200);
+        const current = await capture();
+        await button('Refined').click();
+        await expectSceneChange(current, 200);
+        await button('Done').click();
+
+        await clickStudioAdvanced(studio, 'Long lens');
+        const advanced = await openStudioAdvanced(studio);
+        await expect(advanced.getByRole('button', { name: 'Long lens' })).toHaveAttribute(
+          'aria-pressed',
+          'true',
         );
-        return PNG.sync.read(await page.screenshot({ clip, timeout: 10_000 }));
-      };
-      const visuallyDiffers = async (before: PNG) => {
-        const after = await capture();
-        let changed = 0;
-        for (let i = 0; i < before.data.length; i += 4)
-          if (Math.abs(before.data[i] - after.data[i]) > 12) changed++;
-        return changed;
-      };
-      await clickStudioAdvanced(studio, 'Render study');
-      const refined = await capture();
-      await button('Current').click();
-      await expect.poll(() => visuallyDiffers(refined)).toBeGreaterThan(200);
-      const current = await capture();
-      await button('Refined').click();
-      await expect.poll(() => visuallyDiffers(current)).toBeGreaterThan(200);
-      await button('Done').click();
+        await advanced.getByRole('button', { name: 'Close Advanced' }).click();
+        await button('Rear deck').click();
+        await expect(button('Rear deck')).toHaveAttribute('aria-pressed', 'true');
+        const deck = await capture();
+        await button('Zoom in').click();
+        await expectSceneChange(deck, 500);
 
-      await clickStudioAdvanced(studio, 'Long lens');
-      const advanced = await openStudioAdvanced(studio);
-      await expect(advanced.getByRole('button', { name: 'Long lens' })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      );
-      await advanced.getByRole('button', { name: 'Close Advanced' }).click();
-      await button('Rear deck').click();
-      await expect(button('Rear deck')).toHaveAttribute('aria-pressed', 'true');
-      const deck = await capture();
-      await button('Zoom in').click();
-      await expect.poll(() => visuallyDiffers(deck)).toBeGreaterThan(500);
-
-      await clickStudioAdvanced(studio, 'Render study');
-      await button('Current').click();
-      await button('Done').click();
-      await clickStudioAdvanced(studio, 'Share shot');
-      const field = studio.getByRole('textbox', { name: 'Exact shot link' });
-      const url = new URL(await field.inputValue());
-      expect(url.searchParams.get('camera')).toBe('deck');
-      expect(url.searchParams.get('finish')).toBe('current');
-      expect(Number(url.searchParams.get('zoom'))).toBeLessThan(1);
-      await page.goto(url.toString());
-      await expect(studio).toBeVisible();
-      await openStudioControls(studio);
-      await expect(button('Rear deck')).toHaveAttribute('aria-pressed', 'true');
-      await clickStudioAdvanced(studio, 'Render study');
-      await expect(button('Current')).toHaveAttribute('aria-pressed', 'true');
-    });
+        await clickStudioAdvanced(studio, 'Render study');
+        await button('Current').click();
+        await button('Done').click();
+        await clickStudioAdvanced(studio, 'Share shot');
+        const field = studio.getByRole('textbox', { name: 'Exact shot link' });
+        const url = new URL(await field.inputValue());
+        expect(url.searchParams.get('camera')).toBe('deck');
+        expect(url.searchParams.get('finish')).toBe('current');
+        expect(Number(url.searchParams.get('zoom'))).toBeLessThan(1);
+        await page.goto(url.toString());
+        await expect(studio).toBeVisible();
+        await openStudioControls(studio);
+        await expect(button('Rear deck')).toHaveAttribute('aria-pressed', 'true');
+        await clickStudioAdvanced(studio, 'Render study');
+        await expect(button('Current')).toHaveAttribute('aria-pressed', 'true');
+      },
+    );
 
     test('shares a Lineup glide position and returns to the portfolio', async ({ page }) => {
       await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));

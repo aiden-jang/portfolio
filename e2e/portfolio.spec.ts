@@ -191,6 +191,12 @@ for (const width of [1440, 390]) {
       await story.click();
       await expect(page.getByRole('heading', { name: 'One quake. Two depths.' })).toBeVisible();
       await expect(page).toHaveURL(/\/cases\/meanwhile\//);
+      // Axe needs the finished reader, after the outgoing snapshot stops masking its background.
+      await page.waitForFunction(
+        () =>
+          !CSS.supports('selector(:active-view-transition)') ||
+          !document.documentElement.matches(':active-view-transition'),
+      );
       await accessible(page);
       const shared = page.url();
       await page.goBack();
