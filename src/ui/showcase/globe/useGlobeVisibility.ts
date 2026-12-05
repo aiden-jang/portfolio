@@ -8,29 +8,42 @@ export function useGlobeVisibility(
   const visible = useRef(false);
   const [onScreen, setOnScreen] = useState(false);
   useEffect(() => {
+    const element = figure.current;
+    if (!element) return;
     const header = document.querySelector<HTMLElement>('.portfolio-header');
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        visible.current = !!entry?.isIntersecting;
-        setOnScreen(visible.current && !document.hidden);
-        handle.current?.sync();
-      },
-      { rootMargin: `-${header?.offsetHeight ?? 0}px 0px` },
-    );
-    observer.observe(figure.current!);
-    const sync = () => handle.current?.sync();
-    const onVisibility = () => {
-      sync();
-      // Re-observe so a foreground tab can start when the figure was already in view.
-      observer.disconnect();
-      observer.observe(figure.current!);
+    const root = document.documentElement;
+    const update = (intersects: boolean) => {
+      visible.current = intersects;
+      setOnScreen(intersects && !document.hidden);
+      handle.current?.sync();
     };
-    document.addEventListener('visibilitychange', onVisibility);
-    const cut = new MutationObserver(sync);
+    const observer = new IntersectionObserver(([entry]) => update(!!entry?.isIntersecting), {
+      rootMargin: `-${header?.offsetHeight ?? 0}px 0px`,
+    });
+    const recheck = () => {
+      if (journey && root.hasAttribute('data-featured-globe-cut')) {
+        const bounds = element.getBoundingClientRect();
+        update(
+          !root.hasAttribute('data-before-globe-cut') &&
+            bounds.bottom > (header?.offsetHeight ?? 0) &&
+            bounds.top < innerHeight &&
+            bounds.right > 0 &&
+            bounds.left < innerWidth,
+        );
+      } else handle.current?.sync();
+      observer.takeRecords();
+      observer.disconnect();
+      observer.observe(element);
+    };
+    const sync = () => handle.current?.sync();
+    recheck();
+    document.addEventListener('visibilitychange', recheck);
+    // The initial observer entry can still reflect the clipped scene when the cut opens.
+    const cut = new MutationObserver(recheck);
     if (journey)
-      cut.observe(document.documentElement, {
+      cut.observe(root, {
         attributes: true,
-        attributeFilter: ['data-before-globe-cut'],
+        attributeFilter: ['data-featured-globe-cut', 'data-before-globe-cut'],
       });
     const dialogs = new MutationObserver(sync);
     dialogs.observe(document.body, {
@@ -43,7 +56,7 @@ export function useGlobeVisibility(
       observer.disconnect();
       dialogs.disconnect();
       cut.disconnect();
-      document.removeEventListener('visibilitychange', onVisibility);
+      document.removeEventListener('visibilitychange', recheck);
     };
   }, [figure, handle, journey]);
   return { visible, onScreen };

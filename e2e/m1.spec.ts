@@ -1,19 +1,22 @@
 import { expect, test, type Page } from '@playwright/test';
-import { PNG } from 'pngjs';
+import { captureShowroom } from './showroomFrame';
+import { softwareSceneTest } from './softwareSceneTest';
 
 async function expectRacingColors(page: Page) {
   await expect(async () => {
-    const image = PNG.sync.read(await page.screenshot({ timeout: 5000 }));
+    const image = await captureShowroom(page, process.env.CI ? 20_000 : 8_000);
     let red = 0;
     let blue = 0;
     for (let i = 0; i < image.data.length; i += 4) {
-      const [r, g, b] = image.data.subarray(i, i + 3);
+      const r = image.data[i];
+      const g = image.data[i + 1];
+      const b = image.data[i + 2];
       if (r > 70 && r > g * 1.4 && r > b * 1.2) red++;
       if (b > 70 && b > r * 1.4 && b > g * 1.1) blue++;
     }
     expect(red, 'the red Motorsport stripe renders').toBeGreaterThan(100);
     expect(blue, 'the blue Motorsport stripe renders').toBeGreaterThan(100);
-  }).toPass({ timeout: 20_000 });
+  }).toPass({ timeout: process.env.CI ? 45_000 : 20_000 });
 }
 
 test.beforeEach(async ({ page }) => {
@@ -23,62 +26,62 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-test('retired M1 keeps its racing colors across layouts and lighting', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  await page.setViewportSize({ width: 1280, height: 720 });
-  const downloaded = page.waitForResponse('**/models/bmw-m1-turbo.glb');
-  await page.goto('/?clean&car=21&paint=original&light=dusk');
-  const response = await downloaded;
-  expect(response.ok()).toBe(true);
-  await response.finished();
-  await expect(page.locator('.car-loading-progress')).toHaveAttribute('aria-hidden', 'true', {
-    timeout: 60_000,
-  });
-  await page.evaluate(async () => {
-    for (let frame = 0; frame < 2; frame++)
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-  });
-  await expectRacingColors(page);
-  await page.screenshot({ path: test.info().outputPath('m1-clean.png') });
-  await page.goto('/?car=21&paint=%23365d7b&light=dusk');
-  const browse = page.getByRole('button', { name: /Browse cars\./ }).filter({ visible: true });
-  await expect(page.locator('.car-choice-status').first()).toHaveText('', { timeout: 60_000 });
-  for (const [width, height] of [
-    [1440, 900],
-    [844, 900],
-    [390, 844],
-    [320, 568],
-  ]) {
-    await page.setViewportSize({ width, height });
-    await expect(browse).toHaveAccessibleName('Browse cars. BMW M1 Turbo, Group 5');
-    await expect.poll(() => new URL(page.url()).searchParams.get('paint')).toBe('original');
-    await expect(page.getByRole('button', { name: /^Paint:/ })).toHaveCount(0);
+softwareSceneTest(
+  'retired M1 keeps its racing colors across layouts and lighting',
+  async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.setViewportSize({ width: 1280, height: 720 });
+    const downloaded = page.waitForResponse('**/models/bmw-m1-turbo.glb');
+    await page.goto('/?clean&car=21&paint=original&light=dusk');
+    const response = await downloaded;
+    expect(response.ok()).toBe(true);
+    await response.finished();
+    await expect(page.locator('.car-loading-progress')).toHaveAttribute('aria-hidden', 'true', {
+      timeout: 60_000,
+    });
+    await page.evaluate(async () => {
+      for (let frame = 0; frame < 2; frame++)
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    });
     await expectRacingColors(page);
-    await page.screenshot({ path: test.info().outputPath(`m1-${width}.png`) });
-  }
-  for (const [width, height] of [
-    [1440, 900],
-    [390, 844],
-  ]) {
-    await page.setViewportSize({ width, height });
-    await page
-      .getByRole('button', { name: 'Lighting: Studio. Switch to After Hours', exact: true })
-      .filter({ visible: true })
-      .click();
-    await expect(page.locator('body')).toHaveAttribute('data-theme', 'night');
-    await expect.poll(() => new URL(page.url()).searchParams.get('light')).toBe('night');
-    await expectRacingColors(page);
-    await page.screenshot({ path: test.info().outputPath(`m1-night-${width}.png`) });
-    await page
-      .getByRole('button', { name: 'Lighting: After Hours. Switch to Studio', exact: true })
-      .filter({ visible: true })
-      .click();
-    await expect(page.locator('body')).toHaveAttribute('data-theme', 'studio');
-    await expect.poll(() => new URL(page.url()).searchParams.get('light')).toBe('studio');
-  }
-  expect(errors).toEqual([]);
-});
+    await page.goto('/?car=21&paint=%23365d7b&light=dusk');
+    const browse = page.getByRole('button', { name: /Browse cars\./ }).filter({ visible: true });
+    await expect(page.locator('.car-choice-status').first()).toHaveText('', { timeout: 60_000 });
+    for (const [width, height] of [
+      [1440, 900],
+      [844, 900],
+      [390, 844],
+      [320, 568],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await expect(browse).toHaveAccessibleName('Browse cars. BMW M1 Turbo, Group 5');
+      await expect.poll(() => new URL(page.url()).searchParams.get('paint')).toBe('original');
+      await expect(page.getByRole('button', { name: /^Paint:/ })).toHaveCount(0);
+      await expectRacingColors(page);
+    }
+    for (const [width, height] of [
+      [1440, 900],
+      [390, 844],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page
+        .getByRole('button', { name: 'Lighting: Studio. Switch to After Hours', exact: true })
+        .filter({ visible: true })
+        .click();
+      await expect(page.locator('body')).toHaveAttribute('data-theme', 'night');
+      await expect.poll(() => new URL(page.url()).searchParams.get('light')).toBe('night');
+      await expectRacingColors(page);
+      await page
+        .getByRole('button', { name: 'Lighting: After Hours. Switch to Studio', exact: true })
+        .filter({ visible: true })
+        .click();
+      await expect(page.locator('body')).toHaveAttribute('data-theme', 'studio');
+      await expect.poll(() => new URL(page.url()).searchParams.get('light')).toBe('studio');
+    }
+    expect(errors).toEqual([]);
+  },
+);
 
 test('archived M1 keeps shared identity, picker focus and model credits', async ({ page }) => {
   const errors: string[] = [];

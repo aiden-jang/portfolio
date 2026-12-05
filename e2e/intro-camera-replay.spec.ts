@@ -1,14 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-
-// Full Chromium's headless mode keeps the desktop WebGL replay responsive.
-const desktopReplay = test.extend({
-  channel: [
-    async ({ browserName, channel }, use) => {
-      await use(browserName === 'chromium' ? 'chromium' : channel);
-    },
-    { scope: 'worker' },
-  ],
-});
+import { softwareSceneTest as replay } from './softwareSceneTest';
 
 async function openIntro(page: Page, width: number) {
   await page.setViewportSize({ width, height: 844 });
@@ -35,7 +26,7 @@ async function timedStep<T>(name: string, timeout: number, action: () => Promise
   );
 }
 
-desktopReplay(
+replay(
   'Desktop Intro drag interrupts and restarts the opening camera at 1440px',
   async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'The desktop WebKit replay covers the drag inline.');
@@ -66,7 +57,6 @@ desktopReplay(
 );
 
 for (const width of [1440, 390]) {
-  const replay = width === 1440 ? desktopReplay : test;
   replay(
     `Intro, brand and one camera control replay the camera at ${width}px`,
     async ({ page, browserName }) => {
