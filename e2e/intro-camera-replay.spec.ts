@@ -1,12 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { softwareSceneTest as replay } from './softwareSceneTest';
 
-async function openIntro(page: Page, width: number) {
+async function openIntro(page: Page, width: number, path = '/') {
   await page.setViewportSize({ width, height: 844 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
-  await page.route('**/projects/globe-geography.bin.gz', (route) => route.abort());
-  await page.goto('/');
+  // Hold the unrelated globe poster so its own scene cannot start during replay checks.
+  await page.route('**/projects/atlas-globe-*.webp', () => {});
+  await page.goto(path, { waitUntil: 'domcontentloaded' });
 }
 
 async function timedStep<T>(name: string, timeout: number, action: () => Promise<T>) {
@@ -133,7 +134,19 @@ for (const width of [1440, 390]) {
         await restart.click();
         await expect(playing).toBeVisible();
       }
+    },
+  );
 
+  replay(
+    `Intro camera control follows car loading, scrolling and reduced motion at ${width}px`,
+    async ({ page }) => {
+      await openIntro(page, width, '/#sec-intro');
+      const camera = page.locator('.opening-loop-control');
+      const playing = page.getByRole('button', { name: 'Pause opening camera' });
+      const restart = page.getByRole('button', { name: 'Restart camera' });
+      const dock = page.locator(width < 768 ? '#mobile-bar' : '#desktop-dock');
+      const homepage = page.getByRole('button', { name: 'Aiden Jang, back to the top' });
+      await expect(playing).toBeVisible({ timeout: 60_000 });
       let finishLoad!: () => void;
       const loading = new Promise<void>((resolve) => {
         finishLoad = resolve;
@@ -153,14 +166,21 @@ for (const width of [1440, 390]) {
         finishLoad();
       }
       await expect(playing).toBeEnabled({ timeout: 60_000 });
-      for (const offset of [48, 940]) {
+      // The picker restores focus to the dock, which stays opaque for keyboard use.
+      await page.locator('main').evaluate((main) => main.focus({ preventScroll: true }));
+      for (const offset of [20, 940]) {
         await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), offset);
         await expect(playing).toHaveCount(0);
-        if (offset === 48) {
-          await expect
-            .poll(() => dock.evaluate((element) => Number(getComputedStyle(element).opacity)))
-            .toBeLessThan(1);
-        } else await expect(dock).toBeHidden();
+        if (offset === 20)
+          await page.waitForFunction(
+            (id) => {
+              const dock = document.getElementById(id);
+              return dock && Number(getComputedStyle(dock).opacity) < 1;
+            },
+            width < 768 ? 'mobile-bar' : 'desktop-dock',
+            { timeout: 20_000 },
+          );
+        else await expect(dock).toBeHidden();
         await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         await expect(playing).toBeVisible();
         await expect(dock).toHaveCSS('opacity', '1');
