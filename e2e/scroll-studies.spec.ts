@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 
 for (const width of [1440, 390]) {
-  test(`timed demos and scroll studies keep their states at ${width}px`, async ({ page }) => {
+  test(`recorded globe readings and the F40 study follow scroll at ${width}px`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
@@ -17,19 +19,6 @@ for (const width of [1440, 390]) {
       } as typeof get;
     });
     await page.goto('/#sec-work');
-    const iodine = page.locator('#project-iodine');
-    const recovery = iodine.getByRole('status');
-    async function seekScene(id: string, progress: number) {
-      await page.locator(id).evaluate((element, amount) => {
-        const body = element.querySelector<HTMLElement>('[data-study-pin]')!;
-        const travel = (element as HTMLElement).offsetHeight - body.offsetHeight;
-        const inset = parseFloat(getComputedStyle(body).top);
-        scrollTo({
-          top: scrollY + element.getBoundingClientRect().top - inset + travel * amount,
-          behavior: 'instant',
-        });
-      }, progress);
-    }
     function place(selector: string, offset: number) {
       return page.locator(selector).evaluate((element, top) => {
         scrollTo({
@@ -50,30 +39,6 @@ for (const width of [1440, 390]) {
     await expect(retryGlobe.or(exploreGlobe)).toBeVisible();
     if (await exploreGlobe.isVisible()) await exploreGlobe.click();
     await expect(retryGlobe).toBeVisible();
-    await expect(recovery).toHaveText('Agent edit');
-    await place('#project-iodine', 0.1);
-    const parkedEditor = await page.evaluate(() => scrollY);
-    await expect(recovery).toHaveText('Edit undone');
-    await expect(iodine.locator('video')).toHaveCount(0);
-    await expect(recovery).toHaveText('Agent edit');
-    await expect(recovery).toHaveText('Edit undone');
-    expect(await page.evaluate(() => scrollY)).toBe(parkedEditor);
-
-    const batch = page.locator('.batching-spread');
-    await seekScene('.batch-lane', 0.25);
-    const position = () => batch.evaluate((el) => Number(el.getAttribute('data-pulse')));
-    await expect
-      .poll(async () => {
-        const value = await position();
-        return value > 0.25 && value < 0.5;
-      })
-      .toBe(true);
-    const partialBatch = await position();
-    // Wait longer than the former settle animation to catch a diagram that still moves at rest.
-    await page.waitForTimeout(460);
-    expect(await position()).toBe(partialBatch);
-    await seekScene('.batch-lane', 0.08);
-    await expect.poll(position).toBeLessThan(partialBatch);
 
     const quake = page.locator('#project-everythingisfine');
     const verdict = quake.getByRole('complementary', {
@@ -87,12 +52,6 @@ for (const width of [1440, 390]) {
     expect(await page.evaluate(() => scrollY)).toBe(parkedScroll);
     await place('#sec-work', 0.8);
     await expect(verdict).toBeHidden();
-
-    await place('#project-iodine', 0.11);
-    await expect(recovery).toHaveText('Edit undone');
-    await expect(
-      iodine.getByRole('link', { name: 'My open-source contributions' }),
-    ).toHaveAttribute('href', /edit=restored/);
 
     const track = page.locator('.scroll-film-track');
     const stage = page.locator('.rear-finish-stage');

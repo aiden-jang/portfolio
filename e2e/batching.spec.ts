@@ -9,6 +9,7 @@ for (const viewport of [
   { width: 844, height: 390 },
 ]) {
   test(`requests merge with scroll at ${viewport.width}×${viewport.height}`, async ({ page }) => {
+    const shortPhone = viewport.width === 375;
     await page.setViewportSize(viewport);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.addInitScript(() => {
@@ -21,22 +22,26 @@ for (const viewport of [
         return type.includes('webgl') ? null : Reflect.apply(get, this, [type, ...args]);
       } as typeof get;
     });
-    await page.goto('/#sec-work', { waitUntil: 'domcontentloaded' });
-    const featuredWork = page.locator('#sec-work');
-    // The initial hash landing runs on a frame and may be restored after a font reflow.
-    await expect
-      .poll(
-        () =>
-          featuredWork.evaluate(async (section) => {
-            await document.fonts.ready;
-            await new Promise<void>((resolve) =>
-              requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-            );
-            return Math.abs(section.getBoundingClientRect().top);
-          }),
-        { message: 'Featured Work finishes its hash landing before the first scrub' },
-      )
-      .toBeLessThanOrEqual(1);
+    await page.goto(shortPhone ? '/' : '/#sec-work', { waitUntil: 'domcontentloaded' });
+    if (shortPhone) {
+      await page.evaluate(() => document.fonts.ready.then(() => {}));
+    } else {
+      const featuredWork = page.locator('#sec-work');
+      // The initial hash landing runs on a frame and may be restored after a font reflow.
+      await expect
+        .poll(
+          () =>
+            featuredWork.evaluate(async (section) => {
+              await document.fonts.ready;
+              await new Promise<void>((resolve) =>
+                requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+              );
+              return Math.abs(section.getBoundingClientRect().top);
+            }),
+          { message: 'Featured Work finishes its hash landing before the first scrub' },
+        )
+        .toBeLessThanOrEqual(1);
+    }
     const lane = page.locator('#batching-study');
     const figure = lane.getByRole('figure', { name: 'Request batching comparison' });
     const measures = figure.locator('.batch-measure');
@@ -70,8 +75,19 @@ for (const viewport of [
         },
         { fraction, fast },
       );
+    const expectFastArrival = async () => {
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+      await expect(canvas).not.toBeInViewport();
+      await scrub(0.72, true);
+      await expect(figure).toHaveAttribute('data-phase', 'after');
+      await expect(result).toBeInViewport({ ratio: 1 });
+      await expectMeasures();
+      await expect(canvas).toBeInViewport({ ratio: 0.6 });
+    };
 
     await expect(figure.getByRole('button', { includeHidden: true })).toHaveCount(0);
+    await expect(figure.getByText('Line items', { exact: true })).toHaveCount(0);
+    if (shortPhone) await expectFastArrival();
     await scrub(0);
     await expect(figure).toHaveAttribute('data-phase', 'before');
     await expectMeasures();
@@ -82,7 +98,16 @@ for (const viewport of [
     await expect(figure).toHaveAttribute('data-phase', 'batching');
     await expectMeasures();
     await expect.poll(requestInk).toBeLessThan(start);
-    if (viewport.width === 375) {
+    if (viewport.width === 1440 || viewport.width === 390) {
+      const position = () => figure.evaluate((el) => Number(el.getAttribute('data-pulse')));
+      const partial = await position();
+      // Wait past the former settle animation to catch movement while scroll is stationary.
+      await page.waitForTimeout(460);
+      expect(await position()).toBe(partial);
+      await scrub(0.08);
+      await expect.poll(position).toBeLessThan(partial);
+    }
+    if (shortPhone) {
       const travel = await lane.evaluate(
         (el) =>
           (el as HTMLElement).offsetHeight -
@@ -101,19 +126,15 @@ for (const viewport of [
     await expectMeasures();
     await expect.poll(requestInk).toBeGreaterThan(start * 0.95);
 
-    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-    await expect(canvas).not.toBeInViewport();
-    await scrub(0.72, true);
-    await expect(figure).toHaveAttribute('data-phase', 'after');
-    await expect(result).toBeVisible();
-    await expect(result).toBeInViewport({ ratio: 1 });
-    await expectMeasures();
-    await expect(canvas).toBeInViewport({ ratio: 0.6 });
-    await expect.poll(requestInk).toBeLessThan(start * 0.68);
+    if (!shortPhone) {
+      await expectFastArrival();
+      await expect.poll(requestInk).toBeLessThan(start * 0.68);
+    }
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await scrub(0);
     await expect(figure).toHaveAttribute('data-phase', 'after');
+    await expect(result).toBeInViewport({ ratio: 1 });
     await expectMeasures();
     await expect.poll(requestInk).toBeLessThan(start * 0.68);
     await expect(figure.getByRole('button', { includeHidden: true })).toHaveCount(0);

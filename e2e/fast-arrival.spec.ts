@@ -5,7 +5,7 @@ for (const viewport of [
   { width: 390, height: 844 },
   { width: 375, height: 667 },
 ]) {
-  test(`fast scroll still shows project motion at ${viewport.width}×${viewport.height}`, async ({
+  test(`fast scroll still shows the globe and Iodine at ${viewport.width}×${viewport.height}`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
@@ -67,21 +67,20 @@ for (const viewport of [
     const status = editor.getByRole('status');
     await travelTo('#project-iodine .recovery');
     await expect(editor).toBeInViewport({ ratio: 0.4 });
+    const parkedEditor = await page.evaluate(() => scrollY);
     await expect(status).toHaveText('Edit undone');
+    await expect(page.locator('#project-iodine video')).toHaveCount(0);
     await expect(status).toHaveText('Agent edit', { timeout: 4000 });
     await expect(status).toHaveText('Edit undone');
-
-    const batch = page.getByRole('figure', { name: 'Request batching comparison' });
-    await travelTo('#batching-study', 0.84);
-    await expect(batch.getByText('120 → 1', { exact: true })).toBeInViewport();
-    await expect(batch.getByText('2s', { exact: true })).toBeInViewport();
-    await expect(batch.getByText('Line items', { exact: true })).toHaveCount(0);
+    expect(await page.evaluate(() => scrollY)).toBe(parkedEditor);
+    await expect(page.getByRole('link', { name: 'My open-source contributions' })).toHaveAttribute(
+      'href',
+      /edit=restored/,
+    );
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await editor.scrollIntoViewIfNeeded();
     await expect(status).toHaveText('Edit undone');
-    await batch.scrollIntoViewIfNeeded();
-    await expect(batch.getByText('2s', { exact: true })).toBeInViewport();
   });
 }
 
