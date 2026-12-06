@@ -60,38 +60,42 @@ for (const width of [1440, 390]) {
       }
     });
 
-    test('shares the signature camera and lighting together', async ({ page }) => {
-      await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
-      await page.goto('/?garage=studio&car=3');
-      const studio = page.getByRole('dialog', { name: 'Garage Studio', exact: true });
-      await expect(studio).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
-      await openStudioControls(studio);
-      const signature = studio.locator('#studio-full-dock').getByRole('button', {
-        name: 'Signature view',
-        exact: true,
-      });
-      const lighting = studio
-        .getByRole('group', { name: 'Garage lighting' })
-        .getByRole('button', { name: 'After Hours', exact: true });
-      await expect(signature).toBeVisible();
-      await signature.click();
-      await lighting.click();
-      await expect(lighting).toHaveAttribute('aria-pressed', 'true');
-      await clickStudioAdvanced(studio, 'Share shot');
-      const url = new URL(
-        await studio.getByRole('textbox', { name: 'Exact shot link' }).inputValue(),
-      );
-      expect(url.searchParams.get('car')).toBe('3');
-      expect(url.searchParams.get('camera')).toBe('wheel');
-      expect(url.searchParams.get('studioLook')).toBe('night');
-      expect(Number(url.searchParams.get('yaw'))).toBeCloseTo(0.96, 2);
-      await page.goto(url.toString());
-      await expect(studio).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
-      await openStudioControls(studio);
-      await expect(lighting).toHaveAttribute('aria-pressed', 'true');
-      await expect(
-        studio.getByText('Porsche 911 RWB', { exact: true }).filter({ visible: true }),
-      ).toBeVisible();
-    });
+    test(
+      'shares the signature camera and lighting together',
+      { tag: '@garage-detail' },
+      async ({ page }) => {
+        await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
+        await page.goto('/?garage=studio&car=3');
+        const studio = page.getByRole('dialog', { name: 'Garage Studio', exact: true });
+        await expect(studio).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
+        await openStudioControls(studio);
+        const signature = studio.locator('#studio-full-dock').getByRole('button', {
+          name: 'Signature view',
+          exact: true,
+        });
+        const lighting = studio
+          .getByRole('group', { name: 'Garage lighting' })
+          .getByRole('button', { name: 'After Hours', exact: true });
+        await expect(signature).toBeVisible();
+        await signature.click();
+        await lighting.click();
+        await expect(lighting).toHaveAttribute('aria-pressed', 'true');
+        await clickStudioAdvanced(studio, 'Share shot');
+        const url = new URL(
+          await studio.getByRole('textbox', { name: 'Exact shot link' }).inputValue(),
+        );
+        expect(url.searchParams.get('car')).toBe('3');
+        expect(url.searchParams.get('camera')).toBe('wheel');
+        expect(url.searchParams.get('studioLook')).toBe('night');
+        expect(Number(url.searchParams.get('yaw'))).toBeCloseTo(0.96, 2);
+        await page.goto(url.toString());
+        await expect(studio).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
+        await openStudioControls(studio);
+        await expect(lighting).toHaveAttribute('aria-pressed', 'true');
+        await expect(
+          studio.getByText('Porsche 911 RWB', { exact: true }).filter({ visible: true }),
+        ).toBeVisible();
+      },
+    );
   });
 }

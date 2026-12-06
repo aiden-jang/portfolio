@@ -155,6 +155,7 @@ for (const width of [1440, 390]) {
 
     softwareSceneTest(
       'compares finishes, zooms into the F40 deck, and shares the camera',
+      { tag: '@garage-detail' },
       async ({ page }) => {
         await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
         await page.goto('/?garage=studio&car=0');
@@ -223,31 +224,35 @@ for (const width of [1440, 390]) {
       },
     );
 
-    test('shares a Lineup glide position and returns to the portfolio', async ({ page }) => {
-      await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
-      await page.goto('/?garage=studio&scene=lineup');
-      const studio = page.getByRole('dialog', { name: 'Garage Studio', exact: true });
-      const button = (name: string) =>
-        studio.getByRole('button', { name, exact: true }).filter({ visible: true });
-      await expect(studio).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
-      await openStudioControls(studio);
-      await button('Glide view').click();
-      const stage = studio.getByRole('region', { name: 'Drag to orbit' });
-      await stage.focus();
-      await stage.press('ArrowRight');
-      await stage.press('ArrowRight');
-      await clickStudioAdvanced(studio, 'Share shot');
-      const field = studio.getByRole('textbox', { name: 'Exact shot link' });
-      const glide = new URL(await field.inputValue());
-      expect(glide.searchParams.get('camera')).toBe('glide');
-      expect(Number(glide.searchParams.get('opening'))).toBeGreaterThan(0);
-      await button('Free orbit').click();
-      await button('Overhead').click();
-      await expect(button('Overhead')).toHaveAttribute('aria-pressed', 'true');
-      await expect(button('Axle guides')).toBeVisible();
-      await button('Back to portfolio').click();
-      await expect(studio).toHaveCount(0);
-      await expect(page.getByRole('heading', { name: 'Aiden Jang', exact: true })).toBeVisible();
-    });
+    test(
+      'shares a Lineup glide position and returns to the portfolio',
+      { tag: '@garage-detail' },
+      async ({ page }) => {
+        await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
+        await page.goto('/?garage=studio&scene=lineup');
+        const studio = page.getByRole('dialog', { name: 'Garage Studio', exact: true });
+        const button = (name: string) =>
+          studio.getByRole('button', { name, exact: true }).filter({ visible: true });
+        await expect(studio).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
+        await openStudioControls(studio);
+        await button('Glide view').click();
+        const stage = studio.getByRole('region', { name: 'Drag to orbit' });
+        await stage.focus();
+        await stage.press('ArrowRight');
+        await stage.press('ArrowRight');
+        await clickStudioAdvanced(studio, 'Share shot');
+        const field = studio.getByRole('textbox', { name: 'Exact shot link' });
+        const glide = new URL(await field.inputValue());
+        expect(glide.searchParams.get('camera')).toBe('glide');
+        expect(Number(glide.searchParams.get('opening'))).toBeGreaterThan(0);
+        await button('Free orbit').click();
+        await button('Overhead').click();
+        await expect(button('Overhead')).toHaveAttribute('aria-pressed', 'true');
+        await expect(button('Axle guides')).toBeVisible();
+        await button('Back to portfolio').click();
+        await expect(studio).toHaveCount(0);
+        await expect(page.getByRole('heading', { name: 'Aiden Jang', exact: true })).toBeVisible();
+      },
+    );
   });
 }

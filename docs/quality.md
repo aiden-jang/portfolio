@@ -33,6 +33,11 @@ The standalone browser command still builds by default. Use the flag locally onl
 immediately after a successful verification, with no intervening source changes.
 
 CI pins Ubuntu 24.04 to keep browser system dependencies stable across runner-image migrations.
+Every change runs the core suite in Chromium and WebKit. Changes to Garage or 3D
+code, assets, or shared dependencies also run detailed Studio checks, including
+exhibits, mechanical details, render finishes, shared detail shots, and M1 livery
+pixels. Local runs include the detailed checks by default. Set
+`PORTFOLIO_BROWSER_CORE_ONLY=1` to reproduce the core CI selection locally.
 
 Control search leaves IME composition keys to the input. Enter executes a command
 only after text composition has finished; ordinary keyboard navigation remains available.
@@ -71,8 +76,7 @@ recover; persistent capture errors or missing car pixels still fail. Whole-test
 retries remain disabled. A reflection check guards against dark halos cutting into the floor glow
 beside bright headlights. Garage checks cover retired shared links, curated picker
 focus and wrapping, numbered selection, reloads and a visible clean-capture scene.
-R35 selection and reload run separately from the multi-car navigation tour to
-bound each test’s model-loading work without raising its timeout. The Countach check uses one model load per engine, resizing between phone and
+The M4 check covers custom paint after a reload. The Countach check uses one model load per engine, resizing between phone and
 desktop while checking shared paint, default restoration and picker focus. The
 clock is fixed for consistent studio lighting. Car-detail checks load each supported
 model once per engine, resize between phone and desktop, exercise keyboard

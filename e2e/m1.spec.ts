@@ -28,6 +28,7 @@ test.beforeEach(async ({ page }) => {
 
 softwareSceneTest(
   'retired M1 keeps its racing colors across layouts and lighting',
+  { tag: '@garage-detail' },
   async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
