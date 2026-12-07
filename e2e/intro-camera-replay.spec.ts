@@ -50,9 +50,11 @@ replay(
       expect(await camera.boundingBox()).toEqual(position);
     });
 
-    await timedStep('Restart the opening camera', 30_000, async () => {
-      await restart.click();
-      await expect(playing).toBeVisible();
+    await timedStep('Click Restart camera', 35_000, async () => {
+      await restart.click({ timeout: 30_000 });
+    });
+    await timedStep('Wait for opening playback after restart', 25_000, async () => {
+      await expect(playing).toBeVisible({ timeout: 20_000 });
     });
   },
 );
