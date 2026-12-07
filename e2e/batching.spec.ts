@@ -68,8 +68,8 @@ for (const viewport of [
           const pin = el.querySelector<HTMLElement>('[data-study-pin]')!;
           const top = el.getBoundingClientRect().top - (parseFloat(getComputedStyle(pin).top) || 0);
           const travel = (el as HTMLElement).offsetHeight - pin.offsetHeight;
-          const trim = parseFloat(getComputedStyle(el).getPropertyValue('--batch-hold-trim')) || 0;
-          const delta = top + Math.min(travel, (travel + trim) * fraction);
+          const originalTravel = travel / 0.73;
+          const delta = top + Math.min(travel, originalTravel * fraction);
           if (fast) window.dispatchEvent(new WheelEvent('wheel', { deltaY: delta }));
           window.scrollBy({ top: delta, behavior: 'instant' });
         },
@@ -107,13 +107,16 @@ for (const viewport of [
       await scrub(0.08);
       await expect.poll(position).toBeLessThan(partial);
     }
-    if (shortPhone) {
-      const travel = await lane.evaluate(
-        (el) =>
-          (el as HTMLElement).offsetHeight -
-          el.querySelector<HTMLElement>('[data-study-pin]')!.offsetHeight,
-      );
-      expect(travel).toBe(307);
+    const followupSwipe = { 1440: 450, 390: 380, 375: 300 }[viewport.width];
+    if (followupSwipe) {
+      await scrub(0.64);
+      await expect(figure).toHaveAttribute('data-phase', 'batching');
+      await scrub(0.655);
+      await expect(result).toBeInViewport({ ratio: 1 });
+      await page.evaluate((top) => scrollBy({ top, behavior: 'instant' }), followupSwipe);
+      await expect(
+        page.getByRole('button', { name: /Replaced a live PHP backend/ }),
+      ).toBeInViewport({ ratio: 1 });
     }
     await scrub(0.7);
     await expect(figure).toHaveAttribute('data-phase', 'after');

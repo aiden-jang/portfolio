@@ -38,6 +38,12 @@ html:root #sec-experience .experience-content .batch-print-lane {
   background: var(--batch-stock);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html:root #sec-experience .experience-content .batch-print-lane::after {
+    height: calc(var(--batch-travel) * 0.73);
+  }
+}
+
 html:root #sec-experience .experience-content .batch-print-lane::before {
   content: none;
 }

@@ -23,6 +23,10 @@ html:root #sec-experience > .experience-content {
   background: #181d21;
 }
 
+.experience-followup {
+  padding-block-start: clamp(12px, 2.1svh, 22px);
+}
+
 .experience-opening h2,
 .projects-opening h2 {
   margin: 0;
@@ -48,7 +52,7 @@ html:root #sec-experience > .experience-content {
 }
 
 .experience-followup h3 {
-  margin: 0 0 clamp(18px, 3svh, 35px);
+  margin: 0 0 10px;
   font: 490 clamp(24px, 3.35vw, 48px)/1.13 var(--font-display);
   letter-spacing: -0.035em;
 }
