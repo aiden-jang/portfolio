@@ -2,13 +2,18 @@ import { defineConfig } from '@playwright/test';
 
 const preview = 'npm run preview -- --host 127.0.0.1 --port 4175 --strictPort';
 
+const detailGroups = ['garage', 'intro', 'portfolio'];
+const skipDetails = process.env.PORTFOLIO_BROWSER_SKIP_DETAILS?.split(/\s+/) ?? [];
+const skipped = detailGroups.filter(
+  (group) => process.env.PORTFOLIO_BROWSER_CORE_ONLY === '1' || skipDetails.includes(group),
+);
+
 export default defineConfig({
   testDir: './e2e',
-  testIgnore:
-    process.env.PORTFOLIO_BROWSER_CORE_ONLY === '1'
-      ? ['**/studio-exhibits.spec.ts', '**/studio-mechanics.spec.ts']
-      : [],
-  grepInvert: process.env.PORTFOLIO_BROWSER_CORE_ONLY === '1' ? /@garage-detail\b/ : undefined,
+  testIgnore: skipped.includes('garage')
+    ? ['**/studio-exhibits.spec.ts', '**/studio-mechanics.spec.ts']
+    : [],
+  grepInvert: skipped.length ? new RegExp(`@(?:${skipped.join('|')})-detail\\b`) : undefined,
   workers: 1,
   // CI software rendering can spend minutes on multi-scene flows and accessibility scans.
   timeout: process.env.CI ? 360_000 : 180_000,

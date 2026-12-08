@@ -33,11 +33,13 @@ The standalone browser command still builds by default. Use the flag locally onl
 immediately after a successful verification, with no intervening source changes.
 
 CI pins Ubuntu 24.04 to keep browser system dependencies stable across runner-image migrations.
-Every change runs the core suite in Chromium and WebKit. Changes to Garage or 3D
-code, assets, or shared dependencies also run detailed Studio checks, including
-exhibits, mechanical details, render finishes, shared detail shots, and M1 livery
-pixels. Local runs include the detailed checks by default. Set
-`PORTFOLIO_BROWSER_CORE_ONLY=1` to reproduce the core CI selection locally.
+Every change runs the core suite in Chromium and WebKit. It includes a live Corvette
+handoff, desktop camera restart, Garage open and exit, Contact, the first short-phone
+batching swipe, and the landscape batching deep link. CI also selects detailed Garage,
+Intro, and portfolio flows when their code or assets change. Shared hooks and styles
+enable all three groups. A missing commit comparison also runs all coverage.
+Local runs include detailed checks by default. Set `PORTFOLIO_BROWSER_CORE_ONLY=1`
+to reproduce the core selection locally.
 
 Control search leaves IME composition keys to the input. Enter executes a command
 only after text composition has finished; ordinary keyboard navigation remains available.

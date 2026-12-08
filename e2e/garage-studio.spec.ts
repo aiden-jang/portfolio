@@ -10,9 +10,40 @@ import { PNG } from 'pngjs';
 import { captureShowroom } from './showroomFrame';
 import { softwareSceneTest } from './softwareSceneTest';
 
+softwareSceneTest(
+  'Garage opens a rendered car, changes camera and returns to Intro',
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 844 });
+    await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
+    await page.goto('/');
+    const garage = page.getByRole('button', { name: 'Garage controls', exact: true }).filter({
+      visible: true,
+    });
+    await expect(page.locator('.car-choice-status').first()).toHaveText('', { timeout: 60_000 });
+    await garage.click();
+
+    const studio = page.getByRole('dialog', { name: 'Garage Studio', exact: true });
+    await expect(studio).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
+    const rear = studio
+      .getByRole('button', { name: 'Rear', exact: true })
+      .filter({ visible: true });
+    await rear.click();
+    await clickStudioAdvanced(studio, 'Share shot');
+    const shot = new URL(
+      await studio.getByRole('textbox', { name: 'Exact shot link' }).inputValue(),
+    );
+    expect(Number(shot.searchParams.get('yaw'))).toBeCloseTo(2.53, 2);
+    await studio.getByRole('button', { name: 'Back to portfolio', exact: true }).click();
+
+    await expect(studio).toBeHidden();
+    await expect(garage).toBeFocused();
+    await expect(page.getByRole('heading', { name: 'Aiden Jang', exact: true })).toBeVisible();
+  },
+);
+
 for (const width of [1440, 390]) {
   const phone = width < 768;
-  test.describe(`Garage Studio at ${width}px`, () => {
+  test.describe(`Garage Studio at ${width}px`, { tag: '@garage-detail' }, () => {
     test.use({ viewport: { width, height: 844 }, isMobile: phone, hasTouch: phone });
 
     async function openStudio(page: Page) {

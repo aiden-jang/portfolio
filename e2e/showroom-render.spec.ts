@@ -9,9 +9,20 @@ for (const viewport of [
   const short = viewport.height === 667;
   const device = short ? 'short mobile' : phone ? 'mobile' : 'desktop';
   const poster = short ? 'phone-short' : phone ? 'phone' : 'desktop';
-  test(`the ${device} After Hours Corvette poster hands off to the live garage`, async ({
-    page,
-  }) => {
+  test(`the ${device} After Hours Corvette uses its responsive poster`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.route('**/assets/Scene-*.js', () => {});
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('heading', { name: 'Aiden Jang', exact: true })).toBeVisible();
+    const art = page.locator('.opening-poster img');
+    await expect(art).toBeVisible();
+    await expect
+      .poll(() => art.evaluate((photo) => (photo as HTMLImageElement).currentSrc))
+      .toContain(`/corvette/after-hours-${poster}.webp`);
+  });
+
+  const tag = phone ? ' @intro-detail' : '';
+  test(`live After Hours Corvette handoff on ${device}${tag}`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.emulateMedia({ reducedMotion: phone ? 'reduce' : 'no-preference' });
     await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
@@ -67,7 +78,9 @@ for (const viewport of [
   });
 }
 
-test('Behind the render switches finishes and returns focus to Garage', async ({ page }) => {
+test('Behind the render switches finishes and returns focus to Garage @garage-detail', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
   await page.goto('/?car=0');

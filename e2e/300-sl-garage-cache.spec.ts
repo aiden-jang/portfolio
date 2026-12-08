@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('reuses the desktop 300 SL only until Garage closes', async ({ page }) => {
+test('reuses the desktop 300 SL only until Garage closes @garage-detail', async ({ page }) => {
   await page.addInitScript(() => {
     const originalFetch = window.fetch;
     let selections = 0;

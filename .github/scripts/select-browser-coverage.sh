@@ -1,30 +1,49 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-garage_paths=(
-  src/garageExhibits src/garageStudio src/garageStudy src/lineup src/three
-  src/App.tsx src/cars.ts src/config.ts src/index.css src/lighting.ts
-  src/math.ts src/paint.ts src/sceneLink.ts src/store.ts src/types.ts
-  ':(glob)src/hooks/useShowroom*' ':(glob)src/ui/[Cc]ar*'
-  ':(glob)src/ui/*[Ss]tudio*' ':(glob)src/ui/*[Ss]howroom*'
-  src/ui/ControlIcon.tsx src/ui/all-controls.css src/ui/commands.ts src/ui/photo
-  src/ui/garage-responsive.css src/ui/sections/Intro.tsx src/ui/sections/intro.css
-  public/cars public/models public/showroom public/textures studio-art wing-art
-  package.json package-lock.json vite.config.ts
+shared_paths=(
+  src/App.tsx src/main.tsx src/index.css src/config.ts src/store.ts src/types.ts src/math.ts src/hooks
+  ':(glob)src/**/*.css' index.html package.json package-lock.json vite.config.ts tsconfig.json
 )
 
+garage_paths=(
+  src/garageExhibits src/garageStudio src/garageStudy src/lineup src/three
+  src/cars.ts src/lighting.ts src/paint.ts src/sceneLink.ts
+  ':(glob)src/ui/[Cc]ar*' ':(glob)src/ui/*[Ss]tudio*' ':(glob)src/ui/*[Ss]howroom*'
+  src/ui/ControlIcon.tsx src/ui/commands.ts src/ui/photo src/ui/CommandMenu.tsx
+  src/ui/useDialogFocus.ts src/ui/usePageScrollLock.ts src/ui/sections/Intro.tsx
+  public/cars public/models public/showroom public/textures studio-art wing-art
+)
+
+intro_paths=(
+  "${garage_paths[@]}"
+  src/ui/Brand.tsx src/ui/Nav.tsx src/ui/PortfolioHeader.tsx src/ui/OpeningPoster.tsx
+  src/ui/OpeningLoopControl.tsx src/ui/ScrollBody.tsx
+)
+
+portfolio_paths=(
+  "${intro_paths[@]}"
+  src/ui src/data cases public/projects
+)
+
+skipped=()
+skip_if_unchanged() {
+  local detail=$1
+  shift
+  if git diff --quiet --no-renames "$base" HEAD -- "${shared_paths[@]}" "$@"; then
+    skipped+=("$detail")
+  fi
+}
+
 base=${BASE_SHA:-}
-if [[ $base =~ ^[0-9a-f]{40}$ && $base != 000000000000000000000000000000000000 ]]; then
-  # CI checks out one commit. The two trees suffice for pushes and PR merge commits.
+if [[ $base =~ ^[0-9a-f]{40}$ && $base != 0000000000000000000000000000000000000000 ]]; then
+  # A missing comparison leaves every detailed group enabled.
   if git cat-file -e "$base^{commit}" 2>/dev/null || git fetch --quiet --no-tags --depth=1 origin "$base"; then
-    if git diff --quiet --no-renames "$base" HEAD -- "${garage_paths[@]}"; then
-      printf '%s\n' 'PORTFOLIO_BROWSER_CORE_ONLY=1' >> "$GITHUB_ENV"
-      printf '%s\n' 'Running the core browser suite.'
-      exit 0
-    fi
+    skip_if_unchanged garage "${garage_paths[@]}"
+    skip_if_unchanged intro "${intro_paths[@]}"
+    skip_if_unchanged portfolio "${portfolio_paths[@]}"
   fi
 fi
 
-# An unavailable comparison must not silently exclude coverage.
-printf '%s\n' 'PORTFOLIO_BROWSER_CORE_ONLY=0' >> "$GITHUB_ENV"
-printf '%s\n' 'Running the core browser suite and detailed Garage checks.'
+printf 'PORTFOLIO_BROWSER_SKIP_DETAILS=%s\n' "${skipped[*]-}" >> "$GITHUB_ENV"
+printf 'Detailed browser groups skipped: %s\n' "${skipped[*]:-none}"

@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-test('prepares and reuses the F40 model from the Garage picker', async ({ page }) => {
+test('prepares and reuses the F40 model from the Garage picker @garage-detail', async ({
+  page,
+}) => {
   const model = '/models/ferrari-f120-f40.glb';
   let f40Requests = 0;
   page.on('request', (request) => {

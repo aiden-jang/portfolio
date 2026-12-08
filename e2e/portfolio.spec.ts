@@ -51,7 +51,34 @@ for (const width of [1440, 390]) {
       isMobile: width === 390,
       hasTouch: width === 390,
     });
-    test(`rendering, navigation and accessible dialogs at ${width}px`, async ({
+    test(`the car picker is accessible and returns focus at ${width}px`, async ({ page }) => {
+      await page.route('**/assets/Scene-*.js', () => {});
+      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await expect(page.getByRole('heading', { name: 'Aiden Jang', exact: true })).toBeVisible();
+      await accessible(page);
+      const carTrigger = page
+        .getByRole('button', { name: /Browse cars\./ })
+        .filter({ visible: true });
+      await carTrigger.click();
+      await expect(page.getByRole('dialog', { name: 'Pick your ride.' })).toBeVisible();
+      await expect
+        .poll(() =>
+          page
+            .locator('.car-browser img')
+            .evaluateAll(
+              (images, count) =>
+                images.length === count &&
+                images.every((image) => (image as HTMLImageElement).naturalWidth > 0),
+              GARAGE_INDICES.length,
+            ),
+        )
+        .toBe(true);
+      await accessible(page);
+      await page.keyboard.press('Escape');
+      await expect(carTrigger).toBeFocused();
+    });
+
+    test(`rendering, navigation and dialogs at ${width}px @portfolio-detail`, async ({
       page,
       context,
     }) => {
@@ -100,28 +127,6 @@ for (const width of [1440, 390]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(
         false,
       );
-      await accessible(page);
-
-      const carTrigger = page
-        .getByRole('button', { name: /Browse cars\./ })
-        .filter({ visible: true });
-      await carTrigger.click();
-      await expect(page.getByRole('dialog', { name: 'Pick your ride.' })).toBeVisible();
-      await expect
-        .poll(() =>
-          page
-            .locator('.car-browser img')
-            .evaluateAll(
-              (images, count) =>
-                images.length === count &&
-                images.every((image) => (image as HTMLImageElement).naturalWidth > 0),
-              GARAGE_INDICES.length,
-            ),
-        )
-        .toBe(true);
-      await accessible(page);
-      await page.keyboard.press('Escape');
-      await expect(carTrigger).toBeFocused();
 
       if (width === 390) {
         const paint = page
@@ -360,11 +365,15 @@ test('a delayed effects download does not block content or the model request', a
   ).toEqual({ webgl: 1, unexpectedCanvas2d: 0 });
 });
 
-test('clean capture mode frames a visible car without page chrome', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/?clean&car=0&paint=original');
-  await expect(page.locator('.portfolio-scene canvas')).toBeVisible();
-  await expect(page.locator('body')).toHaveAttribute('data-car-view', 'visible');
-  await expect(page.getByRole('heading')).toHaveCount(0);
-  await expectVisibleCar(page, { timeout: 60_000 });
-});
+test(
+  'clean capture mode frames a visible car without page chrome',
+  { tag: '@garage-detail' },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/?clean&car=0&paint=original');
+    await expect(page.locator('.portfolio-scene canvas')).toBeVisible();
+    await expect(page.locator('body')).toHaveAttribute('data-car-view', 'visible');
+    await expect(page.getByRole('heading')).toHaveCount(0);
+    await expectVisibleCar(page, { timeout: 60_000 });
+  },
+);

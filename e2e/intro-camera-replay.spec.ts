@@ -62,6 +62,7 @@ replay(
 for (const width of [1440, 390]) {
   replay(
     `Intro, brand and one camera control replay the camera at ${width}px`,
+    { tag: '@intro-detail' },
     async ({ page, browserName }) => {
       await openIntro(page, width);
 
@@ -141,6 +142,7 @@ for (const width of [1440, 390]) {
 
   replay(
     `Intro camera control follows car loading, scrolling and reduced motion at ${width}px`,
+    { tag: '@intro-detail' },
     async ({ page }) => {
       await openIntro(page, width, '/#sec-intro');
       const camera = page.locator('.opening-loop-control');

@@ -6,7 +6,9 @@ for (const width of [1440, 390]) {
   test.describe(`Garage continuity at ${width}px`, () => {
     test.use({ viewport: { width, height: 844 }, hasTouch: phone, isMobile: phone });
 
-    test('retains the outgoing car name and the rear lens on a slow swap', async ({ page }) => {
+    test('retains the outgoing car name and the rear lens on a slow swap @garage-detail', async ({
+      page,
+    }) => {
       let release = () => {};
       const hold = new Promise<void>((resolve) => {
         release = resolve;

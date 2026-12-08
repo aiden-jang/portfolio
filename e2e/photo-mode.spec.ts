@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
 import AxeBuilder from '@axe-core/playwright';
 for (const width of [1440, 390, 320]) {
-  test.describe(`${width}px photo mode`, () => {
+  test.describe(`${width}px photo mode`, { tag: '@garage-detail' }, () => {
     test.use({
       viewport: { width, height: 844 },
       isMobile: width < 768,
