@@ -65,7 +65,7 @@ html:root #desktop-dock .car-controls-row {
   background: #141418e8;
   border-radius: 12px;
 }
-html:root #desktop-dock .car-paint-slot:not([data-fixed-livery]) {
+html:root #desktop-dock .car-paint-slot {
   width: 272px;
   padding-left: 10px;
 }
@@ -330,7 +330,7 @@ html:root :is(a, button, summary):focus-visible {
 }
 
 @media (min-width: 768px) and (max-width: 1023px) and (min-height: 501px) {
-  html:root #desktop-dock .car-paint-slot:not([data-fixed-livery]) {
+  html:root #desktop-dock .car-paint-slot {
     width: auto;
     padding-left: 0;
   }
@@ -364,7 +364,7 @@ html:root :is(a, button, summary):focus-visible {
     padding: 4px;
     gap: 4px;
   }
-  html:root #desktop-dock .car-paint-slot:not([data-fixed-livery]) {
+  html:root #desktop-dock .car-paint-slot {
     width: 104px;
     padding-left: 0;
   }

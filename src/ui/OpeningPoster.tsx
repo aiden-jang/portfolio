@@ -1,4 +1,5 @@
 import { phoneOpeningFrame } from '../three/phoneOpeningFrame';
+import { AFTER_HOURS_POSTER, AfterHoursPosterSources } from './AfterHoursPosterSources';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { CORVETTE_POSTER, StudioPosterSources, STUDIO_POSTER } from './StudioPosterSources';
 import { DEFAULT_CAR_INDEX, F40_INDEX } from '../config';
@@ -48,11 +49,7 @@ export function OpeningPoster() {
   const [carIndex] = useState(() => useAppStore.getState().carIndex);
   const corvette = carIndex === DEFAULT_CAR_INDEX;
   const afterHours = lighting === 'night';
-  const poster = afterHours
-    ? '/showroom/corvette/after-hours-desktop.webp'
-    : corvette
-      ? CORVETTE_POSTER
-      : STUDIO_POSTER;
+  const poster = afterHours ? AFTER_HOURS_POSTER : corvette ? CORVETTE_POSTER : STUDIO_POSTER;
   const [phase, setPhase] = useState<'loading' | 'fading' | 'done'>('loading');
   const picture = useRef<HTMLPictureElement>(null);
   const photo = useRef<HTMLImageElement>(null);
@@ -152,13 +149,7 @@ export function OpeningPoster() {
       }}
     >
       {afterHours ? (
-        <>
-          <source
-            media="(width < 768px) and (min-aspect-ratio: 1/2)"
-            srcSet="/showroom/corvette/after-hours-phone-short.webp"
-          />
-          <source media="(width < 768px)" srcSet="/showroom/corvette/after-hours-phone.webp" />
-        </>
+        <AfterHoursPosterSources />
       ) : (
         <StudioPosterSources opening corvette={corvette} />
       )}

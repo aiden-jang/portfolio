@@ -1,6 +1,10 @@
 {
+  "id": "/",
   "name": "Aiden Jang",
   "short_name": "Aiden Jang",
+  "description": "Software engineering and personal projects by Aiden Jang.",
+  "start_url": "/",
+  "scope": "/",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -11,6 +15,12 @@
       "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "theme_color": "#0a0a14",

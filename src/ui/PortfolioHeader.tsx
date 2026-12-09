@@ -22,7 +22,7 @@ export function PortfolioHeader({ onLink }: { onLink: (id: SectionId) => void })
     onLink(id);
   };
   return (
-    <div className="portfolio-header playable-header">
+    <header className="portfolio-header playable-header">
       <Brand onHome={() => onLink('sec-intro')} />
       <nav className="route-nav" aria-label="Portfolio navigation">
         {destinations.map(([id, label]) => (
@@ -38,6 +38,6 @@ export function PortfolioHeader({ onLink }: { onLink: (id: SectionId) => void })
         ))}
         <ResumeButton />
       </nav>
-    </div>
+    </header>
   );
 }

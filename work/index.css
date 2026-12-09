@@ -205,7 +205,7 @@ footer a {
 .experience-outcome strong {
   font-weight: 530;
 }
-.index-history button span span,
+.index-history .experience-outcome span span,
 .experience-period {
   color: #bcbbae;
 }

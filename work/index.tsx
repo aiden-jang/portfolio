@@ -2,6 +2,8 @@ import { useLayoutEffect } from 'react';
 import { DinnerTable } from '../src/ui/showcase/DinnerTable';
 import { createRoot } from 'react-dom/client';
 import { workId } from '../src/data/workItems';
+import { ResumeButton } from '../src/ui/ResumeButton';
+import { ControlIcon } from '../src/ui/ControlIcon';
 import { AboutReel } from '../src/ui/sections/AboutReel';
 import { ExperienceHistory } from '../src/ui/sections/Experience';
 import {
@@ -16,15 +18,27 @@ import './index.css';
 import './exhibition.css';
 
 const entries = [
-  ['everythingisfine', 'meanwhile.', 'Earth’s live signals', 'atlas-globe-desktop.webp'],
-  ['iodine', 'iodine', 'Recovery for agent edits', 'scenes/iodine-inside-desktop.webp'],
-  ['bloomnote', 'bloomnote', 'A note grown into a garden', 'bloomnote-garden.jpg'],
-  ['iguess', 'iguess', 'A drawing game with a live guess', 'iguess.jpg'],
-  ['mrrp', 'mrrp', 'A little room for Bean', 'scenes/mrrp-room-art-desktop.webp'],
-  ['wherever', 'wherever', 'Choose dinner', 'scenes/wherever-pizza.jpg'],
-  ['owewell', 'owewell', 'Split the bill', 'scenes/owewell-result-desktop.webp'],
-  ['worth', 'worth', 'Save a favorite', 'worth-verdict.webp'],
-  ['platform', 'Shared sign-in', 'One account for the apps', 'platform-hub.webp'],
+  [
+    'everythingisfine',
+    'meanwhile.',
+    'An atlas of natural events',
+    'atlas-globe-desktop.webp',
+    'Explore globe',
+  ],
+  ['iodine', 'Iodine', 'Recovery for agent edits', 'iodine-recovery-cover.webp', 'Undo an edit'],
+  [
+    'bloomnote',
+    'bloomnote',
+    'A note grown into a garden',
+    'bloomnote-gerbera-cover.webp',
+    'Plant a flower',
+  ],
+  ['iguess', 'iguess', 'A drawing game with a live guess', 'iguess.jpg', 'Start drawing'],
+  ['mrrp', 'mrrp', 'A little room for Bean', 'scenes/mrrp-room-art-desktop.webp', 'Visit Bean'],
+  ['wherever', 'wherever', 'Dinner for two', 'scenes/wherever-pizza.jpg', 'Choose dinner'],
+  ['owewell', 'owewell', 'A shared dinner bill', 'owewell-share-cover.webp', 'Split the bill'],
+  ['worth', 'worth', 'Meals worth keeping', 'worth-verdict.webp', 'Save a favorite'],
+  ['platform', 'Shared sign-in', 'One account for the apps', 'platform-hub-detail.webp'],
 ];
 const cases: Record<string, string> = {
   everythingisfine: '/cases/meanwhile/',
@@ -32,7 +46,7 @@ const cases: Record<string, string> = {
 };
 
 function demoHref(id: string) {
-  if (['wherever', 'owewell', 'worth'].includes(id)) return '/work/?story=dinner#project-' + id;
+  if (['wherever', 'owewell', 'worth'].includes(id)) return '/work/dinner/#project-' + id;
   if (id === 'platform') return undefined;
   return '/#project-' + id;
 }
@@ -81,18 +95,22 @@ function DinnerExhibit() {
 export function WorkIndex() {
   useWorkIndexReturn();
   useLayoutEffect(() => {
-    if (location.hash !== '#projects-heading') return;
+    const target = location.hash.slice(1);
+    if (!['projects-heading', 'experience', 'about'].includes(target)) return;
     const navigation = performance.getEntriesByType('navigation')[0] as
       PerformanceNavigationTiming | undefined;
     if (navigation?.type === 'back_forward') return;
-    document.getElementById('projects-heading')?.scrollIntoView({ behavior: 'instant' });
+    document.getElementById(target)?.scrollIntoView({ behavior: 'instant' });
   }, []);
   return (
     <div className="index-page">
       <header className="index-nav">
-        <a href="/">AJ / portfolio</a>
+        <a href="/" aria-label="AJ / portfolio — Aiden Jang’s home">
+          AJ<span className="index-home-label">&nbsp;/ portfolio</span>
+        </a>
         <nav aria-label="Portfolio">
           <a href="#experience">Experience</a>
+          <a href="#projects-heading">Projects</a>
           <a href="/?garage=studio">Garage</a>
           <a href="/#sec-contact">Contact</a>
         </nav>
@@ -106,14 +124,32 @@ export function WorkIndex() {
         >
           <div className="index-history-header">
             <h2 id="experience-history-title">Experience</h2>
-            <a href="/Aiden_Jang_Resume.pdf">Résumé ↗</a>
+            <ResumeButton />
           </div>
+          <a
+            className="experience-outcome"
+            href="/cases/request-batching/"
+            data-work-row="request-batching"
+            onClick={followWorkRow}
+          >
+            <span className="experience-figure">
+              <strong>120 → 1</strong>
+              <span>API requests</span>
+            </span>
+            <span className="experience-story">
+              <strong>Ad Slot Details</strong>
+              <span>One batched request cut load time from about 60 seconds to 2.</span>
+            </span>
+            <ControlIcon name="arrow" className="experience-arrow" />
+          </a>
           <ExperienceHistory onOpen={(item, row) => openWorkRow(row, '/#work/' + workId(item))} />
         </section>
         <section className="index-projects" aria-labelledby="projects-heading">
-          <h2 id="projects-heading">Projects</h2>
+          <h2 id="projects-heading" tabIndex={-1}>
+            Projects
+          </h2>
           <div className="index-catalog">
-            {entries.map(([id, title, description, image]) => {
+            {entries.map(([id, title, description, image, action]) => {
               const demo = demoHref(id);
               const reader = cases[id] ?? '/#work/' + id;
               const label = cases[id] ? 'Case study' : 'Project notes';
@@ -125,11 +161,12 @@ export function WorkIndex() {
                     href={demo ?? reader}
                     onClick={followWorkRow}
                     data-work-row={'cover-' + id}
-                    aria-label={title + ' — ' + description}
+                    tabIndex={-1}
+                    aria-label={action ? title + ' — ' + action : label + ' for ' + title}
                   >
                     <img src={asset} alt="" loading="lazy" width="180" height="126" />
                   </a>
-                  <div>
+                  <div className="index-project-copy">
                     <a
                       className="index-project-name"
                       href={reader}
@@ -137,30 +174,20 @@ export function WorkIndex() {
                       onClick={followWorkRow}
                       aria-label={title + ' — ' + label}
                     >
-                      {title}
+                      <h3>{title}</h3>
+                      <p>{description}</p>
                     </a>
-                    <p>{description}</p>
-                  </div>
-                  <div className="index-project-links">
-                    {demo && demo !== reader && (
+                    {demo && action && (
                       <a
+                        className="index-project-action"
                         href={demo}
                         data-work-row={'demo-' + id}
                         onClick={followWorkRow}
-                        aria-label={'Try ' + title + ' — ' + description}
+                        aria-label={action + ' — ' + title}
                       >
-                        Try <span aria-hidden="true">↗</span>
+                        {action} <span aria-hidden="true">→</span>
                       </a>
                     )}
-                    <a
-                      href={reader}
-                      data-work-row={'notes-' + id}
-                      onClick={followWorkRow}
-                      aria-label={label + ' for ' + title}
-                    >
-                      {label}
-                      <span aria-hidden="true">↗</span>
-                    </a>
                   </div>
                 </article>
               );
@@ -186,10 +213,9 @@ export function WorkIndex() {
     </div>
   );
 }
+const isDinner =
+  /^\/work\/dinner(?:\/index\.html|\/)?$/.test(location.pathname) ||
+  new URLSearchParams(location.search).get('story') === 'dinner';
 createRoot(document.getElementById('work-root')!).render(
-  new URLSearchParams(location.search).get('story') === 'dinner' ? (
-    <DinnerExhibit />
-  ) : (
-    <WorkIndex />
-  ),
+  isDinner ? <DinnerExhibit /> : <WorkIndex />,
 );

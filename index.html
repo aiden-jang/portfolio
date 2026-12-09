@@ -9,8 +9,10 @@
       content="Aiden Jang, software engineer in New York. Publisher tools, real-time games, and apps for notes and everyday decisions."
     />
     <link rel="canonical" href="https://www.aidenjang.com/" />
-    <link rel="icon" type="image/svg+xml" href="/favicon-after-hours.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon-after-hours.png" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon-after-hours.svg" sizes="any" />
+    <link rel="mask-icon" href="/pinned-tab.svg" color="#526c83" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-after-hours.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#0a0a14" />
     <link rel="stylesheet" href="/src/index.css" />
@@ -118,11 +120,16 @@
           <a href="https://github.com/aiden-jang">GitHub</a> ·
           <a href="https://www.linkedin.com/in/aidenjang/">LinkedIn</a>
         </p>
-        <noscript
-          ><p class="mt-4">
-            Enable JavaScript to explore the interactive portfolio and projects.
-          </p></noscript
-        >
+        <nav aria-label="Portfolio" class="mt-4 flex flex-wrap gap-4 underline">
+          <a href="/work/">Explore my work</a>
+          <a
+            href="/Aiden_Jang_Resume.pdf"
+            target="_blank"
+            rel="noopener"
+            aria-describedby="external-link-hint"
+            >Résumé (PDF)</a
+          >
+        </nav>
       </main>
     </div>
     <script type="module" src="/src/main.tsx"></script>

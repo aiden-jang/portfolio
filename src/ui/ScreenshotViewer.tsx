@@ -172,7 +172,11 @@ export function ScreenshotViewer({
               />
             </button>
           )}
-          {shareStatus === 'failed' && viewLink && <a href={viewLink}>Open view link ↗</a>}
+          {shareStatus === 'failed' && viewLink && (
+            <a href={viewLink}>
+              Open view link <span aria-hidden="true">→</span>
+            </a>
+          )}
           <button
             type="button"
             disabled={failedImage === image}

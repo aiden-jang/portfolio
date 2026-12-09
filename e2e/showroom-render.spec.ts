@@ -9,17 +9,30 @@ for (const viewport of [
   const short = viewport.height === 667;
   const device = short ? 'short mobile' : phone ? 'mobile' : 'desktop';
   const poster = short ? 'phone-short' : phone ? 'phone' : 'desktop';
-  test(`the ${device} After Hours Corvette uses its responsive poster`, async ({ page }) => {
-    await page.setViewportSize(viewport);
-    await page.route('**/assets/Scene-*.js', () => {});
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByRole('heading', { name: 'Aiden Jang', exact: true })).toBeVisible();
-    const art = page.locator('.opening-poster img');
-    await expect(art).toBeVisible();
-    await expect
-      .poll(() => art.evaluate((photo) => (photo as HTMLImageElement).currentSrc))
-      .toContain(`/corvette/after-hours-${poster}.webp`);
-  });
+  for (const density of [1, 2]) {
+    test.describe(`${device} at ${density}×`, () => {
+      test.use({ viewport, deviceScaleFactor: density });
+      test('the opening chooses the right Corvette still and framing', async ({ page }) => {
+        await page.route('**/assets/Scene-*.js', () => {});
+        await page.goto('/', { waitUntil: 'domcontentloaded' });
+        await expect(page.getByRole('heading', { name: 'Aiden Jang', exact: true })).toBeVisible();
+        const art = page.locator('.opening-poster img');
+        await expect(art).toBeVisible();
+        await expect
+          .poll(() =>
+            art.evaluate((node) => {
+              const photo = node as HTMLImageElement;
+              return [photo.currentSrc.split('/').pop(), photo.naturalWidth, photo.naturalHeight];
+            }),
+          )
+          .toEqual([
+            `after-hours-${poster}${density === 2 ? '@2x' : ''}.webp`,
+            viewport.width,
+            viewport.height,
+          ]);
+      });
+    });
+  }
 
   const tag = phone ? ' @intro-detail' : '';
   test(`live After Hours Corvette handoff on ${device}${tag}`, async ({ page }) => {

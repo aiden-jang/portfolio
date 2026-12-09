@@ -179,7 +179,7 @@ export function BloomComposer({
                 className="bloom-edit"
                 onClick={(event) => onRead(event.currentTarget)}
               >
-                Case study <span aria-hidden="true">↗</span>
+                Case study <span aria-hidden="true">→</span>
               </button>
             </div>
           )}

@@ -63,7 +63,11 @@ else {
 }
 for (const match of html.matchAll(/(?:href|src)="(\/[^"#]+)"/g)) {
   const owner = join(root, 'index.html');
-  requireFile(join(root, match[1].startsWith('/src/') ? '' : 'public', match[1]), owner);
+  const path = match[1];
+  const file = path.endsWith('/')
+    ? join(root, path, 'index.html')
+    : join(root, path.startsWith('/src/') ? '' : 'public', path);
+  requireFile(file, owner);
 }
 const manifestPath = join(root, 'public/manifest.webmanifest');
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));

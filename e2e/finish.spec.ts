@@ -120,7 +120,7 @@ for (const width of [1440, 390]) {
       } as typeof get;
     });
     await page.goto('/?car=1&paint=%233f464e&light=night');
-    await expect(page.getByText('Studio photographs · 3D is unavailable.')).toBeVisible();
+    await expect(page.getByText('Ferrari F40 photographs · 3D is unavailable.')).toBeVisible();
     await expect(page.getByRole('button', { name: /Browse cars\./ })).toBeHidden();
     await expect(page.getByRole('img', { name: 'Ferrari F40 · Opening angle' })).toBeVisible();
     const angles = page.getByRole('group', { name: 'F40 photographs' });

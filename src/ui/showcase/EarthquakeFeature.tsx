@@ -126,7 +126,7 @@ export function EarthquakeFeature({ item, preview }: Props) {
                 openEvidence?.(event, 'everythingisfine', () => globeFrame.current?.capture())
               }
             >
-              Case study ↗
+              Case study <span aria-hidden="true">→</span>
             </a>
           </div>
         ) : (

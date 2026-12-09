@@ -63,10 +63,6 @@
 .car-action-slot:empty {
   display: none;
 }
-.car-livery {
-  font: 12px/1.4 var(--font-display);
-  color: var(--color-muted);
-}
 .car-choice .car-browse-trigger {
   height: 44px;
   min-width: 0;
@@ -112,9 +108,6 @@
 #desktop-dock .car-paint-slot {
   width: 264px;
 }
-#desktop-dock .car-paint-slot[data-fixed-livery] {
-  width: 112px;
-}
 #desktop-dock .desktop-paint-swatches > .paint-swatches {
   width: 100%;
   justify-content: center;
@@ -141,7 +134,7 @@
   #desktop-dock .car-choice {
     width: 212px;
   }
-  #desktop-dock .car-paint-slot:not([data-fixed-livery]) {
+  #desktop-dock .car-paint-slot {
     width: 212px;
   }
   #desktop-dock .desktop-paint-swatches > .paint-swatches {
@@ -169,10 +162,6 @@
   #mobile-bar .car-paint-slot {
     flex: 0 1 154px;
     min-width: 0;
-  }
-  #mobile-bar .car-paint-slot[data-fixed-livery] {
-    flex: 0 0 auto;
-    padding-inline: 8px;
   }
   #mobile-bar .car-action-slot {
     flex: 0 0 70px;
@@ -301,10 +290,10 @@
     flex-wrap: wrap;
     gap: 3px;
   }
-  #mobile-bar .car-paint-slot:not([data-fixed-livery]) {
+  #mobile-bar .car-paint-slot {
     flex-basis: 44px;
   }
-  #mobile-bar .car-paint-slot:not([data-fixed-livery]) > button {
+  #mobile-bar .car-paint-slot > button {
     display: flex;
     justify-content: center;
   }

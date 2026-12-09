@@ -5,12 +5,14 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { WorkModalLinks } from './WorkModalLinks';
 import { ScreenshotImage } from './ScreenshotImage';
 import { SceneBoundary } from './SceneBoundary';
+import { SceneFallback } from './SceneFallback';
 import { WorkModal } from './WorkModal';
 import { ContactSection } from './sections/Contact';
 import { CommandMenu } from './CommandMenu';
 import { HeadlightButton } from './HeadlightButton';
 import { CarPicker } from './CarPicker';
 import { useAppStore } from '../store';
+import { DEFAULT_CAR_INDEX } from '../config';
 import type { WorkDetail } from '../types';
 
 let host: HTMLDivElement;
@@ -131,6 +133,29 @@ it('keeps the portfolio readable when the scene fails', async () => {
   );
   expect(host.textContent).toContain('Selected work');
   expect(host.querySelector('[role="status"]')?.textContent).toContain('3D is unavailable');
+});
+
+it('keeps the selected Corvette and lighting until the visitor chooses Ferrari photos', async () => {
+  const previous = useAppStore.getState();
+  try {
+    useAppStore.setState({ carIndex: DEFAULT_CAR_INDEX, sectionIndex: 0, themeName: 'night' });
+    await act(() => root.render(createElement(SceneFallback)));
+    const photo = () => host.querySelector('img')!;
+    const button = (label: string) =>
+      Array.from(host.querySelectorAll('button')).find((element) => element.textContent === label)!;
+    expect(photo().getAttribute('src')).toBe('/showroom/corvette/after-hours-desktop.webp');
+    expect(photo().alt).toContain('Chevrolet Corvette');
+    await act(() => useAppStore.getState().setThemeName('studio'));
+    expect(photo().getAttribute('src')).toBe('/showroom/corvette/corvette-desktop.webp');
+    await act(() => button('F40 photos').click());
+    await act(() => button('Side profile').click());
+    expect(photo().alt).toBe('Ferrari F40 · Side profile');
+    await act(() => button('Back to Corvette').click());
+    expect(photo().alt).toContain('Chevrolet Corvette');
+    expect(useAppStore.getState().carIndex).toBe(DEFAULT_CAR_INDEX);
+  } finally {
+    await act(() => useAppStore.setState(previous));
+  }
 });
 
 it('keeps the latest story sharing feedback when an earlier copy finishes later', async () => {

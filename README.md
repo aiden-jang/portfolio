@@ -5,7 +5,7 @@ with an interactive 3D garage. Built with React, TypeScript and Three.js.
 
 **[Visit aidenjang.com](https://www.aidenjang.com/)**
 
-![Portfolio preview](public/og-image.png)
+![Aiden Jang’s portfolio with the Corvette in the After Hours showroom](public/og-corvette-after-hours.png)
 
 ## Explore
 

@@ -73,9 +73,11 @@ export function CarControls() {
           <div className="car-controls-row">
             <CarPicker mobile />
             <div className="car-control-buttons">
-              <div className="car-paint-slot" data-fixed-livery={fixedLivery || undefined}>
-                {fixedLivery ? <span className="car-livery">Livery</span> : <MobileColorButton />}
-              </div>
+              {!fixedLivery && (
+                <div className="car-paint-slot">
+                  <MobileColorButton />
+                </div>
+              )}
               <MobileThemeButton />
               <CarActionSlot />
               <IntroActions />
@@ -94,18 +96,14 @@ export function CarControls() {
           <div className="car-controls-row">
             <CarPicker />
             <CarActionSlot />
-            <div className="car-paint-slot" data-fixed-livery={fixedLivery || undefined}>
-              {fixedLivery ? (
-                <span className="car-livery">Original livery</span>
-              ) : (
-                <>
-                  <div className="desktop-paint-swatches">
-                    <ColorSwatches bordered={false} />
-                  </div>
-                  <PaintPicker />
-                </>
-              )}
-            </div>
+            {!fixedLivery && (
+              <div className="car-paint-slot">
+                <div className="desktop-paint-swatches">
+                  <ColorSwatches bordered={false} />
+                </div>
+                <PaintPicker />
+              </div>
+            )}
             <ThemeToggle />
             <IntroActions />
           </div>

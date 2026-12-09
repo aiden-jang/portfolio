@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { DEFAULT_CAR_INDEX } from '../config';
 import { useAppStore } from '../store';
-import { StudioPosterSources, STUDIO_POSTER } from './StudioPosterSources';
+import { AfterHoursPosterSources, AFTER_HOURS_POSTER } from './AfterHoursPosterSources';
+import { CORVETTE_POSTER, StudioPosterSources, STUDIO_POSTER } from './StudioPosterSources';
 import './scene-fallback.css';
 
 const angles = [
@@ -9,49 +11,85 @@ const angles = [
   { label: 'Rear deck', file: 'rear-deck' },
 ];
 
-export function SceneFallback() {
-  const [angle, setAngle] = useState(0);
-  const intro = useAppStore((state) => state.sectionIndex === 0);
-  const studio = useAppStore((state) => state.themeName === 'studio');
-  const retry = useAppStore((state) => state.retryScene);
-  if (!intro) return null;
+function CorvettePhoto({ studio }: { studio: boolean }) {
+  return (
+    <picture className="scene-fallback-poster studio-media">
+      {studio ? <StudioPosterSources corvette /> : <AfterHoursPosterSources />}
+      <img
+        src={studio ? CORVETTE_POSTER : AFTER_HOURS_POSTER}
+        width="1440"
+        height="900"
+        alt={`Chevrolet Corvette C8.R · ${studio ? 'Studio' : 'After Hours'}`}
+      />
+    </picture>
+  );
+}
+
+function F40Photo({ angle, studio }: { angle: number; studio: boolean }) {
   const selected = angles[angle];
   const alternative = selected.file ? `/showroom/fallback/desktop-${selected.file}.webp` : null;
   return (
-    <>
-      <picture className={studio ? 'scene-fallback-poster studio-media' : 'scene-fallback-poster'}>
-        {selected.file ? (
-          <source
-            media="(max-width: 767px)"
-            srcSet={`/showroom/fallback/phone-${selected.file}.webp`}
-          />
-        ) : studio ? (
-          <StudioPosterSources />
-        ) : (
-          <source media="(max-width: 767px)" srcSet="/showroom/f40-mobile.png" />
-        )}
-        <img
-          src={alternative ?? (studio ? STUDIO_POSTER : '/showroom/f40-desktop.png')}
-          width="1440"
-          height="1000"
-          alt={`Ferrari F40 · ${selected.label}`}
+    <picture className={studio ? 'scene-fallback-poster studio-media' : 'scene-fallback-poster'}>
+      {selected.file ? (
+        <source
+          media="(max-width: 767px)"
+          srcSet={`/showroom/fallback/phone-${selected.file}.webp`}
         />
-      </picture>
+      ) : studio ? (
+        <StudioPosterSources />
+      ) : (
+        <source media="(max-width: 767px)" srcSet="/showroom/f40-mobile.png" />
+      )}
+      <img
+        src={alternative ?? (studio ? STUDIO_POSTER : '/showroom/f40-desktop.png')}
+        width="1440"
+        height="1000"
+        alt={`Ferrari F40 · ${selected.label}`}
+      />
+    </picture>
+  );
+}
+
+export function SceneFallback() {
+  const [galleryAngle, setGalleryAngle] = useState<number | null>(null);
+  const intro = useAppStore((state) => state.sectionIndex === 0);
+  const corvette = useAppStore((state) => state.carIndex === DEFAULT_CAR_INDEX);
+  const studio = useAppStore((state) => state.themeName !== 'night');
+  const retry = useAppStore((state) => state.retryScene);
+  if (!intro) return null;
+  const showCorvette = corvette && galleryAngle === null;
+  const angle = galleryAngle ?? 0;
+  return (
+    <>
+      {showCorvette ? (
+        <CorvettePhoto studio={studio} />
+      ) : (
+        <F40Photo studio={studio} angle={angle} />
+      )}
       <div className="scene-recovery">
-        <p role="status">Studio photographs · 3D is unavailable.</p>
-        <div className="scene-recovery-angles" role="group" aria-label="F40 photographs">
-          {angles.map(({ label }, index) => (
-            <button
-              type="button"
-              key={label}
-              aria-pressed={index === angle}
-              onClick={() => setAngle(index)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <p role="status">
+          {showCorvette ? 'Corvette photograph' : 'Ferrari F40 photographs'} · 3D is unavailable.
+        </p>
+        {!showCorvette && (
+          <div className="scene-recovery-angles" role="group" aria-label="F40 photographs">
+            {angles.map(({ label }, index) => (
+              <button
+                type="button"
+                key={label}
+                aria-pressed={index === angle}
+                onClick={() => setGalleryAngle(index)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
         <div>
+          {corvette && (
+            <button type="button" onClick={() => setGalleryAngle(showCorvette ? 0 : null)}>
+              {showCorvette ? 'F40 photos' : 'Back to Corvette'}
+            </button>
+          )}
           <button type="button" onClick={retry}>
             Retry 3D
           </button>

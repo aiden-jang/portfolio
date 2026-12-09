@@ -44,7 +44,7 @@
 }
 .index-project {
   display: grid;
-  grid-template-columns: clamp(74px, 8.4vw, 147px) minmax(0, 1fr) max-content;
+  grid-template-columns: clamp(74px, 8.4vw, 147px) minmax(0, 1fr);
   gap: clamp(9px, 1.3vw, 20px);
   align-items: center;
   border-top: 1px solid var(--index-rule);
@@ -54,6 +54,7 @@
   aspect-ratio: 1.65;
   display: block;
   overflow: hidden;
+  align-self: center;
   background: #1b1c19;
 }
 .index-project-cover img {
@@ -65,7 +66,22 @@
 .index-project-mrrp img {
   image-rendering: pixelated;
 }
+.index-project-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+}
 .index-project-name {
+  flex: 1 1 10rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 44px;
+}
+.index-project-name h3 {
+  margin: 0;
   font:
     470 clamp(20px, 2.1vw, 36px)/1.05 Geist,
     sans-serif;
@@ -77,25 +93,24 @@
   color: var(--index-secondary);
   margin: 5px 0 0;
 }
-.index-project-links {
-  display: flex;
-  flex-direction: column;
-  align-items: end;
-}
-.index-project-links a {
+.index-project-action {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 12px;
+  gap: 5px;
+  min-height: 44px;
   color: var(--index-secondary);
-  min-height: 33px;
+  font-size: 13px;
 }
-.index-project .index-project-links span {
+.index-project-action span {
   opacity: 0.7;
 }
-.index-page a:hover {
+.index-page a:hover,
+.index-project-name:hover h3 {
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+.index-page .index-project-name:hover {
+  text-decoration: none;
 }
 .index-dinner-story {
   --font-mono: Mono, ui-monospace, monospace;
@@ -128,17 +143,10 @@
     grid-template-columns: 1fr;
   }
   .index-project {
-    grid-template-columns: clamp(76px, 17vw, 137px) 1fr max-content;
+    grid-template-columns: clamp(76px, 17vw, 137px) minmax(0, 1fr);
   }
-  .index-project-name {
+  .index-project-name h3 {
     font-size: clamp(22px, 4vw, 30px);
-  }
-  .index-project-links {
-    flex-direction: row;
-    gap: 14px;
-  }
-  .index-project-links a {
-    min-height: 44px;
   }
 }
 @media (max-width: 640px) {
@@ -147,9 +155,13 @@
   }
   .index-nav {
     min-height: 56px;
+    flex-wrap: wrap;
+    gap: 0 10px;
   }
   .index-nav nav {
+    gap: clamp(8px, 2vw, 14px);
     font-size: 13px;
+    flex-wrap: wrap;
   }
   .index-page h1 {
     margin: 25px 0 17px;
@@ -162,18 +174,16 @@
     margin-bottom: 14px;
   }
   .index-project {
-    grid-template-columns: 66px minmax(0, 1fr) max-content;
+    grid-template-columns: clamp(66px, 18vw, 96px) minmax(0, 1fr);
     gap: 10px;
     padding: 8px 0;
   }
-  .index-project-links {
+  .index-project-copy {
     flex-direction: column;
-    gap: 0;
+    align-items: flex-start;
   }
-  .index-project-links a {
-    min-height: 27px;
-    line-height: 1.1;
-    font-size: 11.5px;
+  .index-project-name {
+    flex: auto;
   }
   .index-project p {
     font-size: 12px;
@@ -185,6 +195,11 @@
   }
   .index-dinner-story {
     --portfolio-header-height: 53px;
+  }
+}
+@media (max-width: 379px) {
+  .index-home-label {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {

@@ -13,15 +13,15 @@ const cases = {
   meanwhile: {
     title: 'One quake. Two depths. | Aiden Jang',
     description: 'How meanwhile. matches two agencies’ earthquake reports and keeps both readings.',
-    image: '/projects/kamchatka-globe.jpg',
-    alt: 'Kamchatka earthquake marked on a globe.',
+    image: '/projects/meanwhile-share.jpg',
+    alt: 'One quake. Two depths. A globe marks the Kamchatka event studied by USGS and EMSC.',
   },
   iodine: {
     title: 'An edit you can take back. | Aiden Jang',
     description:
       'Scoped terminal approvals, agent edit recovery and clickable file paths in Iodine.',
-    image: '/projects/iodine.png',
-    alt: 'Iodine’s code editor beside its agent session.',
+    image: '/projects/iodine-share.jpg',
+    alt: 'Undo an agent edit. Iodine’s recovery example shows name.trim() and Undo edit.',
   },
 } as const;
 
@@ -37,6 +37,7 @@ export function casePreviews(): Plugin {
         const url = origin + pathname;
         const attributes: Record<string, string> = {
           description: story.description,
+          'og:type': 'article',
           'og:title': story.title,
           'og:description': story.description,
           'og:url': url,
@@ -50,20 +51,20 @@ export function casePreviews(): Plugin {
         const page = index
           .replace(/<title>[^<]*<\/title>/, () => '<title>' + story.title + '</title>')
           .replace(/(<link rel="canonical" href=")[^"]+/, (_, prefix) => prefix + url)
-          .replace(/\s*<meta property="og:image:(?:width|height)" content="[^"]*"\s*\/?>/g, '')
           .replace(/(<meta\s+(?:name|property)="([^"]+)"\s+content=")[^"]*/g, (tag, prefix, key) =>
             key in attributes ? prefix + attributes[key] : tag,
           )
-          .replace(/(["'])\.\/assets\//g, '$1../../assets/')
+          .replace(/((?:href|src)=["'])\.\//g, '$1../../')
           .replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, '')
           .replace(
-            /<main class="mx-auto[^"]*">[\s\S]*?<\/main>/,
-            () =>
+            /(<div id="root">\s*)<main\b[^>]*>[\s\S]*?<\/main>/,
+            (_, root) =>
+              root +
               '<main><h1>' +
-              story.title +
+              story.title.split(' | ')[0] +
               '</h1><p>' +
               story.description +
-              '</p><a href="../../">Portfolio</a></main>',
+              '</p><a href="/work/">Work index</a> · <a href="/">Portfolio home</a></main>',
           );
         const folder = join(dir, pathname);
         mkdirSync(folder, { recursive: true });

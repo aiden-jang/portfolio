@@ -26,7 +26,6 @@
     backdrop-filter: blur(calc(var(--header-scrim, 0) * 10px));
   }
 }
-.portfolio-header > header,
 .portfolio-header #nav {
   position: static;
 }

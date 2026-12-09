@@ -1,5 +1,5 @@
 @media (min-width: 1024px) and (min-height: 501px) {
-  html:root #desktop-dock .car-paint-slot:not([data-fixed-livery]) {
+  html:root #desktop-dock .car-paint-slot {
     width: 320px;
   }
 }
@@ -84,14 +84,12 @@
   border-radius: 6px;
 }
 @media (min-width: 768px) and (max-width: 1023px) and (min-height: 501px) {
-  html:root #desktop-dock .car-controls-row {
-    display: grid;
-    grid-template-columns: 80px 1fr var(--lighting-button-width) var(--intro-actions-width);
+  html:root #desktop-dock .car-controls-row:has(.car-paint-slot) {
+    flex-wrap: wrap;
     width: 540px;
     gap: 4px;
   }
-  html:root #desktop-dock .car-choice {
-    grid-column: 1 / -1;
+  html:root #desktop-dock .car-controls-row:has(.car-paint-slot) .car-choice {
     width: 100%;
     padding-bottom: 6px;
     border-bottom: 1px solid var(--color-line);
@@ -102,45 +100,21 @@
     width: auto;
   }
   html:root #desktop-dock .car-paint-slot {
-    grid-column: 2;
-    grid-row: 2;
+    flex: 1;
     width: auto;
     padding-left: 0;
     border-left: 0;
   }
   html:root #desktop-dock .car-action-slot {
-    grid-column: 1;
-    grid-row: 2;
     width: 80px;
   }
   html:root #desktop-dock button[aria-label^='Lighting:'] {
-    grid-column: 3;
-    grid-row: 2;
     width: var(--lighting-button-width);
     display: grid;
     gap: 6px;
   }
-  html:root #desktop-dock .intro-actions {
-    grid-column: 4;
-    grid-row: 2;
-  }
   html:root #desktop-dock .control-group-label {
     display: inline;
-  }
-  html:root #desktop-dock .car-controls-row:has(.car-action-slot:empty) {
-    grid-template-columns: 1fr var(--lighting-button-width) var(--intro-actions-width);
-  }
-  html:root #desktop-dock .car-controls-row:has(.car-action-slot:empty) .car-paint-slot {
-    grid-column: 1;
-  }
-  html:root
-    #desktop-dock
-    .car-controls-row:has(.car-action-slot:empty)
-    button[aria-label^='Lighting:'] {
-    grid-column: 2;
-  }
-  html:root #desktop-dock .car-controls-row:has(.car-action-slot:empty) .intro-actions {
-    grid-column: 3;
   }
   .desktop-paint-swatches {
     display: none;
@@ -202,7 +176,7 @@
     flex: 1;
     width: auto;
   }
-  html:root #desktop-dock .car-paint-slot:not([data-fixed-livery]) {
+  html:root #desktop-dock .car-paint-slot {
     width: 104px;
   }
   html:root #desktop-dock .car-action-slot {

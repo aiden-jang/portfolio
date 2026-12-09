@@ -64,11 +64,12 @@ for (const [width, height] of [
       await inside.click();
       await expect(scope).toContainText('Approval reused');
     });
-    test('closing dinner notes restores the saved Favorite and original Try link', async ({
+    test('closing dinner notes restores the saved Favorite and original demo link', async ({
       page,
     }) => {
       await page.goto('/work/#projects-heading');
-      const origin = page.getByRole('link', { name: /^Try wherever/ });
+      const origin = page.getByRole('link', { name: 'Choose dinner — wherever', exact: true });
+      await expect(origin).toHaveAttribute('href', '/work/dinner/#project-wherever');
       await origin.click();
       const dinner = page.locator('.meal-story');
       const instruction = dinner.getByText('Swipe or tap to pick', { exact: true });
@@ -91,10 +92,17 @@ for (const [width, height] of [
       await page.goto('/work/');
       await page.getByRole('link', { name: 'Experience', exact: true }).click();
       await expect(page.getByRole('heading', { name: 'Experience', exact: true })).toBeInViewport();
+      await page
+        .getByRole('navigation', { name: 'Portfolio' })
+        .getByRole('link', { name: 'Projects' })
+        .click();
+      await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeInViewport();
+      await page.getByRole('link', { name: 'Experience', exact: true }).click();
       const experience = page.getByRole('region', { name: 'Experience', exact: true });
       const resume = experience.getByRole('link', { name: /Résumé/ });
       await expect(resume).toBeInViewport();
       await expect(resume).toHaveAttribute('href', '/Aiden_Jang_Resume.pdf');
+      await expect(resume).toHaveAttribute('target', '_blank');
       await expect(page.getByText('30,000+', { exact: true })).toHaveCount(1);
       const first = page.getByRole('button', { name: /Replaced a live PHP backend/ });
       if (width < 700) {

@@ -106,7 +106,9 @@ export function useWorkIndexReturn() {
         ReadingPlace | undefined;
       if (!active || !place || typeof place.row !== 'string' || !Number.isFinite(place.top)) return;
       const rowId =
-        place.row === 'migration-proof' ? 'monolith-django-rest-react-rewrite' : place.row;
+        place.row === 'migration-proof'
+          ? 'monolith-django-rest-react-rewrite'
+          : place.row.replace(/^notes-/, '');
       const row = document.querySelector<HTMLElement>(
         '[data-work-row="' + CSS.escape(rowId) + '"]',
       );

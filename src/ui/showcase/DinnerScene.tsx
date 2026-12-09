@@ -189,7 +189,7 @@ export function DinnerScene({ onRead }: { onRead?: (button: HTMLElement) => void
             onRead(event.currentTarget);
           }}
         >
-          Case study <span aria-hidden="true">↗</span>
+          Case study <span aria-hidden="true">→</span>
         </button>
       )}
       <div className="dinner-exit-shade" aria-hidden="true" />

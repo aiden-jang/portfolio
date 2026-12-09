@@ -1,12 +1,32 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Connect, type PreviewServer, type ViteDevServer } from 'vite';
 import { resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { casePreviews } from './scripts/case-previews';
 
+function serveDinnerAlias(server: ViteDevServer | PreviewServer) {
+  const legacyDinner: Connect.NextHandleFunction = (request, _response, next) => {
+    const url = new URL(request.url ?? '/', 'http://localhost');
+    if (/^\/work\/?$/.test(url.pathname) && url.searchParams.get('story') === 'dinner') {
+      request.url = '/work/dinner/index.html' + url.search;
+    }
+    next();
+  };
+  server.middlewares.use(legacyDinner);
+}
+
 export default defineConfig({
   base: './',
-  plugins: [react(), tailwindcss(), casePreviews()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    casePreviews(),
+    {
+      name: 'dinner-link-alias',
+      configureServer: serveDinnerAlias,
+      configurePreviewServer: serveDinnerAlias,
+    },
+  ],
   resolve: {
     alias: { '@': resolve(__dirname, 'src') },
   },
@@ -17,6 +37,7 @@ export default defineConfig({
       input: {
         portfolio: resolve(__dirname, 'index.html'),
         work: resolve(__dirname, 'work/index.html'),
+        dinner: resolve(__dirname, 'work/dinner/index.html'),
       },
     },
   },
