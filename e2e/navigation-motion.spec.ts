@@ -63,3 +63,38 @@ test('Projects and browser Back return to the same page on a phone', async ({ pa
   await page.goBack();
   await expect(scene.getByRole('heading')).toBeInViewport();
 });
+
+for (const width of [1440, 390]) {
+  test(`reading header returns on upward scroll and keyboard focus at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/#sec-more-work');
+    const header = page.locator('.portfolio-header');
+    const projects = page.getByRole('heading', { name: 'Projects', exact: true });
+    await expect(projects).toBeInViewport();
+    await expect(header).toBeInViewport();
+    await expect(header).toHaveCSS('background-color', 'rgba(10, 15, 19, 0.86)');
+    // Wait for the initial anchor restoration hold, rather than depending on model load time.
+    await page.waitForTimeout(1300);
+    const top = await page.evaluate(() => scrollY);
+    await scrollTo(page, top + 150);
+    await expect(header).toHaveAttribute('data-away', '');
+    await expect(header).not.toBeInViewport();
+    await scrollTo(page, top + 120);
+    await expect(header).not.toHaveAttribute('data-away', '');
+    await expect(header).toBeInViewport();
+    await scrollTo(page, top + 250);
+    await expect(header).toHaveAttribute('data-away', '');
+    const contact = header.getByRole('link', { name: 'Contact', exact: true });
+    await contact.focus();
+    await expect(header).toBeInViewport();
+    await contact.press('Enter');
+    await expect(page.locator('.contact-email-link')).toBeInViewport();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await scrollTo(page, top + 350);
+    await expect(header).not.toHaveAttribute('data-away', '');
+    await expect(header).toBeInViewport();
+  });
+}

@@ -30,8 +30,19 @@ html:root #sec-experience > .experience-content {
 .experience-opening h2,
 .projects-opening h2 {
   margin: 0;
-  font: 480 clamp(40px, 6vw, 83px)/1 var(--font-display);
-  letter-spacing: -0.045em;
+  font:
+    430 clamp(48px, 6.5vw, 100px)/0.98 Fraunces,
+    Georgia,
+    serif;
+  letter-spacing: -0.052em;
+  color: #eeeae1;
+}
+.experience-intro > p {
+  max-width: 34ch;
+  margin: clamp(18px, 2.7svh, 28px) 0 0;
+  color: #b6c3ca;
+  font: 420 clamp(15px, 1.25vw, 18px)/1.6 var(--font-display);
+  text-wrap: pretty;
 }
 
 :is(.experience-opening, .projects-opening) h2:focus {
