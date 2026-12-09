@@ -89,13 +89,7 @@ export function ExperienceSection({ onOpen }: Props) {
     <Section id="sec-experience" side="left" desktopVertical="top" mobileVertical="top">
       <div data-nosnippet className="experience-content pointer-events-auto">
         <header className="experience-opening">
-          <div className="experience-intro">
-            <h2>Experience</h2>
-            <p>
-              120 API calls became one. Ad Slot Details opened in 2 seconds instead of about a
-              minute.
-            </p>
-          </div>
+          <h2>Experience</h2>
           <ExperienceRoles />
         </header>
         {lead && (

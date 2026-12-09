@@ -99,8 +99,7 @@ const afterHoursViews: Shot[] = [
     elevation: 0.165,
     distance: 8.3,
     targetY: 0.64,
-    duration: 2.4,
-    motionDuration: 1.9,
+    duration: 1.5,
     slide: 0.1,
     travel: -0.22,
     shiftX: -0.42,
@@ -108,16 +107,15 @@ const afterHoursViews: Shot[] = [
   },
   {
     ...lowFront,
-    duration: 3.4,
-    motionDuration: 2.8,
+    duration: 2.85,
+    motionDuration: lowFront.duration,
   },
   {
     yaw: -2.93,
     elevation: 0.14,
     distance: 4.45,
     targetY: 0.57,
-    duration: 1.9,
-    motionDuration: 1.6,
+    duration: 1.3,
     slide: -0.1,
     travel: -0.2,
     shiftX: -0.5,
@@ -126,8 +124,7 @@ const afterHoursViews: Shot[] = [
   },
   {
     ...sideProfile,
-    duration: 2.6,
-    motionDuration: 2.2,
+    duration: 1.5,
     mobile: { ...sideProfile.mobile, distance: 18.5 },
   },
   {
@@ -135,8 +132,7 @@ const afterHoursViews: Shot[] = [
     elevation: -0.013,
     distance: 3.55,
     targetY: 0.49,
-    duration: 2.3,
-    motionDuration: 1.9,
+    duration: 1.45,
     slide: -0.28,
     travel: -0.15,
     shiftX: -0.2,
@@ -160,7 +156,7 @@ export function sampleCorvetteLoop(elapsed: number, phone: boolean, aspect: numb
   }
   const view = shots[beat];
   const lens = phone && view.mobile ? { ...view, ...view.mobile } : view;
-  const progress = Math.min(1, time / (view.motionDuration ?? view.duration));
+  const progress = time / (view.motionDuration ?? view.duration);
   const fitsShortWide = night && phone && aspect >= 0.5 && beat === 0;
   const fit = phone
     ? fitsShortWide

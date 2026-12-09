@@ -42,14 +42,18 @@ html:has(.portfolio-chrome):root {
     z-index: -1;
     pointer-events: none;
     background: #091219 url('/projects/globe-stars-desktop.svg') center bottom / cover;
-    opacity: 0.35;
-    mask-image: linear-gradient(to bottom, #000 0%, transparent 65%);
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 95%);
   }
+  & #sec-experience .experience-opening h2,
   & #sec-experience .experience-followup h3 {
-    font-family: var(--font-display);
+    font-family: Fraunces, Georgia, serif;
     font-weight: 430;
     letter-spacing: -0.052em;
     color: #e5eff0;
+  }
+  & #sec-experience .experience-opening h2 {
+    font-size: clamp(51px, 7.4vw, 114px);
+    line-height: 0.96;
   }
   & #sec-experience .experience-employer,
   & #sec-experience .experience-proof-strip,

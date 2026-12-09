@@ -24,17 +24,17 @@ export function applyAfterHoursLighting(
   level: number,
   darkPaint: boolean,
 ) {
-  ambient.intensity *= 1 - 0.6 * level;
-  hemi.intensity *= 1 - 0.56 * level;
+  ambient.intensity *= 1 - 0.53 * level;
+  hemi.intensity *= 1 - 0.48 * level;
   key.intensity *= 1 - 0.28 * level;
   fill.intensity *= 1 - (darkPaint ? 0.26 : 0.44) * level;
   rim.intensity *= 1 - 0.19 * level;
   // Keep a neutral key on the paint while the cooler rim defines the silhouette.
   ambient.intensity *= 1 - 0.19 * level;
-  key.intensity += 0.125 * level;
-  fill.intensity += (darkPaint ? 0.105 : 0.06) * level;
-  rim.color.lerp(iceRim, 0.4 * level).lerp(blueEdge, 0.58 * level);
-  rim.intensity += 0.52 * level;
+  key.intensity += 0.09 * level;
+  fill.intensity += (darkPaint ? 0.105 : 0.075) * level;
+  rim.color.lerp(iceRim, 0.4 * level).lerp(blueEdge, 0.78 * level);
+  rim.intensity += 0.35 * level;
   if (darkPaint) {
     fill.intensity += 0.17 * level;
     rim.intensity += 0.15 * level;

@@ -143,8 +143,7 @@
           + vec3(rearStrength,.0045,.003)*tailPool*afterHoursTailSpill.x
         ) * mix(.68,1.26,relief);
       }
-      reflection *= mix(1., .66 + .14 * (1. - satinFalloff), garageStudioLow);
-      floorTone *= mix(1., .88, garageStudioLow);
+      reflection *= mix(1., .76 + .12 * (1. - satinFalloff), garageStudioLow);
       vec2 shaft = vec2(dot(ground,vec2(.83,.56)),dot(ground,vec2(-.56,.83)));
       float duskSoftEdge = exp(-pow((shaft.y+.18)/.81,2.));
       float duskDistance = smoothstep(-5.,-.25,shaft.x)*(1.-smoothstep(2.0,7.,shaft.x));

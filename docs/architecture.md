@@ -21,9 +21,6 @@ Section resize observation refreshes scene and control visibility when initial
 layout or content sizing settles without a scroll event, including WebKit reloads.
 The first frame and font readiness also refresh position-only layout changes,
 which do not necessarily trigger a section resize.
-The reading header retreats during deliberate downward scrolling and returns on
-upward scrolling or keyboard focus. Navigation and history changes keep it visible
-through the arrival, and reduced motion keeps navigation in place.
 Phones use the persistent header menu for section navigation; the progress-dot rail
 is desktop-only. Model-loading feedback sits below the shared header height, clear
 of Menu and Résumé. Keyboard hints appear only in wide layouts with a fine primary
@@ -81,8 +78,7 @@ caches visible model bounds and fits a resized manual view without changing its
 angle. The cinematic camera loops once the selected car is ready. Dragging
 hands its current angle to manual orbit, and scrolling stops the loop for the
 handoff to Featured work. The Intro playback button pauses, resumes or restarts
-the loop. After Hours shots hold their final composition briefly before each cut.
-With reduced motion, it restores the default still view after manual
+the loop. With reduced motion, it restores the default still view after manual
 adjustments. Garage controls include Reset camera view, sharing and randomization
 alongside keyboard navigation. Film grain is static.
 `carHitTest` raycasts only the loaded model, excluding hidden meshes. A tap on the
