@@ -4,7 +4,13 @@ import { repaintStudio, useGarageStudio } from '../garageStudio/state';
 import { useAppStore } from '../store';
 import { useGarageStudy } from './state';
 
-export function StudioLightControl({ waiting }: { waiting: boolean }) {
+export function StudioLightControl({
+  waiting,
+  onChoose,
+}: {
+  waiting: boolean;
+  onChoose?: () => void;
+}) {
   const look = useGarageStudy((state) => state.look);
   const theme = useAppStore((state) => state.themeName);
   const afterHours = useGarageStudio((state) => isGarageAfterHours(theme, state, look));
@@ -16,10 +22,12 @@ export function StudioLightControl({ waiting }: { waiting: boolean }) {
         className="studio-exhibit-exit"
         type="button"
         onClick={(event) => {
-          event.currentTarget
-            .closest('.studio-compact-dock, .garage-study, .garage-exhibit')
-            ?.querySelector<HTMLButtonElement>('.studio-gallery-trigger')
-            ?.focus({ preventScroll: true });
+          if (onChoose) onChoose();
+          else
+            event.currentTarget
+              .closest('.studio-rail')
+              ?.querySelector<HTMLButtonElement>('.studio-gallery-trigger')
+              ?.focus({ preventScroll: true });
           useGarageStudio.getState().select('walk');
           repaintStudio();
         }}
@@ -31,6 +39,7 @@ export function StudioLightControl({ waiting }: { waiting: boolean }) {
   if (chapter !== 'walk' || exhibit !== 'free') return null;
 
   function select(preset: 'studio' | 'night') {
+    onChoose?.();
     if (
       (look === null || look === 'studio' || look === 'night') &&
       (preset === 'night') === afterHours

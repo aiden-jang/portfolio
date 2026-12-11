@@ -1,3 +1,6 @@
+import { useTour } from '../garageStudio/studioTour';
+import { useCompactStudio } from '../garageStudio/useCompactStudio';
+import { StudioToolDialog } from '../garageStudio/StudioToolDialog';
 import { StudioLightControl } from './StudioLightControl';
 import { StudioSignature } from '../garageStudio/StudioSignature';
 import { useGarageExhibit } from '../garageExhibits/state';
@@ -19,6 +22,9 @@ export function StudioInvitation({ dragging }: { dragging: boolean }) {
 }
 
 export function StudyControls({ waiting }: { waiting: boolean }) {
+  const compact = useCompactStudio();
+  const inTour = useTour((state) => state.index !== null);
+  const contextInMenu = compact && inTour;
   const car = useAppStore((state) => state.carIndex);
   const chapter = useGarageStudio((state) => state.chapter);
   const { camera, playing } = useGarageStudy();
@@ -47,54 +53,83 @@ export function StudyControls({ waiting }: { waiting: boolean }) {
     }
     repaintStudio();
   }
-  return (
-    <div
-      className={hasExhibit ? 'garage-exhibit' : 'garage-study'}
-      aria-label="Studio cameras and exhibits"
-      role="group"
-    >
-      <ExhibitGallery />
-      <StudioLightControl waiting={waiting} />
-      <StudioSignature car={car} available={!hasExhibit && chapter === 'walk'} waiting={waiting} />
-      {hasExhibit ? (
-        <ExhibitControls waiting={waiting} />
-      ) : (
-        <>
-          <div className="garage-study-camera" role="group" aria-label="Studio cameras">
-            {chapter === 'walk' && car === 0 && (
-              <button
-                type="button"
-                disabled={waiting}
-                aria-pressed={camera === 'deck'}
-                onClick={() => choose('deck')}
-              >
-                Rear deck
-              </button>
-            )}
-            {pair && (
-              <button
-                type="button"
-                disabled={waiting}
-                aria-pressed={reduced ? camera === 'glide' : playing}
-                onClick={glide}
-              >
-                {reduced
-                  ? 'Glide view'
-                  : playing
-                    ? 'Pause glide'
-                    : track.position === 1
-                      ? 'Replay glide'
-                      : 'Play glide'}
-              </button>
-            )}
-            {pair && camera === 'glide' && (
-              <button type="button" onClick={() => choose('glide')}>
-                Free orbit
-              </button>
-            )}
-          </div>
-        </>
+  const carDetails = !hasExhibit && chapter === 'walk';
+
+  const signature = (close?: () => void) => (
+    <StudioSignature car={car} available={carDetails} waiting={waiting} onChoose={close} />
+  );
+
+  const context = hasExhibit ? (
+    <div className="garage-exhibit studio-rail-context">
+      <ExhibitControls waiting={waiting} />
+    </div>
+  ) : pair ? (
+    <div className="studio-rail-context" role="group" aria-label="Studio cameras">
+      <button
+        type="button"
+        disabled={waiting}
+        aria-pressed={reduced ? camera === 'glide' : playing}
+        onClick={glide}
+      >
+        {reduced
+          ? 'Glide view'
+          : playing
+            ? 'Pause glide'
+            : track.position === 1
+              ? 'Replay glide'
+              : 'Play glide'}
+      </button>
+      {camera === 'glide' && (
+        <button type="button" onClick={() => choose('glide')}>
+          Free orbit
+        </button>
       )}
+    </div>
+  ) : null;
+
+  return (
+    <div className="studio-rail" role="group" aria-label="Studio cameras and exhibits">
+      <div className="studio-rail-bar" key={compact ? 'compact' : 'wide'}>
+        {!compact && (
+          <>
+            <ExhibitGallery />
+            <StudioLightControl waiting={waiting} />
+            {!carDetails && signature()}
+          </>
+        )}
+        {(compact || carDetails) && (
+          <StudioToolDialog
+            title={compact ? 'Studio' : 'Car details'}
+            triggerLabel={compact ? 'Studio menu' : undefined}
+            icon="chevron"
+            triggerClass="studio-rail-trigger"
+            panelClass="studio-rail-menu"
+          >
+            {(close) => (
+              <>
+                {compact && <ExhibitGallery onChoose={close} />}
+                {compact && <StudioLightControl waiting={waiting} onChoose={close} />}
+                {signature(close)}
+                {contextInMenu && context}
+                {carDetails && car === 0 && (
+                  <button
+                    type="button"
+                    disabled={waiting}
+                    aria-pressed={camera === 'deck'}
+                    onClick={() => {
+                      close();
+                      choose('deck');
+                    }}
+                  >
+                    Rear deck
+                  </button>
+                )}
+              </>
+            )}
+          </StudioToolDialog>
+        )}
+      </div>
+      {!contextInMenu && context}
     </div>
   );
 }

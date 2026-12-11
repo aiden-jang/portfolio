@@ -1,5 +1,5 @@
 import { StudioTour } from './StudioTourPanel';
-import { restoreStudioFocus } from './restoreStudioFocus';
+import { restoreStudioFocus, useStudioToolFocus } from './restoreStudioFocus';
 import { useMatchedCar } from './matchedSwap';
 import { stageStudioCut } from './studioCut';
 import { GarageArrivalPoster } from './GarageArrivalPoster';
@@ -9,7 +9,7 @@ import { StudioChapters } from './StudioChapters';
 import { exhibitNames, useGarageExhibit } from '../garageExhibits/state';
 import { exhibitLink } from '../garageExhibits/select';
 import { StudioPhotoControls } from './StudioPhotoControls';
-import { StudioCompactDock, StudioTools } from './StudioCompactDock';
+import { StudioTools } from './StudioTools';
 import { StudyControls, StudioInvitation } from '../garageStudy/StudyControls';
 import { useGarageStudy } from '../garageStudy/state';
 import {
@@ -57,7 +57,6 @@ export function GarageStudio() {
   const pairReady = useLineup((s) => s.status);
   const dialog = useRef<HTMLElement>(null);
   const exit = useRef<HTMLButtonElement>(null);
-  const [controlsOpen, setControlsOpen] = useState(false);
   const [pickerTrigger, setPickerTrigger] = useState<HTMLButtonElement | null>(null);
   const [dragging, setDragging] = useState(false);
   const shareVersion = useRef(0);
@@ -78,6 +77,7 @@ export function GarageStudio() {
     setPickerTrigger(event.currentTarget);
   usePageScrollLock(true);
   useDialogFocus(!pickerTrigger, dialog, exit);
+  useStudioToolFocus(dialog, photo ? (image ? 'review' : 'photo') : study ? 'study' : null);
   const leaveTool = useCallback(() => {
     useGarageStudio.setState({ photo: null, study: null });
     useAppStore.setState({ renderFinish: null });
@@ -186,7 +186,6 @@ export function GarageStudio() {
       data-exhibit={exhibit}
       data-variant={proposed ? 'proposed' : 'current'}
       data-ready={!waiting}
-      data-controls-open={controlsOpen}
       data-studio-tool={photo || study ? 'active' : undefined}
       data-dragging={dragging}
       data-photo-review={image ? 'true' : undefined}
@@ -222,28 +221,21 @@ export function GarageStudio() {
           still={swap?.still}
         />
       )}
+      {!photo && !study && <StudyControls waiting={waiting} />}
       <footer className="garage-studio-footer">
         <StudioTour waiting={waiting} />
-        {!photo && !study && (
-          <>
-            {louvers ? (
-              <p className="studio-invitation">Drag sideways to look through the slats</p>
-            ) : (
-              <StudioInvitation dragging={dragging} />
-            )}
-            <StudioCompactDock
-              waiting={waiting}
-              canChoose={canChoose}
-              expanded={controlsOpen}
-              onChoose={openPicker}
-              onToggle={() => setControlsOpen((open) => !open)}
-            />
-          </>
-        )}
+        {!photo &&
+          !study &&
+          (louvers ? (
+            <p className="studio-invitation">Drag sideways to look through the slats</p>
+          ) : (
+            <StudioInvitation dragging={dragging} />
+          ))}
         <div className="garage-studio-dock" id="studio-full-dock">
-          {!photo && !study && <StudyControls waiting={waiting} />}
           {!image && <StudioChapters chapter={chapter} onSelect={selectChapter} />}
-          {!photo && !study && !isMechanical(exhibit) && <StudioViews waiting={waiting} />}
+          {!photo && !study && !isMechanical(exhibit) && (pair || chapter === 'detail') && (
+            <StudioViews chapter={chapter} waiting={waiting} />
+          )}
           {photo && !image && (
             <StudioPhotoControls
               photo={photo}

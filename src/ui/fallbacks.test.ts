@@ -246,6 +246,17 @@ it('shows accessible headlight toggles for the Miata and F40 and disables them u
     expect(f40.title).toBe('Lower headlights');
     expect(f40.getAttribute('aria-pressed')).toBe('true');
     expect(f40.textContent).toBe('Lights');
+    const repaint = vi.fn();
+    await act(() =>
+      root.render(createElement(HeadlightButton, { studio: true, onChange: repaint })),
+    );
+    const lights = host.querySelector<HTMLButtonElement>('[role="switch"]')!;
+    expect(lights.getAttribute('aria-checked')).toBe('true');
+    expect(lights.hasAttribute('aria-pressed')).toBe(false);
+    await act(() => lights.click());
+    expect(lights.getAttribute('aria-checked')).toBe('false');
+    expect(useAppStore.getState().headlightsRaised).toBe(false);
+    expect(repaint).toHaveBeenCalledOnce();
     await act(() => useAppStore.getState().setCarIndex(1));
     expect(host.querySelector('button')).toBeNull();
   } finally {

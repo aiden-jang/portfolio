@@ -1,9 +1,5 @@
-.studio-compact-dock,
 .studio-compact-title {
   display: none;
-}
-.garage-studio-dock > :is(.garage-study, .garage-exhibit) {
-  position: fixed;
 }
 @media (min-width: 768px) and (min-height: 551px), (min-width: 768px) and (orientation: portrait) {
   .garage-studio {
@@ -22,14 +18,224 @@
   .garage-studio[data-chapter='lineup']:not([data-studio-tool]) .garage-studio-title h2 {
     font-size: clamp(34px, min(6.4vw, 12cqw), 87px);
   }
-  .garage-studio-dock > .garage-study {
-    max-width: var(--studio-controls-width);
+}
+
+.garage-studio {
+  --dock-bottom: max(24px, env(safe-area-inset-bottom));
+  --dock-width: 532px;
+  --dock-border: #3b3b39;
+  --dock-divider: #363737;
+  --dock-ink: #eee9df;
+}
+.garage-studio:not([data-studio-tool]) .garage-studio-footer {
+  bottom: var(--dock-bottom);
+  width: min(var(--dock-width), calc(100% - 32px));
+}
+.garage-studio:not([data-studio-tool]) .garage-studio-dock {
+  display: block;
+  padding: 0;
+  border: 1px solid var(--dock-border);
+  border-radius: 12px;
+  background: #171819;
+  color: var(--dock-ink);
+  box-shadow: 0 8px 24px #0005;
+  anchor-name: --garage-dock;
+}
+.garage-studio:not([data-studio-tool]) .studio-invitation {
+  color: #c5c3bb;
+  margin-bottom: 13px;
+  line-height: 1.3;
+}
+.studio-chapters {
+  flex-wrap: nowrap;
+  gap: 28px;
+  padding: 1px 12px 0;
+  border-bottom: 1px solid var(--dock-divider);
+}
+html:root .garage-studio-dock button:focus-visible {
+  outline: 2px solid var(--dock-ink);
+  outline-offset: -2px;
+}
+.studio-chapters button {
+  position: relative;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  color: #b4b3ae;
+  font-size: 13px;
+  font-weight: 500;
+}
+.studio-chapters button[aria-pressed='true'],
+.studio-chapters button:hover:enabled,
+.studio-chapters button[aria-pressed='true']:hover:enabled {
+  background: transparent;
+  color: #f3ede3;
+}
+.studio-chapters button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: currentColor;
+}
+.garage-studio-dock .studio-tools {
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 3px 8px;
+}
+.studio-tools > button {
+  gap: 7px;
+  padding: 0 9px;
+  min-height: 44px;
+  font-weight: 480;
+  border: 0;
+}
+.studio-tools > button svg {
+  width: 17px;
+  height: 17px;
+}
+.studio-tools > button:hover:enabled {
+  background: #ffffff0e;
+}
+.studio-tools > .studio-choose-full:not(:first-child) {
+  position: relative;
+  margin-left: 8px;
+}
+.studio-choose-full:not(:first-child)::before {
+  content: '';
+  position: absolute;
+  width: 1px;
+  height: 15px;
+  background: #ebe6d740;
+  left: -7px;
+}
+.studio-switch-track {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  width: 23px;
+  height: 14px;
+  padding: 2px;
+  border: 1px solid #aaa69e;
+  border-radius: 20px;
+  color: #d9d2c6;
+}
+.studio-switch-track::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.studio-lights-switch[aria-checked='true'] .studio-switch-track {
+  justify-content: flex-end;
+  border-color: #d9d2c6;
+  color: #282725;
+  background: #d9d2c6;
+}
+.studio-lights-switch:disabled .studio-switch-track {
+  opacity: 0.55;
+}
+
+.studio-tools :is(.studio-camera-panel, .studio-advanced) {
+  position: fixed;
+  inset: auto auto calc(var(--dock-bottom) + 106px) max(16px, calc((100% - var(--dock-width)) / 2));
+  width: min(285px, calc(100vw - 32px));
+  max-height: calc(100dvh - var(--dock-bottom) - 122px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 8px 15px 10px;
+  border: 1px solid #484846;
+  border-radius: 11px;
+  background: #191a1b;
+  color: var(--dock-ink);
+  box-shadow: 0 8px 24px #0007;
+  text-align: start;
+  font-size: 13px;
+  pointer-events: auto;
+}
+.studio-tools .studio-advanced {
+  right: max(16px, calc((100% - var(--dock-width)) / 2));
+  left: auto;
+}
+@supports (position-anchor: --garage-dock) and (bottom: anchor(top)) {
+  .studio-tools :is(.studio-advanced, .studio-camera-panel) {
+    position-anchor: --garage-dock;
+    bottom: calc(anchor(top) + 8px);
   }
-  .garage-studio-dock > .garage-exhibit {
-    max-width: min(420px, var(--studio-controls-width));
+  .studio-tools .studio-camera-panel {
+    left: anchor(left);
+  }
+  .studio-tools .studio-advanced {
+    right: anchor(right);
   }
 }
+.studio-tools dialog::backdrop {
+  background: #0002;
+}
+.studio-tools dialog header,
+.studio-camera-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.studio-tools dialog header h3 {
+  font-size: 15px;
+  font-weight: 550;
+}
+.studio-tools dialog header button {
+  width: 44px;
+  height: 44px;
+  font-size: 18px;
+}
+.studio-camera-row,
+.studio-advanced > button {
+  border-top: 1px solid var(--dock-divider);
+}
+.studio-camera-label {
+  font-size: 12px;
+  color: #b9b8b1;
+}
+.studio-camera-row > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.studio-camera-row button {
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 5px;
+}
+.studio-camera-row button[aria-pressed='true'],
+.studio-camera-row button[aria-pressed='true']:hover:enabled {
+  color: var(--dock-ink);
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.studio-tools dialog button:hover:enabled {
+  background: #ffffff0e;
+}
+.studio-tools .studio-advanced > button {
+  display: flex;
+  justify-content: flex-start;
+  min-height: 44px;
+  width: 100%;
+  padding-inline: 4px;
+  border-radius: 0;
+}
+
 @media (max-width: 767px), (max-height: 550px) and (orientation: landscape) {
+  .garage-studio {
+    --dock-bottom: max(18px, env(safe-area-inset-bottom));
+    --dock-width: 425px;
+  }
   .studio-original-title {
     display: none;
   }
@@ -41,338 +247,55 @@
     font-size: clamp(30px, 10vw, 46px);
     text-wrap: balance;
   }
-  .studio-compact-dock {
-    display: flex;
-    align-items: stretch;
-    justify-content: center;
-    gap: 3px;
-    padding: 5px;
-    border: 1px solid var(--rim);
-    border-radius: 12px;
-    background: var(--shell);
-    pointer-events: auto;
+  .garage-studio:not([data-studio-tool]) .studio-invitation {
+    margin-bottom: 11px;
+    font-size: 11px;
   }
-  .studio-compact-dock > button {
-    flex: 1 1 auto;
-    min-height: 44px;
-    padding: 3px 5px;
-    font-size: clamp(10px, 2.9vw, 13px);
-    font-weight: 570;
-    line-height: 1.17;
-    border-radius: 7px;
+  .studio-chapters {
+    gap: 24px;
+    padding-inline: 8px;
   }
-  .studio-compact-dock > button[aria-expanded='true'] {
-    color: #271c11;
-    background: #eadcc6;
+  .studio-chapters button {
+    font-size: 12px;
   }
-  .studio-compact-dock > button:disabled {
-    opacity: 0.55;
+  .garage-studio-dock .studio-tools {
+    gap: 0;
+    justify-content: space-evenly;
+    padding: 2px 3px;
   }
-  #studio-full-dock .studio-choose-full,
-  .garage-studio-dock > :is(.garage-study, .garage-exhibit) > .studio-gallery-trigger {
+  .studio-tools > button {
+    padding-inline: 4px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .studio-tools > button svg {
+    width: 15px;
+    height: 15px;
+  }
+  .studio-tools > .studio-choose-full:not(:first-child) {
+    margin-left: 0;
+  }
+  .studio-choose-full:not(:first-child)::before {
     display: none;
   }
-  .garage-studio-dock > :is(.garage-study, .garage-exhibit) {
-    position: static;
-    justify-content: center;
-    max-width: 100%;
-    width: 100%;
-    flex-wrap: wrap;
-    margin-bottom: 6px;
-  }
-  .garage-studio-dock > .garage-exhibit .mechanical-views {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .garage-studio:not([data-studio-tool]) .garage-studio-dock {
-    margin-top: 5px;
-    max-height: min(44dvh, 380px);
-    overflow: auto;
-    overscroll-behavior: contain;
+}
+@media (max-width: 350px) {
+  .studio-tools > button {
+    gap: 4px;
+    padding-inline: 2px;
   }
 }
 @media (max-height: 550px) and (orientation: landscape) {
+  .studio-compare button {
+    min-width: 0;
+  }
+  .garage-studio {
+    --dock-bottom: max(4px, env(safe-area-inset-bottom));
+  }
   .garage-studio-title h2 {
     font-size: 31px;
   }
-  .studio-compact-dock {
-    width: min(500px, 100%);
-    margin-inline: auto;
-  }
-}
-@media (max-height: 465px) and (orientation: landscape) {
-  .garage-studio:not([data-studio-tool])[data-controls-open='true'] .studio-invitation {
-    visibility: hidden;
-  }
-  .garage-studio:not([data-studio-tool]) .garage-studio-dock {
-    max-height: 84px;
-  }
-}
-@media (min-width: 740px) and (max-height: 465px) and (orientation: landscape) {
-  .garage-studio {
-    --studio-side-dock: 180px;
-  }
-  .garage-studio:not([data-studio-tool])[data-controls-open='true'] .garage-studio-title {
-    width: calc(100% - var(--edge) - var(--studio-side-dock) - 28px);
-  }
-  .garage-studio:not([data-studio-tool]) .garage-studio-footer {
-    width: auto;
-    inset-inline: 12px;
-  }
-  .garage-studio:not([data-studio-tool]) .garage-studio-dock {
-    position: absolute;
-    right: 0;
-    bottom: 58px;
-    width: var(--studio-side-dock);
-    max-height: calc(100dvh - 116px);
-    align-content: start;
-    justify-content: stretch;
-    gap: 6px;
-    padding: 7px;
-  }
-  .garage-studio:not([data-studio-tool])[data-controls-open='true'] .garage-studio-dock {
-    display: grid;
-  }
-}
-
-.studio-advanced {
-  position: fixed;
-  inset: auto 50% 124px auto;
-  transform: translateX(50%);
-  max-height: calc(100dvh - 140px);
-  overflow: auto;
-  margin: 0;
-  width: min(320px, calc(100vw - 32px));
-  padding: 12px 16px;
-  border: 1px solid var(--rim);
-  border-radius: 14px;
-  background: var(--shell);
-  color: var(--ivory);
-  pointer-events: auto;
-}
-.studio-advanced::backdrop {
-  background: #09070565;
-}
-.studio-advanced header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 4px;
-}
-.studio-advanced h3 {
-  font-size: 15px;
-  font-weight: 600;
-}
-.studio-advanced > button {
-  display: block;
-  width: 100%;
-  text-align: left;
-  border-top: 1px solid var(--rim);
-}
-@media (max-width: 767px), (max-height: 550px) and (orientation: landscape) {
-  .garage-studio:not([data-studio-tool])[data-controls-open='false']
-    .garage-studio-dock:not(:empty) {
-    display: block;
-    overflow: visible;
-  }
-  .garage-studio:not([data-studio-tool])[data-controls-open='false']
-    .garage-studio-dock
-    > :not(.studio-angles, .studio-tools, .studio-tool-note, .studio-link) {
-    display: none;
-  }
-  .garage-studio:not([data-studio-tool])[data-controls-open='false']
-    .studio-angles
-    button[aria-label^='Zoom'] {
-    display: none;
-  }
-  .garage-studio:not([data-studio-tool]) .studio-angles button {
-    flex: 1 1 auto;
-  }
-}
-
-@media (min-width: 950px) and (min-height: 551px) {
-  .garage-studio:not([data-studio-tool]) .garage-studio-dock:has(.studio-compare + .studio-angles) {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    column-gap: 8px;
-  }
-  .garage-studio-dock:has(.studio-compare + .studio-angles)
-    > :not(.studio-compare, .studio-angles) {
-    grid-column: 1 / -1;
-  }
-}
-@media (min-width: 360px) and (max-width: 767px) {
-  .garage-studio:not([data-studio-tool])[data-controls-open='false']
-    .garage-studio-dock:has(.studio-angles) {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-  }
-  .garage-studio:not([data-studio-tool])[data-controls-open='false'] .studio-tools {
-    border-top: 0;
-    margin: 0;
-    padding: 0 0 0 3px;
-    border-left: 1px solid var(--rim);
-  }
-  .garage-studio:not([data-studio-tool])[data-controls-open='false']
-    :is(.studio-tool-note, .studio-link) {
-    grid-column: 1 / -1;
-  }
-}
-
-.studio-preset-switch {
-  display: inline-flex;
-  align-items: stretch;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--rim);
-  border-radius: 9px;
-  background: var(--shell);
-}
-.studio-preset-switch button {
-  flex: 1 0 auto;
-  min-height: 44px;
-  padding-inline: 9px;
-  font-size: 12px;
-  font-weight: 560;
-  white-space: nowrap;
-  border-radius: 6px;
-}
-.studio-preset-switch button[aria-pressed='true'] {
-  color: #211911;
-  background: #eadcc6;
-}
-.studio-preset-switch button:hover:enabled:not([aria-pressed='true']) {
-  background: #ffffff12;
-}
-.studio-preset-switch button:disabled {
-  opacity: 0.55;
-}
-.studio-compact-lighting:empty,
-.studio-zoom-extra {
-  display: none;
-}
-@media (max-width: 767px), (max-height: 550px) and (orientation: landscape) {
-  .garage-studio-dock :is(.studio-preset-switch, .studio-exhibit-exit) {
-    display: none;
-  }
-}
-@media (max-width: 767px) and (orientation: portrait) {
-  .garage-studio:not([data-studio-tool]) .garage-studio-footer {
-    display: flex;
-    flex-direction: column;
-  }
-  .studio-compact-dock {
-    order: 2;
-    flex-wrap: wrap;
-    margin-top: 5px;
-  }
-  .studio-compact-lighting {
-    flex: 0 1 auto;
-  }
-  .studio-compact-lighting .studio-preset-switch {
-    border: 0;
-    padding: 0;
-  }
-  .studio-compact-lighting .studio-preset-switch button {
-    padding-inline: 5px;
-  }
-  .studio-compact-dock > button {
-    flex: 1 1 0;
-  }
-  .garage-studio[data-controls-open='true'] .studio-zoom-extra {
-    display: flex;
-  }
-  .garage-studio:not([data-studio-tool]) .garage-studio-dock {
-    max-height: min(30svh, 240px);
-  }
-  .garage-studio .studio-angles button[aria-label^='Zoom'] {
-    display: none;
-  }
-  .garage-studio[data-controls-open='true'] .studio-invitation {
-    display: none;
-  }
-}
-@media (min-width: 360px) and (max-width: 767px) and (orientation: portrait) {
-  .garage-studio:not([data-studio-tool]) .garage-studio-dock:has(.studio-angles) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-  }
-  .garage-studio:not([data-studio-tool])
-    .garage-studio-dock:has(.studio-angles)
-    > :not(.studio-angles, .studio-tools) {
-    grid-column: 1 / -1;
-  }
-  .garage-studio:not([data-studio-tool])[data-controls-open='true']
-    .garage-studio-dock:has(.studio-angles) {
-    scroll-padding-bottom: 52px;
-  }
-  .garage-studio:not([data-studio-tool])[data-controls-open='true']
-    .garage-studio-dock:has(.studio-angles)
-    > :is(.studio-angles, .studio-tools) {
-    position: sticky;
-    bottom: 0;
-    z-index: 1;
-    background: var(--shell);
-  }
-  .garage-studio:not([data-studio-tool]) .studio-tools {
-    border-top: 0;
-    margin: 0;
-    padding: 0 0 0 3px;
-    border-left: 1px solid var(--rim);
-  }
-}
-
-.studio-exhibit-exit {
-  min-height: 44px;
-  padding-inline: 12px;
-  border: 1px solid var(--rim);
-  border-radius: 8px;
-  font-size: 12px;
-  background: var(--shell);
-}
-@media (max-width: 767px) and (orientation: portrait) {
-  .studio-compact-lighting .studio-exhibit-exit {
-    width: 100%;
-  }
-}
-@media (max-width: 767px) and (orientation: portrait) and (prefers-reduced-motion: no-preference) {
-  .garage-studio[data-controls-open='true']
-    .garage-studio-dock
-    > :is(.garage-study, .garage-exhibit, .studio-chapters, .studio-compare, .studio-zoom-extra) {
-    animation: garage-extra-enter 180ms ease-out both;
-  }
-}
-@keyframes garage-extra-enter {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
-
-@media (max-width: 599px) and (max-height: 779px) and (orientation: portrait) {
-  #root:has(
-      .garage-studio:not([data-studio-tool])[data-controls-open='true'],
-      .studio-advanced[open]
-    )
-    .portfolio-scene {
-    height: 63svh !important;
-    mask-image: linear-gradient(#000 80%, transparent);
-  }
-  .garage-studio:not([data-studio-tool])[data-controls-open='true'] .garage-studio-dock {
-    max-height: min(29svh, 180px);
-  }
-  .garage-studio .studio-advanced {
-    inset: auto 14px max(8px, env(safe-area-inset-bottom));
-    transform: none;
-    width: auto;
-    max-height: 45svh;
-  }
-  .studio-advanced::backdrop {
-    background: linear-gradient(transparent 37%, #090807ec 50%, #090807 63%);
-  }
-  .studio-advanced header button {
-    min-width: 44px;
+  .garage-studio:not([data-studio-tool]) .studio-invitation {
+    margin-bottom: 3px;
   }
 }

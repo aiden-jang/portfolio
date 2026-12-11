@@ -1,40 +1,29 @@
-import { matchedRearYaw } from './matchedSwap';
 import { useGarageExhibit } from '../garageExhibits/state';
-import { resetStudyCamera, useGarageStudy } from '../garageStudy/state';
-import { CARS, F40_INDEX } from '../config';
+import { resetStudyCamera } from '../garageStudy/state';
 import { useAppStore } from '../store';
 import { ControlIcon } from '../ui/ControlIcon';
-import { HeadlightButton } from '../ui/HeadlightButton';
-import { clamp } from '../math';
-import {
-  activeOrbit,
-  detailCars,
-  repaintStudio,
-  selectPose,
-  useGarageStudio,
-  type Chapter,
-} from './state';
+import { detailCars, repaintStudio, selectPose, useGarageStudio } from './state';
 
-const choices: Record<Exclude<Chapter, 'light'>, [string, string]> = {
-  walk: ['Standard height', 'Wheel height'],
+const choices: Record<'detail' | 'lineup', [string, string]> = {
   detail: ['Full car', 'Close-up'],
   lineup: ['Ground view', 'Overhead'],
 };
-export function StudioViews({ waiting }: { waiting: boolean }) {
-  const { chapter, proposed, guides, selectCar } = useGarageStudio();
+export function StudioViews({
+  chapter,
+  waiting,
+}: {
+  chapter: 'lineup' | 'detail';
+  waiting: boolean;
+}) {
+  const { proposed, guides, selectCar } = useGarageStudio();
   const id = useAppStore((s) => s.carIndex);
-  const car = CARS[id];
   const { exhibit, after, aligned } = useGarageExhibit();
   const porsche = exhibit === 'porsche' && after;
-  const cockpit = chapter === 'walk' && exhibit === 'cockpit' && after && id === 10;
-  const wheel = chapter === 'walk' && exhibit === 'brakes' && id === 20;
   const pair = chapter === 'lineup';
   const drsOpen = useAppStore((s) => s.drsOpen);
   const raised = useAppStore((s) => s.headlightsRaised);
   const hasDRS = useAppStore((s) => s.hasDRS);
   const hasHeadlights = useAppStore((s) => s.hasPopupHeadlights);
-  const selectPaint = useAppStore((s) => s.applyBodyColor);
-  const activePaint = useAppStore((s) => s.activeBodyColor);
   const popups = id === 10;
   const partActive = popups ? raised : drsOpen;
   const partReady = popups ? hasHeadlights : hasDRS;
@@ -47,46 +36,19 @@ export function StudioViews({ waiting }: { waiting: boolean }) {
     repaintStudio();
   }
 
-  function zoom(by: number) {
-    const orbit = activeOrbit();
-    orbit.zoom = clamp(
-      orbit.zoom + by,
-      useGarageStudy.getState().camera === 'deck' ? 0.64 : 0.8,
-      1.65,
-    );
-    repaintStudio();
-  }
-
-  const zoomButtons = (
-    <>
-      <button aria-label="Zoom out" onClick={() => zoom(0.1)}>
-        <ControlIcon name="zoomOut" />
-      </button>
-      <button aria-label="Zoom in" onClick={() => zoom(-0.1)}>
-        <ControlIcon name="zoom" />
-      </button>
-    </>
-  );
   return (
     <>
-      {chapter !== 'detail' && !pair && (
-        <div className="garage-studio-row studio-zoom-extra" aria-label="Zoom" role="group">
-          {zoomButtons}
-        </div>
-      )}
-      {!cockpit && !wheel && chapter !== 'light' && (
-        <div className="garage-studio-row studio-compare" aria-label="View options" role="group">
-          {choices[chapter].map((name, index) => (
-            <button
-              key={name}
-              aria-pressed={proposed === Boolean(index)}
-              onClick={() => switchLook(Boolean(index))}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="garage-studio-row studio-compare" aria-label="View options" role="group">
+        {choices[chapter].map((name, index) => (
+          <button
+            key={name}
+            aria-pressed={proposed === Boolean(index)}
+            onClick={() => switchLook(Boolean(index))}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
       {chapter === 'detail' ? (
         <div
           className="garage-studio-row studio-parts"
@@ -125,7 +87,7 @@ export function StudioViews({ waiting }: { waiting: boolean }) {
                 : 'Open DRS'}
           </button>
         </div>
-      ) : pair ? (
+      ) : (
         <div className="garage-studio-row">
           <span className="studio-scale">
             {porsche ? 'Matched wheelbases' : '4.36 m / ≈ 5.64 m'}
@@ -140,43 +102,6 @@ export function StudioViews({ waiting }: { waiting: boolean }) {
             >
               {aligned ? 'Front axle guide' : 'Axle guides'}
             </button>
-          )}
-        </div>
-      ) : (
-        <div className="garage-studio-row studio-angles" aria-label="Camera angles" role="group">
-          {!cockpit &&
-            !wheel &&
-            [
-              ['Front', 0.65],
-              ['Side', Math.PI / 2],
-              ['Rear', 2.61],
-            ].map(([name, yaw]) => (
-              <button
-                key={name}
-                disabled={waiting}
-                onClick={() => {
-                  resetStudyCamera();
-                  if (name === 'Rear' && chapter === 'walk' && exhibit === 'free' && id === 8) {
-                    selectPose(2.49);
-                    Object.assign(activeOrbit(), { pitch: 0.18, zoom: 0.94 });
-                  } else if (name === 'Rear' && chapter === 'walk' && exhibit === 'free') {
-                    useGarageStudy.setState({ camera: 'profile' });
-                    activeOrbit().zoom = 1;
-                    selectPose(matchedRearYaw);
-                  } else selectPose(yaw as number);
-                }}
-              >
-                {name}
-              </button>
-            ))}
-          {chapter === 'light' && !car.fixedLivery && (
-            <button onClick={() => selectPaint(activePaint === '#3f464e' ? 'original' : '#3f464e')}>
-              {activePaint === '#3f464e' ? 'Original paint' : 'Graphite paint'}
-            </button>
-          )}
-          {zoomButtons}
-          {id === F40_INDEX && chapter === 'walk' && (
-            <HeadlightButton studio waiting={waiting} onChange={repaintStudio} />
           )}
         </div>
       )}

@@ -19,13 +19,10 @@ export function StudioHeading({ title, car, incoming, leadWithCar, exit, onExit 
   return (
     <>
       <header className="garage-studio-header">
-        <span>AJ / Garage</span>
-        <div className="studio-header-actions">
-          <StudioShortcuts />
-          <button ref={exit} type="button" className="studio-return" onClick={onExit}>
-            <ControlIcon name="arrow" /> Back to portfolio
-          </button>
-        </div>
+        <button ref={exit} type="button" className="studio-return" onClick={onExit}>
+          <ControlIcon name="arrow" /> Back to portfolio
+        </button>
+        <StudioShortcuts />
       </header>
       <div className="garage-studio-title">
         <h2 className="studio-original-title">{leadWithCar ? car : title}</h2>

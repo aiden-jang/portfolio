@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   clickStudioAdvanced,
   openStudioAdvanced,
-  openStudioControls,
+  openStudioExhibits,
   selectStudioExhibit,
 } from './studioControls';
 
@@ -21,7 +21,7 @@ for (const width of [1440, 390]) {
         .click();
       const studio = page.getByRole('dialog', { name: 'Garage Studio', exact: true });
       const button = (name: string) => studio.getByRole('button', { name, exact: true });
-      const picker = button('Studio exhibits');
+      const picker = button(phone ? 'Studio menu' : 'Studio exhibits');
       const ready = () => expect(studio).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
       const open = async (label: string) => {
         await selectStudioExhibit(studio, label);
@@ -30,10 +30,9 @@ for (const width of [1440, 390]) {
       };
 
       await ready();
-      await openStudioControls(studio);
       const advanced = await openStudioAdvanced(studio);
       await expect(advanced.getByRole('button', { name: 'Long lens' })).toBeVisible();
-      await advanced.getByRole('button', { name: 'Close Advanced' }).click();
+      await advanced.getByRole('button', { name: phone ? 'Close More' : 'Close Advanced' }).click();
       await expect(picker).toBeVisible({ timeout: 6000 });
       return { studio, button, picker, ready, open };
     }
@@ -58,10 +57,10 @@ for (const width of [1440, 390]) {
 
     test('explores the Miata cockpit and the brake reveal', async ({ page }) => {
       const { studio, button, open } = await openStudio(page);
-      await button('Studio exhibits').click();
-      const exhibits = studio.getByRole('dialog', { name: 'Studio exhibits', exact: true });
+      const exhibits = await openStudioExhibits(studio);
       await expect(exhibits.getByRole('button', { name: 'Dusk lighting' })).toHaveCount(0);
       await exhibits.getByRole('button', { name: 'Close', exact: true }).click();
+      if (phone) await page.keyboard.press('Escape');
 
       await open('Miata cockpit');
       await button('Exterior').click();
@@ -84,15 +83,13 @@ for (const width of [1440, 390]) {
       const link = await studio.getByRole('textbox', { name: 'Exact shot link' }).inputValue();
       await page.goto(link);
       await ready();
-      await openStudioControls(studio);
       await expect(button('Wheel close-up')).toHaveAttribute('aria-pressed', 'true');
       await expect(button('Clean')).toHaveAttribute('aria-pressed', 'true');
       await selectStudioExhibit(studio, 'Free orbit');
       await ready();
-      await openStudioControls(studio);
       const advanced = await openStudioAdvanced(studio);
       await expect(advanced.getByRole('button', { name: 'Long lens' })).toBeVisible();
-      await advanced.getByRole('button', { name: 'Close Advanced' }).click();
+      await advanced.getByRole('button', { name: phone ? 'Close More' : 'Close Advanced' }).click();
       await button('Choose car').click();
       const cars = page.getByRole('dialog', { name: 'Pick your ride.' });
       await expect(cars.locator('.car-option')).toHaveCount(12);
@@ -111,14 +108,17 @@ for (const width of [1440, 390]) {
       await expect(studio).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
       const photo = studio.getByRole('button', { name: 'Photo', exact: true });
       if (phone) {
-        await expect(photo).toBeVisible();
+        await expect(photo).toBeHidden();
+        const more = await openStudioAdvanced(studio);
+        await expect(more.getByRole('button', { name: 'Photo', exact: true })).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(studio.getByRole('button', { name: 'More', exact: true })).toBeFocused();
         await expect(
           studio.getByRole('heading', { name: 'Ferrari F40', exact: true }),
         ).toBeVisible();
       }
       const trigger = studio.getByRole('button', { name: 'Studio exhibits', exact: true });
-      await trigger.click();
-      const gallery = studio.getByRole('dialog', { name: 'Studio exhibits', exact: true });
+      const gallery = await openStudioExhibits(studio);
       const shot = gallery.getByRole('button', { name: /^F40 rear louvers/ });
       await expect(shot).toBeVisible();
       await expect
@@ -126,15 +126,20 @@ for (const width of [1440, 390]) {
         .toBe(640);
       await page.keyboard.press('Escape');
       await expect(trigger).toBeFocused();
-      await trigger.click();
+      if (phone) {
+        await page.keyboard.press('Escape');
+        await expect(
+          studio.getByRole('button', { name: 'Studio menu', exact: true }),
+        ).toBeFocused();
+      }
+      await openStudioExhibits(studio);
       await shot.click();
       const heading = studio.getByRole('heading', { name: 'Rear louvers', exact: true });
       await expect(heading).toBeVisible();
 
       const stage = studio.getByRole('region', { name: 'Drag to orbit' });
       await stage.press('ArrowLeft');
-      await openStudioControls(studio);
-      await expect(photo).toBeVisible();
+      await expect(photo).toBeVisible({ visible: !phone });
       await clickStudioAdvanced(studio, 'Share shot');
       const link = new URL(
         await studio.getByRole('textbox', { name: 'Exact shot link' }).inputValue(),
@@ -145,7 +150,6 @@ for (const width of [1440, 390]) {
       await page.goto(link.toString());
       await expect(heading).toBeVisible();
       await expect(studio).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
-      await openStudioControls(studio);
       await clickStudioAdvanced(studio, 'Share shot');
       const reopened = new URL(
         await studio.getByRole('textbox', { name: 'Exact shot link' }).inputValue(),

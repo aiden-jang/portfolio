@@ -10,7 +10,7 @@ export function HeadlightButton({
   studio?: boolean;
   waiting?: boolean;
   onChange?: () => void;
-} = {}) {
+}) {
   const carIndex = useAppStore((state) => state.carIndex);
   const raised = useAppStore((state) => state.headlightsRaised);
   const loading = useAppStore((state) => state.isCarLoading);
@@ -27,12 +27,15 @@ export function HeadlightButton({
       }}
       disabled={loading || waiting || !available}
       aria-label="Pop-up headlights"
-      aria-pressed={raised}
+      role={studio ? 'switch' : undefined}
+      aria-checked={studio ? raised : undefined}
+      aria-pressed={studio ? undefined : raised}
       title={action}
-      className={studio ? undefined : 'scene-control-button'}
+      className={studio ? 'studio-lights-switch' : 'scene-control-button'}
     >
-      <ControlIcon name="headlights" />
+      {!studio && <ControlIcon name="headlights" />}
       <span>Lights</span>
+      {studio && <span className="studio-switch-track" aria-hidden="true" />}
     </button>
   );
 }

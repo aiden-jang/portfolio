@@ -1,5 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { clickStudioAdvanced, openStudioControls } from './studioControls';
+import {
+  clickStudioAdvanced,
+  openCarDetails,
+  openStudioMenu,
+  openStudioCamera,
+} from './studioControls';
 
 for (const width of [1440, 390]) {
   const phone = width < 768;
@@ -22,8 +27,9 @@ for (const width of [1440, 390]) {
         await page.goto('/?garage=studio&car=0');
         const studio = page.getByRole('dialog', { name: 'Garage Studio', exact: true });
         await expect(studio).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
-        await openStudioControls(studio);
-        await studio.getByRole('button', { name: 'Rear', exact: true }).click();
+        const camera = await openStudioCamera(studio);
+        await camera.getByRole('button', { name: 'Rear', exact: true }).click();
+        await page.keyboard.press('Escape');
         await studio.getByRole('button', { name: 'Choose car', exact: true }).click();
         const picker = page.getByRole('dialog', { name: 'Pick your ride.' });
         await picker.getByRole('button', { name: /^Show Mercedes 300 SL,/ }).click();
@@ -70,8 +76,8 @@ for (const width of [1440, 390]) {
         await page.goto('/?garage=studio&car=3');
         const studio = page.getByRole('dialog', { name: 'Garage Studio', exact: true });
         await expect(studio).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
-        await openStudioControls(studio);
-        const signature = studio.locator('#studio-full-dock').getByRole('button', {
+        await openCarDetails(studio);
+        const signature = studio.getByRole('button', {
           name: 'Signature view',
           exact: true,
         });
@@ -80,8 +86,11 @@ for (const width of [1440, 390]) {
           .getByRole('button', { name: 'After Hours', exact: true });
         await expect(signature).toBeVisible();
         await signature.click();
+        await openStudioMenu(studio);
         await lighting.click();
+        await openStudioMenu(studio);
         await expect(lighting).toHaveAttribute('aria-pressed', 'true');
+        if (phone) await page.keyboard.press('Escape');
         await clickStudioAdvanced(studio, 'Share shot');
         const url = new URL(
           await studio.getByRole('textbox', { name: 'Exact shot link' }).inputValue(),
@@ -92,8 +101,9 @@ for (const width of [1440, 390]) {
         expect(Number(url.searchParams.get('yaw'))).toBeCloseTo(0.96, 2);
         await page.goto(url.toString());
         await expect(studio).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
-        await openStudioControls(studio);
+        await openStudioMenu(studio);
         await expect(lighting).toHaveAttribute('aria-pressed', 'true');
+        if (phone) await page.keyboard.press('Escape');
         await expect(
           studio.getByText('Porsche 911 RWB', { exact: true }).filter({ visible: true }),
         ).toBeVisible();

@@ -38,7 +38,7 @@ export function StudioShortcuts() {
         aria-haspopup="dialog"
         onClick={() => panel.current?.showModal()}
       >
-        Keyboard shortcuts
+        <ControlIcon name="keyboard" /> Keyboard shortcuts
       </button>
       <dialog ref={panel} className="studio-shortcuts-panel" aria-labelledby={title}>
         <div className="studio-shortcuts-heading">

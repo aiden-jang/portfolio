@@ -21,10 +21,12 @@ export function StudioSignature({
   car,
   available,
   waiting,
+  onChoose,
 }: {
   car: number;
   available: boolean;
   waiting: boolean;
+  onChoose?: () => void;
 }) {
   const snapshot = useSignatureBookmark((s) => s.snapshot);
   const current = curated[car];
@@ -36,6 +38,8 @@ export function StudioSignature({
       type="button"
       disabled={waiting}
       onClick={(event) => {
+        const rail = event.currentTarget.closest('.studio-rail');
+        onChoose?.();
         if (snapshot) {
           restoreStudioSnapshot(snapshot);
           clearSignatureBookmark();
@@ -43,7 +47,12 @@ export function StudioSignature({
           useSignatureBookmark.setState({ snapshot: takeStudioSnapshot() });
           if (current) current.run();
           else showSignature(car);
-          event.currentTarget.focus({ preventScroll: true });
+          queueMicrotask(() => {
+            if (document.activeElement === document.body)
+              rail
+                ?.querySelector<HTMLButtonElement>('.studio-signature-action')
+                ?.focus({ preventScroll: true });
+          });
         }
       }}
     >

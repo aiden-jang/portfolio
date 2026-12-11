@@ -2,7 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   clickStudioAdvanced,
   openStudioAdvanced,
-  openStudioControls,
+  openCarDetails,
+  openStudioCamera,
+  openStudioMenu,
   selectStudioExhibit,
 } from './studioControls';
 import { readFile } from 'node:fs/promises';
@@ -24,10 +26,9 @@ softwareSceneTest(
 
     const studio = page.getByRole('dialog', { name: 'Garage Studio', exact: true });
     await expect(studio).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
-    const rear = studio
-      .getByRole('button', { name: 'Rear', exact: true })
-      .filter({ visible: true });
-    await rear.click();
+    const camera = await openStudioCamera(studio);
+    await camera.getByRole('button', { name: 'Rear', exact: true }).click();
+    await page.keyboard.press('Escape');
     await clickStudioAdvanced(studio, 'Share shot');
     const shot = new URL(
       await studio.getByRole('textbox', { name: 'Exact shot link' }).inputValue(),
@@ -59,33 +60,48 @@ for (const width of [1440, 390]) {
         studio.getByRole('button', { name, exact: true }).filter({ visible: true });
       const ready = () => expect(studio).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
       await ready();
-      for (const angle of ['Front', 'Side', 'Rear']) await expect(button(angle)).toBeEnabled();
-      await expect(button('Advanced')).toBeVisible();
-      const frontBefore = phone ? await button('Front').boundingBox() : null;
-      await openStudioControls(studio);
-      if (frontBefore) {
-        const frontAfter = (await button('Front').boundingBox())!;
-        expect(Math.abs(frontAfter.x - frontBefore.x)).toBeLessThan(2);
-        expect(Math.abs(frontAfter.y - frontBefore.y)).toBeLessThan(2);
-      }
+      await expect(button('Camera')).toBeVisible();
+      await expect(button('Rear')).toBeHidden();
+      await expect(button(phone ? 'More' : 'Advanced')).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Aiden Jang', exact: true })).toBeHidden();
       return { studio, button, garage, ready };
     }
 
     test('switches walkaround cameras, render passes and blackout lighting', async ({ page }) => {
       const { studio, button } = await openStudio(page);
+      const back = button('Back to portfolio');
+      const title = studio.getByRole('heading', { name: 'Ferrari F40', exact: true });
+      const backBox = (await back.boundingBox())!;
+      const titleBox = (await title.boundingBox())!;
+      expect(Math.abs(backBox.x - titleBox.x)).toBeLessThan(3);
+      await expect(button('Keyboard shortcuts')).toBeVisible({ visible: !phone });
+      const lights = studio.getByRole('switch', { name: 'Pop-up headlights' });
+      await expect(lights).toBeChecked();
+      await lights.click();
+      await expect(lights).not.toBeChecked();
+      await lights.press('Space');
+      await expect(lights).toBeChecked();
+      await openStudioMenu(studio);
       const looks = studio.getByRole('group', { name: 'Garage lighting' });
       const day = looks.getByRole('button', { name: 'Studio', exact: true });
       const night = looks.getByRole('button', { name: 'After Hours', exact: true });
       await expect(night).toHaveAttribute('aria-pressed', 'true');
       await day.click();
+      await openStudioMenu(studio);
       await expect(day).toHaveAttribute('aria-pressed', 'true');
       await night.click();
+      await openStudioMenu(studio);
       await expect(night).toHaveAttribute('aria-pressed', 'true');
-      await expect(studio.getByText('AJ / Garage', { exact: true })).toBeVisible();
+      if (phone) await page.keyboard.press('Escape');
+      const camera = await openStudioCamera(studio);
+      for (const angle of ['Front', 'Side', 'Rear', 'Zoom in', 'Zoom out'])
+        await expect(camera.getByRole('button', { name: angle, exact: true })).toBeEnabled();
       await expect(button('Wheel height')).toHaveAttribute('aria-pressed', 'true');
       await button('Standard height').click();
       await expect(button('Standard height')).toHaveAttribute('aria-pressed', 'true');
+      await page.keyboard.press('Escape');
+      await expect(camera).toBeHidden();
+      await expect(button('Camera')).toBeFocused();
       const clip = {
         x: Math.round(width * 0.69),
         y: 505,
@@ -100,7 +116,9 @@ for (const width of [1440, 390]) {
           return light / (image.data.length / 4);
         })
         .toBeGreaterThan(12);
+      await openStudioCamera(studio);
       await button('Rear').click();
+      await page.keyboard.press('Escape');
       await clickStudioAdvanced(studio, 'Render study');
       for (const pass of ['Clay', 'Shadows', 'Reflection']) {
         await button(pass).click();
@@ -109,14 +127,16 @@ for (const width of [1440, 390]) {
       await button('Done').click();
       await selectStudioExhibit(studio, 'Blackout');
       await expect(studio.getByRole('heading', { name: 'Blackout', exact: true })).toBeVisible();
+      await openStudioMenu(studio);
       await button('Back to Walkaround').click();
+      await expect(button(phone ? 'Studio menu' : 'Studio exhibits')).toBeFocused();
+      await openStudioMenu(studio);
       await expect(looks).toBeVisible();
-      await expect(button('Studio exhibits')).toBeFocused();
     });
 
     test('restores a shared mechanical shot and returns to the portfolio', async ({ page }) => {
       const { studio, button, ready } = await openStudio(page);
-      await button('RB16B details').click();
+      await button('Explore RB16B').click();
       await ready();
       await button('Open DRS').click();
       await clickStudioAdvanced(studio, 'Share shot');
@@ -127,7 +147,6 @@ for (const width of [1440, 390]) {
       expect(link.searchParams.get('garage')).toBe('studio');
       await page.goto(link.toString());
       await ready();
-      await openStudioControls(studio);
       await expect(button('Close DRS')).toHaveAttribute('aria-pressed', 'true');
       await button('Back to portfolio').click();
       await expect(studio).toBeHidden();
@@ -142,7 +161,8 @@ for (const width of [1440, 390]) {
       await expect(button('Overhead')).toHaveAttribute('aria-pressed', 'true');
       await button('Axle guides').click();
       await expect(button('Axle guides')).toHaveAttribute('aria-pressed', 'true');
-      await button('Photo').click();
+      if (phone) await clickStudioAdvanced(studio, 'Photo');
+      else await button('Photo').click();
       if (!phone) await button('Landscape 16:9').click();
       await button('Capture').click();
       const photograph = studio.getByRole('img', { name: 'Captured studio photograph' });
@@ -196,7 +216,6 @@ for (const width of [1440, 390]) {
         const ready = () =>
           expect(studio).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
         await ready();
-        await openStudioControls(studio);
 
         const capture = () => captureShowroom(page, process.env.CI ? 20_000 : 8_000);
         const expectSceneChange = async (before: PNG, minimum: number) => {
@@ -230,11 +249,16 @@ for (const width of [1440, 390]) {
           'aria-pressed',
           'true',
         );
-        await advanced.getByRole('button', { name: 'Close Advanced' }).click();
+        await page.keyboard.press('Escape');
+        await openCarDetails(studio);
         await button('Rear deck').click();
+        await openCarDetails(studio);
         await expect(button('Rear deck')).toHaveAttribute('aria-pressed', 'true');
+        await page.keyboard.press('Escape');
         const deck = await capture();
-        await button('Zoom in').click();
+        const camera = await openStudioCamera(studio);
+        await camera.getByRole('button', { name: 'Zoom in' }).click();
+        await page.keyboard.press('Escape');
         await expectSceneChange(deck, 500);
 
         await clickStudioAdvanced(studio, 'Render study');
@@ -248,8 +272,9 @@ for (const width of [1440, 390]) {
         expect(Number(url.searchParams.get('zoom'))).toBeLessThan(1);
         await page.goto(url.toString());
         await expect(studio).toBeVisible();
-        await openStudioControls(studio);
+        await openCarDetails(studio);
         await expect(button('Rear deck')).toHaveAttribute('aria-pressed', 'true');
+        await page.keyboard.press('Escape');
         await clickStudioAdvanced(studio, 'Render study');
         await expect(button('Current')).toHaveAttribute('aria-pressed', 'true');
       },
@@ -265,7 +290,6 @@ for (const width of [1440, 390]) {
         const button = (name: string) =>
           studio.getByRole('button', { name, exact: true }).filter({ visible: true });
         await expect(studio).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
-        await openStudioControls(studio);
         await button('Glide view').click();
         const stage = studio.getByRole('region', { name: 'Drag to orbit' });
         await stage.focus();

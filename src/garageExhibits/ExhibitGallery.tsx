@@ -1,3 +1,4 @@
+import { ControlIcon } from '../ui/ControlIcon';
 import { WedgeStudy } from './RecordedStudies';
 import { useId, useRef, useState } from 'react';
 import { openRearLouvers, selectExhibit } from './select';
@@ -37,7 +38,7 @@ const featured = [
   },
 ];
 
-export function ExhibitGallery() {
+export function ExhibitGallery({ onChoose }: { onChoose?: () => void }) {
   const titleId = useId();
   const [wedge, setWedge] = useState(false);
   const gallery = useRef<HTMLDialogElement>(null);
@@ -45,6 +46,7 @@ export function ExhibitGallery() {
   const current = useGarageExhibit((s) => s.exhibit);
   const choose = (open: () => void) => {
     gallery.current?.close();
+    onChoose?.();
     open();
   };
   return (
@@ -59,7 +61,7 @@ export function ExhibitGallery() {
           gallery.current?.showModal();
         }}
       >
-        Studio exhibits
+        Studio exhibits <ControlIcon name="chevron" />
       </button>
       <dialog ref={gallery} className="studio-gallery" aria-labelledby={titleId}>
         <header>
