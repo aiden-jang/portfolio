@@ -160,6 +160,7 @@ export function WorkIndex() {
               const feature = featured[id];
               const reader = feature?.caseStudy ?? '/#work/' + id;
               const label = feature ? 'Case study' : 'Project notes';
+              const coverDemo = feature ? undefined : demo;
               const asset = '/projects/' + image;
               return (
                 <article
@@ -169,11 +170,13 @@ export function WorkIndex() {
                 >
                   <a
                     className="index-project-cover"
-                    href={demo ?? reader}
+                    href={coverDemo ?? reader}
                     onClick={followWorkRow}
                     data-work-row={'cover-' + id}
                     tabIndex={-1}
-                    aria-label={action ? title + ' — ' + action : label + ' for ' + title}
+                    aria-label={
+                      coverDemo && action ? title + ' — ' + action : label + ' for ' + title
+                    }
                   >
                     <picture>
                       {id === 'iguess' && (

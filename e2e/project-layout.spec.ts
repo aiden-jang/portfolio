@@ -44,6 +44,14 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
     );
     await expect(page.locator('.index-catalog a[href="/cases/request-batching/"]')).toHaveCount(0);
     await expect(page.getByRole('link', { name: /^(120 calls → 1|F40 study)/ })).toHaveCount(0);
+    for (const [title, destination] of [
+      ['meanwhile.', '/cases/meanwhile/'],
+      ['Iodine', '/cases/iodine/'],
+    ]) {
+      await expect(
+        page.getByRole('link', { name: 'Case study for ' + title, exact: true }),
+      ).toHaveAttribute('href', destination);
+    }
     await expect(
       page.getByRole('link', { name: 'Explore globe — meanwhile.', exact: true }),
     ).toHaveAttribute('href', '/#project-everythingisfine');
