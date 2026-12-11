@@ -20,7 +20,7 @@ for (const [width, format, videoWidth] of [
   [1440, 'desktop', 1440],
   [390, 'phone', 720],
 ] as const) {
-  test(`About plays the responsive reel on demand at ${width}px`, async ({ page }) => {
+  test(`About retries and plays the reel with reduced motion at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/work/#about');
     const reel = page.getByRole('figure', { name: 'Selected work in motion' });
@@ -37,6 +37,7 @@ for (const [width, format, videoWidth] of [
     await reel.getByRole('button', { name: 'Play reel' }).press('Enter');
     const retry = reel.getByRole('button', { name: 'Retry reel' });
     await expect(retry).toBeVisible();
+    await expect(video).toHaveJSProperty('paused', true);
     await retry.press('Enter');
     await expect(video).toHaveJSProperty('duration', 12);
     await expect(video).toHaveJSProperty('videoWidth', videoWidth);

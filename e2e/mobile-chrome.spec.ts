@@ -11,7 +11,9 @@ test.beforeEach(async ({ page }) => {
 test('phone navigation jumps to Experience and Projects on the homepage', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#mobile-bar')).toBeVisible();
-  await expect(page.locator('#mobile-bar').getByText('Garage', { exact: true })).toBeVisible();
+  await expect(
+    page.locator('#mobile-bar').getByRole('button', { name: 'Enter garage', exact: true }),
+  ).toBeVisible();
   await expect(
     page.locator('#sec-intro').getByRole('link', { name: 'Featured work' }),
   ).toHaveAttribute('href', '#sec-work');

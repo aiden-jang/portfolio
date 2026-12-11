@@ -116,6 +116,8 @@ export function AboutReel() {
     }
     function failed() {
       wantsPlayback = false;
+      // WebKit can leave paused false after a media error.
+      player.pause();
       setPhase('error');
     }
 

@@ -140,8 +140,14 @@ for (const [width, height] of [
 }
 
 test('a failed Work entry still offers experience, résumé and email', async ({ page }) => {
-  await page.route('**/assets/work-*.js', (route) => route.abort());
-  await page.goto('/work/');
+  await page.route(
+    (url) => url.pathname.endsWith('.js'),
+    (route) => route.abort(),
+  );
+  await Promise.all([
+    page.waitForEvent('requestfailed', (request) => request.resourceType() === 'script'),
+    page.goto('/work/'),
+  ]);
   await expect(page.getByRole('heading', { name: 'Experience' })).toBeVisible();
   await expect(page.locator('a[href^="/#work/"]')).toHaveCount(3);
   await expect(page.getByRole('link', { name: 'Résumé' })).toHaveAttribute(
