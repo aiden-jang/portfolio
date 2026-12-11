@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { casePreviews } from './scripts/case-previews';
+import { portfolioIcons } from './scripts/portfolio-icons';
 
 function serveDinnerAlias(server: ViteDevServer | PreviewServer) {
   const legacyDinner: Connect.NextHandleFunction = (request, _response, next) => {
@@ -21,6 +22,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     casePreviews(),
+    portfolioIcons(),
     {
       name: 'dinner-link-alias',
       configureServer: serveDinnerAlias,

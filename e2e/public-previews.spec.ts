@@ -1,20 +1,20 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type APIRequestContext } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { basename, parse } from 'node:path';
 
 test.use({ javaScriptEnabled: false });
 
-test('shared pages publish their own cards and resolve icons without JavaScript', async ({
-  page,
-  request,
-}) => {
-  const routes = [
-    ['/', '/', '/og-corvette-after-hours.png'],
-    ['/work/', '/work/', '/projects/work-share.jpg'],
-    ['/work/dinner/', '/work/dinner/', '/projects/dinner-share.jpg'],
-    ['/work/?story=dinner', '/work/dinner/', '/projects/dinner-share.jpg'],
-    ['/cases/request-batching/', '/cases/request-batching/', '/projects/batch-share.png'],
-    ['/cases/meanwhile/', '/cases/meanwhile/', '/projects/meanwhile-share.jpg'],
-    ['/cases/iodine/', '/cases/iodine/', '/projects/iodine-share.jpg'],
-  ];
+const routes = [
+  ['/', '/', '/og-corvette-after-hours.png'],
+  ['/work/', '/work/', '/projects/work-share.jpg'],
+  ['/work/dinner/', '/work/dinner/', '/projects/dinner-share.jpg'],
+  ['/work/?story=dinner', '/work/dinner/', '/projects/dinner-share.jpg'],
+  ['/cases/request-batching/', '/cases/request-batching/', '/projects/batch-share.png'],
+  ['/cases/meanwhile/', '/cases/meanwhile/', '/projects/meanwhile-share.jpg'],
+  ['/cases/iodine/', '/cases/iodine/', '/projects/iodine-share.jpg'],
+];
+
+test('shared pages publish their own cards without JavaScript', async ({ page }) => {
   for (const [path, canonical, image] of routes) {
     await page.goto(path);
     const metadata = page.locator('head');
@@ -29,17 +29,70 @@ test('shared pages publish their own cards and resolve icons without JavaScript'
         absolute + image,
       );
     }
-    await expect(metadata.locator('link[rel=icon][type="image/svg+xml"]')).toHaveCount(1);
-    const icons = await metadata
-      .locator(
-        'link[rel=icon], link[rel=apple-touch-icon], link[rel=mask-icon], link[rel=manifest]',
-      )
-      .evaluateAll((links) => links.map((link) => (link as HTMLLinkElement).href));
-    for (const href of icons) {
-      const response = await request.get(href);
-      expect(response.ok(), href).toBeTruthy();
-      expect(response.headers()['content-type'], href).not.toContain('text/html');
-    }
     await expect(page.locator('main h1')).toBeVisible();
+  }
+});
+
+const iconLinks = [
+  ['link[rel=icon][type="image/png"][sizes="32x32"]', 'favicon-32.png'],
+  ['link[rel=icon][type="image/svg+xml"][sizes=any]', 'favicon-after-hours.svg'],
+  ['link[rel=apple-touch-icon]', 'apple-touch-icon-after-hours.png'],
+  ['link[rel=mask-icon]', 'pinned-tab.svg'],
+  ['link[rel=manifest]', 'manifest.webmanifest'],
+] as const;
+
+function versionedPath(url: URL, filename: string) {
+  const { name, ext } = parse(filename);
+  expect(url.pathname).toMatch(new RegExp('^/assets/' + name + '-[\\w-]{8,}\\' + ext + '$'));
+}
+
+async function checkIcon(request: APIRequestContext, url: URL, filename: string) {
+  versionedPath(url, filename);
+  const response = await request.get(url.href);
+  expect(response.ok(), url.href).toBeTruthy();
+  const mime = filename.endsWith('.svg') ? 'image/svg+xml' : 'image/png';
+  expect(response.headers()['content-type'], url.href).toContain(mime);
+  expect((await response.body()).equals(readFileSync('public/' + filename)), url.href).toBe(true);
+}
+
+test('every public entry declares the same versioned portfolio icons', async ({
+  page,
+  request,
+}) => {
+  const allUrls: string[][] = [];
+  for (const path of [...routes.map(([path]) => path), '/404.html']) {
+    await page.goto(path);
+    await expect(page.locator('head link[rel=icon]')).toHaveCount(2);
+    const urls = await Promise.all(
+      iconLinks.map(([selector]) =>
+        page.locator('head ' + selector).evaluate((link: HTMLLinkElement) => link.href),
+      ),
+    );
+    allUrls.push(urls);
+  }
+  const [homeUrls, ...otherUrls] = allUrls;
+  for (const urls of otherUrls) expect(urls).toEqual(homeUrls);
+  for (const [i, [, filename]] of iconLinks.entries()) {
+    const url = new URL(homeUrls[i]);
+    expect(url.origin).toBe(new URL(page.url()).origin);
+    if (filename !== 'manifest.webmanifest') {
+      await checkIcon(request, url, filename);
+      continue;
+    }
+    versionedPath(url, filename);
+    const response = await request.get(url.href);
+    expect(response.ok(), url.href).toBeTruthy();
+    expect(response.headers()['content-type'], url.href).not.toContain('text/html');
+    const actual = (await response.json()).icons as { src: string }[];
+    const canonical = JSON.parse(readFileSync('public/' + filename, 'utf8')).icons as {
+      src: string;
+    }[];
+    expect(actual).toHaveLength(canonical.length);
+    for (const [index, icon] of actual.entries()) {
+      const target = new URL(icon.src, url);
+      expect(target.origin).toBe(url.origin);
+      expect({ ...icon, src: canonical[index].src }).toEqual(canonical[index]);
+      await checkIcon(request, target, basename(canonical[index].src));
+    }
   }
 });
