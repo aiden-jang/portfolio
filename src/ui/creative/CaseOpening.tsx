@@ -1,7 +1,5 @@
 import { IodineDemo } from '../showcase/IodineDemo';
-import { useContext } from 'react';
 import example from '../../data/iodineExample.json';
-import { IodineSession } from '../showcase/iodine-session';
 import { RecoveryEditor } from '../showcase/IodinePresentation';
 import { UndoAgentContext } from '../showcase/UndoAgentContext';
 import '../showcase/depth-section.css';
@@ -34,16 +32,18 @@ export function BatchingCaseOpening() {
   );
 }
 
-export function IodineCaseOpening({ role }: { role: string }) {
-  const { phase, setPhase } = useContext(IodineSession)!;
-  const restored = phase === 'restored';
+export function IodineCaseOpening({
+  role,
+  restored,
+  onToggleEdit,
+}: {
+  role: string;
+  restored: boolean;
+  onToggleEdit?: () => void;
+}) {
   return (
     <section className="iodine-case-evidence" aria-label="Recorded Iodine edit recovery">
-      <RecoveryEditor
-        restored={restored}
-        inspectable
-        onToggleEdit={() => setPhase(restored ? 'edited' : 'restored')}
-      />
+      <RecoveryEditor restored={restored} inspectable onToggleEdit={onToggleEdit} />
       <UndoAgentContext restored={restored} announce />
       <div className="iodine-case-notes">
         <p>{role}</p>

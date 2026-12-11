@@ -1,23 +1,27 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Plugin } from 'vite';
+import { fileURLToPath } from 'node:url';
+import { build, type Plugin } from 'vite';
 import { quakeCaseEntry } from './quake-case-entry';
 
 const origin = 'https://www.aidenjang.com';
 const cases = {
   'request-batching': {
+    id: 'ad-slot-details-120-1-api-call',
     title: 'Ad Slot Details went from about a minute to two seconds. | Aiden Jang',
     description: 'How a batched API response cut page load from 60 seconds to 2.',
     image: '/projects/batch-share.png',
     alt: '120 requests collapse into one. 60 seconds to 2 seconds.',
   },
   meanwhile: {
+    id: 'everythingisfine',
     title: 'One quake. Two depths. | Aiden Jang',
     description: 'How meanwhile. matches two agencies’ earthquake reports and keeps both readings.',
     image: '/projects/meanwhile-share.jpg',
     alt: 'One quake. Two depths. A globe marks the Kamchatka event studied by USGS and EMSC.',
   },
   iodine: {
+    id: 'iodine',
     title: 'An edit you can take back. | Aiden Jang',
     description:
       'Scoped terminal approvals, agent edit recovery and clickable file paths in Iodine.',
@@ -26,12 +30,37 @@ const cases = {
   },
 } as const;
 
+async function loadFeaturedCaseEntry() {
+  // Use Vite's asset pipeline so the server markup references the same recording and poster as the client.
+  const result = await build({
+    configFile: false,
+    publicDir: false,
+    logLevel: 'error',
+    base: '/',
+    build: {
+      ssr: fileURLToPath(new URL('./featured-case-entry.tsx', import.meta.url)),
+      write: false,
+      rollupOptions: {
+        output: { inlineDynamicImports: true, paths: (id) => import.meta.resolve(id) },
+      },
+    },
+  });
+  const entry =
+    'output' in result && result.output.find((output) => output.type === 'chunk' && output.isEntry);
+  if (!entry || entry.type !== 'chunk') throw new Error('Missing featured case renderer');
+  const module: typeof import('./featured-case-entry') = await import(
+    'data:text/javascript;base64,' + Buffer.from(entry.code).toString('base64')
+  );
+  return module.featuredCaseEntry;
+}
+
 export function casePreviews(): Plugin {
   return {
     name: 'case-previews',
     apply: 'build',
-    writeBundle({ dir }, bundle) {
+    async writeBundle({ dir }, bundle) {
       if (!dir || !bundle['index.html']) return;
+      const featuredCaseEntry = await loadFeaturedCaseEntry();
       const index = readFileSync(join(dir, 'index.html'), 'utf8');
       for (const [slug, story] of Object.entries(cases)) {
         const pathname = '/cases/' + slug + '/';
@@ -61,13 +90,9 @@ export function casePreviews(): Plugin {
             /(<div id="root">\s*)<main\b[^>]*>[\s\S]*?<\/main>/,
             (_, root) =>
               root +
-              (slug === 'meanwhile'
+              (story.id === 'everythingisfine'
                 ? quakeCaseEntry()
-                : '<main><h1>' +
-                  story.title.split(' | ')[0] +
-                  '</h1><p>' +
-                  story.description +
-                  '</p><a href="/work/">Work index</a> · <a href="/">Portfolio home</a></main>'),
+                : featuredCaseEntry(story.id, url)),
           );
         const folder = join(dir, pathname);
         mkdirSync(folder, { recursive: true });

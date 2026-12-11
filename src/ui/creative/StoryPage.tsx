@@ -21,29 +21,33 @@ export function StoryPage({
   frame,
   returnToPortfolio,
   openRelatedWork,
+  initialUrl,
 }: {
   id: StoryId;
   frame?: EvidenceFrame;
   returnToPortfolio?: () => void;
   openRelatedWork?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
+  initialUrl?: URL;
 }) {
   const item = WORK_ITEMS.find((candidate) => workId(candidate) === id)!;
   const story = stories[id];
-  const fromIndex = Boolean(workOrigin());
-  const root = portfolioPath(location.pathname);
+  const { pathname, origin, search } = initialUrl ?? location;
+  const workIndex = initialUrl ? '/work/' : indexHref();
+  const fromIndex = !initialUrl && Boolean(workOrigin());
+  const root = portfolioPath(pathname);
   const [phase, setPhase] = useState<IodinePhase>(() =>
-    new URLSearchParams(location.search).get('edit') === 'restored' ? 'restored' : 'edited',
+    new URLSearchParams(search).get('edit') === 'restored' ? 'restored' : 'edited',
   );
   const [agency, setAgency] = useState<'USGS' | 'EMSC'>(() =>
-    new URLSearchParams(location.search).get('agency') === 'EMSC' ? 'EMSC' : 'USGS',
+    new URLSearchParams(search).get('agency') === 'EMSC' ? 'EMSC' : 'USGS',
   );
   const [share, setShare] = useState<'idle' | 'copied' | 'failed'>('idle');
   const evidenceState = {
     edit: id === 'iodine' ? phase : undefined,
     agency: id === 'everythingisfine' ? agency : undefined,
   };
-  const shareUrl = new URL(evidenceHref(id, evidenceState), location.origin).href;
-  const browserUrl = root === location.pathname ? storyHref(id, evidenceState) : shareUrl;
+  const shareUrl = new URL(evidenceHref(id, evidenceState, pathname), origin).href;
+  const browserUrl = root === pathname ? storyHref(id, evidenceState, pathname) : shareUrl;
   useEffect(() => {
     document.title = story.title + ' | Aiden Jang';
   }, [story.title]);
@@ -54,7 +58,9 @@ export function StoryPage({
   const relatedWork =
     story.next === 'publisher-account-migrations' ||
     story.next === 'monolith-django-rest-react-rewrite';
-  const next = relatedWork ? root + '#work/' + story.next : evidenceHref(story.next, undefined);
+  const next = relatedWork
+    ? root + '#work/' + story.next
+    : evidenceHref(story.next, undefined, pathname);
   const section =
     id === 'ad-slot-details-120-1-api-call'
       ? '#sec-experience'
@@ -79,13 +85,17 @@ export function StoryPage({
       <CasePageFrame
         id={id}
         fromIndex={fromIndex}
-        backHref={fromIndex ? indexHref() : root + section}
+        backHref={fromIndex ? workIndex : root + section}
         onBack={fromIndex ? followWorkIndex : returnClick}
       >
         {id === 'everythingisfine' ? (
           <QuakeCaseOpening agency={agency} onSelect={setAgency} frame={frame} />
         ) : id === 'iodine' ? (
-          <IodineCaseOpening role={story.role} />
+          <IodineCaseOpening
+            role={stories.iodine.role}
+            restored={phase === 'restored'}
+            onToggleEdit={() => setPhase(phase === 'restored' ? 'edited' : 'restored')}
+          />
         ) : (
           <BatchingCaseOpening />
         )}
@@ -119,7 +129,7 @@ export function StoryPage({
         </aside>
         <footer className="creative-case-footer">
           <a href={root + '#sec-contact'}>Contact Aiden</a>
-          <a href={indexHref()} onClick={followWorkIndex}>
+          <a href={workIndex} onClick={followWorkIndex}>
             Work index
           </a>
           <a href={root + section} onClick={returnClick}>

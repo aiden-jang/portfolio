@@ -172,8 +172,8 @@ export function RecoveryEditor({
       </div>
       <div className="recovery-bottom">
         {inspectable && <span>{restored ? 'Original line restored' : 'Snapshot saved'}</span>}
-        {onToggleEdit && (
-          <button type="button" onClick={onToggleEdit}>
+        {(inspectable || onToggleEdit) && (
+          <button type="button" disabled={!onToggleEdit} onClick={onToggleEdit}>
             {restored ? 'Reset edit' : 'Undo edit'}
           </button>
         )}

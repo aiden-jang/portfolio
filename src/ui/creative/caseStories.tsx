@@ -14,13 +14,23 @@ export const stories = {
     role: 'I contributed scoped terminal approvals, edit recovery and clickable file paths to the open-source IDE.',
     next: 'publisher-account-migrations',
     nextLabel: 'Read about transactional publisher migrations',
-    nextDetail:
-      'At LiveIntent, the same concern with recovery shaped how I moved publisher data between accounts.',
+    nextDetail: (
+      <>
+        At <span data-nosnippet>LiveIntent</span>, the same concern with recovery shaped how I moved
+        publisher data between accounts.
+      </>
+    ),
   },
   'ad-slot-details-120-1-api-call': {
     label: 'Ad Slot Details',
     title: 'Ad Slot Details went from about a minute to two seconds.',
-    role: 'For a large ad slot, the browser made around 120 requests before the page was ready. At Zeta Global, I changed the API to return the linked line items in one response.',
+    role: (
+      <>
+        For a large ad slot, the browser made around 120 requests before the page was ready. At{' '}
+        <span data-nosnippet>Zeta Global</span>, I changed the API to return the linked line items
+        in one response.
+      </>
+    ),
     next: 'monolith-django-rest-react-rewrite',
     nextLabel: 'How two engineers replaced a live publisher backend',
     nextDetail:

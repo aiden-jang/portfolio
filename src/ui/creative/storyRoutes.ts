@@ -4,11 +4,12 @@ export type StoryId = (typeof storyIds)[number];
 export function storyHref(
   id: StoryId,
   state?: { edit?: 'restored' | 'edited'; agency?: 'USGS' | 'EMSC' },
+  pathname = window.location.pathname,
 ) {
   const query = new URLSearchParams({ story: id });
   if (state?.edit) query.set('edit', state.edit);
   if (state?.agency) query.set('agency', state.agency);
-  return portfolioPath(window.location.pathname) + '?' + query.toString();
+  return portfolioPath(pathname) + '?' + query.toString();
 }
 
 const caseSlugs = {
@@ -34,13 +35,15 @@ export function portfolioPath(path: string) {
   return match ? path.slice(0, match.index + 1) : path;
 }
 
-export function evidenceHref(id: StoryId, state: Parameters<typeof storyHref>[1]) {
-  if (!(id in caseSlugs)) return storyHref(id, state);
+export function evidenceHref(
+  id: StoryId,
+  state: Parameters<typeof storyHref>[1],
+  pathname = location.pathname,
+) {
+  if (!(id in caseSlugs)) return storyHref(id, state, pathname);
   const query = new URLSearchParams();
   if (state?.edit) query.set('edit', state.edit);
   if (state?.agency) query.set('agency', state.agency);
   const search = query.size ? '?' + query.toString() : '';
-  return (
-    portfolioPath(location.pathname) + 'cases/' + caseSlugs[id as FeaturedStory] + '/' + search
-  );
+  return portfolioPath(pathname) + 'cases/' + caseSlugs[id as FeaturedStory] + '/' + search;
 }

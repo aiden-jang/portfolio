@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
-test('the meanwhile case displays its evidence while the app loads', async ({ page }) => {
+async function inspectFirstFrame(page: Page, path: string, inspect: () => Promise<void>) {
   await page.setViewportSize({ width: 390, height: 844 });
   let startApp!: () => void;
   const pending = new Promise<void>((resolve) => {
@@ -10,10 +10,18 @@ test('the meanwhile case displays its evidence while the app loads', async ({ pa
     await pending;
     await route.continue();
   });
+  try {
+    await page.goto(path, { waitUntil: 'commit' });
+    await inspect();
+  } finally {
+    startApp();
+  }
+}
+
+test('the meanwhile case displays its evidence while the app loads', async ({ page }) => {
   const evidence = page.getByRole('region', { name: 'Kamchatka depth comparison' });
   const globe = evidence.getByRole('img');
-  try {
-    await page.goto('/cases/meanwhile/', { waitUntil: 'commit' });
+  await inspectFirstFrame(page, '/cases/meanwhile/', async () => {
     await expect(globe).toBeInViewport();
     await expect
       .poll(() => globe.evaluate((img: HTMLImageElement) => img.naturalWidth))
@@ -21,12 +29,23 @@ test('the meanwhile case displays its evidence while the app loads', async ({ pa
     await expect(globe).toHaveCSS('opacity', '1');
     await expect(evidence.getByText('USGS 54.7 km', { exact: true })).toBeInViewport();
     await expect(evidence.getByText('EMSC 71.0 km', { exact: true })).toBeInViewport();
-  } finally {
-    startApp();
-  }
+  });
   await evidence.getByRole('button', { name: 'EMSC 71.0 km' }).click();
   await expect(evidence.getByText('20260817_0000423', { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/cases\/meanwhile\/\?agency=EMSC$/);
+});
+
+test('a shared Iodine undo shows the restored edit before the app loads', async ({ page }) => {
+  const editor = page.getByRole('region', { name: 'Recorded Iodine edit recovery' });
+  const reset = editor.getByRole('button', { name: 'Reset edit', exact: true });
+  await inspectFirstFrame(page, '/cases/iodine/?edit=restored', async () => {
+    await expect(editor.getByText('Original line restored', { exact: true })).toBeInViewport();
+    await expect(editor.locator('pre')).toContainText('${name}.');
+    await expect(reset).toBeDisabled();
+  });
+  await reset.click();
+  await expect(editor.getByRole('button', { name: 'Undo edit', exact: true })).toBeEnabled();
+  await expect(page).toHaveURL(/\/cases\/iodine\/\?edit=edited$/);
 });
 
 for (const viewport of [

@@ -33,6 +33,24 @@ test('shared pages publish their own cards without JavaScript', async ({ page })
   }
 });
 
+test('featured cases show their evidence on the first phone screen without JavaScript', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/cases/request-batching/');
+  const metrics = page.getByRole('region', { name: 'Ad Slot Details before and after' });
+  for (const result of ['120 requests · ~60s', '1 request · 2s']) {
+    await expect(metrics.getByText(result, { exact: true })).toBeInViewport({ ratio: 1 });
+  }
+
+  await page.goto('/cases/iodine/');
+  const editor = page.getByRole('region', { name: 'Recorded Iodine edit recovery' });
+  await expect(editor.getByText('.trim()', { exact: true })).toBeInViewport({ ratio: 1 });
+  const undo = editor.getByRole('button', { name: 'Undo edit', exact: true });
+  await expect(undo).toBeInViewport({ ratio: 1 });
+  await expect(undo).toBeDisabled();
+});
+
 const iconLinks = [
   ['link[rel=icon][type="image/png"][sizes="32x32"]', 'favicon-32.png'],
   ['link[rel=icon][type="image/svg+xml"][sizes=any]', 'favicon-after-hours.svg'],
