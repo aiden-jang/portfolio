@@ -2,6 +2,7 @@ import { useRef, useState, type PointerEvent } from 'react';
 import { ControlIcon } from '../ControlIcon';
 import { ScreenshotImage } from '../ScreenshotImage';
 import { ScreenshotViewer } from '../ScreenshotViewer';
+import { platformScreenshots } from './platformScreenshots';
 import './project-pair.css';
 
 const evidence = {
@@ -17,18 +18,7 @@ const evidence = {
       caption: 'Mid-swipe on Late Night Pizza Decisions, with the sample room vote in progress.',
     },
   ],
-  platform: [
-    {
-      key: 'platform-hub',
-      title: 'Choose an app',
-      caption: 'The account hub lists the connected apps for a local test account.',
-    },
-    {
-      key: 'platform-app',
-      title: 'Already signed in',
-      caption: 'The same local account opens worth with its archive and account controls ready.',
-    },
-  ],
+  platform: platformScreenshots,
 } as const;
 
 export function ProjectPair({ name }: { name: keyof typeof evidence }) {

@@ -147,28 +147,13 @@ html:root [data-story-cover='iodine'] .reader-cover-frame {
   padding-block: 12px;
   border-block: 1px solid var(--color-line);
 }
-.earthquake-match-signals dt,
-.worth-revisit figcaption {
+.earthquake-match-signals dt {
   color: var(--color-muted);
   font-size: 0.8125rem;
 }
 .earthquake-match-signals dd {
   margin: 2px 0 0;
   font-variant-numeric: tabular-nums;
-}
-.worth-revisit {
-  display: grid;
-  justify-items: start;
-  gap: 12px;
-  padding: 16px;
-  border: 1px solid var(--color-line);
-  border-radius: 8px;
-}
-.worth-revisit button {
-  min-height: 44px;
-  padding: 6px 12px;
-  border: 1px solid var(--color-line);
-  border-radius: 6px;
 }
 .reader-bean {
   display: flex;

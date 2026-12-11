@@ -7,18 +7,15 @@ import { WorkModal } from './WorkModal';
 
 function swipe(target: Element, from: number, to: number) {
   const point = (x: number) => ({ clientX: x, clientY: 50 });
-  const pointer = { bubbles: true, pointerId: 1, pointerType: 'touch', isPrimary: true };
-  target.dispatchEvent(new PointerEvent('pointerdown', { ...pointer, ...point(from) }));
   target.dispatchEvent(
     Object.assign(new Event('touchstart', { bubbles: true }), { touches: [point(from)] }),
   );
-  target.dispatchEvent(new PointerEvent('pointerup', { ...pointer, ...point(to) }));
   target.dispatchEvent(
     Object.assign(new Event('touchend', { bubbles: true }), { changedTouches: [point(to)] }),
   );
 }
 
-it('swipes Shared sign-in screenshots independently of case-study navigation', async () => {
+it('keeps swiping a Shared sign-in preview separate from swiping the project notes', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.stubGlobal('scrollTo', vi.fn());
   vi.stubGlobal(
@@ -44,17 +41,15 @@ it('swipes Shared sign-in screenshots independently of case-study navigation', a
         }),
       ),
     );
-    const stage = document.querySelector<HTMLElement>('.preview-sequence-stage')!;
-    stage.setPointerCapture = vi.fn();
-    const frame = stage.querySelector('img')!;
-    const second = Array.from(document.querySelectorAll('button')).find(
-      (button) => button.textContent === 'Already signed in',
-    )!;
-    await act(() => swipe(frame, 200, 110));
-    expect(second.getAttribute('aria-pressed')).toBe('true');
+    for (const label of ['Choose worth in the hub', 'Open worth, already signed in']) {
+      const preview = document.querySelector(
+        `button[aria-label="Inspect screenshot: ${label}"] img`,
+      );
+      expect(preview).toBeTruthy();
+      await act(() => swipe(preview!, 200, 110));
+      await act(() => swipe(preview!, 110, 200));
+    }
     expect(next).not.toHaveBeenCalled();
-    await act(() => swipe(frame, 110, 200));
-    expect(second.getAttribute('aria-pressed')).toBe('false');
     expect(previous).not.toHaveBeenCalled();
 
     const title = document.getElementById('work-modal-title')!;

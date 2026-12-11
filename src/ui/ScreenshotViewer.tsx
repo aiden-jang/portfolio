@@ -8,6 +8,7 @@ import './screenshot-viewer.css';
 
 type Props = {
   image: string;
+  alt?: string;
   narrowImage?: string;
   name: string;
   caption: string;
@@ -22,6 +23,7 @@ type Props = {
 
 export function ScreenshotViewer({
   image,
+  alt,
   narrowImage,
   name,
   caption,
@@ -243,7 +245,7 @@ export function ScreenshotViewer({
           key={image}
           src={image}
           narrowSrc={narrowImage}
-          alt={`${name} product interface, full screenshot`}
+          alt={alt ?? `${name} product interface, full screenshot`}
           onUnavailable={onUnavailable}
           onReady={onReady}
         />

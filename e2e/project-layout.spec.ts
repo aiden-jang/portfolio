@@ -34,7 +34,22 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
       0,
     );
     await expect(listing.locator('#batching-study, #f40-study')).toHaveCount(0);
-    await listing.getByRole('link', { name: 'Browse all projects' }).click();
+    const browse = listing.getByRole('link', { name: 'Browse all projects' });
+    if (width < 700) {
+      await browse.scrollIntoViewIfNeeded();
+      const target = (await browse.boundingBox())!;
+      const x = target.x + target.width / 2,
+        y = target.y + target.height / 2;
+      for (const offset of [-21, 21]) {
+        expect(
+          await browse.evaluate(
+            (link, point) => document.elementFromPoint(point.x, point.y)?.closest('a') === link,
+            { x, y: y + offset },
+          ),
+        ).toBe(true);
+      }
+    }
+    await browse.click();
     await expect(page).toHaveURL(/\/work\/#projects-heading$/);
     await expect(page.getByRole('link', { name: 'Shared sign-in — Project notes' })).toBeVisible();
     await expect(page.locator('.index-project')).toHaveCount(9);

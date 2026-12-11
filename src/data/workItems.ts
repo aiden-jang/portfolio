@@ -12,6 +12,7 @@ export function workId(item: WorkDetail): string {
 export const WORK_ITEMS: WorkDetail[] = [
   {
     title: 'A platform of shipped side projects',
+    displayTitle: 'Shared sign-in',
     context: 'Personal platform',
     summary: 'I built one sign-in service for my apps and a shared library for checking sessions.',
     body: [

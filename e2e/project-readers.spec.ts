@@ -36,29 +36,109 @@ for (const [width, height] of [
       await viewer.press('Escape');
       await expect(sketch).toBeFocused();
     });
-    test('both sign-in screenshots, tools and captions fit their panel', async ({ page }) => {
-      await page.goto('/#work/platform');
-      const pair = page.locator('.work-story .preview-sequence');
-      for (const title of ['Choose an app', 'Already signed in']) {
-        await pair.getByRole('button', { name: title, exact: true }).click();
-        const panel = (await pair.boundingBox())!;
-        const stage = (await pair.locator('.preview-sequence-stage').boundingBox())!;
-        const tools = (await pair.locator('.preview-sequence-tools').boundingBox())!;
-        const caption = (await pair.locator('figcaption').boundingBox())!;
-        expect(tools.y).toBeGreaterThanOrEqual(stage.y + stage.height - 1);
-        expect(caption.y + caption.height).toBeLessThanOrEqual(panel.y + panel.height + 1);
-        const inspect = pair.getByRole('button', { name: 'Inspect screenshot: ' + title });
-        const button = (await inspect.boundingBox())!;
-        expect(button.x + button.width).toBeLessThanOrEqual(panel.x + panel.width + 1);
-        await inspect.click();
-        await page.locator('dialog[open]').press('Escape');
-        await expect(inspect).toBeFocused();
-      }
-      await page.goto('/#work/wherever');
-      const trigger = page.locator('.story-image-trigger').first();
-      const icon = (await trigger.locator('svg').boundingBox())!;
-      expect(icon.width).toBeLessThanOrEqual(24);
-      expect(icon.height).toBeLessThanOrEqual(24);
+    for (const opening of [
+      {
+        id: 'platform',
+        name: 'platform screenshot',
+        frames: ['Choose worth in the hub', 'Open worth, already signed in'],
+        assets: ['platform-hub', 'platform-app'],
+      },
+      {
+        id: 'wherever',
+        name: 'wherever screenshot',
+        frames: ['Pizza, mid-swipe', 'Ramen wins, 2 of 2'],
+        assets: ['wherever-vote', 'wherever-winner'],
+      },
+    ]) {
+      test(opening.id + ' shows both frames and inspects the chosen one', async ({ page }) => {
+        await page.goto('/#work/' + opening.id);
+        const reader = page.getByRole('dialog');
+        if (opening.id === 'platform') {
+          await expect(
+            reader.getByRole('heading', { name: 'Shared sign-in', exact: true }),
+          ).toBeVisible();
+        }
+        const frames = opening.frames.map((title) =>
+          reader.getByRole('button', { name: 'Inspect screenshot: ' + title, exact: true }),
+        );
+        for (const frame of frames) await expect(frame.getByRole('img')).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+        const [first, second] = await Promise.all(frames.map((frame) => frame.boundingBox()));
+        if (width < 700) expect(second!.y).toBeGreaterThanOrEqual(first!.y + first!.height - 1);
+        else expect(second!.x).toBeGreaterThanOrEqual(first!.x + first!.width - 1);
+        if (height >= 800) await expect(frames[1]).toBeInViewport({ ratio: 0.99 });
+        if (opening.id === 'wherever') {
+          const summary = (await reader.locator('.work-modal-summary').boundingBox())!;
+          expect(summary.y).toBeGreaterThanOrEqual(second!.y + second!.height - 1);
+          const icon = (await frames[0].locator('svg').boundingBox())!;
+          expect(icon.width).toBeLessThanOrEqual(24);
+          expect(icon.height).toBeLessThanOrEqual(24);
+        }
+        for (const [index, trigger] of frames.entries()) {
+          await trigger.click();
+          const viewer = page.getByRole('dialog', { name: opening.name, exact: true });
+          const fullImage = viewer.getByRole('img');
+          await expect(fullImage).toHaveAttribute(
+            'src',
+            '/projects/' + opening.assets[index] + '.webp',
+          );
+          await viewer.getByRole('button', { name: 'Next →', exact: true }).click();
+          await expect(fullImage).toHaveAttribute(
+            'src',
+            '/projects/' + opening.assets[1 - index] + '.webp',
+          );
+          await viewer.press('Escape');
+          await expect(trigger).toBeFocused();
+        }
+      });
+    }
+    test('owewell leads with the split receipt and opens the original bill', async ({ page }) => {
+      await page.goto('/#work/owewell');
+      const reader = page.getByRole('dialog');
+      const receipt = reader.getByRole('button', { name: /Inspect full bill.*Alex owes you \$24/ });
+      await expect(receipt).toBeInViewport({ ratio: 1 });
+      const amount = receipt.getByText('Alex owes you', { exact: true });
+      await expect(amount).toBeVisible();
+      const bill = (await receipt.boundingBox())!;
+      expect((await reader.locator('.work-modal-summary').boundingBox())!.y).toBeGreaterThanOrEqual(
+        bill.y + bill.height - 1,
+      );
+      await receipt.click();
+      const viewer = page.getByRole('dialog', { name: 'owewell screenshot' });
+      await expect(viewer.getByRole('img')).toHaveAttribute('src', '/projects/owewell.jpg');
+      await viewer.press('Escape');
+      await expect(receipt).toBeFocused();
+    });
+    test('worth shows the full verdict and lets visitors rerank the sample', async ({ page }) => {
+      await page.goto('/#work/worth');
+      const opening = page.getByRole('region', { name: 'Verdict and sample revisit' });
+      const verdict = opening.getByRole('button', {
+        name: 'Inspect screenshot: Goose Island IPA marked Favorite in worth',
+      });
+      const image = verdict.getByRole('img');
+      await expect(image).toHaveAttribute('aria-busy', 'false');
+      const photo = (await image.boundingBox())!,
+        frame = (await verdict.boundingBox())!;
+      expect(photo.y).toBeGreaterThanOrEqual(frame.y - 1);
+      expect(photo.y + photo.height).toBeLessThanOrEqual(frame.y + frame.height + 1);
+      const intrinsicRatio = await image.evaluate(
+        (node: HTMLImageElement) => node.naturalWidth / node.naturalHeight,
+      );
+      expect(photo.width / photo.height).toBeCloseTo(intrinsicRatio, 2);
+      const summary = (await page
+        .getByRole('dialog')
+        .locator('.work-modal-summary')
+        .boundingBox())!;
+      const sample = (await opening.boundingBox())!;
+      expect(summary.y).toBeGreaterThanOrEqual(sample.y + sample.height - 1);
+      const status = opening.getByRole('status');
+      await expect(status).toContainText('#4');
+      await opening.getByRole('button', { name: 'Revisit and move up' }).click();
+      await expect(status).toContainText('#2');
+      await expect(status).toContainText('Second visit');
+      await opening.getByRole('button', { name: 'Reset example' }).click();
+      await expect(status).toContainText('#4');
+      await expect(status).not.toContainText('Second visit');
     });
     test('Garage holds the selected car still until the first rendered frame', async ({ page }) => {
       let resume!: () => void;
@@ -106,7 +186,9 @@ for (const [width, height] of [
       for (const hash of ['#work/platform', '#project-bloomnote']) {
         await page.goto('/' + hash);
         await expect(
-          page.locator(hash === '#work/platform' ? '.work-story' : hash),
+          hash === '#work/platform'
+            ? page.getByRole('heading', { name: 'Shared sign-in', exact: true })
+            : page.locator(hash),
         ).toBeInViewport();
         await page.evaluate(() => document.fonts.ready);
         await expect(page.locator('.portfolio-scene')).toHaveCount(0);

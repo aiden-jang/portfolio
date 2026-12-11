@@ -1,0 +1,139 @@
+html:root .work-modal-summary:has(+ .shared-signin-opening) {
+  max-width: 78ch;
+  margin-bottom: 25px;
+}
+
+.shared-signin-opening {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr);
+  margin: 0 0 32px;
+  color: #eeede8;
+}
+.signin-frame {
+  min-width: 0;
+  margin: 0;
+}
+.signin-frame figcaption {
+  margin: 0 0 11px;
+  font: 500 clamp(20px, 2.1vw, 29px) / 1.2 var(--font-display);
+  letter-spacing: -0.04em;
+}
+.signin-frame button {
+  display: block;
+  width: 100%;
+  height: clamp(205px, 20vw, 275px);
+  padding: 0;
+  overflow: hidden;
+  color: #efeedd;
+  background: #191a16;
+  border: 1px solid #484940;
+  border-radius: 3px;
+  cursor: zoom-in;
+}
+.signin-frame:first-child button {
+  color: #263346;
+  background: #f2f5f9;
+  border-color: #d9dfe6;
+}
+.signin-frame button > span {
+  display: block;
+  height: 100%;
+}
+.signin-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: auto;
+  object-fit: contain;
+}
+.signin-hub-crop {
+  position: relative;
+  max-width: 95%;
+  margin: auto;
+  overflow: hidden;
+  aspect-ratio: 1.21;
+}
+.signin-hub-crop img {
+  position: absolute;
+  top: -27%;
+  left: -60%;
+  width: 261.2%;
+  max-width: none;
+  height: auto;
+}
+.signin-flow-arrow {
+  display: grid;
+  place-items: center;
+  padding-top: 42px;
+  color: #abaeab;
+}
+.signin-flow-arrow svg {
+  width: 25px;
+  height: 25px;
+}
+.signin-inspect {
+  grid-column: 1 / -1;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  color: #cecec7;
+  font: 500 13px/1 var(--font-display);
+}
+.signin-inspect svg {
+  width: 15px;
+  height: 15px;
+}
+.shared-signin-opening button:focus-visible {
+  outline: 2px solid #e7e4d6;
+  outline-offset: 3px;
+}
+
+@media (min-width: 768px) {
+  .shared-signin-opening + .work-story .work-story-overview > div {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #38383b;
+  }
+  .shared-signin-opening + .work-story .work-story-overview section {
+    margin: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  html:root .work-modal-summary:has(+ .shared-signin-opening) {
+    margin-bottom: 18px;
+  }
+  .shared-signin-opening {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 22px;
+  }
+  .signin-frame figcaption {
+    margin-bottom: 7px;
+    font-size: 19px;
+    line-height: 23px;
+  }
+  .signin-frame button {
+    height: clamp(148px, 45vw, 217px);
+  }
+  .signin-frame:first-child button {
+    height: clamp(155px, 43vw, 200px);
+  }
+  .signin-flow-arrow {
+    align-self: flex-start;
+    padding: 0;
+    height: 26px;
+  }
+  .signin-flow-arrow svg {
+    width: 17px;
+    height: 17px;
+    transform: rotate(90deg);
+  }
+  .signin-inspect {
+    align-self: end;
+  }
+}

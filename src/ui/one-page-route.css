@@ -81,6 +81,19 @@ html:root #sec-experience > .experience-content {
 }
 
 @media (max-width: 767px) {
+  .projects-opening a {
+    position: relative;
+  }
+
+  .projects-opening a::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: max(44px, 100%);
+    transform: translateY(-50%);
+  }
+
   #sec-experience .experience-followup .experience-outcome {
     grid-template-columns: minmax(0, 1fr) 18px;
     gap: 7px 12px;

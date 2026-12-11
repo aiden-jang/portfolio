@@ -5,12 +5,14 @@ import { ExpandIcon } from './ExpandIcon';
 
 export function StoryScreenshot({
   image,
+  alt,
   name,
   caption,
   cover,
   detail,
 }: {
   image: string;
+  alt?: string;
   name: string;
   caption: string;
   cover?: string;
@@ -40,7 +42,7 @@ export function StoryScreenshot({
         className="story-image-trigger"
         disabled={unavailable}
         onClick={() => setOpen(true)}
-        aria-label={`Inspect screenshot: ${name} case study`}
+        aria-label={`Inspect screenshot: ${alt ?? `${name} case study`}`}
         aria-describedby={detail ? promptId : undefined}
       >
         <span
@@ -49,7 +51,7 @@ export function StoryScreenshot({
         >
           <ScreenshotImage
             src={thumbnail}
-            alt={showDetail ? detail.alt : `${name} product interface`}
+            alt={showDetail ? detail.alt : (alt ?? `${name} product interface`)}
             onUnavailable={onUnavailable}
             onReady={onReady}
           />
@@ -65,6 +67,7 @@ export function StoryScreenshot({
       {open && (
         <ScreenshotViewer
           image={image}
+          alt={alt}
           name={name}
           caption={caption}
           returnFocus={trigger.current}

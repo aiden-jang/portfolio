@@ -1,4 +1,3 @@
-import { ProjectPair } from './showcase/ProjectPair';
 import { FlowWalkthrough } from './showcase/FlowWalkthrough';
 import { StoryScreenshot } from './StoryScreenshot';
 import { workId } from '../data/workItems';
@@ -16,6 +15,10 @@ export function WorkStory({ item }: { item: WorkDetail }) {
   const preview = PREVIEWS[item.mark ?? ''];
   const [selected] = usePreviewSelection(item.shortName ?? '', preview?.states?.length ?? 1);
   const view = preview?.states?.[selected] ?? preview;
+  const showOverviewImage =
+    preview &&
+    !['auth', 'iguess', 'wherever', 'owewell'].includes(item.mark ?? '') &&
+    (item.mark !== 'bloomnote' || view?.image !== preview.image);
   const featured = item.mark === 'everythingisfine' || item.mark === 'iodine';
   const overview = (
     <div className="work-story-overview">
@@ -37,17 +40,13 @@ export function WorkStory({ item }: { item: WorkDetail }) {
           </section>
         )}
       </div>
-      {item.mark === 'auth' && <ProjectPair name="platform" />}
-      {preview &&
-        item.mark !== 'auth' &&
-        item.mark !== 'iguess' &&
-        (item.mark !== 'bloomnote' || view?.image !== preview.image) && (
-          <StoryScreenshot
-            image={view?.image ?? preview.image}
-            name={item.shortName ?? item.title}
-            caption={view?.caption ?? preview.caption}
-          />
-        )}
+      {showOverviewImage && view && (
+        <StoryScreenshot
+          image={view.image}
+          name={item.shortName ?? item.title}
+          caption={view.caption}
+        />
+      )}
     </div>
   );
   return (

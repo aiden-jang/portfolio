@@ -1,0 +1,59 @@
+.wherever-round {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+  margin: 0 0 28px;
+}
+.wherever-round figure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 0;
+}
+.wherever-round figcaption {
+  color: #eceae4;
+  font:
+    510 clamp(17px, 1.4vw, 21px) / 1.25 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.027em;
+}
+.wherever-round .story-image-trigger {
+  aspect-ratio: 820 / 412;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+}
+.wherever-round picture,
+.wherever-round img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.wherever-round img {
+  object-fit: cover;
+}
+.wherever-round .image-expand {
+  border-radius: 3px;
+}
+html:root .wherever-round + .work-modal-summary {
+  max-width: 60ch;
+}
+html:root .wherever-round ~ .work-story .work-story-overview {
+  display: block;
+  max-width: 63ch;
+}
+@media (max-width: 767px) {
+  .wherever-round {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 19px;
+    margin-bottom: 23px;
+  }
+  .wherever-round figure {
+    gap: 7px;
+  }
+  .wherever-round figcaption {
+    font-size: 17px;
+  }
+}
