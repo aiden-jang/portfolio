@@ -1,6 +1,5 @@
 import { kamchatkaExample } from '../../data/kamchatkaExample';
 import type { CSSProperties } from 'react';
-import './depth-section.css';
 
 type Agency = (typeof kamchatkaExample.sources)[number]['name'];
 const [usgs, emsc] = kamchatkaExample.sources;
@@ -12,7 +11,7 @@ export function DepthSection({
   onSelect,
 }: {
   selected: Agency;
-  onSelect: (agency: Agency) => void;
+  onSelect?: (agency: Agency) => void;
 }) {
   return (
     <figure className="earth-depth creative-depth">
@@ -37,14 +36,19 @@ export function DepthSection({
             </span>
           ))}
         </div>
-        <div className="creative-depth-levels" role="group" aria-label="Highlight a reported depth">
+        <div
+          className="creative-depth-levels"
+          role="group"
+          aria-label={onSelect ? 'Highlight a reported depth' : 'Reported depths'}
+        >
           {kamchatkaExample.sources.map(({ name, depthKm }) => (
             <button
               type="button"
               key={name}
               data-agency={name}
               aria-pressed={name === selected}
-              onClick={() => onSelect(name)}
+              disabled={!onSelect}
+              onClick={() => onSelect?.(name)}
               style={{ top: (depthKm / range) * 100 + '%' }}
             >
               <span>

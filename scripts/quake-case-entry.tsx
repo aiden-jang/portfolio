@@ -1,0 +1,43 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { kamchatkaExample } from '../src/data/kamchatkaExample';
+import { CasePageFrame } from '../src/ui/creative/CasePageFrame';
+import { QuakeCaseOpening } from '../src/ui/creative/QuakeCaseOpening';
+
+export function quakeCaseEntry() {
+  const page = renderToStaticMarkup(
+    <CasePageFrame id="everythingisfine" fromIndex backHref="/work/">
+      <QuakeCaseOpening agency="USGS" />
+      <footer className="creative-case-footer">
+        <a href="/work/">Work index</a>
+        <a href="/">Portfolio home</a>
+      </footer>
+    </CasePageFrame>,
+  );
+  const emsc = kamchatkaExample.sources.find(({ name }) => name === 'EMSC')!;
+  // Shared selections and the Work return link belong to the first frame, even on a slow bundle.
+  return (
+    page +
+    `<script>
+    (() => {
+      const params = new URLSearchParams(location.search);
+      const row = params.get('indexRow') || history.state?.workOrigin?.row;
+      const back = document.querySelector('.creative-case-nav a');
+      if (typeof row === 'string' && /^[\\w-]+$/.test(row)) {
+        back.href = '/work/#row-' + encodeURIComponent(row);
+      } else {
+        back.href = '/#project-everythingisfine';
+        back.lastChild.textContent = ' Portfolio';
+      }
+      if (params.get('agency') !== 'EMSC') return;
+      const opening = document.querySelector('.quake-opening');
+      opening.dataset.agency = 'EMSC';
+      for (const mark of opening.querySelectorAll('button[data-agency]')) {
+        mark.setAttribute('aria-pressed', String(mark.dataset.agency === 'EMSC'));
+      }
+      const record = opening.querySelector('.quake-opening-record');
+      record.firstChild.textContent = 'EMSC report ';
+      record.querySelector('code').textContent = ${JSON.stringify(emsc.reportId)};
+    })();
+  </script>`
+  );
+}

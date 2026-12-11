@@ -238,7 +238,7 @@ export function WorkIndex() {
       </main>
       <footer>
         <a href="/">Back to the Corvette →</a>
-        <a href="/#sec-contact">Contact →</a>
+        <a href="mailto:me@aidenjang.com">me@aidenjang.com</a>
       </footer>
     </div>
   );

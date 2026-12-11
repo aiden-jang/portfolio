@@ -1,13 +1,25 @@
 import { kamchatkaExample as example } from '../../data/kamchatkaExample';
-import { ScreenshotImage } from '../ScreenshotImage';
+import { useState } from 'react';
+import { SCREENSHOT_SIZES } from '../../data/screenshotSizes';
 
-export function EarthquakeGlobeStill({ onUnavailable }: { onUnavailable?: () => void }) {
+const globe = '/projects/kamchatka-globe.jpg';
+
+export function EarthquakeGlobeStill() {
+  const [failed, setFailed] = useState(false);
+  const [width, height] = SCREENSHOT_SIZES[globe];
+  if (failed)
+    return (
+      <span className="screenshot-unavailable" role="status">
+        Globe image unavailable.
+      </span>
+    );
   return (
-    <ScreenshotImage
-      src="/projects/kamchatka-globe.jpg"
+    <img
+      src={globe}
       alt="Globe centered on the North Pacific, with the Kamchatka earthquake marked"
-      lazy
-      onUnavailable={onUnavailable}
+      width={width}
+      height={height}
+      onError={() => setFailed(true)}
     />
   );
 }

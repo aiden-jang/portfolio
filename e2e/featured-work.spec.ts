@@ -1,5 +1,34 @@
 import { expect, test } from '@playwright/test';
 
+test('the meanwhile case displays its evidence while the app loads', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let startApp!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    startApp = resolve;
+  });
+  await page.route('**/assets/portfolio-*.js', async (route) => {
+    await pending;
+    await route.continue();
+  });
+  const evidence = page.getByRole('region', { name: 'Kamchatka depth comparison' });
+  const globe = evidence.getByRole('img');
+  try {
+    await page.goto('/cases/meanwhile/', { waitUntil: 'commit' });
+    await expect(globe).toBeInViewport();
+    await expect
+      .poll(() => globe.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+    await expect(globe).toHaveCSS('opacity', '1');
+    await expect(evidence.getByText('USGS 54.7 km', { exact: true })).toBeInViewport();
+    await expect(evidence.getByText('EMSC 71.0 km', { exact: true })).toBeInViewport();
+  } finally {
+    startApp();
+  }
+  await evidence.getByRole('button', { name: 'EMSC 71.0 km' }).click();
+  await expect(evidence.getByText('20260817_0000423', { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/cases\/meanwhile\/\?agency=EMSC$/);
+});
+
 for (const viewport of [
   { width: 1440, height: 900 },
   { width: 390, height: 844 },

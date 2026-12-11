@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Plugin } from 'vite';
+import { quakeCaseEntry } from './quake-case-entry';
 
 const origin = 'https://www.aidenjang.com';
 const cases = {
@@ -60,11 +61,13 @@ export function casePreviews(): Plugin {
             /(<div id="root">\s*)<main\b[^>]*>[\s\S]*?<\/main>/,
             (_, root) =>
               root +
-              '<main><h1>' +
-              story.title.split(' | ')[0] +
-              '</h1><p>' +
-              story.description +
-              '</p><a href="/work/">Work index</a> · <a href="/">Portfolio home</a></main>',
+              (slug === 'meanwhile'
+                ? quakeCaseEntry()
+                : '<main><h1>' +
+                  story.title.split(' | ')[0] +
+                  '</h1><p>' +
+                  story.description +
+                  '</p><a href="/work/">Work index</a> · <a href="/">Portfolio home</a></main>'),
           );
         const folder = join(dir, pathname);
         mkdirSync(folder, { recursive: true });
