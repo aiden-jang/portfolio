@@ -14,10 +14,43 @@ for (const viewport of [
       test.use({ viewport, deviceScaleFactor: density });
       test('the opening chooses the right Corvette still and framing', async ({ page }) => {
         await page.route('**/assets/Scene-*.js', () => {});
-        await page.goto('/', { waitUntil: 'domcontentloaded' });
-        await expect(page.getByRole('heading', { name: 'Aiden Jang', exact: true })).toBeVisible();
+        const posterRequests = new Set<string>();
+        page.on('request', (request) => {
+          if (request.url().includes('/showroom/corvette/after-hours-'))
+            posterRequests.add(request.url());
+        });
+        let resume!: () => void;
+        const gate = new Promise<void>((resolve) => {
+          resume = resolve;
+        });
+        await page.route('**/assets/portfolio-*.js', async (route) => {
+          await gate;
+          await route.continue();
+        });
+        await page.goto('/', { waitUntil: 'commit' });
+        const initial = page.locator('#home-opening-frame');
+        let firstTitle, firstImage, firstSource;
+        const title = page.locator('#sec-intro h1');
         const art = page.locator('.opening-poster img');
+        try {
+          await expect(initial).toBeVisible();
+          await expect
+            .poll(() => art.evaluate((el) => (el as HTMLImageElement).naturalWidth))
+            .toBeGreaterThan(0);
+          await page.evaluate(() => document.fonts.ready);
+          firstTitle = await title.boundingBox();
+          firstImage = await art.boundingBox();
+          firstSource = await art.evaluate((el) => (el as HTMLImageElement).currentSrc);
+        } finally {
+          resume();
+        }
+        await expect(initial).toHaveCount(0);
+        await expect(title).toBeVisible();
+        expect(await title.boundingBox()).toEqual(firstTitle);
+        expect(await art.boundingBox()).toEqual(firstImage);
+        expect(await art.evaluate((el) => (el as HTMLImageElement).currentSrc)).toBe(firstSource);
         await expect(art).toBeVisible();
+        expect([...posterRequests]).toEqual([firstSource]);
         await expect
           .poll(() =>
             art.evaluate((node) => {

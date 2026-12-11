@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-test('phone navigation jumps to Experience and Projects on the homepage', async ({ page }) => {
+test('phone navigation reaches Experience and the complete project index', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#mobile-bar')).toBeVisible();
   await expect(
@@ -24,8 +24,11 @@ test('phone navigation jumps to Experience and Projects on the homepage', async 
   await nav.getByRole('link', { name: 'Experience', exact: true }).tap();
   await expect(page.getByRole('heading', { name: 'Experience', exact: true })).toBeInViewport();
   await nav.getByRole('link', { name: 'Projects', exact: true }).tap();
+  await expect(page).toHaveURL(/\/work\/#projects-heading$/);
   await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeInViewport();
-  await expect(page.locator('#sec-more-work #project-iodine')).toBeInViewport();
+  await expect(page.getByRole('heading', { name: 'meanwhile.', exact: true })).toBeInViewport();
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Experience', exact: true })).toBeInViewport();
   await page.getByRole('button', { name: 'Aiden Jang, back to the top' }).tap();
   await expect(page.locator('#mobile-bar')).toBeVisible();
 });

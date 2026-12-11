@@ -6,7 +6,7 @@ test.use({ javaScriptEnabled: false });
 
 const routes = [
   ['/', '/', '/og-corvette-after-hours.png'],
-  ['/work/', '/work/', '/projects/work-share.jpg'],
+  ['/work/', '/work/', '/projects/work-share-meanwhile-iodine.jpg'],
   ['/work/dinner/', '/work/dinner/', '/projects/dinner-share.jpg'],
   ['/work/?story=dinner', '/work/dinner/', '/projects/dinner-share.jpg'],
   ['/cases/request-batching/', '/cases/request-batching/', '/projects/batch-share.png'],

@@ -43,8 +43,8 @@ const entries = [
   ['mrrp', 'mrrp', 'A little room for Bean', 'scenes/mrrp-room-art-desktop.webp', 'Visit Bean'],
   ['wherever', 'wherever', 'Dinner for two', 'scenes/wherever-pizza.jpg', 'Choose dinner'],
   ['owewell', 'owewell', 'A shared dinner bill', 'owewell-share-cover.webp', 'Split the bill'],
-  ['worth', 'worth', 'Meals worth keeping', 'worth-verdict.webp', 'Save a favorite'],
-  ['platform', 'Shared sign-in', 'One account for the apps', 'platform-hub-detail.webp'],
+  ['worth', 'worth', 'Meals worth keeping', 'worth-favorite-cover.webp', 'Save a favorite'],
+  ['platform', 'Shared sign-in', 'One account for the apps', 'platform-launcher-cover.webp'],
 ];
 const featured: Record<string, { caseStudy: string; width: number; height: number } | undefined> = {
   everythingisfine: { caseStudy: '/cases/meanwhile/', width: 1410, height: 600 },

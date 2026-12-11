@@ -57,6 +57,8 @@ export function OpeningPoster() {
 
   useLayoutEffect(() => {
     if (!lighting) return;
+    // WebKit can fetch the desktop fallback while React's img is still outside its picture.
+    if (photo.current) photo.current.src = poster;
     const { body } = document;
     const { refs } = useAppStore.getState();
     let timer = 0;
@@ -133,7 +135,7 @@ export function OpeningPoster() {
       refs.holdOpeningPose = false;
       finish.current = undefined;
     };
-  }, [afterHours, carIndex, corvette, lighting]);
+  }, [afterHours, carIndex, corvette, lighting, poster]);
 
   if (!lighting || phase === 'done') return null;
 
@@ -155,7 +157,6 @@ export function OpeningPoster() {
       )}
       <img
         ref={photo}
-        src={poster}
         fetchPriority="high"
         width={1440}
         height={900}

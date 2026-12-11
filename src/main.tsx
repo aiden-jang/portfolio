@@ -18,6 +18,9 @@ import './ui/showroom-opening-and-finale.css';
 const root = document.getElementById('root');
 if (!root) throw new Error('#root element not found');
 
+const initialSection = document.getElementById(location.hash.slice(1))?.dataset.section;
+if (initialSection) history.replaceState(history.state, '', '#' + initialSection);
+
 acceptWorkOrigin();
 const story = storyAtLocation(location);
 if (!story && location.hash === '#sec-work')

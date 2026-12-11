@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { DEFAULT_CAR_INDEX } from '../config';
 import { useAppStore } from '../store';
 import { AfterHoursPosterSources, AFTER_HOURS_POSTER } from './AfterHoursPosterSources';
@@ -12,11 +12,17 @@ const angles = [
 ];
 
 function CorvettePhoto({ studio }: { studio: boolean }) {
+  const attach = useCallback(
+    (photo: HTMLImageElement | null) => {
+      if (photo) photo.src = studio ? CORVETTE_POSTER : AFTER_HOURS_POSTER;
+    },
+    [studio],
+  );
   return (
     <picture className="scene-fallback-poster studio-media">
       {studio ? <StudioPosterSources corvette /> : <AfterHoursPosterSources />}
       <img
-        src={studio ? CORVETTE_POSTER : AFTER_HOURS_POSTER}
+        ref={attach}
         width="1440"
         height="900"
         alt={`Chevrolet Corvette C8.R · ${studio ? 'Studio' : 'After Hours'}`}

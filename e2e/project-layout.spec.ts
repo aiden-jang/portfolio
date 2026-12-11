@@ -26,10 +26,9 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       contentWidth + 1,
     );
-    await page.getByRole('link', { name: 'Projects', exact: true }).click();
-    await expect(page).toHaveURL(/#sec-more-work$/);
-    await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeInViewport();
+    await page.goto('/#sec-more-work');
     const listing = page.locator('#sec-more-work');
+    await expect(listing.getByRole('heading', { name: 'Projects', exact: true })).toBeInViewport();
     await expect(listing.locator('#project-iodine')).toHaveCount(1);
     await expect(listing.getByRole('heading', { name: 'Shared sign-in', exact: true })).toHaveCount(
       0,

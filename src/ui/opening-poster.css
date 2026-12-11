@@ -49,3 +49,21 @@ body[data-opening-poster] .opening-poster.studio-media {
   object-fit: cover;
   transform: none;
 }
+
+#root:has(#home-opening-frame) {
+  animation: none;
+}
+#home-opening-frame .garage-brand {
+  text-decoration: none;
+}
+#home-opening-frame ~ #home-summary {
+  position: relative;
+  z-index: 3;
+  background: var(--color-bg);
+}
+#home-opening-frame ~ #home-summary h1 {
+  display: none;
+}
+#home-summary h2[id] {
+  scroll-margin-top: var(--portfolio-header-height);
+}
