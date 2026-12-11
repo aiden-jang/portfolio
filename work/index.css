@@ -76,16 +76,6 @@ footer a {
   display: inline-flex;
   align-items: center;
 }
-.index-page h1 {
-  font-size: clamp(64px, 10vw, 165px);
-  font-weight: 490;
-  letter-spacing: -0.082em;
-  line-height: 0.98;
-  margin: clamp(36px, 7vw, 106px) 0 clamp(28px, 4.4vw, 70px);
-}
-.index-page h1 span {
-  color: #d4c78a;
-}
 .index-spread {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);

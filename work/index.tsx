@@ -122,7 +122,9 @@ export function WorkIndex() {
         </nav>
       </header>
       <main>
-        <h1>Work index</h1>
+        <header className="index-masthead">
+          <h1>Work index</h1>
+        </header>
         <section
           className="index-history"
           id="experience"

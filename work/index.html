@@ -51,9 +51,20 @@
   <body>
     <div id="work-root">
       <main class="index-page">
-        <a href="/">AJ / portfolio</a>
-        <h1>Work index</h1>
-        <p><a href="#projects-heading">Projects</a> · <a href="/#sec-contact">Contact</a></p>
+        <header class="index-nav">
+          <a href="/" aria-label="AJ / portfolio — Aiden Jang’s home"
+            >AJ<span class="index-home-label">&nbsp;/ portfolio</span></a
+          >
+          <nav aria-label="Portfolio">
+            <a href="#experience">Experience</a>
+            <a href="#projects-heading">Projects</a>
+            <a href="/?garage=studio">Garage</a>
+            <a href="/#sec-contact">Contact</a>
+          </nav>
+        </header>
+        <header class="index-masthead">
+          <h1>Work index</h1>
+        </header>
         <h2 id="experience">Experience</h2>
         <ul>
           <li><a href="/cases/request-batching/">Ad Slot Details · 120 API requests → 1</a></li>
