@@ -22,10 +22,16 @@ const entries = [
     'everythingisfine',
     'meanwhile.',
     'An atlas of natural events',
-    'atlas-globe-desktop.webp',
+    'meanwhile-work-cover.webp',
     'Explore globe',
   ],
-  ['iodine', 'Iodine', 'Recovery for agent edits', 'iodine-recovery-cover.webp', 'Undo an edit'],
+  [
+    'iodine',
+    'Iodine',
+    'I built edit recovery for this open-source IDE.',
+    'iodine-work-cover.webp',
+    'Undo an edit',
+  ],
   [
     'bloomnote',
     'bloomnote',
@@ -40,9 +46,9 @@ const entries = [
   ['worth', 'worth', 'Meals worth keeping', 'worth-verdict.webp', 'Save a favorite'],
   ['platform', 'Shared sign-in', 'One account for the apps', 'platform-hub-detail.webp'],
 ];
-const cases: Record<string, string> = {
-  everythingisfine: '/cases/meanwhile/',
-  iodine: '/cases/iodine/',
+const featured: Record<string, { caseStudy: string; width: number; height: number } | undefined> = {
+  everythingisfine: { caseStudy: '/cases/meanwhile/', width: 1410, height: 600 },
+  iodine: { caseStudy: '/cases/iodine/', width: 1200, height: 510 },
 };
 
 function demoHref(id: string) {
@@ -151,11 +157,16 @@ export function WorkIndex() {
           <div className="index-catalog">
             {entries.map(([id, title, description, image, action]) => {
               const demo = demoHref(id);
-              const reader = cases[id] ?? '/#work/' + id;
-              const label = cases[id] ? 'Case study' : 'Project notes';
+              const feature = featured[id];
+              const reader = feature?.caseStudy ?? '/#work/' + id;
+              const label = feature ? 'Case study' : 'Project notes';
               const asset = '/projects/' + image;
               return (
-                <article className={'index-project index-project-' + id} key={id}>
+                <article
+                  className={'index-project index-project-' + id}
+                  data-featured={feature ? true : undefined}
+                  key={id}
+                >
                   <a
                     className="index-project-cover"
                     href={demo ?? reader}
@@ -171,7 +182,13 @@ export function WorkIndex() {
                           srcSet="/projects/iguess-turnstile.webp"
                         />
                       )}
-                      <img src={asset} alt="" loading="lazy" width="180" height="126" />
+                      <img
+                        src={asset}
+                        alt=""
+                        loading="lazy"
+                        width={feature?.width ?? 180}
+                        height={feature?.height ?? 126}
+                      />
                     </picture>
                   </a>
                   <div className="index-project-copy">

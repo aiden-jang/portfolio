@@ -107,6 +107,34 @@
 .index-project-action span {
   opacity: 0.7;
 }
+.index-project[data-featured] {
+  display: block;
+  border-top: 0;
+  padding: 0 0 12px;
+}
+[data-featured] .index-project-cover {
+  aspect-ratio: 2.35;
+}
+[data-featured] .index-project-copy {
+  display: block;
+  padding-top: 12px;
+}
+[data-featured] .index-project-name {
+  width: fit-content;
+}
+[data-featured] .index-project-name h3 {
+  font-size: clamp(28px, 2.86vw, 46px);
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+}
+[data-featured] .index-project-name p {
+  font-size: 14px;
+  line-height: 1.4;
+  margin-top: 4px;
+}
+[data-featured] .index-project-action {
+  color: var(--index-paper);
+}
 .index-page a:hover,
 .index-project-name:hover h3 {
   text-decoration: underline;
@@ -142,8 +170,8 @@
   color: inherit;
 }
 @media (max-width: 900px) {
-  .index-catalog {
-    grid-template-columns: 1fr;
+  .index-project:not([data-featured]) {
+    grid-column: 1 / -1;
   }
   .index-project {
     grid-template-columns: clamp(76px, 17vw, 137px) minmax(0, 1fr);
@@ -176,6 +204,9 @@
   .index-projects > h2 {
     margin-bottom: 14px;
   }
+  .index-catalog {
+    grid-template-columns: 1fr;
+  }
   .index-project {
     grid-template-columns: clamp(66px, 18vw, 96px) minmax(0, 1fr);
     gap: 10px;
@@ -196,6 +227,27 @@
   .index-project-cover {
     aspect-ratio: 1.25;
   }
+  .index-project[data-featured] {
+    padding-bottom: 10px;
+  }
+  [data-featured] .index-project-cover {
+    aspect-ratio: 2.75;
+  }
+  .index-project-iodine .index-project-cover {
+    aspect-ratio: 3.35;
+  }
+  .index-project-iodine img {
+    object-position: 50% 38%;
+  }
+  [data-featured] .index-project-copy {
+    padding-top: 8px;
+  }
+  [data-featured] .index-project-name h3 {
+    font-size: 25px;
+  }
+  [data-featured] .index-project-name p {
+    font-size: 13px;
+  }
   .index-dinner-story {
     --portfolio-header-height: 53px;
   }
@@ -211,6 +263,9 @@
   }
   .index-project-cover:hover img {
     transform: scale(1.055);
+  }
+  [data-featured] .index-project-cover:hover img {
+    transform: scale(1.015);
   }
 }
 
