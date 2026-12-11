@@ -118,3 +118,34 @@ for (const [width, height] of [
     });
   });
 }
+
+test('the project footer follows the title links in the Work index', async ({ page }) => {
+  await page.goto('/work/#projects-heading');
+  const entry = page.getByRole('link', { name: 'iguess — Project notes', exact: true });
+  await expect(entry).toBeVisible();
+  const titles = page.locator('.index-project-name');
+  const names = await titles.evaluateAll((links) =>
+    links.map((link) => link.getAttribute('data-work-row')),
+  );
+  const index = names.indexOf('iguess');
+  expect(index).toBe(3);
+  await entry.click();
+
+  const previous = page.getByRole('link', {
+    name: 'Previous project: ' + names[index - 1],
+    exact: true,
+  });
+  const next = page.getByRole('link', { name: 'Next project: ' + names[index + 1], exact: true });
+  await expect(previous).toHaveText('bloomnote');
+  await expect(next).toHaveText('mrrp');
+  await expect(page.getByText('4 / 9', { exact: true })).toBeVisible();
+  await expect(next).toHaveAttribute('href', '/#work/mrrp');
+  await next.press('Enter');
+  await expect(page).toHaveURL(/#work\/mrrp$/);
+  await page.keyboard.press('ArrowLeft');
+  await expect(page).toHaveURL(/#work\/iguess$/);
+  await previous.click();
+  await expect(page).toHaveURL(/#work\/bloomnote$/);
+  await page.keyboard.press('Escape');
+  await expect(entry).toBeFocused();
+});

@@ -208,9 +208,17 @@ test('reader keeps the current identity and named next project after scrolling',
   await expect(
     page.locator('.work-story-ending').getByRole('link', { name: /Open meanwhile./ }),
   ).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Next case study', exact: true })).toHaveText(
-    /Next: iodine/,
-  );
-  await page.getByRole('button', { name: 'Next case study', exact: true }).click();
+  const previous = page.getByRole('link', {
+    name: 'Previous project: Shared sign-in',
+    exact: true,
+  });
+  await expect(previous).toHaveAttribute('href', '/#work/platform');
+  await previous.click();
+  await expect(page).toHaveURL(/#work\/platform$/);
+  await page.keyboard.press('ArrowRight');
+  await expect(page).toHaveURL(/#work\/everythingisfine$/);
+  const next = page.getByRole('link', { name: 'Next project: Iodine', exact: true });
+  await expect(next).toHaveText('Iodine');
+  await next.click();
   await expect(title).toContainText('iodine');
 });

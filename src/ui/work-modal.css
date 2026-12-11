@@ -42,63 +42,100 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 16px;
+  gap: 15px;
   padding: 8px 28px;
   min-height: 68px;
   position: relative;
-  border-top: 1px solid var(--color-line);
+  border-top: 1px solid #343439;
   flex-shrink: 0;
 }
 .work-modal-nav {
-  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: center;
   min-width: 0;
-  border: 0;
-  padding: 0;
 }
-.work-modal-nav > div {
-  width: 100%;
-  gap: 12px;
+.work-modal-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 6px;
+  color: #e8e7e1;
+  font:
+    500 15px/1.25 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.025em;
+  border-radius: 3px;
+  text-decoration: none;
 }
-.work-modal-nav button {
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  border-radius: var(--radius-control);
+.work-modal-prev {
+  justify-self: start;
 }
-.work-modal-nav .work-modal-next {
-  display: flex;
-  gap: 8px;
-  margin-left: auto;
-  width: auto;
-  max-width: 60%;
-  padding: 0 8px;
-  border: 0;
-  color: var(--color-fg);
-  font: 13px/1.5 var(--font-display);
+.work-modal-next {
+  justify-self: end;
+  justify-content: flex-end;
 }
-.work-modal-next > span {
+.work-modal-nav a span {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.work-modal-next svg {
-  flex-shrink: 0;
+.work-modal-nav svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  color: #b0afb4;
+  stroke-width: 1.55;
+}
+.work-modal-prev svg {
+  order: -1;
+  transform: rotate(180deg);
+}
+.work-modal-nav a:is(:hover, :focus-visible) span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .work-modal-position {
-  margin-left: 0;
-  font: 12px/1.5 var(--font-display);
-  color: var(--color-muted);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  color: #aaa9ad;
+  font:
+    450 12px/1 var(--font-display),
+    sans-serif;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .work-modal-links {
-  flex: 0 0 auto;
   min-width: 0;
   position: relative;
+  padding-inline-start: 10px;
+}
+.work-modal-links::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc(50% - 8px);
+  width: 1px;
+  height: 16px;
+  background: #3a3a40;
+  pointer-events: none;
 }
 .work-modal-footer :is(a, button, summary):focus-visible,
 .work-story-ending a:focus-visible {
   outline: 2px solid var(--color-fg);
   outline-offset: 3px;
+}
+.work-modal-nav a:focus-visible {
+  outline: 2px solid #eeeae2;
+  outline-offset: 1px;
 }
 .work-modal-close {
   position: absolute;
@@ -132,6 +169,7 @@
   height: 44px;
   cursor: pointer;
   list-style: none;
+  color: #b7b7bd;
   border-radius: var(--radius-control);
 }
 .story-secondary-menu summary:hover {
@@ -231,29 +269,27 @@
   }
   .work-modal-footer {
     padding: 6px 12px;
-    gap: 6px;
+    gap: 9px;
   }
-  .work-modal-nav > div {
+  .work-modal-nav {
     gap: 8px;
   }
-  .work-modal-nav button {
-    width: 36px;
-    border: 0;
+  .work-modal-nav a {
+    gap: 7px;
+    font-size: 14px;
   }
-  .work-modal-nav .work-modal-next {
-    padding: 0 4px;
-    width: auto;
-    max-width: none;
-    min-width: 0;
-    flex-shrink: 1;
-    font-size: 12px;
-  }
-  .work-modal-next > span {
-    text-align: end;
+  .work-modal-nav a span {
     white-space: normal;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+  }
+  .work-modal-next {
+    text-align: end;
+  }
+  .work-modal-position {
+    display: none;
+  }
+  .work-modal-links {
+    padding-inline-start: 6px;
   }
 }
 
@@ -303,6 +339,10 @@
   font-size: 13px;
 }
 @media (max-width: 410px) {
+  .work-modal-footer:has(.story-copy-case) .work-modal-nav a {
+    gap: 4px;
+    padding-inline: 2px;
+  }
   .story-copy-case {
     gap: 4px;
     padding-inline: 6px;

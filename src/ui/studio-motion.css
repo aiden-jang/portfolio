@@ -102,9 +102,6 @@ html:root .story-scroll-area p {
 html:root .story-scroll-area h3 {
   font-size: 14px;
 }
-html:root .work-modal-footer {
-  padding-inline: 28px;
-}
 @media (max-width: 767px) {
   html:root .work-modal-panel {
     width: calc(100vw - 16px);
@@ -130,9 +127,6 @@ html:root .work-modal-footer {
   html:root .story-scroll-area p {
     font-size: 16px;
     line-height: 1.7;
-  }
-  html:root .work-modal-footer {
-    padding-inline: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

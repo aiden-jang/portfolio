@@ -116,7 +116,10 @@ for (const [width, height] of [
       await row.evaluate((el) => el.scrollIntoView({ block: 'center' }));
       const position = (await row.boundingBox())!.y;
       await row.click();
-      await page.getByRole('button', { name: 'Next case study' }).click();
+      const next = page.getByRole('link', { name: 'Next case study: Migrations', exact: true });
+      await expect(next).toHaveAttribute('href', '/#work/publisher-account-migrations');
+      await next.click();
+      await expect(page).toHaveURL(/#work\/publisher-account-migrations$/);
       await page.getByRole('button', { name: 'Close', exact: true }).click();
       await expect(page).toHaveURL(/\/work\/#experience$/);
       await expect(row).toBeFocused();

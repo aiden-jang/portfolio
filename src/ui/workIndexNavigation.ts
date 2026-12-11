@@ -4,7 +4,7 @@ type ReadingPlace = { row: string; top: number };
 type WorkOrigin = { row: string; depth: number };
 const pendingWork = 'portfolio:index-entry';
 
-function plainClick(event: MouseEvent<HTMLAnchorElement>) {
+export function plainClick(event: MouseEvent<HTMLAnchorElement>) {
   return (
     !event.defaultPrevented &&
     event.button === 0 &&

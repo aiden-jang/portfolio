@@ -146,28 +146,6 @@ html:root #sec-contact .contact-policy-links a {
   text-underline-offset: 4px;
 }
 @media (max-width: 767px) {
-  html:root .work-modal-panel .work-modal-nav,
-  html:root .work-modal-panel .work-modal-nav > div {
-    width: 100%;
-    flex: 1;
-    min-width: 0;
-  }
-  html:root .work-modal-panel .work-modal-position {
-    display: none;
-  }
-  html:root .work-modal-panel .work-modal-next {
-    min-width: 0;
-    flex: 1;
-    padding-inline: 11px;
-    justify-content: space-between;
-    color: #1d1614;
-    background: #e9d8c5;
-    border-color: #e9d8c5;
-  }
-  html:root .work-modal-panel .work-modal-next:focus-visible {
-    outline: 2px solid #f4e5d6;
-    outline-offset: 3px;
-  }
   html:root .creative-case-next a {
     display: flex;
     justify-content: space-between;

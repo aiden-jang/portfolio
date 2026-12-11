@@ -2,6 +2,7 @@ import { useLayoutEffect } from 'react';
 import { DinnerTable } from '../src/ui/showcase/DinnerTable';
 import { createRoot } from 'react-dom/client';
 import { workId } from '../src/data/workItems';
+import { WORK_INDEX_PROJECTS } from '../src/data/workIndexProjects';
 import { ResumeButton } from '../src/ui/ResumeButton';
 import { ControlIcon } from '../src/ui/ControlIcon';
 import { AboutReel } from '../src/ui/sections/AboutReel';
@@ -17,35 +18,6 @@ import {
 import './index.css';
 import './exhibition.css';
 
-const entries = [
-  [
-    'everythingisfine',
-    'meanwhile.',
-    'An atlas of natural events',
-    'meanwhile-work-cover.webp',
-    'Explore globe',
-  ],
-  [
-    'iodine',
-    'Iodine',
-    'I built edit recovery for this open-source IDE.',
-    'iodine-work-cover.webp',
-    'Undo an edit',
-  ],
-  [
-    'bloomnote',
-    'bloomnote',
-    'A note grown into a garden',
-    'bloomnote-gerbera-cover.webp',
-    'Plant a flower',
-  ],
-  ['iguess', 'iguess', 'A drawing game with a live guess', 'iguess.jpg', 'Start drawing'],
-  ['mrrp', 'mrrp', 'A little room for Bean', 'scenes/mrrp-room-art-desktop.webp', 'Visit Bean'],
-  ['wherever', 'wherever', 'Dinner for two', 'scenes/wherever-pizza.jpg', 'Choose dinner'],
-  ['owewell', 'owewell', 'A shared dinner bill', 'owewell-share-cover.webp', 'Split the bill'],
-  ['worth', 'worth', 'Meals worth keeping', 'worth-favorite-cover.webp', 'Save a favorite'],
-  ['platform', 'Shared sign-in', 'One account for the apps', 'platform-launcher-cover.webp'],
-];
 const featured: Record<string, { caseStudy: string; width: number; height: number } | undefined> = {
   everythingisfine: { caseStudy: '/cases/meanwhile/', width: 1410, height: 600 },
   iodine: { caseStudy: '/cases/iodine/', width: 1200, height: 510 },
@@ -157,7 +129,7 @@ export function WorkIndex() {
             Projects
           </h2>
           <div className="index-catalog">
-            {entries.map(([id, title, description, image, action]) => {
+            {WORK_INDEX_PROJECTS.map(({ id, title, description, image, action }) => {
               const demo = demoHref(id);
               const feature = featured[id];
               const reader = feature?.caseStudy ?? '/#work/' + id;

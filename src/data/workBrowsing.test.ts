@@ -24,18 +24,18 @@ describe('case study browsing', () => {
     expect(lane.every((item) => !isPortfolioProject(item))).toBe(true);
     expect(lane.some((item) => item.contribution)).toBe(false);
   });
-  it('keeps the renamed featured project first and preserves its case study link', () => {
+  it('browses project notes in Work index order and preserves the featured case study link', () => {
     expect(FEATURED_PROJECTS).toEqual(['everythingisfine', 'iodine']);
     const projects = visibleProjects('all');
     expect(projects[0]?.shortName).toBe('meanwhile.');
     expect(projects.map(workId)).toEqual([
       ...FEATURED_PROJECTS,
-      'mrrp',
-      'worth',
       'bloomnote',
-      'owewell',
       'iguess',
+      'mrrp',
       'wherever',
+      'owewell',
+      'worth',
       'platform',
     ]);
   });
