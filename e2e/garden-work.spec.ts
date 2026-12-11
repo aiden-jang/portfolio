@@ -52,17 +52,18 @@ for (const [width, height] of [
       await room.getByRole('button', { name: 'Pet Bean', exact: true }).click();
       await expect(room.getByRole('status')).toContainText('Mrrp');
     });
-    test('Iodine shows the recorded decision for the selected folder', async ({ page }) => {
+    test('Iodine shows both commands and their recorded approval decisions', async ({ page }) => {
       await page.goto('/cases/iodine/');
       const scope = page.getByRole('region', { name: 'What an approval covers' });
-      const inside = scope.getByRole('button', { name: 'Inside scope' });
-      const outside = scope.getByRole('button', { name: 'Outside scope' });
-      await expect(inside).toHaveAttribute('aria-pressed', 'true');
-      await outside.click();
-      await expect(scope).toContainText('Fresh approval needed');
-      await expect(outside).toHaveAttribute('aria-pressed', 'true');
-      await inside.click();
-      await expect(scope).toContainText('Approval reused');
+      for (const [command, decision] of [
+        ['ls src/components', 'Approval reused'],
+        ['ls docs', 'Fresh approval needed'],
+      ]) {
+        const row = scope.locator('dl > div').filter({ hasText: command });
+        await expect(row.getByRole('term')).toBeVisible();
+        await expect(row.getByRole('definition')).toBeVisible();
+        await expect(row.getByRole('definition')).toHaveText(decision);
+      }
     });
     test('closing dinner notes restores the saved Favorite and original demo link', async ({
       page,
@@ -72,7 +73,7 @@ for (const [width, height] of [
       await expect(origin).toHaveAttribute('href', '/work/dinner/#project-wherever');
       await origin.click();
       const dinner = page.locator('.meal-story');
-      const instruction = dinner.getByText('Swipe or tap to pick', { exact: true });
+      const instruction = dinner.getByText('Pick this place', { exact: true });
       const paper = await instruction.boundingBox();
       expect(paper).not.toBeNull();
       await page.mouse.click(paper!.x + paper!.width / 2, paper!.y + paper!.height / 2);

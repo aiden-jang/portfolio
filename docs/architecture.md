@@ -59,9 +59,8 @@ with every finish, while normal desktop swatches retain larger invisible targets
 Reading sections use content-led heights, matching heading sizes and clearer
 metadata; the default project list avoids repeating an ownership label on every card.
 
-The car picker distinguishes the current selection from keyboard focus: its check
-and Selected label identify the loaded car, while only the keyboard target receives
-a focus frame. Browsing does not change the car until activation. The command menu
+A check identifies the selected car in the picker. Keyboard focus has its own
+outline. Browsing does not change the car until activation. The command menu
 uses one active result for both pointer and keyboard navigation, without retaining
 a hover highlight on the previous result. Commands are grouped into garage actions,
 section navigation and cars, with one flat keyboard order across the groups.

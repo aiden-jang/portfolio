@@ -96,13 +96,7 @@ export function QuakeCaseOpening({
           </figcaption>
         </figure>
         <div className="quake-opening-readings">
-          <div className="quake-case-chosen">
-            <span>{agency} reading</span>
-            <strong>
-              {report?.depthKm.toFixed(1)} <small>km</small>
-            </strong>
-          </div>
-          <DepthSection selected={agency} onSelect={onSelect} controlsFirst />
+          <DepthSection selected={agency} onSelect={onSelect} />
           <p className="quake-opening-record" aria-live="polite">
             {agency} report <code>{report?.reportId}</code>
           </p>

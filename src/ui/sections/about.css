@@ -126,11 +126,6 @@ html:root #sec-about {
 #sec-about .about-reel-stage :is(video, img) {
   object-fit: cover;
 }
-#sec-about .about-reel[data-phase='ended'] .about-reel-play {
-  inset: 12px 12px auto auto;
-  min-height: 44px;
-}
-
 .about-reel-story {
   align-items: center;
   margin-bottom: clamp(44px, 8svh, 100px);

@@ -196,21 +196,13 @@ html:root .iodine-opening [data-story-cover='iodine'] .reader-cover-frame {
   background: transparent;
 }
 .quake-opening .creative-depth figcaption {
-  margin-bottom: 13px;
-  gap: 4px 8px;
+  display: grid;
+  gap: 4px;
+  margin-bottom: 20px;
 }
 .quake-opening .creative-depth figcaption strong {
-  font-size: clamp(15px, 1.4vw, 20px);
+  font-size: clamp(20px, 2vw, 28px);
   font-weight: 550;
-}
-.quake-opening .creative-depth-actions {
-  margin-block: 0 22px;
-}
-.quake-opening .creative-depth-actions button {
-  min-height: 49px;
-}
-.quake-opening .creative-depth-scale {
-  height: clamp(165px, 14vw, 205px);
 }
 .quake-opening-record {
   display: flex;
@@ -290,15 +282,12 @@ html:root .iodine-opening [data-story-cover='iodine'] .reader-cover-frame {
   .quake-opening-globe figcaption span {
     font-size: 12px;
   }
+  .quake-opening .creative-depth-scale {
+    margin-block: 12px;
+  }
   .quake-opening-readings {
     border-left: 0;
     border-top: 1px solid var(--opening-border);
     padding: 12px;
-  }
-  .quake-opening .creative-depth-actions {
-    margin-bottom: 16px;
-  }
-  .quake-opening .creative-depth-scale {
-    height: 139px;
   }
 }

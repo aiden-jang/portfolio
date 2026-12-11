@@ -16,7 +16,7 @@ for (const width of [1440, 390]) {
       await page.goto('/?car=0');
       await expect(page.locator('.car-choice-status').first()).toHaveText('', { timeout: 60_000 });
       await page
-        .getByRole('button', { name: 'Garage controls', exact: true })
+        .getByRole('button', { name: 'Enter garage', exact: true })
         .filter({ visible: true })
         .click();
       const studio = page.getByRole('dialog', { name: 'Garage Studio', exact: true });

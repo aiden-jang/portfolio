@@ -18,10 +18,9 @@ type Props = {
 
 const restaurant = 'Neighborhood Pizza Kitchen';
 
-function MealIcon({ name }: { name: 'external' | 'swipe' | 'check' | 'split' | 'heart' }) {
+function MealIcon({ name }: { name: 'external' | 'check' | 'split' | 'heart' }) {
   const paths = {
     external: 'M6 15 16 5M8 5h8v8',
-    swipe: 'M2 11h16m-5-5 5 5-5 5',
     check: 'm4 10 4 4 9-9',
     split: 'M10 3v4c0 4-5 4-5 8v2m-3-3 3 3 3-3M10 7c0 4 5 4 5 8v2m-3-3 3 3 3-3',
     heart: 'M10 17.5 3.2 11a4.6 4.6 0 0 1 6.8-6.2 4.6 4.6 0 0 1 6.8 6.2Z',
@@ -212,10 +211,7 @@ export function DinnerTable({
           </div>
           <div className="meal-ticket-note">
             {voting ? (
-              <>
-                <MealIcon name="swipe" />
-                Swipe or tap to pick
-              </>
+              'Pick this place'
             ) : atWorth ? (
               <>
                 <MealIcon name="check" />
@@ -279,7 +275,7 @@ export function DinnerTable({
               id="pick-dinner"
               className="meal-pick"
               type="button"
-              aria-label={'Pick ' + restaurant}
+              aria-label={'Pick this place: ' + restaurant}
               onClick={(event) => {
                 if (!ignoreClick.current || event.detail === 0) pick(event.detail === 0);
                 ignoreClick.current = false;

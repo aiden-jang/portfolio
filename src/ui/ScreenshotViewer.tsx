@@ -133,6 +133,13 @@ export function ScreenshotViewer({
     }
     area.scrollTo({ left: zoomed ? (area.scrollWidth - area.clientWidth) / 2 : 0, top: 0 });
   }, [zoomed, image, editorDetail]);
+  const zoomLabel = zoomed ? 'Fit image' : 'Zoom in';
+  const copyLabel =
+    shareStatus === 'copied'
+      ? 'Link copied'
+      : shareStatus === 'failed'
+        ? 'Copy unavailable'
+        : 'Copy view link';
   return createPortal(
     <dialog
       ref={dialog}
@@ -158,13 +165,9 @@ export function ScreenshotViewer({
         <span>{name}</span>
         <div className="preview-dialog-actions">
           {onShare && (
-            <button type="button" className="preview-copy" onClick={onShare}>
-              <span className="preview-action-label">
-                {shareStatus === 'copied'
-                  ? 'Link copied'
-                  : shareStatus === 'failed'
-                    ? 'Copy unavailable'
-                    : 'Copy view link'}
+            <button type="button" title={copyLabel} onClick={onShare}>
+              <span className="preview-action-label" aria-live="polite">
+                {copyLabel}
               </span>
               <ControlIcon
                 name={shareStatus === 'copied' ? 'check' : 'copy'}
@@ -180,10 +183,11 @@ export function ScreenshotViewer({
           <button
             type="button"
             disabled={failedImage === image}
+            title={zoomLabel}
             aria-pressed={zoomed}
             onClick={() => zoom()}
           >
-            <span className="preview-action-label">{zoomed ? 'Fit image' : 'Zoom in'}</span>
+            <span className="preview-action-label">{zoomLabel}</span>
             <ControlIcon name={zoomed ? 'fit' : 'zoom'} className="preview-action-icon" />
           </button>
         </div>
@@ -193,8 +197,8 @@ export function ScreenshotViewer({
           ref={closeButton}
           onClick={onClose}
           aria-label="Close screenshot"
+          title="Close screenshot"
         >
-          <span className="preview-action-label">Close ×</span>
           <ControlIcon name="close" className="preview-action-icon" />
         </button>
       </div>
@@ -247,9 +251,6 @@ export function ScreenshotViewer({
       <p>
         {zoomed && (
           <span className="preview-zoom-help">Scroll to explore · Fit image to return</span>
-        )}
-        {!zoomed && !editorDetail && (
-          <span className="preview-zoom-help">Select a detail in the image to zoom.</span>
         )}
         {caption}
       </p>

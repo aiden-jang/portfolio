@@ -47,6 +47,14 @@ for (const width of [1440, 390, 320]) {
       await expect(photo).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Aiden Jang', exact: true })).toBeHidden();
       await expect(photo.getByRole('button', { name: 'Exit photo mode' })).toBeFocused();
+      await expect(photo.getByText('Drag to frame your shot.', { exact: true })).toBeVisible({
+        visible: width >= 768,
+      });
+      await expect(
+        photo.getByText('Hold the car, then drag to frame.', { exact: true }),
+      ).toBeVisible({
+        visible: width < 768,
+      });
       expect(
         (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze())
           .violations,
@@ -63,6 +71,7 @@ for (const width of [1440, 390, 320]) {
       await expect(photo.getByRole('img', { name: 'Your showroom postcard' })).toBeVisible({
         timeout: 20000,
       });
+      await expect(photo.getByRole('button', { name: 'Save image', exact: true })).toBeFocused();
       await page.screenshot({ path: test.info().outputPath('photo-preview.png') });
       if (width < 768) {
         await photo.getByRole('button', { name: 'Share image', exact: true }).click();
@@ -90,7 +99,7 @@ for (const width of [1440, 390, 320]) {
       }
       expect(red, 'the exported image contains the rendered red car').toBeGreaterThan(2000);
       await photo.getByRole('button', { name: 'Retake', exact: true }).click();
-      await expect(photo.getByRole('button', { name: 'Capture photo', exact: true })).toBeVisible();
+      await expect(photo.getByRole('button', { name: 'Capture photo', exact: true })).toBeFocused();
       await page.keyboard.press('Escape');
       await expect(photo).toHaveCount(0);
       await expect(trigger).toBeFocused();

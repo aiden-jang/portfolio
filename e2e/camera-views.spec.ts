@@ -3,7 +3,7 @@ import { PNG } from 'pngjs';
 
 function cameraControls(page: Page) {
   const garage = page
-    .getByRole('button', { name: 'Garage controls', exact: true })
+    .getByRole('button', { name: 'Enter garage', exact: true })
     .filter({ visible: true });
   const reset = page.getByRole('button', { name: 'Restore default view' });
   const dialog = page.getByRole('dialog', { name: 'Command menu' });

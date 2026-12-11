@@ -105,11 +105,11 @@ export function CarBrowser({
           <CarThumbnail file={car.file} lazy={archiveCars.includes(carIndex)} />
           <span className="car-option-name">
             <span className="car-option-title">{car.name}</span>
-            <ControlIcon name={index === carIndex ? 'check' : 'chevron'} />
+            {index === carIndex && <ControlIcon name="check" />}
           </span>
           <span className="car-option-code">
             {car.code}
-            {index === carIndex ? (error ? ' · Choose to retry' : ' · Selected') : ''}
+            {index === carIndex && error && ' · Choose to retry'}
           </span>
         </button>
         {car.credit && (
@@ -177,7 +177,7 @@ export function CarBrowser({
           {matched && <p>Keep the angle. Change the car.</p>}
         </div>
         <button type="button" aria-label="Close car browser" onClick={onClose}>
-          Close ×
+          <ControlIcon name="close" />
         </button>
       </header>
       <div className="car-browser-content">

@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { prefersReducedMotion } from '../hooks/reducedMotion';
 import './scroll-body.css';
 
 const readingPositions = new Map<string, { fraction: number; expanded: number[] }>();
@@ -7,7 +6,6 @@ const readingPositions = new Map<string, { fraction: number; expanded: number[] 
 export function ScrollBody({ children, storyId }: { children: ReactNode; storyId: string }) {
   const area = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
-  const [more, setMore] = useState(false);
   const [progress, setProgress] = useState(0);
   const [scrollable, setScrollable] = useState(false);
   useLayoutEffect(() => {
@@ -34,7 +32,6 @@ export function ScrollBody({ children, storyId }: { children: ReactNode; storyId
     const update = () => {
       const remaining = element.scrollHeight - element.clientHeight;
       setScrollable(remaining > 1);
-      setMore(remaining - element.scrollTop > 16);
       setProgress(remaining > 0 ? Math.min(1, element.scrollTop / remaining) : 1);
     };
     const observer = new ResizeObserver(update);
@@ -69,21 +66,6 @@ export function ScrollBody({ children, storyId }: { children: ReactNode; storyId
       >
         <div ref={content}>{children}</div>
       </div>
-      {more && (
-        <div className="story-scroll-cue">
-          <button
-            type="button"
-            onClick={() =>
-              area.current?.scrollBy({
-                top: area.current.clientHeight * 0.7,
-                behavior: prefersReducedMotion() ? 'instant' : 'smooth',
-              })
-            }
-          >
-            Continue reading ↓
-          </button>
-        </div>
-      )}
     </div>
   );
 }

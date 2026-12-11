@@ -57,12 +57,16 @@ test('curated garage preserves old links and follows visible order', async ({ pa
     picker.getByRole('button', { name: 'Show Datsun 280Z, S30', exact: true }),
   ).toBeFocused();
   await expect(selected).toHaveAttribute('aria-pressed', 'true');
-  await expect(selected).toContainText('Selected');
+  await expect(selected.locator('.car-option-name svg')).toBeVisible();
+  await expect(options.locator('.car-option-name svg')).toHaveCount(1);
   const framed = await options.evaluateAll((buttons) =>
     buttons
       .filter((button) => {
         const style = getComputedStyle(button);
-        return button.matches(':focus-visible') || style.borderTopColor === style.color;
+        return (
+          (button.matches(':focus-visible') && style.outlineStyle !== 'none') ||
+          (style.borderTopWidth !== '0px' && style.borderTopColor === style.color)
+        );
       })
       .map((button) => button.getAttribute('aria-label')),
   );

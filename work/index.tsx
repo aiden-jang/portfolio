@@ -164,7 +164,15 @@ export function WorkIndex() {
                     tabIndex={-1}
                     aria-label={action ? title + ' — ' + action : label + ' for ' + title}
                   >
-                    <img src={asset} alt="" loading="lazy" width="180" height="126" />
+                    <picture>
+                      {id === 'iguess' && (
+                        <source
+                          media="(max-width: 640px)"
+                          srcSet="/projects/iguess-turnstile.webp"
+                        />
+                      )}
+                      <img src={asset} alt="" loading="lazy" width="180" height="126" />
+                    </picture>
                   </a>
                   <div className="index-project-copy">
                     <a

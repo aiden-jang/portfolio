@@ -57,10 +57,13 @@
   align-self: center;
   background: #1b1c19;
 }
+.index-project-cover picture,
 .index-project-cover img {
   width: 100%;
   height: 100%;
   display: block;
+}
+.index-project-cover img {
   object-fit: cover;
 }
 .index-project-mrrp img {

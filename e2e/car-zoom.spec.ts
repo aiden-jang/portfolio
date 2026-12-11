@@ -9,7 +9,7 @@ test('Intro keeps the dock focused on browsing, lighting, Photo and Garage', asy
     await expect(dock.getByRole('button', { name: /Browse cars/ })).toBeVisible();
     await expect(dock.getByRole('button', { name: /^Lighting:/ })).toBeVisible();
     await expect(dock.getByRole('button', { name: 'Photo mode' })).toBeVisible();
-    await expect(dock.getByRole('button', { name: 'Garage controls' })).toBeVisible();
+    await expect(dock.getByRole('button', { name: 'Enter garage' })).toBeVisible();
     await expect(dock.getByRole('button', { name: /^Zoom (in|out)$/ })).toHaveCount(0);
     const row = (await dock.locator('.car-controls-row').boundingBox())!;
     expect(row.x).toBeGreaterThanOrEqual(0);

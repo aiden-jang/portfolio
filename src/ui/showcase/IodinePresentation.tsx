@@ -120,9 +120,7 @@ export function IodinePresentation() {
               )}
               {restored ? 'Reapply edit' : 'Undo edit'}
             </button>
-            <p className="undo-file-result">
-              {restored ? 'Original line restored' : 'Snapshot saved'}
-            </p>
+            {!restored && <p className="undo-file-result">Snapshot saved</p>}
           </div>
           <UndoAgentContext restored={restored} announce={manual} />
         </div>

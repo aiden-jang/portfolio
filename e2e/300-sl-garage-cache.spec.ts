@@ -46,7 +46,7 @@ test('reuses the desktop 300 SL only until Garage closes @garage-detail', async 
   await garage.getByRole('button', { name: 'Back to portfolio' }).click();
   await expect(garage).toBeHidden();
   await page
-    .getByRole('button', { name: 'Garage controls', exact: true })
+    .getByRole('button', { name: 'Enter garage', exact: true })
     .filter({ visible: true })
     .click();
   await ready();

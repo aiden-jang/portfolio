@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CARS } from '../../config';
 import { LIGHTING_LABELS } from '../../lighting';
 import { paintFinish } from '../../paint';
@@ -31,6 +31,13 @@ export function PhotoMode() {
     exit = useRef<HTMLButtonElement>(null),
     generation = useRef({ version: 0 });
   const chromeTimer = useRef(0);
+  const primaryAction = useRef<HTMLButtonElement>(null);
+  const wasReviewing = useRef(false);
+  useLayoutEffect(() => {
+    if (active && Boolean(file) !== wasReviewing.current)
+      primaryAction.current?.focus({ preventScroll: true });
+    wasReviewing.current = Boolean(file);
+  }, [active, file]);
   usePageScrollLock(active);
   useDialogFocus(active, region, exit);
   useEffect(() => {
@@ -90,6 +97,7 @@ export function PhotoMode() {
   }, [file]);
   if (!active) return null;
   const capture = async () => {
+    if (busy) return;
     const version = ++generation.current.version;
     setBusy(true);
     setNotice('');
@@ -131,69 +139,75 @@ export function PhotoMode() {
           <img src={preview} alt="Your showroom postcard" />
         </div>
       )}
+      <button className="photo-exit" ref={exit} onClick={close} aria-label="Exit photo mode">
+        <span aria-hidden="true">‹</span> Exit
+      </button>
       <div className="photo-toolbar">
-        <div className="photo-actions">
-          <button ref={exit} onClick={close}>
-            Exit photo mode
-          </button>
-          {!file && (
-            <>
-              <select
-                aria-label="Camera view"
-                defaultValue=""
-                onChange={(event) =>
-                  useAppStore.getState().setCameraView(event.target.value as CameraView)
-                }
-              >
-                <option value="" disabled>
-                  Camera view
-                </option>
-                {Object.entries(cameraViews({ renderFinish: finish, carIndex })).map(
-                  ([id, view]) => (
-                    <option key={id} value={id}>
-                      {view.label}
-                    </option>
-                  ),
-                )}
-              </select>
-              <CarZoomControls />
-            </>
-          )}
-          {file ? (
-            <>
-              <button
-                onClick={() => {
-                  setFile(null);
-                  setNotice('');
-                }}
-              >
-                Retake
-              </button>
-              <button
-                onClick={() => {
-                  downloadPhoto(file);
-                  setNotice('Image downloaded.');
-                }}
-              >
-                Save image
-              </button>
-              {navigator.canShare?.({ files: [file] }) && (
-                <button onClick={() => void share()}>Share image</button>
-              )}
-            </>
-          ) : (
-            <button disabled={busy} onClick={() => void capture()}>
-              {busy ? 'Capturing…' : 'Capture photo'}
+        {file ? (
+          <div className="photo-review-actions">
+            <button
+              onClick={() => {
+                setFile(null);
+                setNotice('');
+              }}
+            >
+              Retake
             </button>
-          )}
-        </div>
+            <button
+              className="photo-save-image"
+              ref={primaryAction}
+              onClick={() => {
+                downloadPhoto(file);
+                setNotice('Image downloaded.');
+              }}
+            >
+              Save image
+            </button>
+            {navigator.canShare?.({ files: [file] }) && (
+              <button onClick={() => void share()}>Share image</button>
+            )}
+          </div>
+        ) : (
+          <div className="photo-capture-actions">
+            <select
+              aria-label="Camera view"
+              defaultValue=""
+              onChange={(event) =>
+                useAppStore.getState().setCameraView(event.target.value as CameraView)
+              }
+            >
+              <option value="" disabled>
+                Camera view
+              </option>
+              {Object.entries(cameraViews({ renderFinish: finish, carIndex })).map(([id, view]) => (
+                <option key={id} value={id}>
+                  {view.label}
+                </option>
+              ))}
+            </select>
+            <button
+              className="photo-shutter"
+              ref={primaryAction}
+              aria-label={busy ? 'Capturing…' : 'Capture photo'}
+              aria-disabled={busy || undefined}
+              title="Capture photo"
+              onClick={() => void capture()}
+            />
+            <CarZoomControls />
+          </div>
+        )}
         <p role="status">
           {notice ||
-            (file
-              ? 'Your postcard is ready.'
-              : busy
-                ? 'Preparing your postcard…'
-                : 'Drag to frame your shot. On touch, hold the car first.')}
+            (file ? (
+              'Your postcard is ready.'
+            ) : busy ? (
+              'Preparing your postcard…'
+            ) : (
+              <>
+                <span className="photo-drag-hint">Drag to frame your shot.</span>
+                <span className="photo-hold-hint">Hold the car, then drag to frame.</span>
+              </>
+            ))}
         </p>
       </div>
     </section>

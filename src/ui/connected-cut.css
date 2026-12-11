@@ -134,8 +134,7 @@ html:root .portfolio-chrome #sec-more-work #project-worth .worth-ranking-row {
 html:root .portfolio-chrome #project-iguess .iguess-replay {
   position: relative;
 }
-.connect-draw-cue,
-.connect-reel-cue {
+.connect-draw-cue {
   position: absolute;
   z-index: 1;
   right: 4%;
@@ -149,11 +148,6 @@ html:root .portfolio-chrome #project-iguess .iguess-replay {
 }
 .connect-draw-cue span:last-child {
   display: none;
-}
-.connect-reel-cue {
-  bottom: 14px;
-  right: 14px;
-  animation: reel-cue 5s ease both;
 }
 html:root #project-mrrp .bean-room:not([data-bean-used]) .bean-target[data-object='bean'] span {
   left: 69%;
@@ -249,21 +243,6 @@ html:root .portfolio-chrome #sec-about {
 @media (prefers-reduced-motion: reduce), (max-height: 609px) {
   html:root .portfolio-chrome #project-wherever .dinner-sequence {
     padding-bottom: 59px;
-  }
-}
-
-@keyframes reel-cue {
-  0%,
-  79% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .connect-reel-cue {
-    display: none;
   }
 }
 

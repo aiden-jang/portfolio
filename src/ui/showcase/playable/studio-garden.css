@@ -34,14 +34,16 @@ html:root #sec-more-work #project-bloomnote.studio-garden {
 .studio-garden-head,
 .studio-garden-foot,
 .studio-note-tools,
-.studio-garden-head button,
-.studio-garden-head a,
+.studio-garden-links,
+.studio-garden-links > *,
 .studio-garden-foot button,
 .studio-grow {
   display: flex;
   align-items: center;
 }
 .studio-garden-head {
+  flex-wrap: wrap;
+  gap: 2px 12px;
   justify-content: space-between;
 }
 html:root #sec-more-work .studio-garden-head h2 {
@@ -53,24 +55,20 @@ html:root #sec-more-work .studio-garden-head h2 {
   letter-spacing: -0.045em;
   color: inherit;
 }
-.studio-garden-head h2 button {
-  padding: 0;
-  gap: 8px;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
+.studio-garden-links {
+  margin-inline-start: auto;
+  gap: clamp(12px, 2vw, 24px);
 }
-.studio-garden-head h2 svg {
-  align-self: flex-start;
-  margin-top: 7px;
-  color: var(--garden-moss);
-}
-.studio-garden-head a,
+.studio-garden-links > *,
 .studio-garden-foot button {
   gap: 6px;
   min-height: 44px;
   color: var(--garden-moss);
   font: 550 13px/1.3 var(--font-display);
+}
+.studio-garden-foot svg {
+  width: 14px;
+  height: 14px;
 }
 .studio-garden-body {
   display: grid;
@@ -248,13 +246,9 @@ html:root #sec-more-work .studio-garden-head h2 {
   html:root #sec-more-work .studio-garden-head h2 {
     font-size: 40px;
   }
-  .studio-garden-head a,
+  .studio-garden-links > *,
   .studio-garden-foot button {
     font-size: 12px;
-  }
-  .studio-garden-head h2 svg {
-    width: 14px;
-    height: 14px;
   }
   .studio-garden-body {
     grid-template-columns: minmax(0, 1fr);

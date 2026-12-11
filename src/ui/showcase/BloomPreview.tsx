@@ -5,6 +5,7 @@ import { usePreviewSelection } from '../usePreviewSelection';
 import { previewIndex, previewLink } from '../previewLinks';
 import { copyText } from '../../browserSharing';
 import { useShareFeedback } from '../useShareFeedback';
+import { ControlIcon } from '../ControlIcon';
 import { Icon } from './playable/StudioIcon';
 import { useFlowerGrowth } from './playable/useFlowerGrowth';
 import { gardenFlowers as flowers } from './playable/gardenFlowers';
@@ -98,28 +99,28 @@ export function BloomPreview({
     >
       <div className="studio-garden-page">
         <header className="studio-garden-head">
-          <h2 id="bloom-garden-title">
+          <h2 id="bloom-garden-title">bloomnote</h2>
+          <div className="studio-garden-links">
             <button
               type="button"
-              aria-label="How I built it: bloomnote"
+              aria-label="Project notes for bloomnote"
               onClick={(event) => onRead(event.currentTarget)}
             >
-              bloomnote
-              <Icon name="external" size={19} />
+              Project notes
             </button>
-          </h2>
-          {url && (
-            <a
-              href={url}
-              target="_blank"
-              rel="noopener"
-              aria-label="Open app: bloomnote"
-              aria-describedby="external-link-hint"
-            >
-              Open app
-              <Icon name="external" size={14} />
-            </a>
-          )}
+            {url && (
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener"
+                aria-label="Open app: bloomnote"
+                aria-describedby="external-link-hint"
+              >
+                Open app
+                <Icon name="external" size={14} />
+              </a>
+            )}
+          </div>
           <p className="sr-only">{description}</p>
         </header>
         <div className="studio-garden-body">
@@ -194,7 +195,7 @@ export function BloomPreview({
             type="button"
           >
             View full garden
-            <Icon name="external" size={14} />
+            <ControlIcon name="fit" />
           </button>
         </footer>
       </div>

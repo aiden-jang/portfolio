@@ -203,7 +203,11 @@ test('the globe keeps the narrow-phone composition while WebGL loads', async ({ 
     await caseLink.click();
     await expect(page).toHaveURL(/\/cases\/meanwhile\/\?agency=EMSC$/);
     await expect(page.getByRole('heading', { name: 'One quake. Two depths.' })).toBeFocused();
-    await expect(page.locator('.quake-case-chosen')).toContainText('71.0');
+    const plottedReading = page.getByRole('group', { name: 'Highlight a reported depth' });
+    await expect(plottedReading.getByRole('button', { name: 'EMSC 71.0 km' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await page.goBack();
     await expect(caseLink).toBeFocused();
     await expect(emsc).toHaveAttribute('aria-pressed', 'true');

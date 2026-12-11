@@ -32,7 +32,7 @@ test('external destinations describe the new tab on the page and in dialogs', as
     .locator('#sec-intro')
     .getByRole('link', { name: 'Featured work', exact: true })
     .click();
-  await page.getByRole('button', { name: 'How I built it: bloomnote', exact: true }).click();
+  await page.getByRole('button', { name: 'Project notes for bloomnote', exact: true }).click();
   const story = page.getByRole('dialog');
   await expect(story).toBeVisible();
   await expectDestinations(story);

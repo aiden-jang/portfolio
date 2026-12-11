@@ -1,12 +1,6 @@
-import { useRef } from 'react';
-import { useMagnetic } from '../hooks/useMagnetic';
-
 export function ResumeButton() {
-  const ref = useRef<HTMLAnchorElement>(null);
-  useMagnetic(ref, 0.35);
   return (
     <a
-      ref={ref}
       href="/Aiden_Jang_Resume.pdf"
       aria-label="Résumé (PDF, opens in a new tab)"
       target="_blank"
@@ -18,7 +12,7 @@ export function ResumeButton() {
         border border-[var(--color-line)]
         font-[var(--font-mono)] text-[0.7rem] tracking-[0.22em] uppercase
         text-[var(--color-fg)] no-underline
-        transition-[border-color,color,transform] duration-200 will-change-transform
+        transition-colors duration-200
         hover:border-[var(--color-neon)] hover:text-[var(--color-neon)]
       "
     >

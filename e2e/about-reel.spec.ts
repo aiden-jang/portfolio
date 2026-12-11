@@ -81,21 +81,6 @@ test('the reel keeps playing at the viewport edge and resumes after leaving it',
   await expect(video).toHaveJSProperty('paused', false);
   await expect(video).toHaveJSProperty('loop', true);
 
-  const holdTarget = page.getByRole('button', { name: 'Pause reel', exact: true });
-  await holdTarget.scrollIntoViewIfNeeded();
-  const stage = await holdTarget.boundingBox();
-  expect(stage).not.toBeNull();
-  await page.mouse.move(stage!.x + stage!.width / 2, stage!.y + stage!.height / 2);
-  await page.mouse.down();
-  await expect(video).toHaveJSProperty('paused', true);
-  const held = await video.evaluate((player: HTMLVideoElement) => player.currentTime);
-  await page.waitForTimeout(160);
-  await expect(video).toHaveJSProperty('currentTime', held);
-  await page.mouse.up();
-  await expect(video).toHaveJSProperty('paused', false);
-  await expect
-    .poll(() => video.evaluate((player: HTMLVideoElement) => player.currentTime))
-    .toBeGreaterThan(held);
   const scrollToVisibleHeight = (height: number) =>
     video.evaluate((player, height) => {
       scrollBy({
@@ -103,6 +88,19 @@ test('the reel keeps playing at the viewport edge and resumes after leaving it',
         behavior: 'instant',
       });
     }, height);
+  const pause = page.getByRole('button', { name: 'Pause reel', exact: true });
+  const resume = page.getByRole('button', { name: 'Resume reel', exact: true });
+  await pause.click();
+  await expect(video).toHaveJSProperty('paused', true);
+  const stopped = await video.evaluate((player: HTMLVideoElement) => player.currentTime);
+  await scrollToVisibleHeight(-32);
+  await expect(video).not.toBeInViewport();
+  await video.scrollIntoViewIfNeeded();
+  await expect(resume).toBeVisible();
+  await expect(video).toHaveJSProperty('paused', true);
+  await expect(video).toHaveJSProperty('currentTime', stopped);
+  await resume.click();
+  await expect(video).toHaveJSProperty('paused', false);
   await scrollToVisibleHeight(32);
   await expect(video).toBeInViewport();
   const time = () => video.evaluate((player: HTMLVideoElement) => player.currentTime);

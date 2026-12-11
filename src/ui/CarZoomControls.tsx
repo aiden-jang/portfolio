@@ -1,6 +1,5 @@
 import { useAppStore } from '../store';
 import { CAR_ZOOM_MAX, CAR_ZOOM_MIN, CAR_ZOOM_STEP } from '../three/carZoom';
-import { ControlIcon } from './ControlIcon';
 
 export function CarZoomControls() {
   const zoom = useAppStore((state) => state.cameraZoom);
@@ -17,7 +16,7 @@ export function CarZoomControls() {
         disabled={loading || failed || zoom <= CAR_ZOOM_MIN}
         onClick={() => setZoom(zoom - CAR_ZOOM_STEP)}
       >
-        <ControlIcon name="zoomOut" />
+        <span aria-hidden="true">−</span>
       </button>
       <button
         type="button"
@@ -27,7 +26,7 @@ export function CarZoomControls() {
         disabled={loading || failed || zoom >= CAR_ZOOM_MAX}
         onClick={() => setZoom(zoom + CAR_ZOOM_STEP)}
       >
-        <ControlIcon name="zoom" />
+        <span aria-hidden="true">+</span>
       </button>
     </div>
   );

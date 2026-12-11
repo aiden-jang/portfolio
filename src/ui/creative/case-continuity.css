@@ -33,32 +33,6 @@
   font-size: clamp(17px, 3vw, 32px);
   line-height: 1.15;
 }
-.quake-case-chosen {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  margin: 0 0 15px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #39525b;
-  color: #b9e6eb;
-}
-.quake-opening[data-agency='EMSC'] .quake-case-chosen {
-  color: #ffd1aa;
-}
-.quake-case-chosen span {
-  font-size: clamp(13px, 1.35vw, 16px);
-}
-.quake-case-chosen strong {
-  font: 480 clamp(30px, 4.6vw, 62px)/0.95 var(--font-display);
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-}
-.quake-case-chosen small {
-  font-size: 0.42em;
-  letter-spacing: 0;
-}
 .orbit-evidence {
   display: grid;
   gap: 4px;
@@ -104,13 +78,6 @@ html:root .orbit-event .orbit-evidence a {
   }
   .quake-opening[data-agency] .quake-opening-globe {
     min-height: clamp(104px, 33vw, 155px);
-  }
-  .quake-opening[data-agency] .creative-depth-scale {
-    height: 124px;
-  }
-  .quake-case-chosen {
-    padding-bottom: 9px;
-    margin-bottom: 10px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

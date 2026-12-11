@@ -91,7 +91,7 @@ for (const width of [1440, 390]) {
       await expectVisibleCar(page);
       await expect(page.getByRole('button', { name: 'Rev engine', exact: true })).toHaveCount(0);
       const controls = page
-        .getByRole('button', { name: 'Garage controls', exact: true })
+        .getByRole('button', { name: 'Enter garage', exact: true })
         .filter({ visible: true });
       const controlsPosition = await controls.boundingBox();
       const reset = page.getByRole('button', { name: 'Restore default view' });
@@ -268,9 +268,7 @@ for (const width of [1440, 390]) {
       ).toBeVisible();
       await expect(page.locator('#desktop-dock')).toBeHidden();
       await expect(page.locator('#mobile-bar')).toBeHidden();
-      await expect(page.getByRole('button', { name: 'Garage controls', exact: true })).toHaveCount(
-        0,
-      );
+      await expect(page.getByRole('button', { name: 'Enter garage', exact: true })).toHaveCount(0);
       await expect(page.locator('.rear-paint')).toHaveCSS('opacity', '1');
       await page.mouse.move(8, 450);
       await page.mouse.down();

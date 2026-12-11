@@ -58,11 +58,28 @@
     border-color 160ms ease,
     background-color 160ms ease;
 }
-.preview-dialog .preview-copy {
-  min-width: 128px;
+.preview-dialog-heading button {
+  min-width: 44px;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border: 0;
+  flex-shrink: 0;
 }
-.preview-dialog-actions > button:not(.preview-copy) {
-  min-width: 88px;
+.preview-action-icon {
+  display: block;
+  width: 19px;
+  height: 19px;
+}
+.preview-action-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .preview-dialog :is(button, a):hover {
   border-color: var(--color-muted);
@@ -125,9 +142,6 @@
   margin-bottom: 8px;
   font: 11px/1.5 var(--font-mono);
 }
-.preview-action-icon {
-  display: none;
-}
 .preview-dialog button:disabled {
   opacity: 0.4;
   cursor: default;
@@ -154,30 +168,6 @@
     display: flex;
     gap: 4px;
     flex-wrap: nowrap;
-  }
-  .preview-dialog :is(.preview-copy, .preview-dialog-close),
-  .preview-dialog-actions > button:not(.preview-copy) {
-    min-width: 44px;
-    width: 44px;
-    height: 44px;
-    padding: 10px;
-    border: 0;
-    flex-shrink: 0;
-  }
-  .preview-action-icon {
-    display: block;
-    width: 19px;
-    height: 19px;
-  }
-  .preview-action-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
   .preview-image {
     max-height: 70dvh;

@@ -92,7 +92,6 @@
   border-radius: 50%;
 }
 #desktop-dock {
-  --intro-actions-width: 118px;
   --lighting-button-width: 108px;
 }
 #desktop-dock .car-choice {
@@ -280,10 +279,6 @@
 .intro-actions > button:focus-visible {
   outline: 2px solid var(--color-fg);
   outline-offset: -2px;
-}
-#desktop-dock .intro-actions {
-  width: var(--intro-actions-width);
-  justify-content: space-between;
 }
 @media (max-width: 767px) {
   #mobile-bar .car-control-buttons {

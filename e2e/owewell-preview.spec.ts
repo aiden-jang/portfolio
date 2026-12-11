@@ -37,7 +37,7 @@ for (const [width, height] of [
     await expect(dinner).toHaveAttribute('data-cut', 'open');
     await expect(dinner.locator('.meal-stage')).toHaveJSProperty('inert', false);
     await expect(dinner.getByRole('img', { name: /Pepperoni pizza/ })).toBeInViewport();
-    const instruction = dinner.getByText('Swipe or tap to pick', { exact: true });
+    const instruction = dinner.getByText('Pick this place', { exact: true });
     await expect(instruction).toBeInViewport();
     const paper = (await instruction.boundingBox())!;
     await page.mouse.click(paper.x + paper.width / 2, paper.y + paper.height / 2);
@@ -63,7 +63,7 @@ for (const [width, height] of [
         );
       }),
     ).toBe(true);
-    await dinner.getByRole('button', { name: /Pick Neighborhood/ }).press('Enter');
+    await dinner.getByRole('button', { name: /Pick this place: Neighborhood/ }).press('Enter');
     await expect(dinner).toHaveAttribute('data-moment', 'bill');
     await expect(dinner.getByRole('button', { name: 'Split $48', exact: true })).toBeFocused();
     const photo = await dinner.getByRole('img', { name: /Pepperoni pizza/ }).elementHandle();

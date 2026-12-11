@@ -109,39 +109,6 @@ html:root #sec-contact .contact-policy-links a {
     padding-inline-start: 0;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  html:root #sec-contact:has(.contact-copy[data-copied])::before {
-    content: '';
-    position: absolute;
-    pointer-events: none;
-    left: 74.5%;
-    top: 78%;
-    width: min(540px, 46vw);
-    height: min(196px, 24svh);
-    transform: translate(-50%, -50%);
-    background: radial-gradient(ellipse, #f16e4a68 0%, #b7242b35 28%, transparent 70%);
-    animation: preview-contact-pool 1040ms ease-out both;
-  }
-  @media (max-width: 899px) {
-    html:root #sec-contact:has(.contact-copy[data-copied])::before {
-      left: 50%;
-      width: min(450px, 96vw);
-      top: 83%;
-      height: 15svh;
-    }
-  }
-}
-@keyframes preview-contact-pool {
-  0% {
-    opacity: 0;
-  }
-  14% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0;
-  }
-}
 .model-credit-feature.closing-car-credit {
   display: grid;
   grid-template-columns: clamp(74px, 22%, 152px) minmax(0, 1fr);
@@ -179,9 +146,6 @@ html:root #sec-contact .contact-policy-links a {
   text-underline-offset: 4px;
 }
 @media (max-width: 767px) {
-  html:root .work-modal-panel .story-scroll-cue {
-    display: none;
-  }
   html:root .work-modal-panel .work-modal-nav,
   html:root .work-modal-panel .work-modal-nav > div {
     width: 100%;

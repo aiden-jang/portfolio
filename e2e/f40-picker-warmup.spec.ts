@@ -22,7 +22,7 @@ test('prepares and reuses the F40 model from the Garage picker @garage-detail', 
   await expect(picker).toBeHidden();
 
   await page
-    .getByRole('button', { name: 'Garage controls', exact: true })
+    .getByRole('button', { name: 'Enter garage', exact: true })
     .filter({ visible: true })
     .click();
   const garage = page.getByRole('dialog', { name: 'Garage Studio', exact: true });

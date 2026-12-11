@@ -10,79 +10,156 @@ body[data-photo-mode='true'] .portfolio-chrome {
   inset: 0;
   z-index: 45;
   pointer-events: none;
+  color: #faf5ea;
+  font: 14px/1.4 var(--font-display);
+}
+.photo-exit {
+  position: absolute;
+  inset-block-start: max(12px, env(safe-area-inset-top));
+  inset-inline-start: max(16px, 4vw, env(safe-area-inset-left));
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 8px;
+  pointer-events: auto;
+  cursor: pointer;
+  text-shadow:
+    0 1px 3px #090807,
+    0 0 8px #090807;
+}
+.photo-exit span {
+  font: 24px/1 var(--font-display);
 }
 .photo-toolbar {
   position: absolute;
-  bottom: max(20px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: calc(100vw - 32px);
-  pointer-events: auto;
-  padding: 10px;
-  border: 1px solid var(--color-line);
-  border-radius: 12px;
-  background: #141418f5;
+  inset: auto 0 0;
+  padding: 36px max(16px, 5vw, env(safe-area-inset-right))
+    max(14px, 2.5svh, env(safe-area-inset-bottom)) max(16px, 5vw, env(safe-area-inset-left));
+  background: linear-gradient(transparent, #0c0c0ddc 55%, #0c0c0df2);
 }
-.photo-actions {
-  display: flex;
+.photo-capture-actions {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  justify-content: center;
+  gap: 8px;
 }
 .photo-toolbar :is(button, select) {
   min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid var(--color-line);
-  border-radius: 6px;
-  background: #202026;
-  color: var(--color-fg);
-  font: 13px/1.4 var(--font-display);
+  pointer-events: auto;
   cursor: pointer;
 }
-.photo-toolbar :is(button, select):focus-visible {
-  outline: 2px solid var(--color-fg);
-  outline-offset: 3px;
+.photo-mode :is(button, select):focus-visible {
+  outline: 2px solid #fcf3db;
+  outline-offset: 2px;
 }
-.photo-toolbar button:hover {
-  background: #303038;
+.photo-capture-actions select {
+  justify-self: start;
+  max-width: 100%;
+  color: inherit;
+  color-scheme: dark;
+  background-color: transparent;
+  text-overflow: ellipsis;
+  font: inherit;
 }
-.photo-toolbar button:disabled {
-  opacity: 0.5;
+.photo-capture-actions option {
+  color: #faf5ea;
+  background: #171514;
+}
+.photo-shutter {
+  width: clamp(46px, 5vw, 54px);
+  aspect-ratio: 1;
+  border: 2px solid #fff8ed;
+  border-radius: 50%;
+  padding: 4px;
+  background: #fff8ed content-box;
+}
+.photo-shutter:active {
+  background-color: #cbc6bb;
+}
+.photo-shutter[aria-disabled='true'] {
+  opacity: 0.55;
   cursor: wait;
 }
+.photo-capture-actions .car-zoom-controls {
+  justify-self: end;
+  position: relative;
+  color: #faf5ea;
+}
+.photo-capture-actions .car-zoom-controls::after {
+  position: absolute;
+  content: '';
+  left: 50%;
+  height: 12px;
+  border-left: 1px solid #ffffff66;
+}
+.photo-capture-actions .car-zoom-controls button {
+  color: inherit;
+  font: 350 23px/1 var(--font-display);
+}
 .photo-toolbar p {
-  margin: 8px 4px 0;
-  font: 12px/1.5 var(--font-display);
-  color: #bcbcc5;
-  text-align: center;
+  margin: 7px auto 0;
   max-width: 60ch;
+  color: #e0dcd3;
+  font-size: 12px;
+  text-align: center;
+}
+.photo-hold-hint {
+  display: none;
+}
+@media (pointer: coarse) {
+  .photo-capture-actions select {
+    font-size: 16px;
+  }
+  .photo-hold-hint {
+    display: inline;
+  }
+  .photo-drag-hint {
+    display: none;
+  }
 }
 .photo-preview {
   position: absolute;
   inset: 0;
-  background: #08080b;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding: 20px 16px 180px;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  background: #0c0c0d;
+  padding: max(60px, calc(env(safe-area-inset-top) + 52px)) 16px
+    max(110px, calc(env(safe-area-inset-bottom) + 98px));
   pointer-events: auto;
 }
 .photo-preview img {
+  min-height: 0;
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
 }
-@media (max-width: 600px) {
-  .photo-toolbar {
-    width: calc(100vw - 32px);
+.photo-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.photo-review-actions button {
+  padding-inline: 10px;
+}
+.photo-save-image {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (forced-colors: active) {
+  .photo-shutter {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+    background-color: ButtonText;
   }
-  .photo-actions {
-    gap: 4px;
-  }
-  .photo-toolbar :is(button, select) {
-    padding: 8px;
+  .photo-mode :is(button, select):focus-visible {
+    outline-color: Highlight;
   }
 }
 

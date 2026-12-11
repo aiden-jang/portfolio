@@ -54,7 +54,7 @@ html:root #sec-experience {
   position: relative;
   margin-top: 11px;
 }
-.experience-roles::before {
+.experience-roles:has(> li + li)::before {
   content: '';
   position: absolute;
   inset: 11px auto 11px 3px;
@@ -71,7 +71,10 @@ html:root #sec-experience {
   color: #dad8dc;
   font-size: 14px;
 }
-.experience-roles li::before {
+.experience-roles li:only-child {
+  padding-inline-start: 0;
+}
+.experience-roles li:not(:only-child)::before {
   content: '';
   position: absolute;
   top: 13px;

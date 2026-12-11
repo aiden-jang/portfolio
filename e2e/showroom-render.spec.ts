@@ -97,7 +97,7 @@ test('Behind the render switches finishes and returns focus to Garage @garage-de
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
   await page.goto('/?car=0');
-  const garage = page.getByRole('button', { name: 'Garage controls', exact: true }).filter({
+  const garage = page.getByRole('button', { name: 'Enter garage', exact: true }).filter({
     visible: true,
   });
   await expect(page.locator('.car-choice-status').first()).toHaveText('', { timeout: 60_000 });

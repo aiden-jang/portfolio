@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './about-reel.css';
 
 const media = {
@@ -25,142 +25,132 @@ export function AboutReel() {
   const [phase, setPhase] = useState<keyof typeof labels>('ready');
   const [format, setFormat] = useState<'desktop' | 'phone'>();
   const video = useRef<HTMLVideoElement>(null);
-  const pending = useRef(false);
-  const [heldOnce, setHeldOnce] = useState(false);
-  const [held, setHeld] = useState(false);
-  const grip = useRef<number | null>(null);
-  const resumeAfterHold = useRef(false);
-  const recheck = useRef<() => void>();
-
-  function hold(event: PointerEvent<HTMLButtonElement>) {
-    const player = video.current;
-    if (
-      event.button !== 0 ||
-      grip.current !== null ||
-      !player ||
-      player.paused ||
-      matchMedia('(prefers-reduced-motion: reduce)').matches
-    )
-      return;
-    grip.current = event.pointerId;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    setHeld(true);
-    setHeldOnce(true);
-    player.pause();
-  }
-
-  function release(event: PointerEvent<HTMLButtonElement>) {
-    if (grip.current !== event.pointerId) return;
-    grip.current = null;
-    setHeld(false);
-    resumeAfterHold.current = true;
-    recheck.current?.();
-  }
-
-  const play = useCallback(async (automatic = false) => {
-    const player = video.current;
-    if (!player || pending.current) return;
-    pending.current = true;
-    const next = matchMedia(phoneViewport).matches ? 'phone' : 'desktop';
-    const source = new URL(media[next].video, location.href).href;
-    if (player.src !== source || player.error) {
-      player.src = source;
-      setFormat(next);
-    } else if (player.ended) {
-      player.currentTime = 0;
-    }
-    setPhase('loading');
-    try {
-      await player.play();
-      setPhase('playing');
-    } catch (error) {
-      const aborted = error instanceof DOMException && error.name === 'AbortError' && !player.error;
-      setPhase(automatic || aborted ? 'ready' : 'error');
-    } finally {
-      pending.current = false;
-    }
-  }, []);
+  const control = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const player = video.current!;
+    const button = control.current!;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const size = matchMedia(phoneViewport);
     let visible = false;
-    let attempted = false;
-    let pausedOffscreen = false;
+    let wantsPlayback = !reduced.matches;
+    let attempt = 0;
+    let resumeTime = 0;
 
-    function reconsider() {
+    function setSource() {
+      const format = size.matches ? 'phone' : 'desktop';
+      player.src = media[format].video;
+      setFormat(format);
+    }
+
+    function pause() {
+      ++attempt;
+      if (player.paused) return;
+      player.pause();
+      setPhase('paused');
+    }
+
+    async function play() {
+      if (!wantsPlayback || !visible || document.hidden || !player.paused) return;
+      const ticket = ++attempt;
+      if (!player.src || player.error) {
+        setSource();
+        setPhase('loading');
+      } else if (player.ended) {
+        player.currentTime = 0;
+      }
+      try {
+        await player.play();
+        if (ticket === attempt) setPhase('playing');
+      } catch (error) {
+        if (ticket !== attempt) return;
+        wantsPlayback = false;
+        const blocked = error instanceof DOMException && error.name === 'NotAllowedError';
+        setPhase(blocked ? 'ready' : 'error');
+      }
+    }
+
+    function syncVisibility() {
+      if (visible && !document.hidden) {
+        void play();
+      } else {
+        if (reduced.matches) wantsPlayback = false;
+        pause();
+      }
+    }
+    function toggle() {
+      if (!player.paused) {
+        wantsPlayback = false;
+        pause();
+      } else {
+        wantsPlayback = true;
+        void play();
+      }
+    }
+    function motionChanged() {
       player.loop = !reduced.matches;
-      if (!visible || document.hidden) {
-        if (!player.paused && !player.ended) {
-          pausedOffscreen = true;
-          player.pause();
-        }
-        return;
-      }
-
-      if (reduced.matches || grip.current !== null) return;
-      if (!attempted && !player.src) {
-        attempted = true;
-        void play(true);
-      } else if ((pausedOffscreen || resumeAfterHold.current) && !player.ended) {
-        resumeAfterHold.current = false;
-        pausedOffscreen = false;
-        void player.play().catch(() => {});
+      if (reduced.matches) {
+        wantsPlayback = false;
+        pause();
+      } else if (!player.src) {
+        wantsPlayback = true;
+        syncVisibility();
       }
     }
-
-    function pauseWhileHidden() {
-      if (!visible || document.hidden) reconsider();
+    function switchFormat() {
+      if (!player.src) return;
+      if (player.readyState >= HTMLMediaElement.HAVE_METADATA) resumeTime = player.currentTime;
+      pause();
+      player.preload = 'metadata';
+      setSource();
+    }
+    function restoreTime() {
+      if (resumeTime > 0)
+        player.currentTime = Math.min(resumeTime, Math.max(0, player.duration - 0.08));
+      resumeTime = 0;
+      syncVisibility();
+    }
+    function ended() {
+      wantsPlayback = false;
+      setPhase('ended');
+    }
+    function failed() {
+      wantsPlayback = false;
+      setPhase('error');
     }
 
+    player.loop = !reduced.matches;
     const observer = new IntersectionObserver(
       ([entry]) => {
         visible = entry.intersectionRatio > 0;
-        reconsider();
+        syncVisibility();
       },
       { threshold: Number.EPSILON },
     );
-    function switchFormat() {
-      if (!player.src) return;
-      const next = size.matches ? 'phone' : 'desktop';
-      const time = player.currentTime;
-      const wasPlaying = !player.paused;
-      player.addEventListener(
-        'loadedmetadata',
-        () => {
-          player.currentTime = Math.min(time, Math.max(0, player.duration - 0.08));
-          if (wasPlaying && visible && !document.hidden) void player.play().catch(() => {});
-        },
-        { once: true },
-      );
-      player.src = media[next].video;
-      setFormat(next);
-    }
-    recheck.current = reconsider;
     observer.observe(player);
+    button.addEventListener('click', toggle);
     size.addEventListener('change', switchFormat);
-    reduced.addEventListener('change', reconsider);
-    document.addEventListener('visibilitychange', reconsider);
-    player.addEventListener('playing', pauseWhileHidden);
-    reconsider();
+    reduced.addEventListener('change', motionChanged);
+    document.addEventListener('visibilitychange', syncVisibility);
+    player.addEventListener('loadedmetadata', restoreTime);
+    player.addEventListener('ended', ended);
+    player.addEventListener('error', failed);
     return () => {
-      recheck.current = undefined;
+      ++attempt;
       observer.disconnect();
+      button.removeEventListener('click', toggle);
       size.removeEventListener('change', switchFormat);
-      reduced.removeEventListener('change', reconsider);
-      document.removeEventListener('visibilitychange', reconsider);
-      player.removeEventListener('playing', pauseWhileHidden);
+      reduced.removeEventListener('change', motionChanged);
+      document.removeEventListener('visibilitychange', syncVisibility);
+      player.removeEventListener('loadedmetadata', restoreTime);
+      player.removeEventListener('ended', ended);
+      player.removeEventListener('error', failed);
+      player.pause();
     };
-  }, [play]);
+  }, []);
 
   return (
-    <figure
-      className="about-reel"
-      aria-labelledby="about-reel-title"
-      data-phase={phase}
-      data-held={held || undefined}
-    >
+    <figure className="about-reel" aria-labelledby="about-reel-title" data-phase={phase}>
       <header className="sr-only">
         <h3 id="about-reel-title">Selected work in motion</h3>
       </header>
@@ -172,8 +162,6 @@ export function AboutReel() {
           muted
           playsInline
           tabIndex={-1}
-          onEnded={() => setPhase('ended')}
-          onError={() => setPhase('error')}
         />
         {(phase === 'ready' || phase === 'loading' || phase === 'error') && (
           <picture className="about-reel-poster" aria-hidden="true">
@@ -181,43 +169,20 @@ export function AboutReel() {
             <img src={media.desktop.poster} alt="" loading="lazy" decoding="async" />
           </picture>
         )}
-        {!heldOnce && phase === 'playing' && (
-          <span className="connect-reel-cue" aria-hidden="true">
-            Hold to pause
-          </span>
-        )}
         <button
+          ref={control}
           type="button"
           className="about-reel-play"
-          aria-disabled={phase === 'loading' || undefined}
-          onPointerDown={hold}
-          onPointerUp={release}
-          onPointerCancel={release}
-          onLostPointerCapture={release}
-          onContextMenu={(event) => {
-            if (phase === 'playing') event.preventDefault();
-          }}
-          title={phase === 'playing' ? 'Hold to pause' : undefined}
-          onClick={(event) => {
-            if (phase === 'playing') {
-              if (grip.current !== null) return;
-              if (event.detail > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-                return;
-              video.current?.pause();
-              setPhase('paused');
-            } else {
-              void play();
-            }
-          }}
+          aria-label={labels[phase]}
+          title={labels[phase]}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
             {phase === 'playing' ? (
-              <path d="M8 5v14m8-14v14" stroke="currentColor" strokeWidth="2" />
+              <path d="M4.5 1.5v13m7-13v13" stroke="currentColor" strokeWidth="3" />
             ) : (
-              <path d="m9 5 11 7-11 7z" fill="currentColor" />
+              <path d="m4 1 10 7-10 7z" fill="currentColor" />
             )}
           </svg>
-          <span>{labels[phase]}</span>
         </button>
       </div>
     </figure>

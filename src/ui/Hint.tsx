@@ -5,12 +5,11 @@ import { useGarageStudio } from '../garageStudio/state';
 import './all-controls.css';
 
 export function AllControlsButton() {
+  const unavailable = useAppStore((state) => state.sceneUnavailable);
   return (
     <button
       type="button"
       className="all-controls-trigger"
-      aria-label="Garage controls"
-      title="Garage controls"
       onClick={(event) => {
         event.currentTarget.focus({ preventScroll: true });
         if (useAppStore.getState().sceneUnavailable)
@@ -18,8 +17,7 @@ export function AllControlsButton() {
         else useGarageStudio.getState().open();
       }}
     >
-      <span aria-hidden="true">···</span>
-      <span>Garage</span>
+      {unavailable ? 'Open commands' : 'Enter garage'}
     </button>
   );
 }

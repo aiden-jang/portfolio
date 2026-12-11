@@ -55,7 +55,7 @@ html:root .earthquake-inspection .earthquake-date {
 .creative-depth-scale {
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr);
-  height: clamp(150px, 18vw, 235px);
+  height: clamp(228px, 20vw, 270px);
   margin: 21px 0 20px;
 }
 .creative-depth-ticks {
@@ -70,32 +70,53 @@ html:root .earthquake-inspection .earthquake-date {
   border-inline-start: 1px solid #65818b;
   background: repeating-linear-gradient(to bottom, #a6c4d12b 0 1px, transparent 1px 25%);
 }
-.creative-depth-levels > [data-agency] {
+.creative-depth-levels button {
   position: absolute;
   inset-inline: 0 min(76px, 26%);
-  border-block-start: 1px solid currentColor;
+  height: 44px;
+  transform: translateY(-50%);
   color: #a9e0e8;
+  cursor: pointer;
+  text-align: left;
 }
-.creative-depth-levels > [data-agency='EMSC'] {
+.creative-depth-levels button[data-agency='EMSC'] {
   color: #ffc8a2;
 }
-.creative-depth-levels > [data-active='true'] {
-  border-block-start-width: 2px;
-}
-.creative-depth-levels > [data-agency]::before {
+.creative-depth-levels button::after {
   content: '';
   position: absolute;
-  left: -4px;
-  top: -4px;
+  inset: 50% 0 auto;
+  border-top: 1px solid currentColor;
+}
+.creative-depth-levels button[aria-pressed='true']::after {
+  border-top-width: 2px;
+}
+.creative-depth-levels button::before {
+  content: '';
+  position: absolute;
+  left: -3px;
+  top: calc(50% - 3px);
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: currentColor;
 }
-.creative-depth-levels > [data-agency] span {
+.creative-depth-levels button[aria-pressed='true']::before {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+}
+.creative-depth-levels button span {
   position: absolute;
-  inset: auto 2px 3px auto;
-  font: 11px/1.2 var(--font-mono);
+  left: 7px;
+  bottom: calc(50% + 3px);
+  font-size: clamp(13px, 1.3vw, 17px);
+  line-height: 1.1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.creative-depth-levels button:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .creative-depth-gap {
   position: absolute;
@@ -112,32 +133,6 @@ html:root .earthquake-inspection .earthquake-date {
   color: #f0dcc4;
   white-space: nowrap;
 }
-.creative-depth-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-.creative-depth-actions button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 5px;
-  min-height: 44px;
-  padding: 5px 9px;
-  color: #c6e8ed;
-  font-size: 12px;
-  border: 1px solid #68818b;
-  border-radius: 3px;
-}
-.creative-depth-actions button[data-agency='EMSC'] {
-  color: #ffcfaf;
-}
-.creative-depth-actions [aria-pressed='true'] {
-  background: #ebf6fb12;
-  border-color: currentColor;
-}
-
 #sec-about .about-framing-study {
   margin-bottom: 24px;
 }
