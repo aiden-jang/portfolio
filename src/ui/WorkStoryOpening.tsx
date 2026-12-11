@@ -5,6 +5,7 @@ import './request-comparison.css';
 import { RequestReplay } from './RequestReplay';
 import { CareerEvidence } from './CareerEvidence';
 import './reader-cover.css';
+import './iguess-opening.css';
 import { PREVIEWS } from '../data/projectPreviews';
 import { StoryScreenshot } from './StoryScreenshot';
 import type { WorkDetail } from '../types';
@@ -46,6 +47,30 @@ export function WorkStoryOpening({ item }: { item: WorkDetail }) {
   if (workId(item) === 'ad-slot-details-120-1-api-call') return <RequestComparison />;
   return (
     <>
+      {item.mark === 'iguess' && (
+        <StoryScreenshot
+          image={PREVIEWS.iguess.image}
+          name="iguess"
+          caption={PREVIEWS.iguess.caption}
+          detail={{
+            src: '/projects/iguess-turnstile.webp',
+            alt: 'The player’s turnstile drawing',
+            prompt: (
+              <>
+                Your word is <strong>turnstile</strong>
+              </>
+            ),
+            caption: (
+              <>
+                <span>dogbot’s guess</span>
+                <blockquote>
+                  “I’m going with <em>square.</em>”
+                </blockquote>
+              </>
+            ),
+          }}
+        />
+      )}
       {item.mark === 'bloomnote' && (
         <>
           <StoryCover kind="bloomnote" />

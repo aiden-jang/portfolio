@@ -9,6 +9,7 @@ export const SCREENSHOT_SIZES: Record<string, [number, number]> = {
   '/projects/worth-verdict.webp': [302, 299],
   '/projects/worth.jpg': [1440, 721],
   '/projects/iguess.jpg': [1440, 665],
+  '/projects/iguess-turnstile.webp': [480, 384],
   '/projects/platform.jpg': [760, 520],
   '/projects/wherever.jpg': [1100, 640],
   '/projects/wherever-vote.webp': [1120, 790],

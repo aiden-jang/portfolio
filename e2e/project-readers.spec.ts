@@ -7,6 +7,35 @@ for (const [width, height] of [
 ]) {
   test.describe('Project notes at ' + width, () => {
     test.use({ viewport: { width, height }, hasTouch: width < 700, isMobile: width < 700 });
+    test('the iguess round leads the notes and opens the full game screenshot', async ({
+      page,
+    }) => {
+      await page.goto('/#work/iguess');
+      const reader = page.getByRole('dialog', { name: /iguess:/ });
+      const sketch = reader.getByRole('button', { name: 'Inspect screenshot: iguess case study' });
+      const reply = reader.getByText('“I’m going with square.”', { exact: true });
+      await expect(sketch).toHaveAccessibleDescription('Your word is turnstile');
+      await expect(sketch.getByRole('img')).toHaveAttribute(
+        'src',
+        '/projects/iguess-turnstile.webp',
+      );
+      await expect(reader.getByText('dogbot’s guess', { exact: true })).toBeVisible();
+      await expect(reply).toBeInViewport();
+      const drawing = (await sketch.boundingBox())!;
+      const quote = (await reply.boundingBox())!;
+      const summary = (await reader.locator('.work-modal-summary').boundingBox())!;
+      if (width < 700) expect(quote.y).toBeGreaterThanOrEqual(drawing.y + drawing.height - 1);
+      else expect(quote.x).toBeGreaterThanOrEqual(drawing.x + drawing.width - 1);
+      expect(summary.y).toBeGreaterThanOrEqual(
+        Math.max(quote.y + quote.height, drawing.y + drawing.height) - 1,
+      );
+
+      await sketch.click();
+      const viewer = page.getByRole('dialog', { name: 'iguess screenshot', exact: true });
+      await expect(viewer.getByRole('img')).toHaveAttribute('src', '/projects/iguess.jpg');
+      await viewer.press('Escape');
+      await expect(sketch).toBeFocused();
+    });
     test('both sign-in screenshots, tools and captions fit their panel', async ({ page }) => {
       await page.goto('/#work/platform');
       const pair = page.locator('.work-story .preview-sequence');

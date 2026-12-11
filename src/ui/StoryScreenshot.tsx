@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useId, useRef, useState, type ReactNode } from 'react';
 import { ScreenshotImage } from './ScreenshotImage';
 import { ScreenshotViewer } from './ScreenshotViewer';
 import { ExpandIcon } from './ExpandIcon';
@@ -8,21 +8,26 @@ export function StoryScreenshot({
   name,
   caption,
   cover,
+  detail,
 }: {
   image: string;
   name: string;
   caption: string;
   cover?: string;
+  detail?: { src: string; alt: string; prompt: ReactNode; caption: ReactNode };
 }) {
   const [open, setOpen] = useState(false);
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const unavailable = failedImage === image;
-  const onUnavailable = useCallback(() => setFailedImage(image), [image]);
+  const showDetail = detail && !unavailable && failedImage !== detail.src;
+  const thumbnail = showDetail ? detail.src : image;
+  const onUnavailable = useCallback(() => setFailedImage(thumbnail), [thumbnail]);
   const onReady = useCallback(
-    () => setFailedImage((current) => (current === image ? null : current)),
-    [image],
+    () => setFailedImage((current) => (current === thumbnail ? null : current)),
+    [thumbnail],
   );
   const trigger = useRef<HTMLButtonElement>(null);
+  const promptId = useId();
   return (
     <figure
       className={cover ? 'story-screenshot reader-cover' : 'story-screenshot'}
@@ -36,18 +41,27 @@ export function StoryScreenshot({
         disabled={unavailable}
         onClick={() => setOpen(true)}
         aria-label={`Inspect screenshot: ${name} case study`}
+        aria-describedby={detail ? promptId : undefined}
       >
-        <span className={cover ? 'story-image-crop reader-cover-frame' : 'story-image-crop'}>
+        <span
+          className={cover ? 'story-image-crop reader-cover-frame' : 'story-image-crop'}
+          data-showing-detail={showDetail || undefined}
+        >
           <ScreenshotImage
-            src={image}
-            alt={`${name} product interface`}
+            src={thumbnail}
+            alt={showDetail ? detail.alt : `${name} product interface`}
             onUnavailable={onUnavailable}
             onReady={onReady}
           />
+          {detail && (
+            <span id={promptId} className="story-image-prompt">
+              {detail.prompt}
+            </span>
+          )}
         </span>
         {!unavailable && <ExpandIcon />}
       </button>
-      <figcaption>{caption}</figcaption>
+      <figcaption>{detail?.caption ?? caption}</figcaption>
       {open && (
         <ScreenshotViewer
           image={image}

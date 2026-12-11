@@ -1,0 +1,150 @@
+.story-screenshot[data-project='iguess'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  align-items: stretch;
+  gap: clamp(28px, 4.3vw, 70px);
+  margin: 2px 0 clamp(23px, 3.3vw, 46px);
+}
+
+.story-screenshot[data-project='iguess'] .story-image-crop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1.48;
+  overflow: hidden;
+  border: 0;
+  border-radius: 2px;
+  background: #f1f0e8;
+}
+
+.story-screenshot[data-project='iguess'] img {
+  position: absolute;
+  inset-inline: 0;
+  top: 35px;
+  margin-inline: auto;
+  height: calc(100% - 43px);
+  width: auto;
+  max-width: calc(100% - 16px);
+  object-fit: contain;
+}
+
+.story-screenshot[data-project='iguess'] [data-showing-detail] img {
+  clip-path: inset(2px 0 1px);
+  mix-blend-mode: multiply;
+}
+
+.story-screenshot[data-project='iguess'] .story-image-prompt {
+  position: absolute;
+  inset: 15px auto auto 19px;
+  color: #58594f;
+  font:
+    450 13px/17px var(--font-display),
+    sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.story-image-prompt strong {
+  color: #25291e;
+  font-weight: 650;
+}
+
+.story-screenshot[data-project='iguess'] .screenshot-unavailable {
+  color: #58594f;
+  background: transparent;
+}
+
+.story-screenshot[data-project='iguess'] .screenshot-unavailable strong {
+  color: #25291e;
+}
+
+.story-screenshot[data-project='iguess'] figcaption {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(12px, 1.6vw, 21px);
+  margin: 0;
+  color: #b5b8a8;
+  text-wrap: wrap;
+  overflow-wrap: normal;
+}
+
+.story-screenshot[data-project='iguess'] figcaption > span {
+  font:
+    495 14px/1.35 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.story-screenshot[data-project='iguess'] blockquote {
+  margin: 0;
+  max-width: 12ch;
+  color: #efeee6;
+  font:
+    485 clamp(34px, 4.25vw, 63px) / 1.06 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.055em;
+}
+
+.story-screenshot[data-project='iguess'] blockquote em {
+  color: #c8d58e;
+  font: inherit;
+}
+
+.story-screenshot[data-project='iguess'] .image-expand {
+  border-radius: 3px;
+}
+
+html:root .story-screenshot[data-project='iguess'] + .work-modal-summary {
+  margin-bottom: 26px;
+  max-width: 60ch;
+}
+
+@media (min-width: 768px) {
+  .story-screenshot[data-project='iguess'] ~ .work-story .work-story-overview {
+    max-width: 29rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .story-screenshot[data-project='iguess'] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 17px;
+    margin: 0 0 24px;
+  }
+
+  .story-screenshot[data-project='iguess'] .story-image-crop {
+    aspect-ratio: 1.56;
+  }
+
+  .story-screenshot[data-project='iguess'] img {
+    top: 23px;
+    height: calc(100% - 25px);
+    max-width: calc(100% - 8px);
+  }
+
+  .story-screenshot[data-project='iguess'] .story-image-prompt {
+    top: 10px;
+    left: 12px;
+    font-size: 12px;
+  }
+
+  .story-screenshot[data-project='iguess'] figcaption {
+    gap: 6px;
+  }
+
+  .story-screenshot[data-project='iguess'] figcaption > span {
+    font-size: 12px;
+  }
+
+  .story-screenshot[data-project='iguess'] blockquote {
+    max-width: none;
+    font-size: clamp(24px, 7.15vw, 35px);
+    letter-spacing: -0.045em;
+  }
+
+  html:root .story-screenshot[data-project='iguess'] + .work-modal-summary {
+    margin-bottom: 22px;
+  }
+}

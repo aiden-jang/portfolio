@@ -40,6 +40,7 @@ export function WorkStory({ item }: { item: WorkDetail }) {
       {item.mark === 'auth' && <ProjectPair name="platform" />}
       {preview &&
         item.mark !== 'auth' &&
+        item.mark !== 'iguess' &&
         (item.mark !== 'bloomnote' || view?.image !== preview.image) && (
           <StoryScreenshot
             image={view?.image ?? preview.image}
