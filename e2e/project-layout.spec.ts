@@ -50,6 +50,9 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
       await expect(
         page.getByRole('link', { name: 'Case study for ' + title, exact: true }),
       ).toHaveAttribute('href', destination);
+      const titleLink = page.getByRole('link', { name: title + ' — Case study', exact: true });
+      await expect(titleLink).toHaveAttribute('href', destination);
+      await expect(titleLink.getByText('Case study →', { exact: true })).toBeVisible();
     }
     await expect(
       page.getByRole('link', { name: 'Explore globe — meanwhile.', exact: true }),

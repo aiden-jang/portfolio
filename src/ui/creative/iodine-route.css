@@ -75,14 +75,59 @@
   text-underline-offset: 4px;
 }
 
-.iodine-case-screenshot {
+.iodine-recording-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-block-end: 30px;
   border-block-start: 1px solid #323b3b;
 }
 
+.iodine-case-screenshot {
+  grid-area: 1 / 1 / 2 / -1;
+}
+
 .iodine-case-screenshot summary {
+  width: fit-content;
   min-height: 44px;
   padding-block: 11px;
   cursor: pointer;
+}
+
+.iodine-recording-tools .creative-case-share {
+  display: contents;
+}
+
+.iodine-recording-tools .creative-case-share button {
+  grid-area: 1 / 2;
+  align-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: #bbb9b8;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.iodine-recording-tools .creative-case-share button:hover {
+  color: #efede8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.iodine-recording-tools .creative-case-share svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.7;
+}
+
+.iodine-recording-tools .creative-case-share input {
+  grid-column: 1 / -1;
+  justify-self: end;
 }
 
 @media (max-width: 767px) {

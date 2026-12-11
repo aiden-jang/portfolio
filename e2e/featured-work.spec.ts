@@ -292,7 +292,16 @@ for (const [width, height] of [
     await expect(evidence.locator('.recovery')).toHaveAttribute('data-restored', 'true');
     await expect(evidence.getByText('Original line restored', { exact: true })).toBeVisible();
     await expect(page).toHaveURL(/\/cases\/iodine\/\?edit=restored$/);
-    await page.getByRole('button', { name: 'Copy evidence link' }).click();
+    const recording = page.locator('.iodine-case-screenshot');
+    const copyLink = page.getByRole('button', { name: 'Copy link', exact: true });
+    const recordingRow = await recording.locator('summary').boundingBox();
+    const copyBox = await copyLink.boundingBox();
+    expect(copyBox!.y).toBeCloseTo(recordingRow!.y, 0);
+    expect(copyBox!.height).toBeGreaterThanOrEqual(44);
+    expect(copyBox!.x).toBeGreaterThanOrEqual(recordingRow!.x + recordingRow!.width);
+    await copyLink.click();
+    await expect(page.getByRole('button', { name: 'Link copied', exact: true })).toBeVisible();
+    await expect(recording).not.toHaveAttribute('open');
     const saved = await page.evaluate(() => sessionStorage.getItem('copied-evidence'));
     expect(saved).toMatch(/\/cases\/iodine\/\?edit=restored$/);
     await page.goto(saved!);

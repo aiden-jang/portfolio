@@ -28,6 +28,11 @@ for (const [width, height] of [
     const room = page.locator('#project-mrrp');
     const frame = room.locator('.framed-print');
     await expect(room.getByRole('button', { name: 'Pet Bean' })).toBeInViewport();
+    const notes = room.getByRole('button', { name: 'Project notes for mrrp', exact: true });
+    const app = room.getByRole('link', { name: 'Open app: mrrp', exact: true });
+    await expect(notes).toContainText('mrrp', { useInnerText: true });
+    await expect(app).toContainText('Open app', { useInnerText: true });
+    await expect(app).toHaveAttribute('href', 'https://mrrp.aidenjang.com');
     await expect(frame).toHaveAccessibleName('Your drawing in the picture frame');
     await expect
       .poll(() =>

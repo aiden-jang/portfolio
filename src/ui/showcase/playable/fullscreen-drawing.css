@@ -135,6 +135,20 @@ html:root #sec-more-work .studio-route .ink-mast h2 button {
     sans-serif;
   letter-spacing: -0.065em;
 }
+#project-iguess .ink-mast .studio-project-notes {
+  display: inline-flex;
+  align-items: baseline;
+  gap: clamp(9px, 1vw, 16px);
+  min-height: 44px;
+}
+.studio-route .studio-notes-label {
+  color: #d7ccc4;
+  font:
+    480 12px/1.2 var(--font-display),
+    sans-serif;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
 #project-iguess .ink-mast a {
   display: inline-flex;
   align-items: center;

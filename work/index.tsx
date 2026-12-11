@@ -204,7 +204,14 @@ export function WorkIndex() {
                       onClick={followWorkRow}
                       aria-label={title + ' — ' + label}
                     >
-                      <h3>{title}</h3>
+                      <h3>
+                        {title}
+                        {feature && (
+                          <span className="index-case-cue" aria-hidden="true">
+                            {label} →
+                          </span>
+                        )}
+                      </h3>
                       <p>{description}</p>
                     </a>
                     {demo && action && (

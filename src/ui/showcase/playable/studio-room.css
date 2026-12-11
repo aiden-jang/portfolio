@@ -107,14 +107,22 @@
 .studio-route .studio-room-name > span {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 16px;
 }
-.studio-route .studio-room-name button {
+.studio-route .studio-room-name .studio-project-notes {
+  align-items: baseline;
+  gap: 7px;
   border: 0;
   padding: 0;
   background: none;
+}
+.studio-route .studio-room-name .studio-project-notes > span:first-child {
+  font-weight: 620;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.studio-route .studio-room-name a {
+  white-space: nowrap;
 }
 .studio-route .studio-room-feedback {
   overflow-wrap: anywhere;
@@ -214,13 +222,16 @@ html:root #sec-more-work .studio-route .studio-room-name h3 {
   .studio-route .studio-room-foot {
     padding: 5px 18px 3px;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: minmax(28px, auto) 44px;
-    column-gap: 12px;
-    row-gap: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 44px;
+    gap: 0;
   }
   .studio-route .studio-room-name {
     gap: 7px;
+    justify-content: space-between;
+  }
+  .studio-route .studio-room-name > span {
+    gap: 9px;
   }
   html:root #sec-more-work .studio-route .studio-room-name h3 {
     font-size: 19px;
@@ -230,15 +241,11 @@ html:root #sec-more-work .studio-route .studio-room-name h3 {
     min-height: 30px;
   }
   .studio-route .studio-room-feedback {
-    grid-column: 2;
-    grid-row: 1;
     font-size: 11.5px;
-    line-height: 1.2;
-    text-align: right;
+    line-height: 1.25;
+    text-align: left;
   }
   .studio-route .room-tools {
-    grid-column: 1/-1;
-    grid-row: 2;
     gap: 15px;
     justify-content: flex-end;
   }
@@ -274,7 +281,6 @@ html:root #sec-more-work .studio-route .studio-room-name h3 {
   }
   .studio-route .studio-room-foot {
     padding-block: 2px;
-    grid-template-rows: minmax(25px, auto) 44px;
   }
   .studio-route .studio-room-feedback {
     font-size: 11px;
@@ -315,20 +321,10 @@ html:root #sec-more-work .studio-route .studio-room-name h3 {
   font: 580 13px/1.2 var(--font-display);
 }
 @media (max-width: 740px) {
-  .studio-route .studio-room-message {
-    grid-area: 1 / 2;
-  }
-  .studio-route .studio-room-foot[data-reading] {
-    grid-template-rows: auto auto 44px;
-  }
   .studio-route .studio-room-foot[data-reading] .studio-room-message {
-    grid-area: 2 / 1 / 3 / -1;
     justify-content: space-between;
     padding-block: 2px;
     border-block: 1px solid #49543f38;
-  }
-  .studio-route .studio-room-foot[data-reading] .room-tools {
-    grid-row: 3;
   }
 }
 

@@ -5,6 +5,7 @@ import { copyText } from '../../browserSharing';
 import { WorkStory } from '../WorkStory';
 import { WorkStoryEnding } from '../WorkStoryEnding';
 import { IodineSession, type IodinePhase } from '../showcase/iodine-session';
+import { IodineDemo } from '../showcase/IodineDemo';
 import { BatchingCaseOpening, IodineCaseOpening } from './CaseOpening';
 import { ScopedApprovals } from '../showcase/ScopedApprovals';
 import { ControlIcon } from '../ControlIcon';
@@ -80,6 +81,22 @@ export function StoryPage({
     event.preventDefault();
     returnToPortfolio();
   };
+  const shareControl = (
+    <div className="creative-case-share">
+      <button type="button" onClick={() => void copyText(shareUrl).then(setShare)}>
+        {id === 'iodine' && <ControlIcon name="link" />}
+        {share === 'copied' ? 'Link copied' : id === 'iodine' ? 'Copy link' : 'Copy evidence link'}
+      </button>
+      {share === 'failed' && (
+        <input
+          aria-label="Evidence link"
+          value={shareUrl}
+          readOnly
+          onFocus={(event) => event.currentTarget.select()}
+        />
+      )}
+    </div>
+  );
   return (
     <IodineSession.Provider value={{ phase, setPhase }}>
       <CasePageFrame
@@ -99,19 +116,17 @@ export function StoryPage({
         ) : (
           <BatchingCaseOpening />
         )}
-        <div className="creative-case-share">
-          <button type="button" onClick={() => void copyText(shareUrl).then(setShare)}>
-            {share === 'copied' ? 'Link copied' : 'Copy evidence link'}
-          </button>
-          {share === 'failed' && (
-            <input
-              aria-label="Evidence link"
-              value={shareUrl}
-              readOnly
-              onFocus={(event) => event.currentTarget.select()}
-            />
-          )}
-        </div>
+        {id === 'iodine' ? (
+          <div className="iodine-recording-tools">
+            <details className="iodine-case-screenshot">
+              <summary>Editor recording</summary>
+              <IodineDemo />
+            </details>
+            {shareControl}
+          </div>
+        ) : (
+          shareControl
+        )}
         {id === 'iodine' && <ScopedApprovals />}
         <WorkStory item={item} />
         <WorkStoryEnding item={item} />

@@ -81,7 +81,10 @@ export function useWorkDialog(
     closeRef,
     navigation: { onPrevious, onNext },
     onTouchStart(event: TouchEvent) {
-      if (event.target instanceof Element && event.target.closest('dialog')) {
+      if (
+        event.target instanceof Element &&
+        event.target.closest('dialog, .preview-sequence-stage')
+      ) {
         touchStart.current = null;
         return;
       }

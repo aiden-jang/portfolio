@@ -285,6 +285,12 @@ for (const width of [1440, 390]) {
       await expect(creditsDialog.getByRole('list', { name: 'Model catalogue' })).toBeVisible();
       await accessible(page);
       expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('hidden');
+      const closeCredits = creditsDialog.getByRole('button', { name: 'Close model credits' });
+      await creditsDialog.getByRole('listitem').last().scrollIntoViewIfNeeded();
+      await expect(closeCredits).toBeInViewport({ ratio: 1 });
+      await closeCredits.click();
+      await expect(credits).toBeFocused();
+      await credits.click();
       await page.keyboard.press('Escape');
       await expect(credits).toBeFocused();
       expect(await page.evaluate(() => document.documentElement.style.overflow)).not.toBe('hidden');

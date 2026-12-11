@@ -1,10 +1,13 @@
 .model-credits-panel {
+  --credits-gutter: 24px;
+  --credits-heading-height: 64px;
   position: relative;
   width: 100%;
   max-width: 440px;
   max-height: 84dvh;
   overflow-y: auto;
-  padding: 24px;
+  padding: 0 var(--credits-gutter) var(--credits-gutter);
+  scroll-padding-block-start: var(--credits-heading-height);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-panel);
   background: var(--color-panel);
@@ -12,22 +15,38 @@
   scrollbar-width: thin;
   scrollbar-color: #55545a var(--color-panel);
 }
+.model-credits-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--credits-heading-height);
+  margin-inline: calc(0px - var(--credits-gutter));
+  padding: 7px 12px 7px var(--credits-gutter);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-panel);
+}
 .model-credits-close {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--color-line);
-  border-radius: 50%;
-  color: #b9b9c0;
-  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 65px;
+  min-height: 44px;
+  padding: 0 6px;
+  border-radius: 5px;
+  color: var(--color-fg);
+  font: 500 13px/1.25 var(--font-display);
   cursor: pointer;
 }
+.model-credits-close svg {
+  width: 13px;
+  height: 13px;
+}
 .model-credits-title {
-  padding-right: 44px;
   font: 500 20px/1.2 var(--font-display);
   letter-spacing: -0.02em;
 }
@@ -77,7 +96,8 @@
 }
 @media (max-width: 767px) {
   .model-credits-panel {
-    padding: 20px;
+    --credits-gutter: 20px;
+    --credits-heading-height: 60px;
     max-height: 88dvh;
   }
   .model-credits-list {

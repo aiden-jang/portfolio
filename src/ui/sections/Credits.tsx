@@ -1,4 +1,5 @@
 import { useDialogFocus } from '../useDialogFocus';
+import { ControlIcon } from '../ControlIcon';
 import { usePageScrollLock } from '../usePageScrollLock';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -55,16 +56,18 @@ export function Credits() {
               onMouseDown={(event) => event.stopPropagation()}
               className="dialog-panel model-credits-panel"
             >
-              <button
-                ref={closeRef}
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label="Close model credits"
-                className="model-credits-close"
-              >
-                ×
-              </button>
-              <h2 className="model-credits-title">3D model credits</h2>
+              <header className="model-credits-heading">
+                <h2 className="model-credits-title">3D model credits</h2>
+                <button
+                  ref={closeRef}
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label="Close model credits"
+                  className="model-credits-close"
+                >
+                  Close <ControlIcon name="close" />
+                </button>
+              </header>
               <p className="model-credits-description">
                 Models adapted for web display with compressed textures and geometry. Full mesh
                 detail retained. Interactive paint and lighting added.

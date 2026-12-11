@@ -33,7 +33,7 @@ for (const width of [1440, 390]) {
     await expect(iodine).toHaveAttribute('href', /edit=restored$/);
 
     for (const [label, id] of [
-      ['How I built it: iguess', 'iguess'],
+      ['Project notes for iguess', 'iguess'],
       ['Project notes for worth', 'worth'],
     ]) {
       if (id === 'worth') {

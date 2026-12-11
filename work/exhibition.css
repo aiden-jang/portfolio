@@ -153,9 +153,20 @@
   width: fit-content;
 }
 [data-featured] .index-project-name h3 {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(12px, 1vw, 16px);
   font-size: clamp(28px, 2.86vw, 46px);
   line-height: 1.04;
   letter-spacing: -0.055em;
+}
+.index-case-cue {
+  font:
+    480 13px/1.15 Geist,
+    sans-serif;
+  letter-spacing: 0;
+  color: var(--index-secondary);
+  white-space: nowrap;
 }
 [data-featured] .index-project-name p {
   font-size: 14px;
@@ -294,6 +305,9 @@
   }
   [data-featured] .index-project-name h3 {
     font-size: 25px;
+  }
+  .index-case-cue {
+    font-size: 12px;
   }
   [data-featured] .index-project-name p {
     font-size: 13px;

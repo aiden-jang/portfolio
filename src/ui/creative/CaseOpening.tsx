@@ -1,4 +1,3 @@
-import { IodineDemo } from '../showcase/IodineDemo';
 import example from '../../data/iodineExample.json';
 import { RecoveryEditor } from '../showcase/IodinePresentation';
 import { UndoAgentContext } from '../showcase/UndoAgentContext';
@@ -51,10 +50,6 @@ export function IodineCaseOpening({
           View Iodine’s restore code
         </a>
       </div>
-      <details className="iodine-case-screenshot">
-        <summary>Editor recording</summary>
-        <IodineDemo />
-      </details>
     </section>
   );
 }
