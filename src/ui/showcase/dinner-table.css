@@ -1,8 +1,10 @@
 /* One photograph and one printed name move from the table to the guest check to the book. */
+.meal-story {
+  --meal-run: 138svh;
+}
 html:root #project-wherever.meal-story,
 html:root #sec-more-work #project-wherever.meal-story {
   --meal-inset: var(--portfolio-header-height, 72px);
-  --meal-run: 138svh;
   --meal-height: calc(100svh - var(--meal-inset));
   --meal-ink: #3d2928;
   --meal-red: #943b2a;
@@ -530,6 +532,9 @@ html:root .meal-story .meal-pick {
 }
 
 @media (max-width: 740px) {
+  .meal-story {
+    --meal-run: 110svh;
+  }
   .meal-stage {
     --vote-x: 10cqw;
     --vote-y: 36cqh;

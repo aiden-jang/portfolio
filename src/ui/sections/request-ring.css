@@ -1,0 +1,69 @@
+.request-ring {
+  position: fixed;
+  z-index: 25;
+  inset: 0;
+  width: 100vw;
+  height: 100%;
+  animation: none;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 500px) {
+  html:root .portfolio-chrome #sec-work[data-ring-exit]:has(.quake-journey-run) {
+    background: transparent;
+    & .garage-work,
+    & .earthquake-feature {
+      pointer-events: none;
+    }
+    & .earthquake-feature {
+      translate: 0 var(--ring-hold);
+      opacity: var(--ring-sky);
+      background: transparent;
+    }
+    & .orbit-art {
+      transform: var(--ring-art);
+    }
+    & .earthquake-feature > :not(.earthquake-orbit-slot),
+    & :is(.orbit-actions, .quake-reading-track, .orbit-event, .orbit-fallback) {
+      opacity: var(--ring-copy);
+      visibility: var(--ring-controls);
+    }
+    & :is(.orbit-actions, .earthquake-app, .quake-links) {
+      pointer-events: auto;
+    }
+    & .orbit-viewport canvas {
+      pointer-events: none;
+    }
+  }
+  #sec-experience[data-ring-entry] {
+    box-shadow: 0 -100svh #091219;
+    /* The lane stays in document coordinates even on a single long swipe. */
+    & .experience-opening,
+    & .batch-print-sheet {
+      translate: 0 var(--ring-lift);
+    }
+    & .experience-opening {
+      box-shadow: 0 1px #aac9d338;
+    }
+    & #batching-study {
+      border-top-color: transparent;
+      background: transparent;
+    }
+    & .experience-content {
+      opacity: var(--ring-arrival);
+      pointer-events: var(--ring-links);
+    }
+    /* Let the rim clear each line before the copy appears. */
+    & .experience-history {
+      opacity: var(--ring-history);
+    }
+    @media (max-width: 767px) {
+      & .batch-summary {
+        opacity: var(--ring-summary);
+      }
+    }
+    & .request-pulse {
+      opacity: var(--ring-print);
+    }
+  }
+}

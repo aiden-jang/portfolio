@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry, Points, ShaderMaterial } from 'three';
 import { vector, type GlobeEvent } from './data';
 
-export function createMarkers(events: GlobeEvent[], featured = false, dense = false) {
+export function createMarkers(events: GlobeEvent[], featured = false) {
   const positions = new Float32Array(events.length * 3),
     mags = new Float32Array(events.length);
   events.forEach((event, i) => {
@@ -18,7 +18,7 @@ export function createMarkers(events: GlobeEvent[], featured = false, dense = fa
     uniforms: {
       uScale: { value: 1 },
       uFeatured: { value: featured },
-      uDense: { value: dense },
+      uDense: { value: false },
       uOpacity: { value: 1 },
       uTime: { value: 0 },
     },
@@ -90,6 +90,9 @@ export function createMarkers(events: GlobeEvent[], featured = false, dense = fa
   object.frustumCulled = false;
   return {
     object,
+    densify: () => {
+      material.uniforms.uDense.value = true;
+    },
     resize: (scale: number) => {
       material.uniforms.uScale.value = scale;
     },

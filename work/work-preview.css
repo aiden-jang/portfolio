@@ -1,0 +1,329 @@
+.index-preview {
+  --gutter: 4.6%;
+  position: relative;
+  width: 100%;
+  padding: 0;
+  border: none;
+  appearance: none;
+  isolation: isolate;
+  container-type: inline-size;
+  text-align: left;
+  color: #f3f0e9;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.index-preview svg {
+  display: block;
+  flex-shrink: 0;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.preview-action {
+  position: absolute;
+  left: var(--gutter);
+  bottom: 8.75%;
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 1.45cqw, 10px);
+  color: #fff6e8;
+  font:
+    510 clamp(13px, 2.58cqw, 18px)/1 Geist,
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+.preview-action svg {
+  width: clamp(16px, 3.55cqw, 26px);
+}
+
+/* The pin is relative to the North Pacific poster, including its transparent margin. */
+.index-project-everythingisfine .index-preview {
+  background: radial-gradient(ellipse at 72% 30%, #2b5369 0%, #0c202e 46%, #08131c 78%);
+}
+.preview-stars {
+  position: absolute;
+  inset: 0;
+  background: url('/projects/atlas-stars-desktop.svg') center center / cover;
+  opacity: 0.49;
+}
+.index-preview[data-active] .preview-stars {
+  transform: translateX(-4%);
+}
+.preview-world {
+  --pin-x: 53.68%;
+  --pin-y: 34.51%;
+  --place-pin: translate(calc(0% - var(--pin-x)), calc(0% - var(--pin-y)));
+  position: absolute;
+  left: 69%;
+  top: 43%;
+  width: 123%;
+  transform: var(--place-pin);
+  transform-origin: var(--pin-x) var(--pin-y);
+}
+.preview-world img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: brightness(1.32) saturate(1.15);
+}
+.index-preview[data-active] .preview-world {
+  transform: var(--place-pin) translate(-3%, 3%) scale(1.52);
+}
+.preview-shadow {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(6 15 23 / 77%), rgb(6 15 23 / 59%) 29%, transparent 58%),
+    linear-gradient(0deg, rgb(3 10 17 / 35%), transparent 28%);
+}
+.preview-epicentre {
+  position: absolute;
+  left: var(--pin-x);
+  top: var(--pin-y);
+  transform: translate(-50%, -50%);
+  width: clamp(7px, 1.8cqw, 13px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff6b9;
+  box-shadow:
+    0 0 6px 2px #ffbe69,
+    0 0 28px 12px #f8893860;
+}
+.preview-epicentre i {
+  position: absolute;
+  border: 1px solid #ffd991;
+  border-radius: 50%;
+  inset: -65%;
+}
+.preview-epicentre i:nth-child(2) {
+  inset: -175%;
+  opacity: 0.68;
+}
+.preview-epicentre i:last-child {
+  inset: -300%;
+  opacity: 0.32;
+}
+.index-preview[data-active] .preview-epicentre {
+  transform: translate(-50%, -50%) scale(0.78);
+}
+.preview-location {
+  position: absolute;
+  left: var(--gutter);
+  top: 14%;
+  text-shadow: 0 1px 5px #07131e;
+}
+.preview-magnitude {
+  font:
+    520 clamp(13px, 2.75cqw, 20px)/1.2 Geist,
+    sans-serif;
+  color: #ffcb89;
+  display: flex;
+  gap: 1.45cqw;
+  align-items: center;
+  letter-spacing: -0.015em;
+}
+.preview-magnitude svg {
+  width: clamp(22px, 5.2cqw, 36px);
+}
+.preview-place {
+  display: block;
+  font:
+    470 7.1cqw/1.05 Geist,
+    sans-serif;
+  letter-spacing: -0.056em;
+  margin-top: 2.1cqw;
+}
+.preview-detail {
+  display: block;
+  margin-top: 1.6cqw;
+  font:
+    410 clamp(12px, 2.58cqw, 18px)/1.25 Geist,
+    sans-serif;
+  letter-spacing: -0.01em;
+  color: #ccd7db;
+}
+
+.index-project-iodine .index-preview {
+  --accent: #ffc485;
+  --aura: 252 172 97;
+  background:
+    radial-gradient(ellipse at 82% 48%, #47302570, transparent 74%),
+    linear-gradient(135deg, #0b171e, #1b1a20 94%);
+}
+.index-project-iodine .index-preview[data-active] {
+  --accent: #9ee5bf;
+  --aura: 123 215 160;
+  background: linear-gradient(120deg, #07171c, #132e2c);
+}
+.preview-file {
+  position: absolute;
+  top: 9%;
+  left: var(--gutter);
+  right: var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #dddde0;
+  font:
+    450 clamp(12px, 2.42cqw, 17px)/1.2 Mono,
+    monospace;
+  letter-spacing: -0.027em;
+}
+.preview-file > span:not(.sr-only) {
+  display: flex;
+  gap: 1.45cqw;
+  align-items: center;
+}
+.preview-file svg {
+  width: clamp(15px, 3.2cqw, 22px);
+}
+.preview-status {
+  color: var(--accent);
+  font-family: Geist, sans-serif;
+  letter-spacing: -0.015em;
+}
+.preview-status::before {
+  content: '';
+  width: clamp(5px, 1.13cqw, 8px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 12px currentColor;
+}
+.preview-line {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 0;
+  right: 0;
+  height: 28%;
+  padding-inline: var(--gutter);
+  background: linear-gradient(90deg, rgb(var(--aura) / 4%), rgb(var(--aura) / 9%));
+  box-shadow: inset 3px 0 var(--accent);
+}
+.preview-line code {
+  display: flex;
+  align-items: center;
+  font:
+    440 4.52cqw/1.4 Mono,
+    monospace;
+  letter-spacing: -0.045em;
+  white-space: pre;
+}
+.preview-number {
+  color: #b6b9b9;
+  font:
+    440 clamp(12px, 2.58cqw, 18px)/1 Mono,
+    monospace;
+  margin-right: 4.2cqw;
+}
+.preview-keyword {
+  color: #b7d1e4;
+}
+.preview-token {
+  overflow: hidden;
+  max-width: 7ch;
+}
+.preview-token,
+.index-preview[data-active] .preview-name {
+  color: var(--accent);
+  background: rgb(var(--aura) / 15%);
+  box-shadow: inset 0 -2px var(--accent);
+}
+.preview-token[data-removed] {
+  max-width: 0;
+  color: #ffb177;
+}
+.preview-caret {
+  background: var(--accent);
+  width: max(1px, 0.3cqw);
+  height: 1.24em;
+}
+
+@container (max-width: 440px) {
+  .preview-location {
+    top: 10%;
+  }
+  .preview-world {
+    left: 73%;
+    top: 46%;
+    width: 116%;
+  }
+  .preview-place {
+    font-size: 7.4cqw;
+    margin-top: 0.9cqw;
+  }
+  .preview-detail {
+    margin-top: 1.1cqw;
+  }
+  .preview-line {
+    height: 31%;
+    box-shadow: inset 2px 0 var(--accent);
+  }
+  .preview-line code {
+    font-size: 4.6cqw;
+  }
+  .preview-number {
+    margin-right: 2.8cqw;
+  }
+}
+@media (max-width: 640px) {
+  .preview-stars {
+    background-image: url('/projects/atlas-stars-phone.svg');
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .preview-action svg {
+    transition: transform 0.6s ease;
+  }
+  .index-preview[data-active] .preview-action svg {
+    transform: rotate(-360deg);
+  }
+  .preview-stars {
+    transition: transform 1s ease;
+  }
+  .preview-world {
+    transition: transform 1.1s cubic-bezier(0.23, 0.76, 0.28, 1);
+  }
+  .preview-epicentre {
+    transition: transform 0.85s ease;
+  }
+  .index-preview[data-active] .preview-epicentre i:last-child {
+    animation: preview-pulse 1.5s ease-out;
+  }
+  .preview-token {
+    transition: max-width 0.62s steps(7, end) 0.14s;
+  }
+  /* Keep the outgoing glyphs only for the visual erase, outside the restored code. */
+  .preview-token[data-removed]::before {
+    content: attr(data-removed);
+  }
+  .preview-name {
+    transition:
+      color 0.2s ease 0.74s,
+      background 0.2s ease 0.74s;
+  }
+  .index-preview[data-active] .preview-caret {
+    animation: preview-blink 0.43s steps(1, end) 2;
+  }
+}
+@keyframes preview-pulse {
+  0% {
+    transform: scale(0.55);
+    opacity: 1;
+  }
+  90% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+@keyframes preview-blink {
+  50% {
+    opacity: 0;
+  }
+}

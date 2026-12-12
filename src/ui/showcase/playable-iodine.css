@@ -190,7 +190,7 @@ html:root #sec-more-work #project-iodine .undo-row.recovery-line {
 [data-restored='true'] .undo-kept-name {
   color: var(--undo-accent);
 }
-[data-restored='true'] .undo-kept-name:not([data-lifted])::after {
+[data-restored='true'] .undo-kept-name::after {
   visibility: visible;
 }
 .undo-token {

@@ -1,4 +1,5 @@
 import type { Ref } from 'react';
+import { saveData } from '../../hooks/saveData';
 import { ScreenshotImage } from '../ScreenshotImage';
 import { kamchatkaExample } from '../../data/kamchatkaExample';
 
@@ -70,12 +71,13 @@ export function GlobeArtwork({
 }
 
 export function GlobeCaption({ phase, captured }: { phase: string; captured: string }) {
+  const sources = saveData() ? ' and NOAA aurora' : ', NOAA wind and aurora, and RainViewer radar';
   return (
     <figcaption aria-live="polite" className={phase === 'error' ? 'orbit-fallback' : 'sr-only'}>
       {phase === 'error'
         ? 'The globe could not start. Retry it, view the screenshot, or compare reports.'
         : phase === 'ready'
-          ? `Drag to rotate and select a marker. Recorded USGS earthquakes${captured ? ' · ' + captured + ' UTC' : ''}, NOAA wind and aurora, and RainViewer radar.`
+          ? `Drag to rotate and select a marker. Recorded USGS earthquakes${captured ? ' · ' + captured + ' UTC' : ''}${sources}.`
           : phase === 'loading'
             ? 'Preparing globe…'
             : 'Recorded Kamchatka earthquake. Explore the globe to browse more recorded events.'}

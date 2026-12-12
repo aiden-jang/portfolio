@@ -89,16 +89,20 @@ const paths = outlines.map((stroke) =>
   }),
 );
 export const pointCount = paths.reduce((n, p) => n + p.length, 0);
-export function paintCat(canvas: HTMLCanvasElement, visible: number, ink = '#f7f0df') {
+export function paintCat(
+  canvas: HTMLCanvasElement,
+  visible: number,
+  ink: string | string[] = '#f7f0df',
+) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   ctx.clearRect(0, 0, 960, 605);
   ctx.lineWidth = 5;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.strokeStyle = ink;
-  for (const path of paths) {
+  for (const [index, path] of paths.entries()) {
     if (visible <= 0) break;
+    ctx.strokeStyle = typeof ink === 'string' ? ink : ink[index];
     ctx.beginPath();
     path.slice(0, visible).forEach(([x, y], i) => {
       const sx = 300 + x * 20,
@@ -107,6 +111,17 @@ export function paintCat(canvas: HTMLCanvasElement, visible: number, ink = '#f7f
       else ctx.moveTo(sx, sy);
     });
     ctx.stroke();
+    if (Array.isArray(ink) && visible < path.length) {
+      const [x, y] = path[visible - 1];
+      const px = 300 + x * 20,
+        py = 112 + y * 20;
+      const light = ctx.createRadialGradient(px, py, 0, px, py, 29);
+      light.addColorStop(0, '#ffefd7');
+      light.addColorStop(0.1, ctx.strokeStyle + '40');
+      light.addColorStop(1, ctx.strokeStyle + '00');
+      ctx.fillStyle = light;
+      ctx.fillRect(px - 29, py - 29, 58, 58);
+    }
     visible -= path.length;
   }
 }

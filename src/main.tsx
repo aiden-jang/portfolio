@@ -1,8 +1,8 @@
 import { acceptWorkOrigin } from './ui/workIndexNavigation';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { App } from './App';
 import { EvidenceRoute } from './ui/creative/EvidenceRoute';
-import { StoryPage } from './ui/creative/StoryPage';
 import { storyAtLocation } from './ui/creative/storyRoutes';
 import './ui/composition-polish.css';
 import './ui/portfolio-sequence.css';
@@ -27,5 +27,7 @@ if (!story && location.hash === '#sec-work')
   document.documentElement.setAttribute('data-work-deep-link', '');
 
 createRoot(root).render(
-  <StrictMode>{story ? <StoryPage id={story} /> : <EvidenceRoute />}</StrictMode>,
+  <StrictMode>
+    <EvidenceRoute initialStory={story}>{!story && <App />}</EvidenceRoute>
+  </StrictMode>,
 );

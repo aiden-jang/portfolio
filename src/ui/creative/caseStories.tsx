@@ -1,5 +1,3 @@
-import { ControlIcon } from '../ControlIcon';
-
 export const stories = {
   everythingisfine: {
     label: 'meanwhile.',
@@ -7,15 +5,10 @@ export const stories = {
     role: 'I built the event matching that keeps both agencies’ measurements attached to the same quake.',
     next: 'ad-slot-details-120-1-api-call',
     nextLabel: 'Ad Slot Details',
-    nextMetric: (
-      <>
-        120
-        <span className="sr-only"> to </span>
-        <ControlIcon name="arrow" />1
-      </>
-    ),
+    nextMetric: '120 → 1',
     nextUnit: 'API requests',
-    nextDetail: 'Batching API requests cut load time from about a minute to two seconds.',
+    nextDetail:
+      'How I batched 120 requests into one and cut load time from a minute to two seconds.',
   },
   iodine: {
     label: 'iodine',
@@ -31,13 +24,7 @@ export const stories = {
   'ad-slot-details-120-1-api-call': {
     label: 'Ad Slot Details',
     title: 'Ad Slot Details went from about a minute to two seconds.',
-    role: (
-      <>
-        For a large ad slot, the browser made around 120 requests before the page was ready. At{' '}
-        <span data-nosnippet>Zeta Global</span>, I changed the API to return the linked line items
-        in one response.
-      </>
-    ),
+    role: 'Opening a large ad slot took about 120 requests. I changed the API to return all linked line items in one response.',
     next: 'monolith-django-rest-react-rewrite',
     nextLabel: 'How two engineers replaced a live publisher backend',
     nextMetric: '30,000+',

@@ -1,4 +1,4 @@
-import { MathUtils } from 'three';
+import { clamp } from '../math';
 import type { StudyCamera } from './state';
 
 export const LINEUP_SECONDS = 5.8;
@@ -30,7 +30,7 @@ export function writeCameraLink(
 export function readLineupPosition(params: URLSearchParams) {
   const opening = params.has('opening');
   const value = Number(params.get(opening ? 'opening' : 'glide'));
-  const progress = Number.isFinite(value) ? MathUtils.clamp(value, 0, 1) : 0;
+  const progress = Number.isFinite(value) ? clamp(value, 0, 1) : 0;
   // Previously shared glide links point to the close shot.
   return opening
     ? progress * LINEUP_OPENING_END

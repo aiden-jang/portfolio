@@ -205,17 +205,6 @@ html:root #sec-experience .batch-folio a:focus-visible {
   }
 }
 
-.request-handoff {
-  position: fixed;
-  z-index: 25;
-  top: 0;
-  left: 0;
-  width: 1px;
-  height: 1px;
-  overflow: visible;
-  pointer-events: none;
-}
-
 @media (max-width: 767px) and (max-height: 699px) {
   html:root #sec-experience .experience-content .batch-print-lane {
     --batch-hold-trim: 80px;

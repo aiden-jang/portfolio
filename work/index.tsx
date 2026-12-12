@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react';
-import { DinnerTable } from '../src/ui/showcase/DinnerTable';
+import { WorkPreview } from './WorkPreview';
 import { createRoot } from 'react-dom/client';
 import { workId } from '../src/data/workItems';
 import { contactEmail } from '../src/data/contact';
@@ -13,14 +13,8 @@ import {
   ExperienceOutcomes,
   MoreEngineeringWork,
 } from '../src/ui/sections/Experience';
-import {
-  acceptWorkOrigin,
-  followWorkIndex,
-  followWorkRow,
-  indexHref,
-  openWorkRow,
-  useWorkIndexReturn,
-} from '../src/ui/workIndexNavigation';
+import { followWorkRow, openWorkRow, useWorkIndexReturn } from '../src/ui/workIndexNavigation';
+import './base.css';
 import './index.css';
 import './exhibition.css';
 
@@ -28,25 +22,34 @@ function ProjectEntry({ project }: { project: ProjectDestination }) {
   const { id, title, description, image, featured, reader, demo, action, external, externalLabel } =
     project;
   const label = featured ? 'Case study' : 'Project notes';
-  const [width, height] =
-    id === 'everythingisfine' ? [1410, 600] : id === 'iodine' ? [1200, 510] : [180, 126];
   return (
     <article className={'index-project index-project-' + id} data-featured={featured || undefined}>
-      <a
-        className="index-project-cover"
-        href={reader}
-        onClick={followWorkRow}
-        data-work-row={'cover-' + id}
-        tabIndex={-1}
-        aria-label={label + ' for ' + title}
-      >
-        <picture>
-          {id === 'iguess' && (
-            <source media="(max-width: 640px)" srcSet="/projects/iguess-turnstile.webp" />
-          )}
-          <img src={'/projects/' + image} alt="" loading="lazy" width={width} height={height} />
-        </picture>
-      </a>
+      {id === 'everythingisfine' || id === 'iodine' ? (
+        <WorkPreview id={id} />
+      ) : (
+        <a
+          className="index-project-cover"
+          href={reader}
+          onClick={followWorkRow}
+          data-work-row={'cover-' + id}
+          tabIndex={-1}
+          aria-label={label + ' for ' + title}
+        >
+          <picture>
+            {id === 'iguess' && (
+              <source media="(max-width: 640px)" srcSet="/projects/iguess-turnstile.webp" />
+            )}
+            {id === 'wherever' && (
+              <source
+                type="image/webp"
+                srcSet="/projects/wherever-cover-192.webp 192w, /projects/wherever-cover-384.webp 384w"
+                sizes="(max-width: 760px) clamp(62px, 20vw, 96px), clamp(110px, 10.3vw, 165px)"
+              />
+            )}
+            <img src={'/projects/' + image} alt="" loading="lazy" width={180} height={126} />
+          </picture>
+        </a>
+      )}
       <div className="index-project-copy">
         <a
           className="index-project-name"
@@ -86,48 +89,6 @@ function ProjectEntry({ project }: { project: ProjectDestination }) {
         </div>
       </div>
     </article>
-  );
-}
-
-function DinnerExhibit() {
-  useWorkIndexReturn();
-  useLayoutEffect(() => {
-    acceptWorkOrigin();
-    if (
-      history.state?.workIndexPlace?.row === 'dinner' &&
-      Number.isFinite(history.state.dinnerScroll)
-    ) {
-      window.scrollTo({ top: history.state.dinnerScroll, behavior: 'instant' });
-      return;
-    }
-    if (location.hash === '#project-owewell' || location.hash === '#project-worth') {
-      document
-        .getElementById(location.hash.slice(1))
-        ?.scrollIntoView({ block: 'start', behavior: 'instant' });
-    }
-  }, []);
-  function read(id: string, trigger: HTMLElement) {
-    history.replaceState({ ...history.state, dinnerScroll: scrollY }, '');
-    openWorkRow(trigger, '/#work/' + id);
-  }
-  return (
-    <main className="index-dinner-story">
-      <nav className="dinner-return" aria-label="Portfolio">
-        <a href={indexHref()} onClick={followWorkIndex}>
-          ← Work index
-        </a>
-        <a href="/#sec-contact">Contact</a>
-      </nav>
-      <DinnerTable
-        rememberVisit
-        dinner="https://wherever.aidenjang.com"
-        bill="https://owewell.aidenjang.com"
-        worth="https://worth.aidenjang.com"
-        onReadDinner={(el) => read('wherever', el)}
-        onReadBill={(el) => read('owewell', el)}
-        onReadWorth={(el) => read('worth', el)}
-      />
-    </main>
   );
 }
 
@@ -227,11 +188,16 @@ export function WorkIndex() {
 const isDinner =
   /^\/work\/dinner(?:\/index\.html|\/)?$/.test(location.pathname) ||
   new URLSearchParams(location.search).get('story') === 'dinner';
-createRoot(document.getElementById('work-root')!).render(
-  <>
-    <span className="sr-only" id="external-link-hint">
-      Opens in a new tab
-    </span>
-    {isDinner ? <DinnerExhibit /> : <WorkIndex />}
-  </>,
-);
+if (isDinner) {
+  // Static hosts may serve the index for older ?story=dinner links.
+  void import('./dinner/index');
+} else {
+  createRoot(document.getElementById('work-root')!).render(
+    <>
+      <span className="sr-only" id="external-link-hint">
+        Opens in a new tab
+      </span>
+      <WorkIndex />
+    </>,
+  );
+}

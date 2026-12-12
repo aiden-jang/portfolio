@@ -131,14 +131,16 @@ for (const [width, height] of [
         await expect(page).toHaveURL((url) => url.hash === '#work/' + id);
       }
       const migration = page.getByRole('dialog', { name: 'Publisher account migrations' });
-      const commit = migration.getByRole('button', { name: 'Commit', exact: true });
-      const rollback = migration.getByRole('button', { name: 'Roll back', exact: true });
+      const commit = migration.getByRole('button', { name: /^Run (migration|again)$/ });
+      const rollback = migration.getByRole('button', { name: 'Simulate a failure at Inventory' });
+      const outcome = migration.getByRole('status').filter({ hasText: /account/ });
       await commit.press('ArrowRight');
       await expect(rollback).toBeFocused();
-      await expect(migration.getByText('Source account', { exact: true })).toBeVisible();
-      await rollback.press('Home');
+      await expect(outcome).toContainText('All three remain with the source account');
+      await rollback.press('End');
       await expect(commit).toBeFocused();
-      await expect(migration.getByText('Destination account', { exact: true })).toBeVisible();
+      await expect(outcome).toContainText('All three moved to the destination account together');
+      await expect(migration.getByRole('button', { name: 'Run again' })).toBeFocused();
       await migration.getByRole('button', { name: 'Close', exact: true }).click();
       await expect(page).toHaveURL(/\/work\/#experience$/);
       await expect(row).toBeFocused();

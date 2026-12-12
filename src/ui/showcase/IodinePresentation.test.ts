@@ -91,3 +91,60 @@ it('keeps reduced motion manual and starts with the original line restored', () 
   advance(9000);
   expect(status()).toBe('Agent edit');
 });
+
+it('hands the last story rule to the live edit and yields to focus and manual changes', () => {
+  const stories = document.createElement('div');
+  stories.id = 'sec-experience';
+  stories.innerHTML =
+    '<div class="experience-followup"><details class="experience-more"><summary>Three more stories</summary><button data-work-row></button></details></div>';
+  host.before(stories);
+  try {
+    render();
+    const editor = host.querySelector<HTMLElement>('#project-iodine')!;
+    const expression = editor.querySelector<HTMLElement>('.undo-expression')!;
+    const source = stories.querySelector('summary')!;
+    vi.spyOn(source, 'getBoundingClientRect').mockReturnValue(new DOMRect(30, 520, 600, 40));
+    vi.spyOn(expression, 'getBoundingClientRect').mockReturnValue(new DOMRect(610, 500, 160, 34));
+    const box = vi.spyOn(editor, 'getBoundingClientRect');
+    const scroll = (progress: number) => {
+      box.mockReturnValue(new DOMRect(0, innerHeight * (1 - progress), innerWidth, innerHeight));
+      window.dispatchEvent(new WheelEvent('wheel', { deltaY: 18 }));
+      window.dispatchEvent(new Event('scroll'));
+      advance(32);
+    };
+    const visual = () => editor.querySelector<HTMLElement>('.editor-arrival[data-active]');
+    scroll(0.12);
+    expect(visual()?.getAttribute('aria-hidden')).toBe('true');
+    for (let step = 1; step <= 10; step++) {
+      scroll(0.12 + step * 0.043);
+      advance(200);
+    }
+    expect(visual()?.querySelector('code')?.textContent).toBe(expression.textContent);
+    expect(status()).toBe('Agent edit');
+    advance(850);
+    expect(visual()).toBeNull();
+    expect(editor.style.getPropertyValue('--arriving-line')).toBe('');
+
+    stories.querySelector('details')!.open = true;
+    const last = stories.querySelector('button')!;
+    vi.spyOn(last, 'getBoundingClientRect').mockReturnValue(new DOMRect(72, 530, 740, 50));
+    scroll(-0.1);
+    scroll(0.08);
+    expect(visual()?.style.getPropertyValue('--edge-x')).toBe('72px');
+    act(() => playback()!.focus());
+    expect(visual()).toBeNull();
+    scroll(-0.1);
+    scroll(0.12);
+    expect(visual()).toBeNull();
+    playback()!.blur();
+    act(() => editor.querySelector<HTMLButtonElement>('[data-action="undo"]')!.click());
+    scroll(-0.1);
+    scroll(0.12);
+    scroll(0.55);
+    advance(4000);
+    expect(visual()).toBeNull();
+    expect(status()).toBe('Edit undone');
+  } finally {
+    stories.remove();
+  }
+});

@@ -19,6 +19,11 @@ html:root #sec-more-work .studio-route {
   isolation: isolate;
   background: #221f24;
 }
+@media (max-width: 740px) {
+  html:root #sec-more-work .studio-route {
+    --studio-travel: 70svh;
+  }
+}
 .studio-route :is(.studio-desk-track, .studio-room-track) {
   width: 100%;
   min-width: 0;
@@ -286,7 +291,7 @@ html:root #sec-more-work .studio-route [data-guess] .ink-hint {
   background: #97e2c3;
 }
 .studio-route[data-mode='flight'] :is(.ink-mast, .ink-footer, .ink-tip) {
-  visibility: hidden;
+  opacity: calc(1 - var(--room-mix));
 }
 .studio-route[data-mode='flight'] .room-aperture {
   overflow: visible;
@@ -445,5 +450,32 @@ html:root #sec-more-work .studio-route [data-guess] .ink-hint {
   }
   .studio-leaf-flight {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:root #sec-more-work .studio-route:has([data-arriving]) {
+    background: transparent;
+  }
+  #project-bloomnote .studio-garden-head {
+    opacity: var(--garden-title, 1);
+  }
+  #project-bloomnote:has([data-shed])::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -20svh;
+    background: inherit;
+    pointer-events: none;
+    transform: translateY(var(--garden-shift));
+  }
+  #project-bloomnote .studio-garden-page {
+    transform: translateY(var(--garden-shift));
+  }
+  .studio-route[data-mode='desk'] .studio-desk-pin:not(:focus-within) :is(.ink-mast, .ink-footer) {
+    opacity: var(--ink-tools, 1);
+  }
+  .studio-route [data-arriving],
+  #project-iguess [data-arriving] :is(a, button) {
+    pointer-events: none;
   }
 }

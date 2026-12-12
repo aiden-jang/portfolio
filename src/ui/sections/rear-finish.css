@@ -23,6 +23,22 @@
   overflow: hidden;
   background: #000;
 }
+.rear-finish-art {
+  position: absolute;
+  inset: 0;
+  transform-origin: 70% 57%;
+  transform: scale(var(--finish-zoom, 1));
+}
+@media (max-width: 599px), (max-aspect-ratio: 1/1) {
+  .rear-finish-art {
+    transform-origin: 52% 57%;
+  }
+}
+@media (max-width: 599px) and (max-height: 779px) {
+  .rear-finish-art {
+    transform-origin: 52% 68%;
+  }
+}
 .rear-finish-stage :is(picture, img, canvas) {
   display: block;
   position: absolute;
@@ -49,7 +65,11 @@
 .rear-finish-stage .rear-paint {
   opacity: var(--finish-paint, 0);
 }
+.rear-finish[data-frames-ready] [data-lit] .rear-paint {
+  opacity: 0;
+}
 .rear-finish-stage canvas {
+  animation: none;
   visibility: hidden;
 }
 .rear-finish[data-frames-ready] canvas {
@@ -83,6 +103,9 @@ html:root .rear-finish .film-heading h3 {
 .rear-finish .scroll-film .scroll-film-range {
   opacity: calc(1 - var(--finish-exit, 0));
 }
+.rear-finish .scroll-film .scroll-film-range:focus-within {
+  opacity: 1;
+}
 .rear-finish [data-finish-ended] .scroll-film-range {
   visibility: hidden;
 }
@@ -108,7 +131,7 @@ html:root .rear-finish #sec-contact .panel {
   width: fit-content;
   max-width: 100%;
 }
-html:root .rear-finish[data-contact-entered] #sec-contact .panel {
+html:root .rear-finish #sec-contact[data-show-email] .panel {
   visibility: visible;
 }
 html:root .rear-finish #sec-contact .contact-copy-block {
@@ -121,6 +144,18 @@ html:root .rear-finish #sec-contact .contact-email {
 }
 html:root .rear-finish #sec-contact .contact-email-actions {
   gap: clamp(6px, 1vw, 16px);
+  opacity: var(--finish-email, 0);
+  transform: translateY(calc((1 - var(--finish-email, 0)) * clamp(10px, 1.1vw, 16px)));
+}
+html:root .rear-finish #sec-contact .contact-social-links {
+  opacity: var(--finish-links, 0);
+  visibility: hidden;
+}
+html:root .rear-finish #sec-contact[data-show-links] .contact-social-links {
+  visibility: visible;
+}
+html:root .rear-finish #sec-contact .contact-email-actions:focus-within {
+  opacity: 1;
 }
 html:root .rear-finish #sec-contact .address-title {
   margin: 0;
@@ -138,9 +173,14 @@ html:root .rear-finish #sec-contact :is(a, button) {
 html:root .rear-finish #sec-contact .contact-footer {
   visibility: hidden;
 }
-html:root .rear-finish[data-contact-entered] #sec-contact .contact-footer {
+html:root .rear-finish #sec-contact[data-show-footer] .contact-footer {
+  transform: translateY(calc(-1 * var(--contact-offset, 0px)));
   visibility: visible;
   opacity: var(--handoff, 0);
+}
+html:root .rear-finish #sec-contact:focus-within :is(.contact-social-links, .contact-footer) {
+  visibility: visible;
+  opacity: 1;
 }
 @media (max-width: 899px) {
   html:root .portfolio-chrome .rear-finish #sec-contact {

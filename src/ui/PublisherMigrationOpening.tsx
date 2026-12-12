@@ -1,116 +1,128 @@
-import { useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { prefersReducedMotion } from '../hooks/reducedMotion';
+import { ControlIcon } from './ControlIcon';
+import { MigrationDiagram } from './MigrationDiagram';
+import { migrationSteps, transactionAt } from './migrationTransaction';
 import './publisher-migration-opening.css';
 
-const outcomes = {
-  commit: {
-    label: 'Commit',
-    status: 'Committed',
-    account: 'Destination account',
-    description: 'When all steps succeed, all three move together.',
-  },
-  rollback: {
-    label: 'Roll back',
-    status: 'Rolled back',
-    account: 'Source account',
-    description: 'If a step fails, all three stay with the source account.',
-  },
-} as const;
-
-const choices = ['commit', 'rollback'] as const;
-type Outcome = (typeof choices)[number];
+function chooseAction(event: KeyboardEvent<HTMLElement>) {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const controls = Array.from(event.currentTarget.querySelectorAll('button'));
+  const index = controls.findIndex((button) => button === event.target);
+  if (index < 0) return;
+  let next: number;
+  switch (event.key) {
+    case 'Home':
+      next = 0;
+      break;
+    case 'End':
+      next = controls.length - 1;
+      break;
+    case 'ArrowUp':
+    case 'ArrowLeft':
+      next = (index + controls.length - 1) % controls.length;
+      break;
+    case 'ArrowDown':
+    case 'ArrowRight':
+      next = (index + 1) % controls.length;
+      break;
+    default:
+      return;
+  }
+  event.preventDefault();
+  event.stopPropagation();
+  controls[next].focus();
+  controls[next].click();
+}
 
 export function PublisherMigrationOpening() {
-  const [outcome, setOutcome] = useState<Outcome>('commit');
-  const selected = outcomes[outcome];
+  const [transaction, setTransaction] = useState<ReturnType<typeof transactionAt> | null>(null);
+  const frame = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (frame.current !== null) cancelAnimationFrame(frame.current);
+    },
+    [],
+  );
 
-  function handleChoiceKey(event: KeyboardEvent<HTMLButtonElement>, choice: Outcome) {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    let next: Outcome;
-    switch (event.key) {
-      case 'Home':
-        next = 'commit';
-        break;
-      case 'End':
-        next = 'rollback';
-        break;
-      case 'ArrowLeft':
-      case 'ArrowRight':
-        next = choice === 'commit' ? 'rollback' : 'commit';
-        break;
-      default:
-        return;
+  function run(failure: number | null) {
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+    const start = performance.now();
+    function tick(now: number) {
+      const elapsed = prefersReducedMotion() ? Infinity : Math.max(0, now - start);
+      const next = transactionAt(elapsed, failure);
+      setTransaction(next);
+      frame.current = next.done ? null : requestAnimationFrame(tick);
     }
-    event.preventDefault();
-    event.stopPropagation();
-    setOutcome(next);
-    event.currentTarget.parentElement
-      ?.querySelector<HTMLButtonElement>(`[data-state="${next}"]`)
-      ?.focus({ preventScroll: true });
+    tick(start);
   }
 
   return (
     <section
       className="migration-note"
       aria-label="Publisher migrations and example transaction"
-      data-outcome={outcome}
+      data-outcome={transaction?.outcome ?? 'ready'}
     >
-      <div className="migration-metric">
-        <span className="migration-count">13</span>
-        <div>
-          <strong>completed migrations</strong>
-          <p>Including BuzzFeed and Dotdash Meredith.</p>
-        </div>
-      </div>
-      <p className="migration-intro">
-        I wrote transactional scripts to move inventory, campaigns and permissions between publisher
-        accounts.
-      </p>
-      <figure className="migration-figure">
-        <figcaption className="migration-figure-head">
-          <span>Illustrative transaction</span>
-          <span className="migration-choice" role="group" aria-label="Transaction outcome">
-            {choices.map((choice) => (
-              <button
-                key={choice}
-                type="button"
-                data-state={choice}
-                aria-pressed={choice === outcome}
-                onClick={() => setOutcome(choice)}
-                onKeyDown={(event) => handleChoiceKey(event, choice)}
-              >
-                {outcomes[choice].label}
-              </button>
-            ))}
-          </span>
-        </figcaption>
-        <div className="migration-diagram">
-          <ul className="migration-entities">
-            <li>Inventory</li>
-            <li>Campaigns</li>
-            <li>Permissions</li>
-          </ul>
-          <svg
-            viewBox="0 0 100 99"
-            preserveAspectRatio="none"
-            className="migration-join"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-          >
-            <path
-              d="M0 16.5h18q8 0 8 8V42q0 7.5 9 7.5h60 M0 49.5h36 M0 82.5h18q8 0 8-8V57q0-7.5 9-7.5"
-              vectorEffect="non-scaling-stroke"
-            />
-            <path d="m92 46 4 3.5-4 3.5" vectorEffect="non-scaling-stroke" />
-          </svg>
-          <div className="migration-result">
-            <small>{selected.status}</small>
-            <strong>{selected.account}</strong>
+      <div className="migration-summary">
+        <div className="migration-metric">
+          <span className="migration-count">13</span>
+          <div>
+            <strong>completed migrations</strong>
+            <p>Including BuzzFeed and Dotdash&nbsp;Meredith.</p>
           </div>
         </div>
-        <p className="migration-outcome" role="status" aria-live="polite">
-          {selected.description}
+        <p className="migration-intro">
+          I wrote scripts that moved inventory, campaigns and permissions between publisher accounts
+          in one transaction.
         </p>
+      </div>
+      <figure className="migration-figure" onKeyDown={chooseAction}>
+        <figcaption>
+          Transaction simulator
+          <span>{transaction?.title ?? 'Ready'}</span>
+        </figcaption>
+        <div className="migration-stage">
+          <MigrationDiagram progress={transaction?.progress} />
+          <div className="migration-accounts">
+            <span>Source</span>
+            <span>Destination</span>
+          </div>
+          <div className="migration-steps" role="group" aria-label="Simulate a failure">
+            {migrationSteps.map(({ label, icon, color }, i) => (
+              <button
+                key={label}
+                type="button"
+                aria-label={'Simulate a failure at ' + label}
+                data-active={i === transaction?.active}
+                data-failed={i === transaction?.failed}
+                style={{ '--step-color': color } as CSSProperties}
+                onClick={() => run(i)}
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d={icon} />
+                </svg>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="migration-actions">
+          <p role="status" aria-atomic="true">
+            {transaction?.message ?? 'Run the migration or select a step to simulate a failure.'}
+          </p>
+          <button type="button" onClick={() => run(null)}>
+            {transaction?.outcome === 'commit' ? 'Run again' : 'Run migration'}
+            <ControlIcon name="arrow" />
+          </button>
+        </div>
       </figure>
     </section>
   );

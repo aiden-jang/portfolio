@@ -61,45 +61,47 @@ export function SceneFallback() {
   const corvette = useAppStore((state) => state.carIndex === DEFAULT_CAR_INDEX);
   const studio = useAppStore((state) => state.themeName !== 'night');
   const retry = useAppStore((state) => state.retryScene);
-  if (!intro) return null;
+
   const showCorvette = corvette && galleryAngle === null;
   const angle = galleryAngle ?? 0;
   return (
-    <>
+    <div className="showroom-fallback" aria-hidden={!intro}>
       {showCorvette ? <CorvettePhoto studio={studio} /> : <F40Photo angle={angle} />}
-      <div className="scene-recovery">
-        <div className="scene-recovery-title">
-          {showCorvette ? 'Corvette C8.R' : 'Ferrari F40'}
-          {corvette && (
-            <button type="button" onClick={() => setGalleryAngle(showCorvette ? 0 : null)}>
-              {showCorvette ? 'F40 photos' : 'Back to Corvette'}
-            </button>
-          )}
-        </div>
-        {!showCorvette && (
-          <div className="scene-recovery-angles" role="group" aria-label="F40 photographs">
-            {angles.map(({ label }, index) => (
-              <button
-                type="button"
-                key={label}
-                aria-pressed={index === angle}
-                onClick={() => setGalleryAngle(index)}
-              >
-                {label}
+      {intro && (
+        <div className="scene-recovery">
+          <div className="scene-recovery-title">
+            {showCorvette ? 'Corvette C8.R' : 'Ferrari F40'}
+            {corvette && (
+              <button type="button" onClick={() => setGalleryAngle(showCorvette ? 0 : null)}>
+                {showCorvette ? 'F40 photos' : 'Back to Corvette'}
               </button>
-            ))}
+            )}
           </div>
-        )}
-        <div className="scene-recovery-actions">
-          <span role="status">3D unavailable</span>
-          <button type="button" onClick={retry}>
-            <ControlIcon name="reset" /> Retry 3D
-          </button>
-          <a href="#sec-work">
-            View projects <ControlIcon name="arrow" />
-          </a>
+          {!showCorvette && (
+            <div className="scene-recovery-angles" role="group" aria-label="F40 photographs">
+              {angles.map(({ label }, index) => (
+                <button
+                  type="button"
+                  key={label}
+                  aria-pressed={index === angle}
+                  onClick={() => setGalleryAngle(index)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="scene-recovery-actions">
+            <span role="status">3D unavailable</span>
+            <button type="button" onClick={retry}>
+              <ControlIcon name="reset" /> Retry 3D
+            </button>
+            <a href="#sec-work">
+              View projects <ControlIcon name="arrow" />
+            </a>
+          </div>
         </div>
-      </div>
-    </>
+      )}
+    </div>
   );
 }

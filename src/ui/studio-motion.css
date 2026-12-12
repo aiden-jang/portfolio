@@ -94,14 +94,6 @@ html:root .work-modal-summary {
   max-width: 65ch;
   line-height: 1.65;
 }
-html:root .story-scroll-area p {
-  font-size: 17px;
-  line-height: 1.7;
-  max-width: 65ch;
-}
-html:root .story-scroll-area h3 {
-  font-size: 14px;
-}
 @media (max-width: 767px) {
   html:root .work-modal-panel {
     width: calc(100vw - 16px);
@@ -123,8 +115,7 @@ html:root .story-scroll-area h3 {
   html:root .work-modal-panel .story-scroll-area {
     padding: 22px 20px 24px;
   }
-  html:root .work-modal-summary,
-  html:root .story-scroll-area p {
+  html:root .work-modal-summary {
     font-size: 16px;
     line-height: 1.7;
   }

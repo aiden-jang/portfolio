@@ -9,6 +9,7 @@ import { setQuakeManual, syncQuakeCamera } from './quakeProgress';
 import { loadGlobeAssets } from './globe/loadAssets';
 import { useGlobeVisibility } from './globe/useGlobeVisibility';
 import { waitForGlobeRest } from './globe/waitForGlobeRest';
+import { saveData } from '../../hooks/saveData';
 import { prefersReducedMotion } from '../../hooks/reducedMotion';
 import type { EvidenceFrame } from '../creative/evidenceNavigation';
 
@@ -81,6 +82,7 @@ export function InteractiveGlobe({
       mayAutoStart.current &&
       onScreen &&
       !reduced &&
+      !saveData() &&
       !document.hidden &&
       (posterReady || posterUnavailable)
     ) {
@@ -119,8 +121,9 @@ export function InteractiveGlobe({
       const startY = scrollY;
       const stillHere = () =>
         visible.current && !document.hidden && !prefersReducedMotion() && scrollY === startY;
-      const { engine, geography, aurora, snapshot, weather, satellite, release } =
-        await loadGlobeAssets(abort.signal);
+      const { engine, geography, aurora, snapshot, layers, release } = await loadGlobeAssets(
+        abort.signal,
+      );
       const canRender = !stage || stillHere() || (await waitForArrival());
       if (disposed || !canRender) {
         release();
@@ -128,8 +131,7 @@ export function InteractiveGlobe({
       }
       try {
         handle.current = engine.createOrbitGlobe(target, snapshot, geography, aurora, {
-          weather,
-          satellite,
+          layers,
           autoRotate: mode === 'auto',
           prepare: stage ? () => stillHere() || waitForArrival() : undefined,
           onManual: journey ? () => setQuakeManual(target, true) : undefined,

@@ -117,3 +117,24 @@ test('the reel keeps playing at the viewport edge and resumes after leaving it',
   await expect(video).toHaveJSProperty('paused', false);
   await expect.poll(time).toBeGreaterThan(5);
 });
+
+test('data saving holds the reel poster until an explicit play request', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'connection', {
+      configurable: true,
+      value: { saveData: true },
+    }),
+  );
+  await page.goto('/work/#about');
+  const reel = page.getByRole('figure', { name: 'Selected work in motion' });
+  const video = reel.locator('video');
+  await reel.scrollIntoViewIfNeeded();
+  await expect(video).toBeInViewport();
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
+  expect(await video.getAttribute('src')).toBeNull();
+  await reel.getByRole('button', { name: 'Play reel' }).click();
+  await expect(video).toHaveAttribute('src', /reel-.*\.mp4/);
+});

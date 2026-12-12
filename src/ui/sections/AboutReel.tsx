@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { saveData } from '../../hooks/saveData';
 import './about-reel.css';
 
 const media = {
@@ -33,7 +34,7 @@ export function AboutReel() {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const size = matchMedia(phoneViewport);
     let visible = false;
-    let wantsPlayback = !reduced.matches;
+    let wantsPlayback = !reduced.matches && !saveData();
     let attempt = 0;
     let resumeTime = 0;
 
@@ -92,7 +93,7 @@ export function AboutReel() {
       if (reduced.matches) {
         wantsPlayback = false;
         pause();
-      } else if (!player.src) {
+      } else if (!player.src && !saveData()) {
         wantsPlayback = true;
         syncVisibility();
       }

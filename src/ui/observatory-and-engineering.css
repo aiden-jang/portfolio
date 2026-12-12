@@ -93,6 +93,3 @@ html:has(.portfolio-chrome):root {
     gap: 24px;
   }
 }
-html:has(.portfolio-chrome):root .request-handoff {
-  filter: saturate(0.23) brightness(1.08);
-}

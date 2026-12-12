@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, type Plugin } from 'vite';
@@ -57,50 +57,70 @@ async function loadFeaturedCaseEntry() {
 }
 
 export function casePreviews(): Plugin {
+  const template = 'case-template.html';
+  const templateId = fileURLToPath(new URL('../' + template, import.meta.url));
   return {
     name: 'case-previews',
     apply: 'build',
-    async writeBundle({ dir }, bundle) {
-      if (!dir || !bundle['index.html']) return;
-      const featuredCaseEntry = await loadFeaturedCaseEntry();
-      const index = readFileSync(join(dir, 'index.html'), 'utf8');
-      for (const [slug, story] of Object.entries(cases)) {
-        const pathname = '/cases/' + slug + '/';
-        const url = origin + pathname;
-        const shareTitle = 'shareTitle' in story ? story.shareTitle : story.title;
-        const attributes: Record<string, string> = {
-          description: story.description,
-          'og:type': 'article',
-          'og:title': shareTitle,
-          'og:description': story.description,
-          'og:url': url,
-          'og:image': origin + story.image,
-          'og:image:alt': story.alt,
-          'twitter:title': shareTitle,
-          'twitter:description': story.description,
-          'twitter:image': origin + story.image,
-          'twitter:image:alt': story.alt,
-        };
-        const page = index
-          .replace(/<title>[^<]*<\/title>/, () => '<title>' + story.title + '</title>')
-          .replace(/(<link rel="canonical" href=")[^"]+/, (_, prefix) => prefix + url)
-          .replace(/(<meta\s+(?:name|property)="([^"]+)"\s+content=")[^"]*/g, (tag, prefix, key) =>
-            key in attributes ? prefix + attributes[key] : tag,
-          )
-          .replace(/((?:href|src)=["'])\.\//g, '$1../../')
-          .replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, '')
-          .replace(
-            /(<div id="root">\s*)<main\b[^>]*>[\s\S]*?<\/main>/,
-            (_, root) =>
-              root +
-              (story.id === 'everythingisfine'
-                ? quakeCaseEntry()
-                : featuredCaseEntry(story.id, url)),
-          );
-        const folder = join(dir, pathname);
-        mkdirSync(folder, { recursive: true });
-        writeFileSync(join(folder, 'index.html'), page);
-      }
+    enforce: 'pre',
+    resolveId(id) {
+      if (id === templateId) return id;
+    },
+    load(id) {
+      if (id !== templateId) return;
+      const source = fileURLToPath(new URL('../index.html', import.meta.url));
+      this.addWatchFile(source);
+      return readFileSync(source, 'utf8').replace('/src/main.tsx', '/src/cases.tsx');
+    },
+    generateBundle: {
+      order: 'post',
+      async handler(_, bundle) {
+        const asset = bundle[template];
+        if (asset?.type !== 'asset') throw new Error('Missing case page template');
+        const index = Buffer.from(asset.source).toString();
+        delete bundle[template];
+        const featuredCaseEntry = await loadFeaturedCaseEntry();
+        for (const [slug, story] of Object.entries(cases)) {
+          const pathname = '/cases/' + slug + '/';
+          const url = origin + pathname;
+          const shareTitle = 'shareTitle' in story ? story.shareTitle : story.title;
+          const attributes: Record<string, string> = {
+            description: story.description,
+            'og:type': 'article',
+            'og:title': shareTitle,
+            'og:description': story.description,
+            'og:url': url,
+            'og:image': origin + story.image,
+            'og:image:alt': story.alt,
+            'twitter:title': shareTitle,
+            'twitter:description': story.description,
+            'twitter:image': origin + story.image,
+            'twitter:image:alt': story.alt,
+          };
+          const page = index
+            .replace(/<title>[^<]*<\/title>/, () => '<title>' + story.title + '</title>')
+            .replace(/(<link rel="canonical" href=")[^"]+/, (_, prefix) => prefix + url)
+            .replace(
+              /(<meta\s+(?:name|property)="([^"]+)"\s+content=")[^"]*/g,
+              (tag, prefix, key) => (key in attributes ? prefix + attributes[key] : tag),
+            )
+            .replace(/((?:href|src)=["'])\.\//g, '$1../../')
+            .replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, '')
+            .replace(
+              /(<div id="root">\s*)<main\b[^>]*>[\s\S]*?<\/main>/,
+              (_, root) =>
+                root +
+                (story.id === 'everythingisfine'
+                  ? quakeCaseEntry()
+                  : featuredCaseEntry(story.id, url)),
+            );
+          this.emitFile({
+            type: 'asset',
+            fileName: join('cases', slug, 'index.html'),
+            source: page,
+          });
+        }
+      },
     },
   };
 }

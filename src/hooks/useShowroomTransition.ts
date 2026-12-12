@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createShowroomRise } from '../ui/showcase/opening/showroomRise';
 import { GLOBE_CUT_VIEWPORT_FRACTION } from '../config';
 import { advanceQuake } from '../ui/showcase/quakeProgress';
 import { clamp } from '../math';
@@ -60,6 +61,7 @@ export function useShowroomTransition() {
     const track = quake?.querySelector<HTMLElement>('.quake-reading-track');
     const header = document.querySelector<HTMLElement>('.portfolio-header');
     const root = document.documentElement;
+    const rise = createShowroomRise(root, quake ?? undefined);
     root.setAttribute('data-featured-globe-cut', '');
     const { refs } = useAppStore.getState();
     let frame = 0;
@@ -102,11 +104,16 @@ export function useShowroomTransition() {
       const beforeCut = !reduced && workTop > h * GLOBE_CUT_VIEWPORT_FRACTION;
       root.toggleAttribute('data-before-globe-cut', beforeCut);
       root.toggleAttribute('data-past-globe-cut', !reduced && !beforeCut);
+      const travelAfterCut = GLOBE_CUT_VIEWPORT_FRACTION - workTop / h;
+      const opening =
+        quake && !beforeCut && !reduced && h >= 500 && !quake.hasAttribute('data-report-open')
+          ? clamp(0.15 + (travelAfterCut / 0.58) * 0.85, 0, 1)
+          : 0;
+      rise(opening, innerWidth < 520 || (innerWidth <= 960 && innerWidth < h));
       // Use the section's natural position. Its pinned position can stay still while scrolling.
       if (quake) {
         // Leave room for the wide rotating globe before centering the recorded event.
-        const travelAfterCut = GLOBE_CUT_VIEWPORT_FRACTION - workTop / h;
-        const target = reduced ? 1 : smoothProgress(travelAfterCut, 0.14, 0.52);
+        const target = reduced ? 1 : smoothProgress(travelAfterCut, 0.3, 0.56);
         const gap = target - focus;
         const dt = Math.min(80, Math.max(8, now - previousTime));
         const visible = !beforeCut && workTop > -h;
@@ -158,7 +165,15 @@ export function useShowroomTransition() {
       }
 
       if (pulsingPoster && (pulsingPoster !== poster || !movingForward)) clearPulse();
-      if (!beforeCut && !highlighted && visitedIntro && movingForward && poster && marker) {
+      if (
+        !beforeCut &&
+        (h < 500 || opening >= 0.68) &&
+        !highlighted &&
+        visitedIntro &&
+        movingForward &&
+        poster &&
+        marker
+      ) {
         const rect = poster.getBoundingClientRect();
         highlighted = rect.top < h && revealMarker(poster, marker, rect, h);
         if (highlighted) pulsingPoster = poster;
@@ -172,10 +187,10 @@ export function useShowroomTransition() {
     };
     const revealFocusedGlobe = (event: FocusEvent) => {
       if (
-        root.hasAttribute('data-before-globe-cut') &&
+        (root.hasAttribute('data-before-globe-cut') ||
+          (root.hasAttribute('data-opening-rise') && root.dataset.openingRise !== 'ready')) &&
         event.target instanceof Node &&
-        quake?.contains(event.target) &&
-        work.getBoundingClientRect().top > innerHeight * GLOBE_CUT_VIEWPORT_FRACTION
+        quake?.contains(event.target)
       ) {
         work.scrollIntoView({ block: 'start', behavior: 'instant' });
       }
@@ -192,6 +207,7 @@ export function useShowroomTransition() {
       cancelAnimationFrame(frame);
       removeEventListener('scroll', schedule);
       removeEventListener('resize', schedule);
+      rise(0, false);
       root.removeAttribute('data-intro-cleared');
       intro.style.removeProperty('--intro-title-offset');
       quake?.style.removeProperty('--globe-depth-reveal');

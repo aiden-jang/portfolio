@@ -10,13 +10,8 @@ export function RequestPulse() {
     if (!print) return;
     const owner = canvas.closest('figure')!;
     owner.dataset.printReady = 'true';
-    let firstInTransit = false;
-    const draw = () => print.paint(Number(owner.dataset.pulse || 0), firstInTransit);
-    const disconnectHandoff = connectRequestHandoff(canvas, (inTransit) => {
-      if (inTransit === firstInTransit) return;
-      firstInTransit = inTransit;
-      draw();
-    });
+    const draw = () => print.paint(Number(owner.dataset.pulse || 0));
+    const disconnectHandoff = connectRequestHandoff(canvas);
     const resize = () => {
       print.resize();
       draw();

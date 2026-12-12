@@ -1,7 +1,9 @@
+import { easedProgress } from '../../../hooks/useScrollStudy';
+import { lerp } from '../../../math';
 import { H, W, type Stroke, type XY } from './portrait';
 
 export type Projection = { scale: number; x: number; y: number };
-export type SheetGeometry = { screen: Projection; print: Projection };
+export type SheetGeometry = { screen: Projection; print: Projection; first?: XY };
 export const identity: Projection = { scale: 1, x: 0, y: 0 };
 
 function bounds(strokes: Stroke[]) {
@@ -68,5 +70,25 @@ export function printedAreaOnScreen(face: HTMLCanvasElement, sheet: SheetGeometr
     y: y + (H * ratio) / 2,
     width: W * ratio,
     height: H * ratio,
+  };
+}
+
+type Frame = { x: number; y: number; width: number };
+
+export function roomCamera(source: Frame, wall: Frame, width: number, progress: number) {
+  const q = easedProgress(progress, 0.094, 1);
+  const light = q === 1 ? 0 : Math.sin(Math.PI * q);
+  const scale = (source.width / wall.width) ** (1 - q);
+  const compact = width < 740;
+  const roll = -(compact ? 0.035 : 0.066) * light;
+  const a = scale * Math.cos(roll);
+  const b = scale * Math.sin(roll);
+  const x = lerp(source.x, wall.x, q) + light * (compact ? -6 : 72);
+  const y = lerp(source.y, wall.y, q) + light * 5;
+  // Rotate around the ink, including when the visitor drew off-center.
+  return {
+    matrix: [a, b, -b, a, x - a * wall.x + b * wall.y, y - b * wall.x - a * wall.y],
+    ray: wall.width * lerp(-0.86, 1.56, q),
+    light,
   };
 }

@@ -8,7 +8,7 @@ export function lightSurface(
   ocean: boolean,
   reveal: { value: number },
   aurora: Texture,
-  terminatorStrength = 1,
+  terminatorStrength: { value: number },
 ): void {
   const compile = material.onBeforeCompile;
   const key = material.customProgramCacheKey();
@@ -18,7 +18,7 @@ export function lightSurface(
     shader.uniforms['uSurfaceMorph'] = morph;
     shader.uniforms['uSurfaceReveal'] = reveal;
     shader.uniforms['uRecordedAurora'] = { value: aurora };
-    shader.uniforms['uTerminatorStrength'] = { value: terminatorStrength };
+    shader.uniforms['uTerminatorStrength'] = terminatorStrength;
     shader.vertexShader = shader.vertexShader.replace(
       'void main() {',
       `

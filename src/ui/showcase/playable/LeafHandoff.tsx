@@ -1,39 +1,9 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
+import { easedProgress as ease } from '../../../hooks/useScrollStudy';
+import { lerp } from '../../../math';
 import { pointCount } from '../catDrawing';
-import { stockInk } from './portrait';
 import type { SheetGeometry } from './sheetGeometry';
-
-const ear = [
-  [340, 192],
-  [338.5, 182],
-  [337, 172],
-  [335.5, 162],
-  [334, 152],
-  [335.5, 146.5],
-  [337, 141],
-  [338.5, 135.5],
-  [340, 130],
-  [345, 130.5],
-  [350, 131],
-  [355, 131.5],
-  [360, 132],
-  [372.5, 147],
-  [385, 162],
-  [397.5, 177],
-  [410, 192],
-] as const;
-
-function clamp(n: number) {
-  return Math.min(1, Math.max(0, n));
-}
-function ease(n: number) {
-  const t = clamp(n);
-  return t * t * (3 - 2 * t);
-}
-function mix(a: number, b: number, t: number) {
-  return a + (b - a) * t;
-}
 
 export function LeafHandoff({
   lane,
@@ -49,10 +19,12 @@ export function LeafHandoff({
     const garden = document.getElementById('project-bloomnote');
     const stage = lane.current,
       canvas = board.current,
+      desk = stage?.querySelector<HTMLElement>('.studio-desk-pin'),
       layer = svg.current;
-    if (!garden || !stage || !canvas || !layer) return;
-    const outline = layer.querySelector('path')!;
-    const vein = layer.querySelector('.leaf-vein')!;
+    if (!garden || !stage || !canvas || !desk || !layer) return;
+    const outline = layer.querySelector<SVGGElement>('.leaf-art')!;
+    const trail = layer.querySelector('polyline')!;
+    const motes = layer.querySelectorAll('circle');
     const media = matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0,
       ink = -1;
@@ -66,106 +38,108 @@ export function LeafHandoff({
       canvas!.dataset.inkPoints = String(visible);
       canvas!.dispatchEvent(new CustomEvent('studio-ink', { detail: visible }));
     }
-    function finish(visible: number) {
-      layer!.style.visibility = 'hidden';
-      source?.removeAttribute('data-shed');
-      showInk(visible);
+    function finish() {
+      if (source) {
+        layer!.style.visibility = 'hidden';
+        source.removeAttribute('data-shed');
+        garden!.style.removeProperty('--garden-shift');
+        garden!.style.removeProperty('--garden-title');
+        stage!.style.removeProperty('pointer-events');
+        desk!.style.removeProperty('transform');
+        desk!.style.removeProperty('opacity');
+        desk!.style.removeProperty('--ink-tools');
+        desk!.removeAttribute('data-arriving');
+        source = null;
+      }
+      showInk(pointCount);
     }
     function update() {
       frame = 0;
-      const top = stage!.getBoundingClientRect().top;
-      const pinnedTop =
-        parseFloat(getComputedStyle(stage!.querySelector('.studio-desk-pin')!).top) || 0;
-      const progress = clamp((innerHeight * 0.97 - top) / (innerHeight * 0.97 - pinnedTop));
-      if (media.matches || progress >= 1 || !nearby.size) {
-        finish(pointCount);
-        return;
-      }
-      if (progress <= 0) {
-        finish(0);
+      const inset = parseFloat(getComputedStyle(desk!).top) || 0;
+      const distance = stage!.getBoundingClientRect().top - inset;
+      const height = desk!.clientHeight;
+      const progress = 1 - distance / height;
+      if (media.matches || !nearby.size || !height || distance <= 1 || height - distance <= 1) {
+        finish();
         return;
       }
       const leaf = garden!.querySelector<SVGEllipseElement>(
         'button[aria-pressed=true] [data-travel-leaf]',
       );
       if (!leaf) {
-        finish(pointCount);
+        finish();
         return;
       }
       if (source !== leaf) {
         source?.removeAttribute('data-shed');
         source = leaf;
-      }
-      const leafTransform = leaf.getScreenCTM();
-      if (!leafTransform) {
-        finish(pointCount);
-        return;
-      }
-      const revealAt = 0.75;
-      if (progress >= revealAt) {
-        layer!.style.visibility = 'hidden';
         source.setAttribute('data-shed', '');
-        showInk(Math.round(36 + (pointCount - 36) * ease((progress - revealAt) / (1 - revealAt))));
+      }
+      const dissolve = ease(progress, 0.09, 0.51);
+      const pan = Math.min(186, height * 0.18) * dissolve;
+      garden!.style.setProperty('--garden-title', String(1 - ease(progress, 0.06, 0.23)));
+      stage!.style.pointerEvents = progress < 0.3 ? 'none' : 'auto';
+      garden!.style.setProperty('--garden-shift', height * progress - pan + 'px');
+      desk!.style.transform = 'translateY(' + -distance + 'px)';
+      desk!.style.opacity = String(dissolve);
+      desk!.style.setProperty('--ink-tools', String(ease(progress, 0.89, 1)));
+      desk!.toggleAttribute('data-arriving', progress < 0.95);
+      showInk(Math.round(pointCount * ease(progress, 0.54, 0.94)));
+      const p = ease(progress, 0, 0.61);
+      if (p >= 1) {
+        layer!.style.visibility = 'hidden';
         return;
       }
-      if (Number(canvas!.dataset.markCount) > 0 && progress > 0.64) {
-        finish(pointCount);
+      const matrix = leaf.getScreenCTM();
+      if (!matrix) {
+        finish();
         return;
       }
-      showInk(0);
-      source.setAttribute('data-shed', '');
-      const box = canvas!.getBoundingClientRect();
-      const surface = geometry.current!.screen;
-      const rx = leaf.rx.baseVal.value,
-        ry = leaf.ry.baseVal.value;
-      const cx = leaf.cx.baseVal.value,
-        cy = leaf.cy.baseVal.value;
-      const center = new DOMPoint(cx, cy).matrixTransform(leafTransform);
-      const travel = ease(progress / revealAt);
-      const opening = ease((progress - 0.52) / (revealAt - 0.52));
-      const arc = Math.sin(travel * Math.PI);
-      const paperPoint = (x: number, y: number) => ({
-        x: box.left + surface.x + (203 + ((x - 259) * 595) / 441) * surface.scale,
-        y: box.top + surface.y + (38 + ((y - 113) * 524) / 388) * surface.scale,
-      });
-      const destination = paperPoint(359, 158);
-      const xCenter = mix(center.x, destination.x, travel) + arc * Math.min(164, innerWidth * 0.43);
-      const yCenter =
-        mix(center.y, destination.y, travel) - arc * Math.min(212, innerHeight * 0.25);
-      const twist = arc * 0.98;
-      const leafScale = 1 + arc * 3.7;
-      const localLeaf = (theta: number) => {
-        const p = new DOMPoint(
-          cx + Math.cos(theta) * rx,
-          cy + Math.sin(theta) * ry,
-        ).matrixTransform(leafTransform);
-        const x = (p.x - center.x) * leafScale,
-          y = (p.y - center.y) * leafScale;
-        return {
-          x: x * Math.cos(twist) - y * Math.sin(twist),
-          y: x * Math.sin(twist) + y * Math.cos(twist),
-        };
-      };
-      const points = ear.map(([x, y], i) => {
-        const point = localLeaf(Math.PI + (i / (ear.length - 1)) * Math.PI * 2);
-        const inkPoint = paperPoint(x, y);
-        const ax = xCenter + mix(point.x, inkPoint.x - destination.x, opening);
-        const ay = yCenter + mix(point.y, inkPoint.y - destination.y, opening);
-        return (i ? 'L' : 'M') + ax.toFixed(2) + ' ' + ay.toFixed(2);
-      });
-      const axis = localLeaf(0);
-      vein.setAttribute(
-        'd',
-        `M${xCenter - axis.x * 0.68} ${yCenter - axis.y * 0.68}l${axis.x * 1.3} ${axis.y * 1.3}`,
+      const center = new DOMPoint(leaf.cx.baseVal.value, leaf.cy.baseVal.value).matrixTransform(
+        matrix,
       );
-      vein.setAttribute('opacity', String(arc * (1 - opening) * 0.75));
-      const stock = leaf.getAttribute('fill') || '#648442';
-      outline.setAttribute('d', points.join(' '));
-      outline.setAttribute('fill', stock);
-      outline.setAttribute('fill-opacity', String(1 - opening));
-      outline.style.stroke = `color-mix(in srgb, ${stock}, ${stockInk} ${opening * 100}%)`;
-      outline.setAttribute('stroke-width', String(mix(1, 7.8 * surface.scale, opening)));
+      const rx = leaf.rx.baseVal.value * Math.hypot(matrix.a, matrix.b);
+      const { screen, first } = geometry.current!;
+      // The guide starts at the left ear. A saved drawing starts at the visitor's first mark.
+      const [ix, iy] = first ?? [203 + ((340 - 259) * 595) / 441, 38 + ((192 - 113) * 524) / 388];
+      const tx = screen.x + ix * screen.scale;
+      const ty = inset + screen.y + iy * screen.scale;
+      const k = Math.min(1, innerWidth / 760, height / 510);
+      const at = (v: number) => {
+        const arc = Math.sin(v * Math.PI);
+        return [
+          lerp(center.x, tx, v) + (Math.sin(Math.PI * 2 * v) * 121 + arc * 50) * k,
+          lerp(center.y + pan, ty, v) - arc * Math.min(187, height * 0.21),
+        ];
+      };
+      const [x, y] = at(p);
+      const arc = Math.sin(Math.PI * p);
+      const scale = (rx / 16 + arc * 4.1 * k) * (1 - ease(p, 0.91, 1));
+      const angle = Math.atan2(matrix.b, matrix.a) + 3.85 * p - 0.8 * Math.sin(2 * Math.PI * p);
+      outline.setAttribute(
+        'transform',
+        `translate(${x} ${y}) rotate(${(angle * 180) / Math.PI}) scale(${scale})`,
+      );
+      const tail = Array.from({ length: 26 }, (_, i) => at(Math.max(0, p - 0.37 * (1 - i / 25))));
+      trail.setAttribute('points', tail.map((pair) => pair.join(',')).join(' '));
+      trail.setAttribute('stroke-width', String(2.3 * k));
+      trail.setAttribute('opacity', String(arc * 0.7));
+      motes.forEach((dot, i) => {
+        const [mx, my] = tail[2 + i * 3];
+        dot.setAttribute('cx', String(mx + k * Math.sin(i * 47) * 38));
+        dot.setAttribute('cy', String(my + k * Math.cos(i * 24) * 30));
+        dot.setAttribute('r', String((1 + i * 0.26) * k));
+        dot.setAttribute('opacity', String(arc * 0.82));
+      });
       layer!.style.visibility = 'visible';
+    }
+    function focusPanel(event: FocusEvent) {
+      const target = event.target;
+      if (!source || !(target instanceof Element) || !target.matches(':focus-visible')) return;
+      const panel = target.closest('#project-iguess, #project-bloomnote');
+      if (!panel || target.closest('[role="dialog"]')) return;
+      finish();
+      panel.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
     function schedule() {
       if (!frame) frame = requestAnimationFrame(update);
@@ -195,6 +169,8 @@ export function LeafHandoff({
       attributeFilter: ['data-selected-flower'],
     });
     media.addEventListener('change', schedule);
+    desk.addEventListener('focusin', focusPanel);
+    garden.addEventListener('focusin', focusPanel);
     return () => {
       cancelAnimationFrame(frame);
       watch.disconnect();
@@ -202,20 +178,41 @@ export function LeafHandoff({
       selection.disconnect();
       window.removeEventListener('scroll', schedule);
       media.removeEventListener('change', schedule);
-      finish(pointCount);
+      desk.removeEventListener('focusin', focusPanel);
+      garden.removeEventListener('focusin', focusPanel);
+      finish();
     };
   }, [lane, board, geometry]);
 
   return createPortal(
     <svg ref={svg} className="studio-leaf-flight" aria-hidden="true">
-      <path strokeLinecap="round" strokeLinejoin="round" />
-      <path
-        className="leaf-vein"
-        stroke="#dfebc5"
-        strokeWidth="1.3"
-        fill="none"
-        strokeLinecap="round"
-      />
+      <defs>
+        <linearGradient id="leaf-pigment" x1="0" y1="1" x2="1" y2="0">
+          <stop stopColor="#58774b" />
+          <stop offset=".45" stopColor="#82c795" />
+          <stop offset="1" stopColor="#ffe795" />
+        </linearGradient>
+        <radialGradient id="leaf-pollen">
+          <stop stopColor="#fff0b8" stopOpacity=".64" />
+          <stop offset="1" stopColor="#fff0b8" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <polyline fill="none" stroke="#9be5bd" strokeLinecap="round" />
+      {Array.from({ length: 8 }, (_, i) => (
+        <circle key={i} fill="#ffe196" />
+      ))}
+      <g className="leaf-art">
+        <path fill="url(#leaf-pigment)" d="M-16 0C-8-10 4-10 16-1C9 7-6 12-16 0Z" />
+        <path fill="#1c6a5a" fillOpacity=".3" d="M-16 0Q0 2 16-1C9 7-6 12-16 0Z" />
+        <path
+          stroke="#dbf7bd"
+          strokeWidth=".38"
+          strokeLinecap="round"
+          fill="none"
+          d="M-15 0Q0 2 13-.7M-9 .5Q-6-1-4-4.4M-9 .5Q-6 3-5 5M-4 .5Q-1-1 1-4.4M-4 .5Q-1 3 0 5M1 .5Q4-1 6-4.4M1 .5Q4 3 5 5M6 .5Q9-1 11-3M6 .5Q9 3 10 3"
+        />
+        <ellipse cx="12" cy="-1" rx="10" ry="10" fill="url(#leaf-pollen)" />
+      </g>
     </svg>,
     document.body,
   );

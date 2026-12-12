@@ -36,6 +36,29 @@ test('a direct dinner link marks the current step and keeps short screens usable
   await expect(favorite).toBeInViewport({ ratio: 1 });
 });
 
+test('reduced motion advances each dinner action on the next frame', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/work/dinner/');
+  await page.evaluate(() => document.fonts.ready);
+  for (const [action, anchor, step, next] of [
+    [/Pick this place: Neighborhood/, 'project-owewell', 'Split', 'Split $48'],
+    [/Split \$48/, 'project-worth', 'Save', 'Favorite'],
+  ] as const) {
+    const gap = await page.getByRole('button', { name: action }).evaluate(async (button, id) => {
+      (button as HTMLButtonElement).click();
+      await new Promise(requestAnimationFrame);
+      const target = document.getElementById(id)!.getBoundingClientRect();
+      const stage = document.querySelector('.meal-stage')!.getBoundingClientRect();
+      return Math.abs(target.top - stage.top);
+    }, anchor);
+    expect(gap).toBeLessThanOrEqual(1.5);
+    await expect(page.locator('.meal-progress [aria-current="step"]')).toHaveText(step);
+    await expect(page.getByRole('button', { name: next, exact: true })).toBeFocused();
+  }
+  await expect(page.getByText('$24 each', { exact: true })).toBeVisible();
+});
+
 for (const [width, height] of [
   [1440, 900],
   [390, 844],
@@ -92,6 +115,17 @@ for (const [width, height] of [
     await expect(dinner).toHaveAttribute('data-moment', 'vote');
     await expect(progress.locator('span')).toHaveText(['Pick', 'Split', 'Save']);
     await expect(current).toHaveText('Pick');
+    const travel = await dinner.evaluate((scene) => {
+      const blockHeight = (selector: string) =>
+        scene.querySelector(selector)!.getBoundingClientRect().height;
+      return (
+        scene.getBoundingClientRect().height -
+        blockHeight('.meal-stage') -
+        blockHeight('.supper-entrance') -
+        blockHeight('.worth-lamp-tail')
+      );
+    });
+    expect(Math.abs(travel - height * (width <= 740 ? 1.1 : 1.38))).toBeLessThan(2);
     expect(
       await dinner.evaluate((scene) => {
         const room = document.querySelector('#project-mrrp');

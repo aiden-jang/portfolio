@@ -105,7 +105,7 @@ export function useDinnerSequence(
         const hold = splitting ? 750 : 0;
         const duration = splitting ? 680 : 780;
         const elapsed = now - start;
-        const t = reduced ? Number(elapsed >= hold) : ramp(elapsed, hold, hold + duration);
+        const t = reduced ? 1 : ramp(elapsed, hold, hold + duration);
         const targetY = startY - entrance + (splitting ? journal : bill).offsetTop;
         const nextY = Math.round(fromY + (targetY - fromY) * t);
         if (nextY !== scrollY) window.scrollTo({ top: nextY, behavior: 'instant' });

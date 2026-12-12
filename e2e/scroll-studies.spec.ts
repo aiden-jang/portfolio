@@ -97,6 +97,8 @@ for (const width of [1440, 390]) {
     const start = await track.getByRole('slider').boundingBox();
     await scrub(0.44);
     await expect.poll(progress).toBeGreaterThan(0.48);
+    await expect(stage.locator('canvas')).toBeVisible();
+    await expect(track.getByRole('slider')).toHaveAttribute('aria-valuetext', /^\d+% paint$/);
     const mid = await track.getByRole('slider').boundingBox();
     expect(mid!.y).toBeCloseTo(start!.y, 0);
     await expect(track.locator('.scroll-film')).toHaveCSS('position', 'sticky');
@@ -129,6 +131,7 @@ for (const width of [1440, 390]) {
     });
     const slider = track.getByRole('slider');
     await expect(slider).toBeInViewport();
+    await expect(stage.locator('canvas')).toBeHidden();
     await slider.fill('100');
     await expect.poll(progress).toBe(1);
   });

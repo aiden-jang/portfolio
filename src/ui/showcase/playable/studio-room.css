@@ -311,3 +311,46 @@ html:root #sec-more-work .studio-route .studio-room-name h3 {
     padding-bottom: 38px;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .studio-route[data-mode='flight'] .room-objects::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    left: calc(var(--paper-x) + var(--paper-w) * 0.5);
+    top: calc(var(--paper-y) + var(--paper-h) * 0.5);
+    width: calc(var(--paper-w) * 1.6);
+    height: calc(var(--paper-w) * 4);
+    opacity: var(--ray-alpha);
+    transform: translate(calc(-50% + var(--ray-x)), -50%) skewX(-29deg);
+    background:
+      radial-gradient(circle at 43% 34%, #fff7bd 0.6px, transparent 1.2px),
+      radial-gradient(circle at 68% 57%, #fff9d2c9 0.6px, transparent 1.2px),
+      radial-gradient(circle at 52% 52%, #fff2acdd 0.8px, transparent 1.2px),
+      radial-gradient(circle at 26% 66%, #ffedb0c2 0.7px, transparent 1.1px),
+      radial-gradient(circle at 39% 47%, #fff3bb 0.6px, transparent 1px),
+      radial-gradient(circle at 79% 39%, #fff0ac 0.8px, transparent 1.3px),
+      radial-gradient(circle at 59% 43%, #fff3cf9e 0.5px, transparent 1px),
+      radial-gradient(ellipse 36% 14% at 45% 39%, #ffdb9170, transparent),
+      linear-gradient(
+        90deg,
+        transparent,
+        #ffd58c1a 19%,
+        #ffd58c38 26%,
+        #ffd58c08 30% 42%,
+        #ffd58c42 46%,
+        #ffd58c24 77%,
+        #ffd58c0a 82%,
+        #ffd58c1a 89%,
+        transparent
+      );
+  }
+  .studio-route[data-mode='flight'] .room-aperture::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 40% 38%, transparent 22%, #2113246b);
+    opacity: var(--ray-alpha, 0);
+  }
+}

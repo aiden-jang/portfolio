@@ -1,0 +1,31 @@
+.index-dinner-story {
+  --font-mono: Mono, ui-monospace, monospace;
+  --portfolio-header-height: 59px;
+  --portfolio-gutter: clamp(20px, 5vw, 84px);
+}
+.dinner-return {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: var(--portfolio-header-height);
+  padding-inline: var(--portfolio-gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #171713;
+  color: #f1e8d7;
+}
+.dinner-return a {
+  font-size: 14px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.index-dinner-story .meal-head a {
+  color: inherit;
+}
+@media (max-width: 640px) {
+  .index-dinner-story {
+    --portfolio-header-height: 53px;
+  }
+}

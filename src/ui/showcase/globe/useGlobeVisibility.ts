@@ -17,7 +17,8 @@ export function useGlobeVisibility(
       setOnScreen(intersects && !document.hidden);
       handle.current?.sync();
     };
-    const observer = new IntersectionObserver(([entry]) => update(!!entry?.isIntersecting), {
+    const observer = new IntersectionObserver(([entry]) => update(entry.intersectionRatio > 0), {
+      threshold: Number.EPSILON,
       rootMargin: `-${header?.offsetHeight ?? 0}px 0px`,
     });
     const recheck = () => {

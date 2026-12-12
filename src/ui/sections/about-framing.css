@@ -145,7 +145,7 @@
 }
 @media (max-width: 767px) {
   .scroll-film-track {
-    --scroll-travel: 92svh;
+    --scroll-travel: 80svh;
   }
   .scroll-film {
     padding-top: max(calc(var(--portfolio-header-height) + 22px), 15svh);

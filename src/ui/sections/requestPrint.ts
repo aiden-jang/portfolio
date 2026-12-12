@@ -186,18 +186,15 @@ const face = '#f4ba91';
 const edge = '#995f46';
 const endInk = '#caf6df';
 
-function printHeight(width: number, height: number) {
+export function printHeight(width: number, height: number) {
   return Math.min(height, width * (width < 650 ? 0.86 : 0.405));
 }
 
-export function firstRequestCorners(box: DOMRect) {
-  const height = printHeight(box.width, box.height);
-  const tile = plate[0].tile;
-  return [tile[0], tile[SAMPLES], tile[SAMPLES + 1], tile[tile.length - 1]].map((p) => ({
-    x: box.left + (p.x / WIDTH) * box.width,
-    y: box.top + (box.height - height) / 2 + (p.y / HEIGHT) * height,
-  }));
-}
+export const requestTiles = plate.map(({ tile }) =>
+  [tile[0], tile[SAMPLES], tile[SAMPLES + 1], tile[tile.length - 1]].map(({ x, y }) =>
+    point(x / WIDTH, y / HEIGHT),
+  ),
+);
 
 export function createRequestPrint(canvas: HTMLCanvasElement) {
   const context = canvas.getContext('2d');
@@ -217,7 +214,7 @@ export function createRequestPrint(canvas: HTMLCanvasElement) {
     canvas.width = Math.max(1, Math.round(width * ratio));
     canvas.height = Math.max(1, Math.round(height * ratio));
   }
-  function paint(progress: number, firstInTransit = false) {
+  function paint(progress: number) {
     if (!cssWidth || !cssHeight) return;
     const printWidth = cssWidth;
     const height = printHeight(cssWidth, cssHeight);
@@ -240,7 +237,6 @@ export function createRequestPrint(canvas: HTMLCanvasElement) {
     }
     const extrusion = 8 * (1 - smooth(progress / 0.23));
     for (const { tile, stream, target, index, digit, position } of plate) {
-      if (firstInTransit && index === 0) continue;
       const v = index / (TILE_COUNT - 1);
       const release = smooth((progress - 0.025 * digit - 0.055 * position) / 0.38);
       const gather = smooth((progress - 0.47 - 0.095 * v) / 0.36);

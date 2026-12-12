@@ -4,33 +4,6 @@ import { UndoAgentContext } from '../showcase/UndoAgentContext';
 import '../showcase/depth-section.css';
 import './case-opening.css';
 
-export function BatchingCaseOpening() {
-  return (
-    <section className="batch-case-opening" aria-label="Ad Slot Details before and after">
-      <dl className="batch-case-contract">
-        <div>
-          <dt>Before</dt>
-          <dd>
-            <strong>
-              120 requests <span>·</span> <span>~60s</span>
-            </strong>
-            The browser fetched each linked line item separately.
-          </dd>
-        </div>
-        <div>
-          <dt>After</dt>
-          <dd>
-            <strong>
-              1 request <span>·</span> <span>2s</span>
-            </strong>
-            The API returned the linked line items together.
-          </dd>
-        </div>
-      </dl>
-    </section>
-  );
-}
-
 export function IodineCaseOpening({
   role,
   restored,

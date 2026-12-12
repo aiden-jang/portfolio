@@ -24,6 +24,8 @@ import { smoothTowards } from '../math';
 import { useAppStore } from '../store';
 import { useCarTypeOverlap } from './useCarTypeOverlap';
 import { useCarSwapBlend } from './useCarSwapBlend';
+import { carRoofline } from './roofline';
+import { CAR_OUTLINE_EVENT } from '../ui/showcase/opening/showroomRise';
 
 const TRANSITION_RATE = 2.5;
 const BLOOM_RADIUS = 0.6;
@@ -38,6 +40,19 @@ export const Effects = memo(function Effects() {
   const pipeline = useRef<{ composer: EffectComposer; bloom: BloomEffect } | null>(null);
   const currentStrength = useRef(THEMES.dusk.bloomStrength);
   const currentThreshold = useRef(THEMES.dusk.bloomThreshold);
+
+  useLayoutEffect(() => {
+    const outline = () => {
+      const stage = gl.domElement.closest<HTMLElement>('.portfolio-scene');
+      const { carModel } = useAppStore.getState().refs;
+      if (!stage) return;
+      const path = carModel && carRoofline(camera, carModel);
+      if (path) stage.style.setProperty('--car-roofline', path);
+      else stage.style.removeProperty('--car-roofline');
+    };
+    window.addEventListener(CAR_OUTLINE_EVENT, outline);
+    return () => window.removeEventListener(CAR_OUTLINE_EVENT, outline);
+  }, [camera, gl]);
 
   useLayoutEffect(() => {
     const toneMapping = gl.toneMapping;

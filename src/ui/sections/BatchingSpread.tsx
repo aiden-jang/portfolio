@@ -20,7 +20,7 @@ export function BatchingSpread({ lane }: { lane: RefObject<HTMLDivElement> }) {
       },
       { rootMargin: '600px 0px' },
     );
-    observer.observe(figure.current!);
+    observer.observe(figure.current!.closest('#sec-experience') ?? figure.current!);
     return () => observer.disconnect();
   }, []);
   const draw = useCallback((_stage: HTMLElement, progress: number, span: number) => {

@@ -18,7 +18,7 @@ import {
   createPaper,
   H,
   W,
-  inkStroke,
+  paintDrawing,
   keyboardTip,
   makeInkSurface,
   paintBase,
@@ -89,14 +89,10 @@ export function DrawingPad({
     ctx.fillStyle = paperColor;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(d * p.scale, 0, 0, d * p.scale, d * p.x, d * p.y);
-    if (!strokes.current.length) {
-      if (revealed.current >= pointCount) ctx.drawImage(guide, 0, 0);
-      else if (revealed.current > 0) paintBase(ctx, scratch, revealed.current);
-    } else {
-      for (const stroke of strokes.current) inkStroke(ctx, stroke);
-      if (gesture.current?.stroke && thumbnail.current)
-        paintPrint(thumbnail.current, strokes.current, printProjection(strokes.current), guide);
-    }
+    paintDrawing(ctx, strokes.current, guide, scratch, revealed.current);
+    const mini = thumbnail.current;
+    if (gesture.current?.stroke && mini)
+      paintPrint(mini, strokes.current, printProjection(strokes.current), guide);
   }, [board, geometry, guide, scratch]);
 
   const schedulePaint = useCallback(() => {
@@ -106,6 +102,8 @@ export function DrawingPad({
   const printSheet = useCallback(() => {
     const p = printProjection(strokes.current);
     geometry.current.print = p;
+    // The leaf should retrace the same mark even after Undo or a rotation.
+    geometry.current.first = strokes.current[0]?.points[0];
     paintPrint(master, strokes.current, p, guide);
     if (thumbnail.current) paintPrint(thumbnail.current, strokes.current, p, guide);
     master.dataset.ground = paperColor;
@@ -136,8 +134,9 @@ export function DrawingPad({
     }
     function reveal(e: Event) {
       revealed.current = (e as CustomEvent<number>).detail;
-      if (!strokes.current.length) schedulePaint();
+      schedulePaint();
     }
+    revealed.current = Number(canvas.dataset.inkPoints ?? pointCount);
     size();
     printSheet();
     const observer = new ResizeObserver(size);
@@ -146,6 +145,7 @@ export function DrawingPad({
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame.current);
+      frame.current = 0;
       canvas.removeEventListener('studio-ink', reveal);
     };
   }, [board, geometry, guide, paintScreen, printSheet, schedulePaint, scratch, warm]);

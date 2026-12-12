@@ -8,10 +8,16 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { easedProgress } from '../../hooks/useScrollStudy';
 import { DrawingPad } from './playable/DrawingPad';
 import type { PlantedFlower } from './playable/gardenFlowers';
 import { createPaper, W, H } from './playable/portrait';
-import { identity, printedAreaOnScreen, type SheetGeometry } from './playable/sheetGeometry';
+import {
+  identity,
+  printedAreaOnScreen,
+  roomCamera,
+  type SheetGeometry,
+} from './playable/sheetGeometry';
 import { LeafHandoff } from './playable/LeafHandoff';
 import './playable/fullscreen-drawing.css';
 import './playable/studio-room.css';
@@ -20,11 +26,6 @@ import './playable/evening-exhibit.css';
 const StudioRoom = lazy(() =>
   import('./playable/StudioRoom').then(({ Room }) => ({ default: Room })),
 );
-
-function smooth(n: number) {
-  const t = Math.min(1, Math.max(0, n));
-  return t * t * (3 - 2 * t);
-}
 
 export function Duet({
   flower,
@@ -150,19 +151,20 @@ export function Duet({
       const field = camera.parentElement!.getBoundingClientRect();
       const source = printedAreaOnScreen(paper, geometry.current);
       const layer = art.parentElement!;
-      const fx = layer.offsetLeft + art.offsetLeft + art.offsetWidth / 2;
-      const fy = layer.offsetTop + art.offsetTop + art.offsetHeight / 2;
-      const ix = source.x - field.left,
-        iy = source.y - field.top;
-      const fittedWidth = Math.min(art.offsetWidth, (art.offsetHeight * W) / H);
-      const zoom = source.width / fittedWidth;
-      const q = smooth(t);
-      const scale = zoom ** (1 - q);
-      const cx = ix + (fx - ix) * q,
-        cy = iy + (fy - iy) * q;
-      camera.style.transform = `matrix(${scale},0,0,${scale},${cx - scale * fx},${cy - scale * fy})`;
-      el.style.setProperty('--room-mix', String(smooth(t / 0.09)));
-      el.style.setProperty('--tools-mix', String(smooth((t - 0.77) / 0.23)));
+      const native = layer.offsetParent as HTMLElement;
+      const box = {
+        x: native.offsetLeft + layer.offsetLeft + art.offsetLeft + art.offsetWidth / 2,
+        y: native.offsetTop + layer.offsetTop + art.offsetTop + art.offsetHeight / 2,
+        width: Math.min(art.offsetWidth, (art.offsetHeight * W) / H),
+      };
+      source.x -= field.left;
+      source.y -= field.top;
+      const view = roomCamera(source, box, field.width, t);
+      camera.style.transform = `matrix(${view.matrix.join(',')})`;
+      camera.style.setProperty('--ray-x', `${view.ray}px`);
+      camera.parentElement!.style.setProperty('--ray-alpha', String(view.light));
+      el.style.setProperty('--room-mix', String(easedProgress(t, 0, 0.148)));
+      el.style.setProperty('--tools-mix', String(easedProgress(t, 0.77, 1)));
     }
     function queue() {
       if (!frame) frame = requestAnimationFrame(paint);

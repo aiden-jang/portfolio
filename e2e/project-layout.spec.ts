@@ -58,13 +58,14 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
     );
     await expect(page.locator('.index-catalog a[href="/cases/request-batching/"]')).toHaveCount(0);
     await expect(page.getByRole('link', { name: /^(120 calls → 1|F40 study)/ })).toHaveCount(0);
-    for (const [title, destination] of [
-      ['meanwhile.', '/cases/meanwhile/'],
-      ['Iodine', '/cases/iodine/'],
+    await page.mouse.move(0, 0);
+    for (const [title, destination, preview] of [
+      ['meanwhile.', '/cases/meanwhile/', 'Locate quake'],
+      ['Iodine', '/cases/iodine/', 'Undo change'],
     ]) {
       await expect(
-        page.getByRole('link', { name: 'Case study for ' + title, exact: true }),
-      ).toHaveAttribute('href', destination);
+        page.getByRole('button', { name: preview + ' — ' + title, exact: true }),
+      ).toBeVisible();
       const titleLink = page.getByRole('link', { name: title + ' — Case study', exact: true });
       await expect(titleLink).toHaveAttribute('href', destination);
       await expect(titleLink.getByText('Case study', { exact: true })).toBeVisible();
@@ -135,6 +136,49 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
     expect(indexOverflow).toBeLessThanOrEqual(1);
   });
 }
+
+test('Work previews respond to hover, keyboard focus and Escape without changing pages', async ({
+  page,
+}) => {
+  await page.goto('/work/#projects-heading');
+  const quake = page.locator('.index-project-everythingisfine').getByRole('button');
+  await quake.hover();
+  await expect(quake).toContainText('54.7 km deep · USGS');
+  await page.mouse.move(0, 0);
+  await expect(quake).toContainText('17 Aug 2026');
+  const editor = page.locator('.index-project-iodine').getByRole('button');
+  await page.getByRole('link', { name: 'Open app — meanwhile.', exact: true }).focus();
+  await page.keyboard.press('Tab');
+  await expect(editor).toBeFocused();
+  await expect(editor).toContainText('Restored');
+  await page.keyboard.press('Escape');
+  await expect(editor).toBeFocused();
+  await expect(editor).toContainText('Agent edit');
+  await expect(page).toHaveURL(/\/work\/#projects-heading$/);
+});
+
+test.describe('Work previews on a phone', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  test('tapping each cover toggles it in place and loads a small pizza cover', async ({ page }) => {
+    await page.goto('/work/#projects-heading');
+    for (const [project, action, reset] of [
+      ['everythingisfine', 'Locate quake', 'Reset view'],
+      ['iodine', 'Undo change', 'Replay edit'],
+    ]) {
+      const cover = page.locator('.index-project-' + project).getByRole('button');
+      await expect(cover).toContainText(action);
+      await cover.tap();
+      await expect(cover).toContainText(reset);
+      await cover.tap();
+      await expect(cover).toContainText(action);
+    }
+    const cover = page.locator('.index-project-wherever img');
+    await cover.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => cover.evaluate((img: HTMLImageElement) => img.currentSrc))
+      .toMatch(/wherever-cover-(192|384)\.webp$/);
+  });
+});
 
 test('featured case studies name the next story and keep the return links together', async ({
   page,

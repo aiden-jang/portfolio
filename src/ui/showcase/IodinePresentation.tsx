@@ -1,4 +1,4 @@
-import { useCallback, useContext, useRef, useState, type Ref } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState, type Ref } from 'react';
 import example from '../../data/iodineExample.json';
 import { evidenceHref } from '../creative/storyRoutes';
 import { useScrollArrival } from '../../hooks/scrollArrival';
@@ -10,6 +10,7 @@ import './night-engineering.css';
 import { OpenEvidence } from '../creative/evidenceNavigation';
 import { ControlIcon } from '../ControlIcon';
 import { UndoAgentContext } from './UndoAgentContext';
+import { EditorArrival } from './EditorArrival';
 import './iodine-short.css';
 
 const [first, editedLine, last] = example.after.trimEnd().split('\n');
@@ -20,6 +21,7 @@ export function IodinePresentation() {
   const frame = useRef<HTMLDivElement>(null);
   const openCase = useContext(OpenEvidence);
   const [restored, restore] = useState(false);
+  const [arriving, setArriving] = useState(false);
   const [playback, setPlayback] = useState<'auto' | 'paused' | 'manual'>('auto');
   const paused = playback !== 'auto';
   const reduced = useReducedMotion();
@@ -30,7 +32,7 @@ export function IodinePresentation() {
     meter.current?.setAttribute('stroke-dashoffset', String(1 - progress));
   }, []);
   const seek = useTimedScene(frame, draw, {
-    enabled: !paused,
+    enabled: !paused && !arriving,
     playbackControl,
     manualFrame: playback === 'manual' ? (restored ? 1 : 0) : undefined,
     duration: 1900,
@@ -44,6 +46,10 @@ export function IodinePresentation() {
     [seek],
   );
   useScrollArrival(stage, true, arrive, frame);
+  // A fast swipe can arrive while the edit clock is paused for the incoming line.
+  useEffect(() => {
+    if (!arriving && stage.current?.dataset.sceneArrival === 'result') arrive(true);
+  }, [arrive, arriving]);
 
   const href = evidenceHref('iodine', {
     edit: restored ? 'restored' : 'edited',
@@ -185,6 +191,7 @@ export function IodinePresentation() {
           <UndoAgentContext restored={restored} announce={paused} />
         </div>
       </div>
+      {!reduced && !paused && !restored && <EditorArrival stage={stage} onActive={setArriving} />}
     </article>
   );
 }

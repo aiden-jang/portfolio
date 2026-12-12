@@ -24,8 +24,14 @@ it('retains the confirmation check when repairing the exact button name without 
       });
     const assertion = 'await expect(saved).toBeVisible()';
     expect(repair.getAttribute('aria-pressed')).toBe('true');
-    expect(host.querySelector('del')?.textContent).toContain("'Save'");
-    expect(host.querySelector('ins')?.textContent).toContain("'Save changes'");
+    expect(host.querySelector('code')?.textContent).toContain("name: 'Save'");
+    expect(host.textContent).toContain('No match');
+    const fix = [...host.querySelectorAll('button')].find(
+      (button) => button.textContent === 'Repair test',
+    )!;
+    await act(() => fix.click());
+    expect(host.querySelector('code')?.textContent).toContain("name: 'Save changes'");
+    expect(host.textContent).toContain('Test passed');
     expect(host.querySelector('code')?.textContent).toContain(assertion);
     repair.focus();
     await press('ArrowLeft');

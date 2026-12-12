@@ -193,18 +193,3 @@ html:has(.portfolio-chrome) .rear-finish .scroll-film-range {
     width: min(100%, 520px);
   }
 }
-
-/* Read the final frame from the same state that paints the still, including when scrolling backwards. */
-@media (prefers-reduced-motion: no-preference) and (min-height: 491px) {
-  html:has(.portfolio-chrome)
-    .rear-finish:has(#f40-study input[aria-valuetext='Paint'])
-    #sec-contact
-    .panel {
-    visibility: visible;
-  }
-  html:has(.portfolio-chrome)
-    .rear-finish:has(#f40-study input[aria-valuetext='Paint'])
-    .film-heading {
-    visibility: hidden;
-  }
-}

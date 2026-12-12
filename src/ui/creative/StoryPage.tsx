@@ -1,4 +1,10 @@
-import { followRelatedStory, followWorkIndex, indexHref, workOrigin } from '../workIndexNavigation';
+import {
+  followRelatedStory,
+  followWorkIndex,
+  indexHref,
+  plainClick,
+  workOrigin,
+} from '../workIndexNavigation';
 import { useEffect, useState } from 'react';
 import { WORK_ITEMS, workId } from '../../data/workItems';
 import { copyText } from '../../browserSharing';
@@ -6,15 +12,20 @@ import { WorkStory } from '../WorkStory';
 import { WorkStoryEnding } from '../WorkStoryEnding';
 import { IodineSession, type IodinePhase } from '../showcase/iodine-session';
 import { IodineDemo } from '../showcase/IodineDemo';
-import { BatchingCaseOpening, IodineCaseOpening } from './CaseOpening';
+import { RequestWaterfall } from './RequestWaterfall';
+import { IodineCaseOpening } from './CaseOpening';
 import { ScopedApprovals } from '../showcase/ScopedApprovals';
 import { ControlIcon } from '../ControlIcon';
+import { NextCase } from './NextCase';
 import { CasePageFrame } from './CasePageFrame';
 import { stories } from './caseStories';
 import { QuakeCaseOpening } from './QuakeCaseOpening';
+import { QuakeWalkthrough } from './QuakeWalkthrough';
+import './quake-walkthrough.css';
 import { evidenceHref, portfolioPath, storyHref, type StoryId } from './storyRoutes';
 import './creative.css';
 import './case-continuity.css';
+import './next-case.css';
 import type { EvidenceFrame } from './evidenceNavigation';
 
 export function StoryPage({
@@ -22,11 +33,15 @@ export function StoryPage({
   frame,
   returnToPortfolio,
   openRelatedWork,
+  onNextCase,
+  viaMeanwhile,
   initialUrl,
 }: {
   id: StoryId;
   frame?: EvidenceFrame;
   returnToPortfolio?: () => void;
+  onNextCase?: React.MouseEventHandler<HTMLAnchorElement>;
+  viaMeanwhile?: boolean;
   openRelatedWork?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
   initialUrl?: URL;
 }) {
@@ -102,6 +117,19 @@ export function StoryPage({
       <CasePageFrame
         id={id}
         fromIndex={fromIndex}
+        previous={
+          viaMeanwhile
+            ? {
+                href: history.state.previousCase,
+                onClick: (e) => {
+                  if (plainClick(e)) {
+                    e.preventDefault();
+                    history.back();
+                  }
+                },
+              }
+            : undefined
+        }
         backHref={fromIndex ? workIndex : root + section}
         onBack={fromIndex ? followWorkIndex : returnClick}
       >
@@ -114,7 +142,7 @@ export function StoryPage({
             onToggleEdit={() => setPhase(phase === 'restored' ? 'edited' : 'restored')}
           />
         ) : (
-          <BatchingCaseOpening />
+          <RequestWaterfall interactive={!initialUrl} />
         )}
         {id === 'iodine' ? (
           <div className="iodine-recording-tools">
@@ -128,28 +156,18 @@ export function StoryPage({
           shareControl
         )}
         {id === 'iodine' && <ScopedApprovals />}
+        {id === 'everythingisfine' && <QuakeWalkthrough />}
         <WorkStory item={item} />
         <WorkStoryEnding item={item} compact />
-        <aside className="creative-case-next">
-          <a
-            href={next}
-            onClick={(event) => {
-              if (id === 'ad-slot-details-120-1-api-call') openRelatedWork?.(event);
-              followRelatedStory(event);
-            }}
-          >
-            <span className="case-preview">
-              <small>Next case study</small>
-              <strong>{story.nextLabel}</strong>
-              <span>{story.nextDetail}</span>
-            </span>
-            <span className="case-metric">
-              <strong>{story.nextMetric}</strong>
-              <small>{story.nextUnit}</small>
-            </span>
-            <ControlIcon name="arrow" />
-          </a>
-        </aside>
+        <NextCase
+          id={id}
+          href={next}
+          onClick={(event) => {
+            if (id === 'everythingisfine') onNextCase?.(event);
+            if (id === 'ad-slot-details-120-1-api-call') openRelatedWork?.(event);
+            followRelatedStory(event);
+          }}
+        />
         <footer className="creative-case-footer">
           <a href={root + section} onClick={returnClick}>
             <ControlIcon name="arrow" /> Portfolio

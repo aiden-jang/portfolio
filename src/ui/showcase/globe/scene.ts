@@ -1,4 +1,4 @@
-import { paintSatellite, type SatelliteTextures } from './satelliteSurface';
+import { paintSatellite } from './satelliteSurface';
 import {
   AdditiveBlending,
   BackSide,
@@ -26,7 +26,7 @@ import { vector, type GlobeEvent, type GlobePose } from './data';
 import { createMarkers } from './markers';
 import { lightSurface } from './surfaceMaterial';
 import { ATMOSPHERE } from './surfaceLight';
-import type { RecordedWeather } from './recordedWeatherAssets';
+import type { GlobeDetails } from './loadAssets';
 import { createRecordedWeather } from './recordedWeather';
 
 const AURORA_WIDTH = 180;
@@ -58,8 +58,7 @@ export function createGlobeScene(
   featured: GlobeEvent,
   sun: Vector3,
   auroraGrid: Uint8Array<ArrayBuffer>,
-  weather?: RecordedWeather,
-  satellite?: SatelliteTextures,
+  initial?: GlobeDetails,
 ) {
   const renderer = new WebGLRenderer({
     canvas,
@@ -97,7 +96,6 @@ export function createGlobeScene(
   });
   const land = new Mesh(landGeometry, landMaterial);
   land.renderOrder = 1;
-  land.visible = !satellite;
   scene.add(land);
   geometries.push(landGeometry);
   materials.push(landMaterial);
@@ -105,27 +103,24 @@ export function createGlobeScene(
   aurora.wrapS = RepeatWrapping;
   aurora.magFilter = aurora.minFilter = LinearFilter;
   aurora.needsUpdate = true;
-  const terminatorStrength = weather ? 0.28 : 1;
+  const terminatorStrength = { value: 1 };
   lightSurface(oceanMaterial, sun, { value: 0 }, true, { value: 1 }, aurora, terminatorStrength);
   lightSurface(landMaterial, sun, { value: 0 }, false, { value: 1 }, aurora, terminatorStrength);
   const satelliteFocus = { value: 0 };
-  if (satellite) paintSatellite(oceanMaterial, satellite, satelliteFocus);
-  for (const [name, color, order] of [
-    ['graticule', 0x1d3741, 0.5],
-    ['plates', 0x92aeb4, 3],
-    ['coast', 0x7297a0, 4],
+  const lines: { material: LineBasicMaterial; opacity: number }[] = [];
+  for (const [name, color, order, opacity] of [
+    ['graticule', 0x1d3741, 0.5, 0.28],
+    ['plates', 0x92aeb4, 3, 0.42],
+    ['coast', 0x7297a0, 4, 0.44],
   ] as const) {
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', attribute(name));
     const material = new LineBasicMaterial({
       color,
-      transparent: Boolean(satellite) || name === 'plates',
-      opacity: satellite
-        ? { graticule: 0.28, plates: 0.42, coast: 0.44 }[name]
-        : name === 'plates'
-          ? 0.9
-          : 1,
+      transparent: name === 'plates',
+      opacity: name === 'plates' ? 0.9 : 1,
     });
+    lines.push({ material, opacity });
     const object = new LineSegments(geometry, material);
     object.renderOrder = order;
     scene.add(object);
@@ -149,9 +144,30 @@ export function createGlobeScene(
   scene.add(new Mesh(atmosphereGeometry, atmosphereMaterial));
   geometries.push(atmosphereGeometry);
   materials.push(atmosphereMaterial);
-  const overlays = weather ? createRecordedWeather(scene, weather) : undefined;
-  const markers = createMarkers(events, false, !!weather);
-  const featuredMarker = createMarkers([featured], true, !!weather);
+  const markers = createMarkers(events);
+  const featuredMarker = createMarkers([featured], true);
+  let overlays: ReturnType<typeof createRecordedWeather> | undefined;
+  let satellite: GlobeDetails['satellite'];
+  function enhance(details: GlobeDetails) {
+    if (details.weather) {
+      overlays = createRecordedWeather(scene, details.weather);
+      terminatorStrength.value = 0.28;
+      markers.densify();
+      featuredMarker.densify();
+    }
+    if (details.satellite) {
+      satellite = details.satellite;
+      paintSatellite(oceanMaterial, satellite, satelliteFocus);
+      oceanMaterial.needsUpdate = true;
+      land.visible = false;
+      for (const { material, opacity } of lines) {
+        material.transparent = true;
+        material.opacity = opacity;
+        material.needsUpdate = true;
+      }
+    }
+  }
+  if (initial) enhance(initial);
   scene.add(markers.object, featuredMarker.object);
   const markerPositions = featuredMarker.object.geometry.getAttribute('position');
   const highlight = (event: GlobeEvent = featured) => {
@@ -211,6 +227,10 @@ export function createGlobeScene(
   return {
     resize,
     render,
+    enhance,
+    get hasWeather() {
+      return !!overlays;
+    },
     compile: () => renderer.compileAsync(scene, camera),
     project,
     highlight,

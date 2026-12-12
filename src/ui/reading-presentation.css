@@ -32,7 +32,18 @@ html:root .engineering-flow li {
   background: transparent;
 }
 
+html:root .story-scroll-area p {
+  font-size: 17px;
+  line-height: 1.7;
+  max-width: 65ch;
+}
+html:root .story-scroll-area h3 {
+  font-size: 14px;
+}
 @media (max-width: 767px) {
+  html:root .story-scroll-area p {
+    font-size: 16px;
+  }
   html:root .work-story-overview {
     gap: 24px;
   }

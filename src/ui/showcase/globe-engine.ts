@@ -1,10 +1,10 @@
-import type { SatelliteTextures } from './globe/satelliteSurface';
+import type { GlobeLayers } from './globe/loadAssets';
 import { alignGlobeReading, visibleGlobeEvents } from './globe/projection';
 import { lerp, lerpAngle } from '../../math';
-import { kamchatkaExample } from '../../data/kamchatkaExample';
 import { createGlobeScene, loadAurora, loadGeography } from './globe/scene';
 import {
   eventLink,
+  featured,
   readEvents,
   vector,
   type Snapshot,
@@ -14,7 +14,6 @@ import {
 } from './globe/data';
 import { subsolarPoint } from './globe/sun';
 import { attachGlobeInput } from './globe/input';
-import type { RecordedWeather } from './globe/recordedWeatherAssets';
 export { loadAurora, loadGeography };
 export type { PickedEvent };
 
@@ -22,16 +21,6 @@ const SKY_TIME = Date.parse('2026-11-17T23:00:00Z');
 const ROTATION_RATE = 4;
 const ROTATION_FRAME_MS = 30;
 const OPENING_HOLD_MS = 235;
-const featured: GlobeEvent = {
-  id: 'usd0015edq',
-  place: kamchatkaExample.place,
-  time: Date.parse(kamchatkaExample.timestamp),
-  magnitude: kamchatkaExample.sources[0].magnitude,
-  scale: kamchatkaExample.sources[0].scale,
-  depth: kamchatkaExample.sources[0].depthKm,
-  lon: 159.7106,
-  lat: 53.024,
-};
 const openingZoom = (compact?: boolean) => {
   const phone = matchMedia('(max-width: 767px)').matches;
   if (compact) return phone ? 1.04 : 0.99;
@@ -48,8 +37,7 @@ type Options = {
   failed: () => void;
   exit: () => void;
   select: (event: PickedEvent | null) => void;
-  weather?: RecordedWeather;
-  satellite?: SatelliteTextures;
+  layers: GlobeLayers;
 };
 export function createOrbitGlobe(
   canvas: HTMLCanvasElement,
@@ -58,9 +46,7 @@ export function createOrbitGlobe(
   aurora: Uint8Array<ArrayBuffer>,
   options: Options,
 ) {
-  const events = readEvents(snapshot).filter(
-    (event) => !options.weather || event.id !== featured.id,
-  );
+  const events = readEvents(snapshot).filter((event) => event.id !== featured.id);
   const selectable = [featured, ...events];
   const sun = subsolarPoint(SKY_TIME);
   const globe = createGlobeScene(
@@ -70,8 +56,7 @@ export function createOrbitGlobe(
     featured,
     vector(sun.lon, sun.lat),
     aurora,
-    options.weather,
-    options.satellite,
+    options.layers.initial,
   );
   const initial = { lon: 149, lat: 36, zoom: openingZoom(options.compact) };
   const pose: GlobePose = { ...initial };
@@ -88,6 +73,8 @@ export function createOrbitGlobe(
   let origin: GlobePose | undefined;
   let retained = false;
   let inspecting = false;
+  let { deferred } = options.layers;
+  let resume: (() => void) | undefined;
   let lastPulse = 0;
   let lastSweep = 0;
   options.onRotation(rotating);
@@ -98,7 +85,7 @@ export function createOrbitGlobe(
       return;
     }
     try {
-      const idle = Boolean(options.weather) && !reduced.matches && !retained;
+      const idle = globe.hasWeather && !reduced.matches && !retained;
       if (previous && time - previous < (rotating ? ROTATION_FRAME_MS : 42) && (rotating || idle)) {
         frame = requestAnimationFrame(draw);
         return;
@@ -113,6 +100,19 @@ export function createOrbitGlobe(
         lastSweep = reduced.matches ? 0 : time / 1000;
       }
       globe.render(pose, journey, lastPulse, lastSweep);
+      if (deferred) {
+        void deferred().then((details) => {
+          if (disposed) return details.release();
+          try {
+            globe.enhance(details);
+            wake();
+          } catch {
+            details.release();
+            options.failed();
+          }
+        });
+        deferred = undefined;
+      }
       alignGlobeReading(canvas, art, globe, journey > 0 ? featured : undefined);
       if (moving || (rotating && journey === 0) || idle) frame = requestAnimationFrame(draw);
       else previous = 0;
@@ -215,19 +215,19 @@ export function createOrbitGlobe(
     options.failed();
   }
   canvas.addEventListener('webglcontextlost', lost);
-  function paintFirstFrame(ready = true) {
-    if (disposed || !ready) return false;
+  async function paintFirstFrame() {
+    if (options.prepare && !(await globe.compile().then(options.prepare))) return false;
+    while (!disposed && options.paused()) await new Promise<void>((resolve) => (resume = resolve));
+    resume = undefined;
+    if (disposed) return false;
     globe.render(pose);
     initialized = true;
     holdUntil = performance.now() + OPENING_HOLD_MS;
     wake();
     return true;
   }
-  const firstFrame = options.prepare
-    ? globe.compile().then(options.prepare).then(paintFirstFrame)
-    : Promise.resolve(paintFirstFrame());
   return {
-    firstFrame,
+    firstFrame: paintFirstFrame(),
     inspectFeatured: () => {
       const saved = { pose: { ...pose }, journey, rotating, origin, retained };
       inspecting = true;
@@ -235,11 +235,7 @@ export function createOrbitGlobe(
       setRotating(false);
       retained = false;
       journey = 1;
-      Object.assign(pose, {
-        lon: featured.lon,
-        lat: featured.lat,
-        zoom: 1.07,
-      });
+      Object.assign(pose, { lon: featured.lon, lat: featured.lat, zoom: 1.07 });
       globe.highlight(featured);
       wake();
       return () => {
@@ -254,7 +250,7 @@ export function createOrbitGlobe(
       };
     },
     capture: () => {
-      if (!art || disposed || !canvas.width) return;
+      if (!art || disposed || !initialized || !canvas.width || options.paused()) return;
       setRotating(false);
       retained = true;
       globe.render(pose, journey, lastPulse, lastSweep);
@@ -286,10 +282,12 @@ export function createOrbitGlobe(
     },
     sync: () => {
       if (options.paused()) stop();
+      else if (resume) resume();
       else wake();
     },
     dispose: () => {
       disposed = true;
+      resume?.();
       stop();
       resize.disconnect();
       input.dispose();

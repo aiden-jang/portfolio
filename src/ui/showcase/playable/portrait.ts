@@ -1,5 +1,5 @@
 import type { Projection } from './sheetGeometry';
-import { paintCat } from '../catDrawing';
+import { paintCat, pointCount } from '../catDrawing';
 
 export const inks = [
   { name: 'Poppy', color: '#ffa48b' },
@@ -8,7 +8,7 @@ export const inks = [
 ];
 export const W = 1000,
   H = 600;
-export const stockInk = '#f3ead8';
+const guideInks = [2, 2, 0, 0, 1, 1, 1, 1, 2, 2, 2].map((index) => inks[index].color);
 export const paperColor = '#221f24';
 export type XY = [number, number];
 export type Stroke = { ink: number; points: XY[] };
@@ -54,7 +54,7 @@ export function paintBase(
   source: HTMLCanvasElement,
   visible: number,
 ) {
-  paintCat(source, visible, stockInk);
+  paintCat(source, visible, guideInks);
   // Keep the actual cat round intact and give the ink enough weight for a small print.
   for (const [dx, dy] of [
     [0, 0],
@@ -67,7 +67,7 @@ export function paintBase(
   }
 }
 
-export function inkStroke(ctx: CanvasRenderingContext2D, s: Stroke) {
+function inkStroke(ctx: CanvasRenderingContext2D, s: Stroke) {
   const first = s.points[0];
   if (!first) return;
   ctx.fillStyle = ctx.strokeStyle = inks[s.ink].color;
@@ -84,6 +84,32 @@ export function inkStroke(ctx: CanvasRenderingContext2D, s: Stroke) {
   for (let i = 1; i < s.points.length; i++) ctx.lineTo(...s.points[i]);
   ctx.stroke();
 }
+export function paintDrawing(
+  ctx: CanvasRenderingContext2D,
+  strokes: Stroke[],
+  guide: HTMLCanvasElement,
+  scratch: HTMLCanvasElement,
+  visible: number,
+) {
+  if (!strokes.length) {
+    if (visible >= pointCount) ctx.drawImage(guide, 0, 0);
+    else if (visible > 0) paintBase(ctx, scratch, visible);
+    return;
+  }
+  let left =
+    visible >= pointCount
+      ? Infinity
+      : Math.round((strokes.reduce((n, s) => n + s.points.length, 0) * visible) / pointCount);
+  for (const stroke of strokes) {
+    if (left <= 0) break;
+    inkStroke(
+      ctx,
+      left >= stroke.points.length ? stroke : { ...stroke, points: stroke.points.slice(0, left) },
+    );
+    left -= stroke.points.length;
+  }
+}
+
 export function paintPrint(
   canvas: HTMLCanvasElement,
   strokes: Stroke[],

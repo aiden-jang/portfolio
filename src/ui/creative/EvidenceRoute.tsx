@@ -1,17 +1,26 @@
-import { nextWorkState } from '../workIndexNavigation';
+import { nextWorkState, plainClick } from '../workIndexNavigation';
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { App } from '../../App';
+import type { ReactNode } from 'react';
 import { StoryPage } from './StoryPage';
 import { OpenEvidence, type EvidenceFrame, type OpenEvidenceLink } from './evidenceNavigation';
-import { type StoryId } from './storyRoutes';
+import { storyAtLocation, type StoryId } from './storyRoutes';
+import { animateRequests } from './requestTransition';
+import { batchingStory } from './evidenceNavigation';
 import './iodine-route.css';
 
-export function EvidenceRoute() {
-  const [open, setOpen] = useState<StoryId | null>(null);
-  const active = useRef<StoryId | null>(null);
+export function EvidenceRoute({
+  initialStory,
+  children,
+}: {
+  initialStory?: StoryId;
+  children?: ReactNode;
+}) {
+  const [open, setOpen] = useState<StoryId | null>(initialStory ?? null);
+  const active = useRef<StoryId | null>(initialStory ?? null);
   const restoreFrame = useRef(0);
   const routeToken = useRef<symbol>();
+  const stopTransfer = useRef<(() => void) | undefined>(undefined);
   const transition = useRef<ViewTransition | null>(null);
   const origin = useRef<{
     scrollY: number;
@@ -23,6 +32,16 @@ export function EvidenceRoute() {
 
   const show = (value: StoryId | null, restoreToLink = true) => {
     if (active.current === value) return;
+    const prior = active.current;
+    const returning =
+      prior === batchingStory &&
+      value === 'everythingisfine' &&
+      typeof history.state?.caseReturnTop === 'number';
+    const poster =
+      prior === 'everythingisfine' && value === batchingStory
+        ? document.querySelector('.request-preview-art')?.getBoundingClientRect()
+        : undefined;
+    stopTransfer.current?.();
     active.current = value;
     const token = Symbol();
     routeToken.current = token;
@@ -45,7 +64,10 @@ export function EvidenceRoute() {
     const update = () => {
       if (token !== routeToken.current) return;
       flushSync(() => setOpen(value));
-      if (value) {
+      if (returning) {
+        window.scrollTo({ top: history.state.caseReturnTop, behavior: 'instant' });
+        document.querySelector<HTMLElement>('.request-preview a')?.focus({ preventScroll: true });
+      } else if (value) {
         window.scrollTo({ top: 0, behavior: 'instant' });
         document
           .querySelector<HTMLElement>('.creative-case-heading h1')
@@ -55,12 +77,14 @@ export function EvidenceRoute() {
       }
     };
     if (
+      poster ||
       !restoreToLink ||
       previous ||
       matchMedia('(prefers-reduced-motion: reduce)').matches ||
       !document.startViewTransition
     ) {
       update();
+      if (poster) stopTransfer.current = animateRequests(poster);
       if (!value) restoreFocus();
       return;
     }
@@ -77,15 +101,20 @@ export function EvidenceRoute() {
 
   useEffect(() => {
     const traverse = () =>
-      show(history.state?.portfolioEvidence ?? (history.state?.iodineCase ? 'iodine' : null));
+      show(
+        storyAtLocation(location) ??
+          history.state?.portfolioEvidence ??
+          (history.state?.iodineCase ? 'iodine' : (initialStory ?? null)),
+      );
     window.addEventListener('popstate', traverse);
     return () => {
       window.removeEventListener('popstate', traverse);
       routeToken.current = undefined;
+      stopTransfer.current?.();
       transition.current?.skipTransition();
       cancelAnimationFrame(restoreFrame.current);
     };
-  }, []);
+  }, [initialStory]);
 
   const enter: OpenEvidenceLink = (event, id, capture) => {
     if (
@@ -115,34 +144,55 @@ export function EvidenceRoute() {
 
   return (
     <OpenEvidence.Provider value={enter}>
-      <div hidden={Boolean(open)} className="evidence-portfolio">
-        <App />
-      </div>
+      {!initialStory && (
+        <div hidden={Boolean(open)} className="evidence-portfolio">
+          {children}
+        </div>
+      )}
       {open && (
         <StoryPage
           key={open}
           id={open}
           frame={origin.current?.frame}
-          returnToPortfolio={() => history.back()}
-          openRelatedWork={(event) => {
-            if (
-              event.defaultPrevented ||
-              event.button !== 0 ||
-              event.metaKey ||
-              event.ctrlKey ||
-              event.shiftKey ||
-              event.altKey
-            )
-              return;
+          viaMeanwhile={open === batchingStory && Boolean(history.state?.previousCase)}
+          returnToPortfolio={
+            initialStory ? undefined : () => history.go(history.state?.previousCase ? -2 : -1)
+          }
+          onNextCase={(event) => {
+            if (!plainClick(event)) return;
             event.preventDefault();
+            const previousCase = location.href;
+            history.replaceState({ ...history.state, caseReturnTop: window.scrollY }, '');
             history.pushState(
-              { ...nextWorkState(), portfolioWork: true },
+              { ...nextWorkState(), portfolioEvidence: batchingStory, previousCase },
               '',
               event.currentTarget.href,
             );
-            show(null, false);
-            dispatchEvent(new HashChangeEvent('hashchange'));
+            show(batchingStory);
           }}
+          openRelatedWork={
+            initialStory
+              ? undefined
+              : (event) => {
+                  if (
+                    event.defaultPrevented ||
+                    event.button !== 0 ||
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey
+                  )
+                    return;
+                  event.preventDefault();
+                  history.pushState(
+                    { ...nextWorkState(), portfolioWork: true },
+                    '',
+                    event.currentTarget.href,
+                  );
+                  show(null, false);
+                  dispatchEvent(new HashChangeEvent('hashchange'));
+                }
+          }
         />
       )}
     </OpenEvidence.Provider>

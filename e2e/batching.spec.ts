@@ -147,3 +147,56 @@ for (const viewport of [
     await expect(figure.getByRole('button', { includeHidden: true })).toHaveCount(0);
   });
 }
+
+for (const width of [390, 1440]) {
+  test(`globe strokes meet the request print and release on reverse scroll at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready.then(() => {}));
+    const section = page.locator('#sec-experience');
+    const ring = page.locator('.request-ring');
+    const print = section.locator('.request-pulse');
+    const move = (progress: number) =>
+      section.evaluate((el, t) => {
+        const end = parseFloat(getComputedStyle(el).scrollMarginTop);
+        scrollTo({
+          top: scrollY + el.getBoundingClientRect().top - (innerHeight + (end - innerHeight) * t),
+          behavior: 'instant',
+        });
+      }, progress);
+    await move(0.415);
+    await expect(ring).toHaveCSS('opacity', '1');
+    await expect(ring).toHaveCSS('pointer-events', 'none');
+    await expect(page.locator('#sec-work')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(print).toHaveCSS('opacity', '0');
+    const midpoint = await print.boundingBox();
+    await move(1);
+    await expect(ring).toHaveCount(0);
+    await expect(print).toHaveCSS('opacity', '1');
+    await expect(section.locator('.batch-print')).toHaveAttribute('data-phase', 'before');
+    const landing = await print.boundingBox();
+    expect(Math.abs(landing!.y - midpoint!.y)).toBeLessThan(6);
+    await move(0.72);
+    await expect(ring).toHaveCSS('opacity', '1');
+    await move(-0.1);
+    await expect(ring).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Compare the Kamchatka reports' })).toBeVisible();
+    await move(0.42);
+    await expect(ring).toHaveCount(1);
+    const link = section.locator('.experience-case');
+    await page.keyboard.press('a');
+    await link.focus();
+    await expect(link).toBeFocused();
+    await expect(ring).toHaveCount(0);
+    await expect(link).toBeInViewport();
+    await link.blur();
+    await move(0.42);
+    await expect(ring).toHaveCount(1);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(ring).toHaveCount(0);
+    await expect(print).toHaveCSS('opacity', '1');
+  });
+}

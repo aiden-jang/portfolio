@@ -1,0 +1,234 @@
+.quake-walk {
+  --plot-size: clamp(350px, min(53vw, 74svh), 660px);
+  --step-gap: clamp(16px, 2.1svh, 24px);
+  color: #f0f4f1;
+  -webkit-user-select: text;
+  user-select: text;
+  margin-block: 22px;
+  border-block: 1px solid #38505a80;
+}
+
+.quake-walk article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--plot-size);
+  gap: 12px;
+  align-items: start;
+  grid-area: 1 / 1;
+}
+
+.quake-walk article + article {
+  margin-top: 40px;
+}
+
+.quake-narrative {
+  padding-top: clamp(20px, 5.6svh, 54px);
+  letter-spacing: -0.024em;
+}
+
+.quake-narrative > span {
+  color: #a9c9d2;
+  font-size: clamp(14px, 1.3vw, 17px);
+}
+
+.quake-narrative h2 {
+  margin-block: clamp(28px, 5svh, 45px);
+  font-size: clamp(38px, 5.9vw, 84px);
+  font-weight: 450;
+  line-height: 1.02;
+  letter-spacing: -0.055em;
+}
+
+.quake-narrative h2 span {
+  display: block;
+  color: #a7dcd5;
+}
+
+html:root .quake-walk .quake-narrative p {
+  max-width: 20.8em;
+  margin: 0;
+  font-size: clamp(16px, 1.55vw, 22px);
+  line-height: 1.5;
+  color: #c0d0d7;
+  text-wrap: pretty;
+}
+
+.quake-plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  background: radial-gradient(circle closest-side, #142f39, #162c36 90%, #162c3600 91%);
+}
+
+.quake-time,
+.quake-axis {
+  font: 440 25px var(--font-mono);
+  letter-spacing: -0.025em;
+}
+
+.quake-axis {
+  fill: #bdd2d9;
+  font-size: 19px;
+}
+
+.quake-value {
+  font-size: 35px;
+}
+
+.quake-controls {
+  display: none;
+  gap: 12px;
+}
+
+.quake-controls button {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  min-height: 56px;
+  padding-top: 5px;
+  border-top: 2px solid #42545d;
+  color: #a8bdc5;
+  font-size: clamp(14px, 1.4vw, 19px);
+  font-weight: 510;
+  cursor: pointer;
+}
+
+.quake-controls button::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #a6eaf1;
+  transform: scaleX(var(--read, 0));
+  transform-origin: left;
+}
+
+.quake-controls span {
+  font: 440 0.79em var(--font-mono);
+}
+
+.quake-controls button:is([aria-current='step'], :hover, :focus-visible) {
+  color: #f0f4f1;
+}
+
+.quake-controls button:is([aria-current='step'], :hover, :focus-visible) span {
+  color: #a6eaf1;
+}
+
+.quake-controls button:focus-visible {
+  outline: 2px solid #a6eaf1;
+  outline-offset: 2px;
+}
+
+.quake-walk[data-tracking] {
+  height: calc(285svh - var(--case-header));
+  border: 0;
+}
+
+.quake-walk[data-tracking] .quake-stage {
+  position: sticky;
+  top: var(--case-header);
+  height: calc(100svh - var(--case-header));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--step-gap);
+}
+
+.quake-walk[data-tracking] .quake-lessons {
+  display: grid;
+  flex: none;
+}
+
+.quake-walk[data-tracking] article {
+  margin: 0;
+  align-self: stretch;
+}
+
+.quake-walk[data-tracking] article:not([data-current]) {
+  pointer-events: none;
+  user-select: none;
+}
+
+.quake-walk[data-tracking] article:not(:last-child) .quake-point,
+.quake-walk[data-tracking] article:not([data-current]) .quake-narrative > span {
+  visibility: hidden;
+}
+
+.quake-walk[data-tracking] article + article .quake-plot {
+  background: none;
+}
+
+.quake-walk[data-tracking] .quake-coordinates {
+  opacity: var(--plot-alpha);
+}
+
+.quake-walk[data-tracking] .quake-map {
+  transform-origin: 310px 242px;
+  transform: scale(var(--zoom, 1));
+}
+
+.quake-walk[data-tracking] h2 {
+  opacity: var(--title-alpha);
+  transform: translateY(var(--title-shift));
+}
+
+.quake-walk[data-tracking] .quake-narrative p {
+  opacity: var(--copy-alpha);
+  transform: translateY(var(--copy-shift));
+}
+
+.quake-walk[data-tracking] .quake-controls {
+  display: flex;
+  flex: none;
+}
+
+@media (max-width: 800px), (max-width: 960px) and (orientation: portrait) {
+  .quake-walk {
+    --plot-size: clamp(284px, min(89vw, 43svh), 490px);
+    --step-gap: clamp(16px, 5.2svh, 48px);
+  }
+  .quake-walk article {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    justify-items: center;
+    gap: var(--step-gap);
+  }
+  .quake-plot {
+    max-width: var(--plot-size);
+  }
+  .quake-narrative {
+    width: min(100%, 490px);
+    padding: 0 6px;
+  }
+  .quake-narrative > span {
+    font-size: 13px;
+  }
+  .quake-narrative h2 {
+    margin-block: 10px 17px;
+    font-size: clamp(36px, 11.8vw, 60px);
+  }
+  html:root .quake-walk .quake-narrative p {
+    font-size: clamp(16px, 3vw, 19px);
+    line-height: 1.39;
+    min-height: 4.17em;
+    max-width: none;
+  }
+  .quake-controls {
+    gap: 8px;
+    padding-inline: 6px;
+    width: min(100%, 490px);
+    margin-inline: auto;
+  }
+  .quake-controls button {
+    gap: 7px;
+    min-height: 50px;
+  }
+}

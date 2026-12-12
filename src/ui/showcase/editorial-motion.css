@@ -67,16 +67,7 @@ html[data-showroom-handoff] body:has(.portfolio-chrome:not([inert])) .portfolio-
   html:root .duet .sketch {
     min-height: min(490px, 80svh);
   }
-  html:root .scroll-film-track {
-    --scroll-travel: 78svh;
-  }
   html:root .scroll-film h3 {
     font-size: clamp(32px, 10vw, 41px);
-  }
-}
-@media (max-width: 767px) and (max-height: 490px),
-  (max-width: 767px) and (max-height: 699px) and (prefers-reduced-motion: reduce) {
-  html:root .scroll-film-track {
-    --scroll-travel: 0px;
   }
 }

@@ -30,6 +30,9 @@ for (const width of [1440, 390, 320]) {
     await expect(reader.getByRole('button', { name: 'Generate', exact: true })).toBeFocused();
     await expect(reader.getByText("name: 'Save changes',")).toHaveCount(0);
     await repair.click();
+    await expect(reader.getByText('No match', { exact: true })).toBeVisible();
+    await reader.getByRole('button', { name: 'Repair test', exact: true }).click();
+    await expect(reader.getByText('Test passed', { exact: true })).toBeVisible();
     await expect(reader.getByText("name: 'Save changes',")).toBeInViewport({ ratio: 1 });
     await reader.getByRole('link', { name: 'Next case study: Creative mapping' }).click();
     await expect(reader.getByRole('img', { name: /newsletter’s top banner/ })).toBeInViewport({
@@ -38,6 +41,8 @@ for (const width of [1440, 390, 320]) {
     await expect(reader.getByRole('list', { name: 'Placement rule delivery' })).toBeInViewport({
       ratio: 1,
     });
+    await reader.getByRole('button', { name: 'Inline', exact: true }).click();
+    await expect(reader.getByRole('img', { name: /inline beneath/ })).toBeVisible();
     await reader.getByRole('link', { name: 'Next case study: Ad Manager' }).click();
     const targeting = reader.getByRole('table', { name: 'Ad eligibility by reader location' });
     await expect(targeting).toBeInViewport({ ratio: 1 });
@@ -88,7 +93,7 @@ for (const width of [2560, 1440, 1024, 768, 390, 375, 320]) {
         name: 'Publisher onboarding before and after the rewrite',
       });
       await expect(architecture.getByText('PHP monolith', { exact: true })).toBeInViewport();
-      await expect(architecture.getByText('PostgreSQL models', { exact: true })).toBeInViewport();
+      await expect(architecture.getByText('PostgreSQL', { exact: true })).toBeInViewport();
       await expect(rewrite.getByText(/30,000\+ active publisher newsletters/)).toBeInViewport();
       await rewrite.getByRole('button', { name: 'Close', exact: true }).click();
       await expect(

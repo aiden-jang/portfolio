@@ -77,7 +77,7 @@ html:root .rear-finish-stage .rear-lamplit {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: clamp(0, calc(1 - var(--finish-paint, 0) * 5), 1);
+  opacity: var(--finish-lamp, 1);
 }
 html:root .rear-lamplit img {
   filter: brightness(1.48) sepia(0.23) saturate(1.28);
@@ -98,7 +98,8 @@ html:root .rear-lamplit::after {
   mix-blend-mode: multiply;
 }
 html:root .rear-finish .film-heading h3 {
-  opacity: clamp(0.64, calc(0.64 + var(--finish-paint, 0) * 3), 1);
+  opacity: var(--finish-title, 0.64);
+  transform: translateY(calc(-0.255em * var(--finish-lift, 0)));
 }
 @media (max-width: 740px) {
   html:root #project-wherever .meal-stage {

@@ -1,4 +1,5 @@
 import { Vector3 } from 'three';
+import { kamchatkaExample } from '../../../data/kamchatkaExample';
 
 export type GlobePose = { lon: number; lat: number; zoom: number };
 export type PickedEvent = {
@@ -19,6 +20,18 @@ export type Snapshot = {
   }[];
 };
 export type GlobeEvent = Omit<PickedEvent, 'url'> & { lon: number; lat: number };
+const [report] = kamchatkaExample.sources;
+export const featured: GlobeEvent = {
+  id: report.reportId,
+  place: kamchatkaExample.place,
+  time: Date.parse(kamchatkaExample.timestamp),
+  magnitude: report.magnitude,
+  scale: report.scale,
+  depth: report.depthKm,
+  lon: report.lon,
+  lat: report.lat,
+};
+
 export const vector = (lon: number, lat: number, radius = 1) => {
   const phi = (lat * Math.PI) / 180,
     lam = (lon * Math.PI) / 180;

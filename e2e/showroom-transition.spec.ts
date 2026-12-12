@@ -62,10 +62,18 @@ for (const [width, height] of [
         expect((await title.boundingBox())!.y).toBeGreaterThanOrEqual(headerEdge.height - 2);
       await expect(stage).toHaveCSS('opacity', '1');
 
+      await expect(root).toHaveAttribute('data-opening-rise', 'car');
+      await expect(stage).toHaveCSS('pointer-events', 'none');
+      expect(await stage.evaluate((el) => getComputedStyle(el).clipPath)).toMatch(/^polygon\(/);
+      const frame = globe.locator('.preview-thumbnail');
+      const rising = await frame.boundingBox();
+
       await work.evaluate((section) => {
         scrollBy({ top: section.getBoundingClientRect().top + 3, behavior: 'instant' });
       });
       await expect(root).not.toHaveAttribute('data-showroom-handoff');
+      await expect(root).not.toHaveAttribute('data-opening-rise');
+      expect(rising!.width).toBeGreaterThan((await frame.boundingBox())!.width * 1.4);
       await expect(dock).toBeHidden();
       await scrollTo(page, 0);
       await expect(dock).toBeVisible();
@@ -81,6 +89,7 @@ for (const [width, height] of [
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await scrollTo(page, workTop - height * 0.755);
       await expect(root).not.toHaveAttribute('data-showroom-handoff');
+      await expect(root).not.toHaveAttribute('data-opening-rise');
       await expect(stage).toHaveCSS('translate', 'none');
       await scrollTo(page, 58);
       await expect(dock).toHaveCSS('opacity', '1');

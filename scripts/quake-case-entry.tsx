@@ -1,12 +1,16 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { kamchatkaExample } from '../src/data/kamchatkaExample';
+import { NextCase } from '../src/ui/creative/NextCase';
 import { CasePageFrame } from '../src/ui/creative/CasePageFrame';
 import { QuakeCaseOpening } from '../src/ui/creative/QuakeCaseOpening';
+import { QuakeWalkthrough } from '../src/ui/creative/QuakeWalkthrough';
 
 export function quakeCaseEntry() {
   const page = renderToStaticMarkup(
     <CasePageFrame id="everythingisfine" fromIndex backHref="/work/">
       <QuakeCaseOpening agency="USGS" />
+      <QuakeWalkthrough />
+      <NextCase id="everythingisfine" href="/cases/request-batching/" />
       <footer className="creative-case-footer">
         <a href="/work/">Work index</a>
         <a href="/">Portfolio home</a>

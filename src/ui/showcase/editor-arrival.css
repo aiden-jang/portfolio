@@ -1,0 +1,77 @@
+.editor-arrival {
+  position: fixed;
+  inset: var(--portfolio-header-height) 0 0;
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 500px) {
+  .editor-arrival[data-active] {
+    visibility: visible;
+  }
+
+  #project-iodine .undo-lines {
+    opacity: var(--arriving-line, 1);
+  }
+}
+
+.editor-arrival::before,
+.editor-arrival::after,
+.editor-arrival small,
+.editor-arrival code {
+  position: absolute;
+}
+
+.editor-arrival::before {
+  content: '';
+  inset: 0;
+  opacity: var(--veil);
+  background:
+    linear-gradient(
+        90deg,
+        rgb(250 199 142 / calc(0.03 * var(--label))),
+        rgb(250 199 142 / calc(0.105 * var(--label))) 70%,
+        transparent
+      )
+      center / 100% calc(1.86 * var(--token-size)) no-repeat,
+    linear-gradient(145deg, #091119, #121f2c 65%, #1b202b);
+}
+
+.editor-arrival::after {
+  content: '';
+  top: var(--edge-y);
+  left: var(--edge-x);
+  translate: 0 -100%;
+  width: var(--edge-w);
+  height: var(--edge-h);
+  background: var(--undo-accent);
+  opacity: var(--rule);
+}
+
+.editor-arrival small {
+  top: calc(var(--token-center) - 0.93 * var(--token-size) - 1em);
+  left: var(--token-left);
+  translate: 0 -100%;
+  color: #acbcc6;
+  font: 445 clamp(14px, 1.85vw, 26px) / 1 var(--font-mono);
+  opacity: var(--label);
+}
+
+.editor-arrival code {
+  top: var(--token-center);
+  left: var(--token-left);
+  translate: 0 -50%;
+  color: #edf2f0;
+  white-space: nowrap;
+  font: 445 var(--token-size) / 1.3 var(--font-mono);
+  letter-spacing: -0.04em;
+  clip-path: inset(0 var(--untyped) 0 0);
+  opacity: var(--token);
+}
+
+.editor-arrival code span {
+  color: var(--undo-accent);
+}

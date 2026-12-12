@@ -70,6 +70,9 @@ export function Scene({ getScrollT, onCreated }: Props) {
               : 'always'
         }
         className="portfolio-scene !fixed inset-0 z-0"
+        // Measure the fixed layout, so scaling a parked frame never clears its WebGL buffer.
+        resize={{ scroll: false, offsetSize: true }}
+        style={coveredOpening ? { pointerEvents: 'none' } : undefined}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
         camera={{ fov: 35, near: 0.1, far: 200, position: [0, 2, 10] }}
         onCreated={({ gl }) => {

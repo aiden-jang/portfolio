@@ -1,134 +1,327 @@
-html:root .story-scroll-area .rewrite-intro {
-  width: 100%;
-  max-width: 66ch;
-  margin: 0 0 19px;
-  font: 460 clamp(17px, 1.55vw, 21px) / 1.42 var(--font-display);
-  color: #e8e7e2;
-  letter-spacing: -0.02em;
+html:root .story-scroll-area .work-byline:has(+ .rewrite-flow) {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  margin: 0;
+  font: 500 16px/1.35 var(--font-mono);
+  letter-spacing: -0.025em;
+  color: #9ceed7;
+  -webkit-font-smoothing: antialiased;
+}
+html:root .story-scroll-area .work-byline:has(+ .rewrite-flow[data-legacy='true']) {
+  color: #f2c793;
 }
 .rewrite-flow {
-  display: grid;
-  grid-template-columns: minmax(0, 0.83fr) 40px minmax(0, 1.55fr);
-  align-items: start;
-  column-gap: 26px;
-  padding: 27px clamp(24px, 3vw, 43px) 26px;
-  color: #f0eee7;
-  background: linear-gradient(117deg, #1a1b19 0%, #1e201d 66%, #232521 100%);
-  border: 1px solid #393c37;
-  border-radius: 4px;
+  --mint: #9ceed7;
+  --gold: #f2c793;
+  --muted: #bbcacb;
+  --gutter: 36px;
+  position: relative;
+  isolation: isolate;
+  -webkit-font-smoothing: antialiased;
+  margin: 0 calc(-1 * var(--gutter)) 24px;
+  padding: 14px var(--gutter) 0;
+  color: #f6f4ed;
+  font: 400 16px/1.4 var(--font-display);
 }
-html:root .rewrite-flow p.rewrite-label {
-  margin: 0 0 8px;
-  color: #bdbfb4;
-  font: 450 12px/1.45 var(--font-display);
+.rewrite-flow::before,
+.rewrite-flow::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -60px 0 0;
+  background:
+    radial-gradient(ellipse at 25% 54%, #132c32 0%, #0e1b22 33%, transparent 64%), #0b131a;
 }
-html:root .rewrite-flow p.rewrite-tech {
-  margin: 0;
-  font: 470 clamp(26px, 2.73vw, 39px) / 1.12 var(--font-display);
-  letter-spacing: -0.054em;
+.rewrite-flow::after {
+  background: radial-gradient(circle, #a0cec944 0.8px, transparent 0.85px) 0 0 / 18px 18px;
+  mask-image: radial-gradient(ellipse 60% 44% at 31% 58%, black, transparent);
 }
-html:root .rewrite-flow .rewrite-old .rewrite-tech {
-  color: #c4c5bb;
+.rewrite-flow h4 {
+  margin: 0 0 9px;
+  font:
+    500 clamp(37px, 5vw, 53px)/1.02 Fraunces,
+    Georgia,
+    serif;
+  letter-spacing: -0.05em;
 }
-.rewrite-arrow {
-  width: 100%;
-  height: 18px;
-  margin-top: 32px;
-  overflow: visible;
-  fill: none;
-  stroke: #b8bcad;
-  stroke-width: 1.1;
-}
-.rewrite-work {
-  grid-column: 3;
-  min-width: 0;
-  margin-top: 22px;
-  padding-top: 13px;
-  border-top: 1px solid #42443c;
-}
-html:root .rewrite-work p.rewrite-label {
-  margin-bottom: 9px;
-}
-.rewrite-work dl {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 6px 19px;
-  margin: 0;
-  font: 420 14px/1.35 var(--font-display);
-}
-.rewrite-work dt {
-  color: #b1b5a7;
-}
-.rewrite-work dd {
-  margin: 0;
-  color: #eceae4;
-}
-html:root .story-scroll-area .rewrite-scale {
-  display: flex;
-  flex-flow: row wrap;
-  align-items: baseline;
-  gap: 4px 10px;
+html:root .story-scroll-area .rewrite-intro {
   max-width: none;
-  margin: 0 0 18px;
-  padding: 13px 0 16px;
-  border-bottom: 1px solid var(--color-line);
-  color: #c9c9c6;
-  font: 420 13px/1.4 var(--font-display);
+  font: 400 18px/1.4 var(--font-display);
+  color: #cad6d7;
+  letter-spacing: -0.02em;
 }
-.rewrite-scale span:first-child {
-  color: #a1a39d;
+
+.rewrite-flow button {
+  cursor: pointer;
+  touch-action: manipulation;
 }
-.rewrite-scale strong {
-  font-weight: 610;
-  color: #eae9e3;
-  font-variant-numeric: tabular-nums;
+.rewrite-flow button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.rewrite-switch {
+  position: absolute;
+  top: -23px;
+  right: var(--gutter);
+  display: flex;
+  border: 1px solid #3a5057;
+  border-radius: 40px;
+  padding: 3px;
+  background: #0a10167f;
+  gap: 1px;
+}
+.rewrite-switch button {
+  border-radius: 36px;
+  color: var(--muted);
+  min-height: 37px;
+  min-width: 133px;
+  letter-spacing: -0.02em;
+  font-weight: 510;
+}
+.rewrite-switch button[aria-pressed='true'] {
+  background: #223d3f;
+  color: var(--mint);
+}
+.rewrite-switch button:hover {
+  color: white;
+}
+.rewrite-switch button:first-child[aria-pressed='true'] {
+  background: #402e24;
+  color: #ffdeb7;
+}
+.rewrite-diagram {
+  display: grid;
+  grid-template-columns: minmax(0, 52.2%) minmax(0, 1fr);
+  align-items: center;
+  min-height: clamp(328px, 38vw, 420px);
+}
+.rewrite-steps {
+  display: grid;
+  grid-auto-rows: minmax(clamp(88px, 10vw, 108px), auto);
+}
+.rewrite-diagram :is(button, .rewrite-past) {
+  --accent: var(--mint);
+  position: relative;
+  text-align: left;
+  font-size: 17px;
+  line-height: 1.38;
+  letter-spacing: -0.018em;
+  color: var(--muted);
+}
+.rewrite-diagram :is(button:first-child, .rewrite-past) {
+  --accent: var(--gold);
+}
+.rewrite-diagram :is(button, .rewrite-past)::before {
+  content: '';
+  position: absolute;
+  right: calc(100% + 20px);
+  top: 50%;
+  width: 15%;
+  height: 1px;
+  background: linear-gradient(to right, #416366, var(--accent));
+}
+.rewrite-diagram :is(button, .rewrite-past)::after {
+  content: '';
+  position: absolute;
+  right: calc(100% + 18px);
+  top: calc(50% - 3px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.rewrite-diagram strong {
+  display: block;
+  color: #f6f4ed;
+  font-weight: 560;
+  font-size: clamp(21px, 2.6vw, 26px);
+  line-height: 1.25;
+  letter-spacing: -0.04em;
+  margin-bottom: 6px;
+}
+.rewrite-steps button[aria-current] {
+  color: white;
+}
+.rewrite-steps button[aria-current]::after {
+  box-shadow:
+    0 0 0 5px #97ecce22,
+    0 0 18px var(--accent);
+}
+.rewrite-steps button:is(:hover, [aria-current]) strong {
+  color: var(--accent);
+}
+.rewrite-controls {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  min-height: 91px;
+  border-top: 1px solid #345057;
+  color: #c0cdd0;
+  letter-spacing: -0.012em;
+}
+.rewrite-trace {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #0b2524;
+  background: var(--mint);
+  font-size: 17px;
+  font-weight: 600;
+  padding: 0 14px;
+  min-height: 47px;
+  min-width: 184px;
+  border-radius: 38px;
+  letter-spacing: -0.02em;
+}
+.rewrite-trace svg {
+  fill: currentColor;
+}
+.rewrite-trace:hover {
+  background: #d2ffef;
+}
+.rewrite-controls strong {
+  font-weight: 600;
+  color: var(--gold);
+}
+.rewrite-position {
+  font: 500 1em var(--font-mono);
+  color: var(--mint);
+  margin-right: 10px;
+}
+
+@media (min-width: 601px) and (max-width: 850px) {
+  .rewrite-flow {
+    padding-top: 32px;
+  }
 }
 @media (max-width: 767px) {
-  html:root .story-scroll-area .rewrite-intro {
-    font-size: 16px;
-    margin-bottom: 15px;
-  }
   .rewrite-flow {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 16px 18px 17px;
+    --gutter: 20px;
   }
-  html:root .rewrite-flow p.rewrite-label {
-    margin-bottom: 3px;
+  html:root .story-scroll-area .work-byline:has(+ .rewrite-flow) {
+    font-size: 14px;
   }
-  html:root .rewrite-flow p.rewrite-tech {
-    font-size: 28px;
+  html:root .story-scroll-area .rewrite-intro {
+    font-size: 15px;
+    line-height: 1.35;
   }
-  .rewrite-old {
-    display: flex;
-    align-items: baseline;
-    gap: 9px;
+  .rewrite-switch {
+    top: -20px;
   }
-  html:root .rewrite-old p.rewrite-tech {
-    font-size: 18px;
-    letter-spacing: -0.035em;
+  .rewrite-diagram :is(button, .rewrite-past) {
+    font-size: 15px;
   }
-  .rewrite-arrow {
-    width: 22px;
-    height: 13px;
-    transform: rotate(90deg);
-    margin: 7px 0 8px -6px;
+}
+@media (max-width: 600px) {
+  .rewrite-flow {
+    padding-top: 13px;
   }
-  .rewrite-work {
-    grid-column: 1;
-    margin-top: 14px;
-    padding-top: 10px;
+  .rewrite-flow h4 {
+    font-size: clamp(25px, 7.45vw, 32px);
+    margin-bottom: 10px;
+    letter-spacing: -0.045em;
   }
-  html:root .rewrite-work p.rewrite-label {
-    margin-bottom: 6px;
+  html:root .story-scroll-area .rewrite-intro {
+    min-height: 4.05em;
   }
-  .rewrite-work dl {
-    gap: 5px 11px;
-    font-size: 13px;
+  .rewrite-switch {
+    position: static;
+    font-size: 14px;
+    margin-top: 10px;
   }
-  html:root .story-scroll-area .rewrite-scale {
-    padding: 9px 0 12px;
-    margin-bottom: 13px;
-    font-size: 12px;
-    gap: 2px 8px;
+  .rewrite-switch button {
+    flex: 1;
+    min-width: 0;
+    min-height: 39px;
+  }
+  .rewrite-diagram {
+    grid-template-columns: minmax(0, 1fr) max(145px, 46%);
+    min-height: 314px;
+    margin-inline: -10px -6px;
+    gap: 12px;
+  }
+  .rewrite-steps {
+    grid-auto-rows: minmax(94px, auto);
+  }
+  .rewrite-diagram strong {
+    font-size: clamp(16px, 4.36vw, 18px);
+    margin-bottom: 4px;
+  }
+  .rewrite-diagram :is(button, .rewrite-past) {
+    font-size: 14px;
+    line-height: 1.28;
+  }
+  .rewrite-diagram :is(button, .rewrite-past)::before {
+    width: 15px;
+    right: calc(100% + 12px);
+  }
+  .rewrite-diagram :is(button, .rewrite-past)::after {
+    width: 5px;
+    height: 5px;
+    right: calc(100% + 10px);
+    top: calc(50% - 2px);
+  }
+  .rewrite-controls {
+    min-height: 148px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 14px;
+    font-size: 14px;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .rewrite-trace {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .rewrite-controls [role='status'] {
+    min-height: 39px;
+  }
+}
+@media (max-width: 600px) and (max-height: 760px) {
+  .rewrite-flow {
+    padding-top: 4px;
+  }
+  .rewrite-flow h4 {
+    font-size: 25px;
+    margin-bottom: 4px;
+  }
+  html:root .story-scroll-area .rewrite-intro {
+    font-size: 14px;
+    line-height: 1.25;
+    min-height: 0;
+  }
+  .rewrite-intro span {
+    display: none;
+  }
+  .rewrite-switch {
+    margin-top: 6px;
+  }
+  .rewrite-switch button {
+    min-height: 34px;
+  }
+  .rewrite-diagram {
+    min-height: 248px;
+  }
+  .rewrite-steps {
+    grid-auto-rows: minmax(80px, auto);
+  }
+  .rewrite-stack {
+    width: min(108%, 162px);
+  }
+  .rewrite-diagram strong {
+    font-size: 16px;
+    margin-bottom: 2px;
+  }
+  .rewrite-diagram :is(button, .rewrite-past) {
+    line-height: 1.18;
+  }
+  .rewrite-controls {
+    min-height: 92px;
+    gap: 4px;
   }
 }

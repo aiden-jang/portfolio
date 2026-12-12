@@ -1,0 +1,170 @@
+.showroom-fallback[aria-hidden='true'] {
+  visibility: hidden;
+}
+
+/* Keep the live, parked car above the rising globe. The poster has no model
+   geometry, so it uses the same silhouette in its two authored crops. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 500px) {
+  html[data-opening-rise='car']
+    body:has(.portfolio-chrome:not([inert]))
+    :is(.portfolio-scene, .opening-poster, .scene-fallback-poster) {
+    --poster-roofline: polygon(
+      0 67%,
+      28.7% 58%,
+      29% 53%,
+      31.3% 50%,
+      34.5% 48.6%,
+      26.5% 49%,
+      26.3% 45.5%,
+      31% 44.8%,
+      31% 46.7%,
+      40% 47.5%,
+      45% 43%,
+      51% 40.4%,
+      57.5% 40.2%,
+      64% 42%,
+      68% 46.9%,
+      71% 46%,
+      73.5% 47.5%,
+      75% 50%,
+      75.2% 57%,
+      100% 64%,
+      100% 100%,
+      0 100%
+    );
+    z-index: 12;
+    pointer-events: none;
+    clip-path: var(--car-roofline, var(--poster-roofline));
+    transform-origin: 50% 41%;
+    transform: translate(var(--rise-car-x), var(--rise-car-y)) scale(var(--rise-car-scale));
+    filter: brightness(var(--rise-car-shade));
+  }
+  html[data-opening-rise='car'] .opening-poster:not([data-fading]) {
+    opacity: 1;
+  }
+  html[data-opening-rise='car']
+    body[data-opening-poster]:has(.opening-poster:not([data-fading]))
+    .portfolio-scene {
+    visibility: hidden;
+  }
+  html[data-opening-rise='car'] .scene-fallback-poster {
+    visibility: visible;
+  }
+  html[data-opening-rise] .portfolio-scene canvas,
+  html[data-opening-rise]:not([data-opening-rise='ready'])
+    .earthquake-feature
+    :is(.orbit-viewport canvas, button, a) {
+    pointer-events: none;
+  }
+  html[data-opening-rise='car']
+    body:has(.portfolio-chrome:not([inert]))
+    :is(.portfolio-scene, .opening-poster, .scene-fallback-poster)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: var(--rise-glint);
+    background:
+      radial-gradient(circle at var(--rise-beam-x) 46%, #fff4dc8c, #f9cb864a 3%, transparent 9%),
+      radial-gradient(circle at 52% 39%, #ffd49a52, transparent 9%);
+  }
+  html[data-opening-rise] .earthquake-feature {
+    background-color: color-mix(in srgb, #000, #091219 calc(var(--rise-globe-show) * 100%));
+  }
+  html[data-opening-rise] .earthquake-feature > h3 {
+    transform-origin: left center;
+    transform: translateY(var(--rise-title-y)) scale(var(--rise-title-scale));
+    opacity: var(--rise-title);
+  }
+  html[data-opening-rise]
+    .earthquake-feature
+    :is(.earthquake-app, .earthquake-record, .orbit-actions) {
+    opacity: var(--rise-controls);
+  }
+  html[data-opening-rise] .earthquake-feature .quake-summary {
+    opacity: var(--rise-reports);
+    translate: 0 calc((1 - var(--rise-reports)) * 12px);
+  }
+  html:root[data-opening-rise] .earthquake-feature .preview-thumbnail {
+    --rise-diameter: 83.4%;
+    transform: translate(-50%, -50%) translate(var(--rise-globe-x), var(--rise-globe-y))
+      scale(var(--rise-globe-scale));
+    opacity: var(--rise-globe-show);
+  }
+  html[data-opening-rise] .earthquake-feature .preview-thumbnail::before,
+  html[data-opening-rise] .earthquake-feature .preview-thumbnail::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%) rotate(var(--rise-sun));
+    opacity: var(--rise-light);
+    pointer-events: none;
+  }
+  /* The solar glow sits behind the planet. The thin edge falls on the visible disc. */
+  html[data-opening-rise] .earthquake-feature .preview-thumbnail::before {
+    height: calc(var(--rise-diameter) * 1.5);
+    background: radial-gradient(
+      circle at 50% 16.667%,
+      #fff 0.4%,
+      #fff9d7 1.2%,
+      #ffeeceae 2%,
+      #a9cde056 5%,
+      #81bfea18 10%,
+      transparent 18%
+    );
+  }
+  html[data-opening-rise] .earthquake-feature .preview-thumbnail::after {
+    z-index: 1;
+    height: var(--rise-diameter);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 0%, #ffffe2, #ffc5786b 3%, transparent 8%),
+      linear-gradient(180deg, transparent 3%, #020d179c 34%, #000812d6 73%);
+    box-shadow:
+      inset 0 2px 2px #d3f4ffad,
+      0 -1px 2px #c6f1ff,
+      0 -4px 12px #8bcfff63,
+      0 0 24px #83d0ff30;
+  }
+  @media (max-width: 767px) {
+    html:root[data-opening-rise] .earthquake-feature .preview-thumbnail {
+      --rise-diameter: 80.9%;
+    }
+    html[data-opening-rise='car']
+      body:has(.portfolio-chrome:not([inert]))
+      :is(.portfolio-scene, .opening-poster, .scene-fallback-poster) {
+      --poster-roofline: polygon(
+        0 57%,
+        9.5% 53%,
+        9.5% 49%,
+        12.5% 48.3%,
+        7% 48%,
+        6% 45.4%,
+        14% 45%,
+        14% 46.1%,
+        29% 46.3%,
+        38% 43.5%,
+        50% 42%,
+        59% 42%,
+        71% 43.5%,
+        77% 45.5%,
+        85% 45%,
+        91% 46%,
+        93% 52%,
+        100% 55%,
+        100% 100%,
+        0 100%
+      );
+    }
+  }
+  /* These alternate photographs have several angles and a different roofline. */
+  html[data-opening-rise='car']
+    body:has(.portfolio-chrome:not([inert]))
+    :is(.scene-fallback-f40, .opening-poster:not([data-corvette])) {
+    --poster-roofline: none;
+    mask-image: linear-gradient(transparent 18%, #000 36%);
+  }
+}

@@ -38,6 +38,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         portfolio: resolve(__dirname, 'index.html'),
+        cases: resolve(__dirname, 'case-template.html'),
         work: resolve(__dirname, 'work/index.html'),
         dinner: resolve(__dirname, 'work/dinner/index.html'),
       },
