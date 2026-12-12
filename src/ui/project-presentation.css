@@ -76,16 +76,6 @@ html:root .garage-project-featured figcaption {
   margin: 12px 0 0;
   color: var(--color-muted);
 }
-html:root #project-everythingisfine .preview-thumbnail {
-  aspect-ratio: 1.65;
-  background: #0f141d;
-}
-html:root #project-everythingisfine .project-preview img {
-  width: 148.5%;
-  max-width: none;
-  height: auto;
-  transform: translate(-32.63%, -12.2%);
-}
 @media (min-width: 768px) and (max-width: 1023px) {
   html:root .garage-project-featured .garage-project-copy {
     grid-template-columns: 1fr;
@@ -129,13 +119,6 @@ html:root #project-everythingisfine .project-preview img {
     margin: 12px 0 0;
     font-size: 12px;
     line-height: 1.6;
-  }
-  html:root #project-everythingisfine .preview-thumbnail {
-    aspect-ratio: 1.3;
-  }
-  html:root #project-everythingisfine .project-preview img {
-    width: 169.5%;
-    transform: translate(-36.85%, -10.6%);
   }
 }
 

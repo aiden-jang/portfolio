@@ -20,7 +20,7 @@ function CorvettePhoto({ studio }: { studio: boolean }) {
     [studio],
   );
   return (
-    <picture className="scene-fallback-poster studio-media">
+    <picture className="scene-fallback-poster studio-media" data-after-hours={!studio || undefined}>
       {studio ? <StudioPosterSources corvette /> : <AfterHoursPosterSources />}
       <img
         ref={attach}

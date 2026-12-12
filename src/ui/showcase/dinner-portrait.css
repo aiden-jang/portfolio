@@ -1,0 +1,73 @@
+/* On portrait tablets the receipt follows the photo, as it does on a phone. */
+@media (min-width: 741px) and (max-aspect-ratio: 1/1) and (min-height: 890px) {
+  html:root #project-wherever.meal-story .meal-stage {
+    --supper-photo-x: 18cqw;
+    --supper-photo-w: 64cqw;
+    --supper-photo-y: 20cqh;
+    --supper-photo-h: 34cqh;
+    --supper-paper-x: 18cqw;
+    --supper-paper-w: 64cqw;
+    --supper-paper-y: 57cqh;
+  }
+  html:root #project-wherever.meal-story .meal-intro {
+    left: 18cqw;
+    top: 11cqh;
+  }
+  html:root #project-wherever.meal-story .meal-intro h2 {
+    font-size: clamp(42px, 7.35cqw, 60px);
+  }
+  html:root #project-wherever.meal-story .meal-ticket {
+    top: calc(var(--supper-paper-y) - 7cqh * var(--photo-entry));
+    padding: clamp(23px, 3.4cqw, 36px);
+  }
+  html:root #project-wherever.meal-story .meal-ticket .meal-name {
+    font-size: clamp(35px, 4.2cqh, 50px);
+  }
+  #project-wherever .meal-ticket .supper-total {
+    font-size: 15px;
+    margin-top: 1.8cqh;
+    padding: 1.3cqh 0;
+  }
+  #project-wherever .meal-ticket .supper-total b {
+    font-size: 30px;
+  }
+  #project-wherever .meal-ticket .meal-ticket-note {
+    margin-top: 1.6cqh;
+    font-size: 17px;
+  }
+  #project-wherever .meal-ticket .meal-progress {
+    margin-bottom: 1.9cqh;
+    font-size: 14px;
+  }
+  #project-wherever .meal-ticket .meal-verdict {
+    min-height: 68px;
+    margin-top: 1cqh;
+    padding-block: 0;
+  }
+  #project-wherever .meal-ticket .meal-character {
+    width: 65px;
+  }
+  html:root #project-wherever.meal-story .meal-book {
+    inset: 12cqh 13cqw 4cqh;
+  }
+  @media (max-height: 1050px) {
+    html:root #project-wherever.meal-story .meal-ticket .meal-name {
+      font-size: 4.3cqh;
+    }
+    #project-wherever .meal-ticket .meal-progress {
+      margin-bottom: 1.6cqh;
+      font-size: 1.6cqh;
+    }
+    #project-wherever .meal-ticket .supper-total {
+      font-size: 14px;
+      padding: 0.8cqh 0;
+    }
+    #project-wherever .meal-ticket .meal-ticket-note {
+      font-size: 15px;
+      margin-top: 1.2cqh;
+    }
+    html:root #project-wherever.meal-story .meal-ticket {
+      padding: 2.2cqh 3cqw;
+    }
+  }
+}

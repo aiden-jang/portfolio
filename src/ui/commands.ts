@@ -20,6 +20,7 @@ export type Command = {
   closeOnRun?: boolean;
   group?: 'Portfolio' | 'Projects';
   image?: string;
+  description?: string;
   destinations?: Command[];
 };
 
@@ -50,6 +51,8 @@ export function buildCommands({
       id: 'garage-studio',
       label: 'Explore Studio',
       hint: 'garage',
+      image: '/showroom/garage-entry/studio-phone.webp',
+      description: 'Walk around a car in 3D',
       keywords: 'walkaround details blackout studio overhead lineup photo',
       run: () => useGarageStudio.getState().open(),
     },
@@ -114,6 +117,8 @@ export function buildCommands({
     {
       id: 'lineup',
       label: 'Lineup',
+      image: '/showroom/matched/390-red-bull-rb16b.webp',
+      description: 'Compare the F40 and RB16B',
       hint: 'studio',
       keywords: 'compare scale Ferrari F40 Red Bull RB16B pair cars',
       run: () => useLineup.getState().open(),
@@ -253,12 +258,22 @@ export function matchCommands(commands: Command[], query: string): Command[] {
   const needle = query.trim().toLowerCase();
   if (!needle) return commands;
   const terms = needle.split(/\s+/);
-  return commands.flatMap((command) =>
+  const matches = commands.flatMap((command) =>
     [command, ...(command.destinations ?? [])].filter((entry) => {
       const text = `${entry.label} ${entry.keywords}`.toLowerCase();
       return terms.every((term) => text.includes(term));
     }),
   );
+  const label = terms.join(' ');
+  const best =
+    matches.find((item) => item.label.toLowerCase() === label) ??
+    matches.find((item) => item.label.toLowerCase().startsWith(label));
+  if (!best) return matches;
+
+  // Keep arrow navigation in the same order as the grouped listbox.
+  const group = commandGroup(best);
+  const rank = (item: Command) => (item === best ? 0 : commandGroup(item) === group ? 1 : 2);
+  return matches.sort((a, b) => rank(a) - rank(b));
 }
 
 export function modifierKey(): '⌘' | 'Ctrl' {

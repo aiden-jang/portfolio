@@ -64,10 +64,17 @@ for (const width of [2560, 1440, 1024, 768, 390, 375, 320]) {
     await page.evaluate(() => document.fonts.ready);
     const section = page.locator('#sec-experience');
     const replayHeading = section.getByRole('heading', {
-      name: '120 calls → 1',
+      name: 'Ad Slot Details',
       exact: true,
     });
     await expect(replayHeading).toBeVisible({ timeout: 3000 });
+    const summaryClear = await section.locator('#batching-study').evaluate((study) => {
+      const copy = study.querySelector('.batch-summary')!.getBoundingClientRect();
+      const graphic = study.querySelector('.batch-graphic')!.getBoundingClientRect();
+      return copy.right <= graphic.left || copy.bottom <= graphic.top;
+    });
+    expect(summaryClear, 'The request animation must leave the summary readable').toBe(true);
+    await expect(page.locator('.request-handoff')).toHaveCount(0);
     const lead = section.getByRole('link', { name: 'How I batched the requests', exact: true });
     await expect(lead).toBeVisible();
     await lead.click();
@@ -107,25 +114,33 @@ for (const width of [2560, 1440, 1024, 768, 390, 375, 320]) {
     await expect(experience.locator('.experience-history')).toContainText(
       'Associate Software Engineer',
     );
-    await expect(
-      experience.getByText('weekly Sponsorships impressions', { exact: true }),
-    ).toBeVisible();
+    await expect(experience.getByText('weekly impressions', { exact: true })).toBeVisible();
+    const more = experience.locator('.experience-more');
+    await more.getByText('Three more stories').click();
+    await expect(more.getByRole('button')).toHaveCount(3);
     const layout = await experience.evaluate((element) => {
       const rows = [...element.querySelectorAll('.experience-outcome')].filter(
         (row) => row.getClientRects().length,
       );
-      return rows.map((row) => {
+      return rows.map((row, index) => {
         const box = row.getBoundingClientRect();
         return {
+          stacked: index === 0 || box.top >= rows[index - 1].getBoundingClientRect().bottom - 1,
+          detailVisible:
+            row.querySelector('.experience-story > span')!.getBoundingClientRect().height > 0,
           withinViewport: box.left >= 0 && box.right <= innerWidth + 1,
           withoutOverflow: row.scrollWidth <= row.clientWidth + 1,
         };
       });
     });
-    expect(layout.length).toBeGreaterThan(0);
-    expect(layout.every((row) => row.withinViewport && row.withoutOverflow)).toBe(true);
+    expect(layout).toHaveLength(6);
+    expect(
+      layout.every(
+        (row) => row.withinViewport && row.withoutOverflow && row.stacked && row.detailVisible,
+      ),
+    ).toBe(true);
     if (width === 390) {
-      await section.getByRole('button', { name: /Owned publisher controls end to end/ }).click();
+      await section.getByRole('button', { name: /Scheduling sponsored ads/ }).click();
       const relationship = page.getByRole('img', {
         name: 'Line item A reaches newsletters one and two. Line item B also reaches newsletter two.',
       });

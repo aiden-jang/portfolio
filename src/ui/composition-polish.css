@@ -129,15 +129,3 @@ html:root #sec-contact .contact-policy-links a {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-@media (max-width: 767px) {
-  html:root .creative-case-next a {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 13px;
-    min-height: 44px;
-    color: #1d1614;
-    background: #e9d8c5;
-    border-radius: 5px;
-  }
-}

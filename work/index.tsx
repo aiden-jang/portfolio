@@ -7,7 +7,12 @@ import { projectDestinations, type ProjectDestination } from '../src/data/projec
 import { ResumeButton } from '../src/ui/ResumeButton';
 import { ControlIcon } from '../src/ui/ControlIcon';
 import { AboutReel } from '../src/ui/sections/AboutReel';
-import { ExperienceHistory } from '../src/ui/sections/Experience';
+import type { WorkDetail } from '../src/types';
+import {
+  ExperienceRoles,
+  ExperienceOutcomes,
+  MoreEngineeringWork,
+} from '../src/ui/sections/Experience';
 import {
   acceptWorkOrigin,
   followWorkIndex,
@@ -126,6 +131,10 @@ function DinnerExhibit() {
   );
 }
 
+function readExperience(item: WorkDetail, row: HTMLElement) {
+  openWorkRow(row, '/#work/' + workId(item));
+}
+
 export function WorkIndex() {
   useWorkIndexReturn();
   useLayoutEffect(() => {
@@ -158,27 +167,31 @@ export function WorkIndex() {
           id="experience"
           aria-labelledby="experience-history-title"
         >
-          <div className="index-history-header">
+          <div className="index-roles">
             <h2 id="experience-history-title">Experience</h2>
-            <ResumeButton />
+            <ExperienceRoles />
+            <ResumeButton inline />
           </div>
-          <a
-            className="experience-outcome"
-            href="/cases/request-batching/"
-            data-work-row="request-batching"
-            onClick={followWorkRow}
-          >
-            <span className="experience-figure">
-              <strong>120 → 1</strong>
-              <span>API requests</span>
-            </span>
-            <span className="experience-story">
-              <strong>Ad Slot Details</strong>
-              <span>One batched request cut load time from about 60 seconds to 2.</span>
-            </span>
-            <ControlIcon name="arrow" className="experience-arrow" />
-          </a>
-          <ExperienceHistory onOpen={(item, row) => openWorkRow(row, '/#work/' + workId(item))} />
+          <div className="index-cases">
+            <a
+              className="experience-outcome"
+              href="/cases/request-batching/"
+              data-work-row="request-batching"
+              onClick={followWorkRow}
+            >
+              <span className="experience-figure">
+                <strong>120 → 1</strong>
+                <span>API requests</span>
+              </span>
+              <span className="experience-story">
+                <strong>Ad Slot Details</strong>
+                <span>Batching requests cut load time from about 60 seconds to 2.</span>
+              </span>
+              <ControlIcon name="arrow" className="experience-arrow" />
+            </a>
+            <ExperienceOutcomes onOpen={readExperience} />
+            <MoreEngineeringWork onOpen={readExperience} />
+          </div>
         </section>
         <section className="index-projects" aria-labelledby="projects-heading">
           <h2 id="projects-heading" tabIndex={-1}>

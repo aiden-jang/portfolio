@@ -1,3 +1,4 @@
+import { ControlIcon } from './ControlIcon';
 import { useCallback, useId, useRef, useState, type ReactNode } from 'react';
 import { ScreenshotImage } from './ScreenshotImage';
 import { ScreenshotViewer } from './ScreenshotViewer';
@@ -8,6 +9,7 @@ export function StoryScreenshot({
   alt,
   name,
   caption,
+  actions,
   cover,
   detail,
 }: {
@@ -15,6 +17,7 @@ export function StoryScreenshot({
   alt?: string;
   name: string;
   caption: string;
+  actions?: ReactNode;
   cover?: string;
   detail?: { src: string; alt: string; prompt: ReactNode; caption: ReactNode };
 }) {
@@ -42,7 +45,11 @@ export function StoryScreenshot({
         className="story-image-trigger"
         disabled={unavailable}
         onClick={() => setOpen(true)}
-        aria-label={`Inspect screenshot: ${alt ?? `${name} case study`}`}
+        aria-label={
+          actions
+            ? `View full screenshot of ${name}`
+            : `Inspect screenshot: ${alt ?? `${name} case study`}`
+        }
         aria-describedby={detail ? promptId : undefined}
       >
         <span
@@ -61,9 +68,16 @@ export function StoryScreenshot({
             </span>
           )}
         </span>
-        {!unavailable && <ExpandIcon />}
+        {!unavailable &&
+          (actions ? (
+            <span className="story-view-full">
+              View full screenshot <ControlIcon name="fit" />
+            </span>
+          ) : (
+            <ExpandIcon />
+          ))}
       </button>
-      <figcaption>{detail?.caption ?? caption}</figcaption>
+      {actions || <figcaption>{detail?.caption ?? caption}</figcaption>}
       {open && (
         <ScreenshotViewer
           image={image}

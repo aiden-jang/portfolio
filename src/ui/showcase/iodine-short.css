@@ -18,47 +18,121 @@
     align-items: center;
     min-height: 44px;
   }
+}
 
-  html:root #sec-more-work #project-iodine .undo-sheet {
-    min-height: calc(100svh - var(--portfolio-header-height) - var(--projects-bar-height));
-    align-content: center;
-    gap: 12px;
-    padding-block: 12px 16px;
+@media (max-width: 1023px) {
+  .undo-sheet {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(26px, 5svh, 64px);
   }
-
-  html:root #sec-more-work #project-iodine .undo-heading {
-    display: flex;
-    flex-flow: row nowrap;
+  .undo-heading {
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
-    gap: 14px;
+    row-gap: 20px;
   }
-
-  html:root .portfolio-chrome #sec-more-work #project-iodine.portfolio-undo .undo-heading h3 {
-    font-size: clamp(46px, 16.7vw, 70px);
+  html:root .portfolio-chrome #sec-more-work #project-iodine .undo-heading h3 {
+    font-size: clamp(70px, 15vw, 145px);
   }
-
-  html:root #sec-more-work #project-iodine .undo-heading a {
-    align-self: center;
-    max-width: 10.8em;
-    text-wrap: balance;
+  #sec-more-work #project-iodine .undo-intro {
+    grid-row: 2;
+    grid-column: 1/-1;
+    margin: 0;
+    font-size: clamp(20px, 3.2vw, 26px);
+    max-width: 28ch;
   }
-
-  html:root #sec-more-work #project-iodine .undo-file {
-    padding-block: 6px;
+  .undo-heading a,
+  #project-iodine .undo-agent-context {
+    font-size: 16px;
   }
-
-  html:root #sec-more-work #project-iodine .undo-lines {
+  .undo-actions button {
+    font-size: 20px;
+  }
+  .undo-actions .undo-playback,
+  #sec-more-work #project-iodine .undo-file-result,
+  .undo-file {
+    font-size: 15px;
+  }
+}
+@media (max-width: 700px) {
+  .undo-sheet {
+    gap: clamp(17px, 4.4svh, 40px);
+    padding-block: 23px;
+  }
+  .undo-heading {
+    row-gap: 18px;
+  }
+  html:root .portfolio-chrome #sec-more-work #project-iodine .undo-heading h3 {
+    font-size: clamp(48px, 19vw, 114px);
+  }
+  #sec-more-work #project-iodine .undo-intro {
+    font-size: clamp(17px, 4.8vw, 22px);
+    max-width: 31ch;
+  }
+  .undo-heading a,
+  .undo-file,
+  .undo-actions .undo-playback {
+    font-size: 13px;
+  }
+  #project-iodine .undo-agent-context {
+    grid-template-columns: minmax(0, 1fr);
+    font-size: 14px;
+    padding-top: 17px;
+  }
+  .undo-lines {
+    gap: 16px;
+    padding-block: clamp(20px, 3.8svh, 34px) clamp(13px, 2.4svh, 26px);
+  }
+  .undo-row {
+    font-size: clamp(10px, 3.85cqi, 17px);
+    letter-spacing: -0.04em;
+  }
+  .undo-actions {
+    gap: 17px;
+    padding-block: 4px 8px;
+  }
+  .undo-actions button {
+    font-size: 17px;
+  }
+  #sec-more-work #project-iodine .undo-file-result {
+    font-size: 12px;
+  }
+}
+@media (max-width: 365px) {
+  .undo-actions {
+    gap: 10px;
+  }
+  .undo-playback span {
+    display: none;
+  }
+  html:root .portfolio-chrome #sec-more-work #project-iodine .undo-heading h3 {
+    font-size: 16.8vw;
+  }
+  .undo-heading a {
+    font-size: 12.5px;
+  }
+}
+@media (max-width: 767px) and (max-height: 699px) {
+  .undo-sheet {
+    min-height: calc(100svh - var(--portfolio-header-height) - var(--projects-bar-height));
+    padding-block: 13px;
+    gap: 9px;
+  }
+  .undo-heading {
+    row-gap: 9px;
+  }
+  #sec-more-work #project-iodine .undo-intro {
+    font-size: 15px;
+  }
+  #project-iodine .undo-agent-context {
+    font-size: 12.5px;
+    padding-top: 10px;
+    row-gap: 4px;
+  }
+  .undo-lines {
     gap: 7px;
-    padding-block: 10px;
+    padding-block: 12px;
   }
-
-  html:root #sec-more-work #project-iodine .undo-actions {
-    padding-block: 3px 9px;
-  }
-
-  html:root #sec-more-work #project-iodine .undo-agent-context {
-    gap: 4px;
-    padding-block: 9px 0;
+  .undo-file {
+    padding-block: 6px;
   }
 }

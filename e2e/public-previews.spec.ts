@@ -9,7 +9,7 @@ const routes = [
   ['/work/', '/work/', '/projects/work-share-meanwhile-iodine.jpg'],
   ['/work/dinner/', '/work/dinner/', '/projects/dinner-share.jpg'],
   ['/work/?story=dinner', '/work/dinner/', '/projects/dinner-share.jpg'],
-  ['/cases/request-batching/', '/cases/request-batching/', '/projects/batch-share.png'],
+  ['/cases/request-batching/', '/cases/request-batching/', '/projects/batch-share-49e00aef.png'],
   ['/cases/meanwhile/', '/cases/meanwhile/', '/projects/meanwhile-share.jpg'],
   ['/cases/iodine/', '/cases/iodine/', '/projects/iodine-share.jpg'],
 ];

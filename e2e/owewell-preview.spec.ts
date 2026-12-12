@@ -1,5 +1,22 @@
 import { expect, test } from '@playwright/test';
 
+// Chromium can round a rotated SVG's intersection ratio below 1 even when all
+// four edges are visible. Compare the clipped and original device pixels.
+function markerFullyVisible(node: Element) {
+  return new Promise<boolean>((resolve) => {
+    const observer = new IntersectionObserver(([entry]) => {
+      observer.disconnect();
+      const { boundingClientRect: bounds, intersectionRect: visible } = entry;
+      const pixel = (value: number) => Math.round(value * devicePixelRatio);
+      const edges = ['left', 'top', 'right', 'bottom'] as const;
+      resolve(
+        entry.isIntersecting && edges.every((edge) => pixel(bounds[edge]) === pixel(visible[edge])),
+      );
+    });
+    observer.observe(node);
+  });
+}
+
 test('a direct dinner link marks the current step and keeps short screens usable', async ({
   page,
 }) => {
@@ -100,7 +117,13 @@ for (const [width, height] of [
     await expect(dinner.getByText('$24.00', { exact: true })).toHaveCount(2);
     await expect(dinner).toHaveAttribute('data-moment', 'entry');
     await expect(current).toHaveText('Save');
-    await expect(current.locator('svg')).toBeInViewport({ ratio: 1 });
+    const circle = current.locator('svg');
+    await expect(circle).toBeVisible();
+    await expect
+      .poll(() => circle.evaluate(markerFullyVisible), {
+        message: 'The Save marker should be visible on all four edges',
+      })
+      .toBe(true);
     const receipt = dinner.getByText('$24 each', { exact: true });
     await expect(receipt).toBeVisible();
     await expect(receipt).toBeInViewport();

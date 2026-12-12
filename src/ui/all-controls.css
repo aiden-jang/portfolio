@@ -43,7 +43,7 @@
 }
 .command-menu-footer {
   border-top: 1px solid var(--color-line);
-  padding: 10px 16px;
+  padding: 12px 23px;
   font: 12px/1.5 var(--font-display);
   color: #b2b0a7;
 }
@@ -51,7 +51,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 16px;
+  padding: 12px 16px 12px 22px;
   border-bottom: 1px solid var(--color-line);
 }
 .command-menu-search input {
@@ -72,7 +72,7 @@
   padding: 4px 10px 10px;
 }
 .command-group-label {
-  padding: 15px 13px 7px;
+  padding: 15px 13px 12px;
   color: #b2aea5;
   font: 13px/1 var(--font-display);
 }
@@ -144,6 +144,76 @@
     padding-inline: 12px;
   }
 }
+
+.command-menu-search svg {
+  color: #bcb8ad;
+  flex: none;
+}
+.command-results .command-preview[role='option'] {
+  min-height: 68px;
+  padding-block: 10px;
+}
+.command-preview .command-entry {
+  gap: 14px;
+}
+.command-preview .command-entry img {
+  width: 66px;
+  height: 44px;
+  object-position: center 55%;
+  border-radius: 5px;
+}
+.command-arrow {
+  flex: none;
+  color: #bdbab3;
+}
+[aria-selected='true'] .command-arrow {
+  color: #f4f1e9;
+}
+.command-preview small {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: #bcb8ad;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.command-menu-footer kbd {
+  font: inherit;
+  color: #f0ede7;
+  margin-right: 3px;
+}
+.command-menu-footer .keyboard-hint span:last-child {
+  margin-left: auto;
+}
+@media (min-width: 1024px) and (pointer: fine) {
+  .command-menu-footer .keyboard-hint {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  .command-menu-footer:has(.keyboard-hint) {
+    display: none;
+  }
+}
+@media (max-width: 550px) {
+  .command-preview .command-entry {
+    gap: 10px;
+  }
+  .command-preview .command-entry img {
+    width: 56px;
+    height: 40px;
+  }
+  .command-preview small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 365px) {
+  .command-menu-search:has(:placeholder-shown) svg {
+    display: none;
+  }
+}
 .command-empty {
   padding: 24px 12px;
   color: var(--color-muted);
@@ -171,10 +241,6 @@
 @media (max-width: 767px), (pointer: coarse) {
   .keyboard-hint {
     display: none;
-  }
-  .command-menu-footer:has(.keyboard-hint) {
-    border: 0;
-    padding: 0;
   }
 }
 @media (max-width: 767px) {

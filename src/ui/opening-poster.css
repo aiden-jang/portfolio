@@ -67,3 +67,18 @@ body[data-opening-poster] .opening-poster.studio-media {
 #home-summary h2[id] {
   scroll-margin-top: var(--portfolio-header-height);
 }
+
+/* Fit the entire Corvette in the portrait crop of the desktop still. */
+@media (768px <= width < 1024px) and (max-aspect-ratio: 23/25) {
+  html:root body .studio-media[data-after-hours] {
+    background: #000;
+  }
+  html:root body .studio-media[data-after-hours] img {
+    position: absolute;
+    height: 105vw;
+    top: 50%;
+    transform: translateY(-50%);
+    object-position: 51.5% 50%;
+    mask-image: linear-gradient(#000 90%, transparent);
+  }
+}

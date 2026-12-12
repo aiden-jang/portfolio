@@ -72,6 +72,22 @@ describe('matchCommands', () => {
     expect(matchCommands(build(), '  SuRpRiSe ME ').map((c) => c.id)).toEqual(['surprise']);
   });
 
+  it('puts exact command names ahead of keyword matches without discarding related results', () => {
+    const before = useAppStore.getState();
+    try {
+      useAppStore.setState({ sectionIndex: 0, sceneUnavailable: false, isCarLoading: false });
+      const commands = build();
+      expect(matchCommands(commands, '  LINEUP  ').map((item) => item.label)).toEqual([
+        'Lineup',
+        'Explore Studio',
+      ]);
+      expect(matchCommands(commands, 'photo mode')[0].id).toBe('photo-mode');
+      expect(matchCommands(commands, '')[0].id).toBe('garage-studio');
+    } finally {
+      useAppStore.setState(before);
+    }
+  });
+
   it('finds nothing for a query that matches nothing', () => {
     expect(matchCommands(build(), 'zzzznope')).toEqual([]);
   });
@@ -106,7 +122,7 @@ it('prioritizes the garage in the showroom and portfolio actions when reading', 
       'Résumé',
       'Copy email',
     ]);
-    expect(list.filter(({ image }) => image).map(({ label }) => label)).toEqual(
+    expect(list.filter(({ group }) => group === 'Projects').map(({ label }) => label)).toEqual(
       projectDestinations.map(({ title }) => title),
     );
     expect(list.some(({ id }) => id === 'share-garage')).toBe(true);

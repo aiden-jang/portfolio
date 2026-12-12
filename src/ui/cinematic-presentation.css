@@ -26,16 +26,6 @@ html:root .portfolio-chrome #sec-work {
   padding-top: 130px;
   background: transparent;
 }
-html:root .portfolio-chrome #project-everythingisfine .preview-thumbnail {
-  aspect-ratio: 1.72;
-}
-html:root .portfolio-chrome #project-everythingisfine h3 {
-  font-size: 48px;
-}
-html:root .portfolio-chrome #project-everythingisfine .garage-project-copy > p:first-of-type {
-  font-size: 21px;
-  line-height: 1.5;
-}
 
 .cinema-code-heading {
   display: flex;
@@ -101,15 +91,6 @@ html:root .cinema-result p {
   html:root .portfolio-chrome #sec-work {
     margin-top: -10svh;
     padding-top: 100px;
-  }
-  html:root .portfolio-chrome #project-everythingisfine h3 {
-    font-size: 30px;
-  }
-  html:root .portfolio-chrome #project-everythingisfine .garage-project-copy > p:first-of-type {
-    font-size: 17px;
-  }
-  html:root .portfolio-chrome #project-everythingisfine .preview-thumbnail {
-    aspect-ratio: 0.95;
   }
   .cinema-code-heading {
     padding: 16px;

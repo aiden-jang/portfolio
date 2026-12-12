@@ -12,9 +12,9 @@ export function IntroSection() {
       >
         <h1>Aiden Jang</h1>
         <p className="intro-role">
-          Software engineer in New York. Making useful things after hours.
+          <span>Software engineer in New York.</span> I build tools for publishers and make apps
+          after hours.
         </p>
-        <p>I build tools for publishers, and apps for notes, games and everyday decisions.</p>
         <a href="#sec-work" className="intro-work-cue">
           Featured work
           <svg

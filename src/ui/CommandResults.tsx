@@ -1,3 +1,4 @@
+import { ControlIcon } from './ControlIcon';
 import { commandGroup, type Command } from './commands';
 
 type Props = {
@@ -37,7 +38,7 @@ export function CommandResults({
       </>
     );
   const groups = [...new Set(results.map(commandGroup))];
-  const projectCount = results.filter((item) => item.image).length;
+  const projectCount = results.filter((item) => item.group === 'Projects' && item.image).length;
   return (
     <div id="command-results" role="listbox" className="command-results">
       {groups.map((group) => {
@@ -55,6 +56,7 @@ export function CommandResults({
                 id={`command-${command.id}`}
                 type="button"
                 role="option"
+                className={command.description ? 'command-preview' : undefined}
                 aria-selected={index === activeIndex}
                 onClick={() => void onSelect(command)}
                 onMouseMove={() => onActive(index)}
@@ -63,11 +65,18 @@ export function CommandResults({
                   {command.image && (
                     <img src={command.image} width={40} height={30} alt="" loading="lazy" />
                   )}
-                  {command.label}
+                  <span>
+                    {command.label}
+                    {command.description && <small>{command.description}</small>}
+                  </span>
                 </span>
-                <span className={command.group ? 'command-destination' : 'keyboard-hint'}>
-                  {command.hint}
-                </span>
+                {command.description ? (
+                  <ControlIcon className="command-arrow" name="arrow" />
+                ) : (
+                  <span className={command.group ? 'command-destination' : 'keyboard-hint'}>
+                    {command.hint}
+                  </span>
+                )}
               </button>
             ))}
           </div>

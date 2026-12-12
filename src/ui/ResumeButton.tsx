@@ -1,13 +1,17 @@
 import { resumeHref } from '../data/contact';
+import { ControlIcon } from './ControlIcon';
 
-export function ResumeButton() {
+export function ResumeButton({ inline = false }: { inline?: boolean } = {}) {
   return (
     <a
       href={resumeHref}
       aria-label="Résumé (PDF, opens in a new tab)"
       target="_blank"
       rel="noopener noreferrer"
-      className="
+      className={
+        inline
+          ? 'resume-link'
+          : `
         group pointer-events-auto
         inline-flex items-center justify-center gap-1.5
         px-4 py-1.5 min-h-[44px] md:px-3.5 md:min-h-0 rounded-full
@@ -16,15 +20,20 @@ export function ResumeButton() {
         text-[var(--color-fg)] no-underline
         transition-colors duration-200
         hover:border-[var(--color-neon)] hover:text-[var(--color-neon)]
-      "
+      `
+      }
     >
       <span>Résumé</span>
-      <span
-        aria-hidden
-        className="text-[var(--color-muted)] transition-colors group-hover:text-[var(--color-neon)]"
-      >
-        ↗
-      </span>
+      {inline ? (
+        <ControlIcon name="arrow" />
+      ) : (
+        <span
+          aria-hidden
+          className="text-[var(--color-muted)] transition-colors group-hover:text-[var(--color-neon)]"
+        >
+          ↗
+        </span>
+      )}
     </a>
   );
 }

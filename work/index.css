@@ -170,58 +170,6 @@ footer a {
   line-height: 1.05;
   margin: 0 0 32px;
 }
-.index-history ol {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.index-history .experience-outcome {
-  background: none;
-  border: 0;
-  border-top: 1px solid #414139;
-  width: 100%;
-  text-align: left;
-  display: grid;
-  grid-template-columns: 1fr 2fr 20px;
-  gap: 20px;
-  align-items: center;
-  padding: 20px 0;
-}
-.experience-figure,
-.experience-story {
-  display: grid;
-  gap: 5px;
-}
-.experience-outcome strong {
-  font-weight: 530;
-}
-.index-history .experience-outcome span span,
-.experience-period {
-  color: #bcbbae;
-}
-.index-history svg {
-  width: 18px;
-  height: 18px;
-}
-.index-history .experience-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 5vw;
-  margin-top: 34px;
-}
-.experience-employer,
-.experience-roles li {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-.experience-employer {
-  margin: 14px 0;
-}
-.experience-more summary {
-  cursor: pointer;
-  padding: 12px 0;
-}
 .index-about {
   display: grid;
   grid-template-columns: 0.85fr 1.15fr;
@@ -264,7 +212,6 @@ footer a {
     display: none;
   }
   .index-spread,
-  .index-history .experience-grid,
   .index-about {
     grid-template-columns: 1fr;
   }
@@ -284,39 +231,6 @@ footer a {
   .index-list > div {
     grid-template-columns: minmax(0, 1fr) 3rem 4.2rem;
     gap: 10px;
-  }
-  .index-history .experience-outcome {
-    grid-template-columns: minmax(0, 1fr) 20px;
-    gap: 9px 12px;
-    padding-block: 18px;
-  }
-  .index-history .experience-figure {
-    display: flex;
-    flex-flow: row wrap;
-    align-items: baseline;
-    gap: 3px 10px;
-  }
-  .index-history .experience-arrow {
-    grid-area: 1 / 2;
-    justify-self: end;
-  }
-  .index-history .experience-story {
-    grid-area: 2 / 1 / auto / -1;
-    gap: 1px;
-  }
-  .index-history .experience-story:first-child {
-    grid-area: 1 / 1;
-  }
-  .index-history .experience-grid {
-    grid-template-areas: 'history' 'proof';
-    row-gap: 14px;
-  }
-  .index-history .experience-employer {
-    display: block;
-  }
-  .index-history .experience-roles li {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
   }
   .index-about p {
     margin-top: 8px;

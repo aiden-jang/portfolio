@@ -6,30 +6,7 @@ html:root body :is(.scene-loading-note, .car-loading-progress) {
   top: auto;
   bottom: clamp(110px, 16vh, 150px);
 }
-html:root #project-everythingisfine .earthquake-intro h3 {
-  margin-bottom: clamp(13px, 2vw, 26px);
-}
-html:root .earthquake-intro .creative-quake-hook {
-  max-width: 14ch;
-  margin: 0;
-  color: #f2ede6;
-  font-size: clamp(30px, 4.2vw, 66px);
-  font-weight: 470;
-  letter-spacing: -0.04em;
-  line-height: 1.02;
-  text-wrap: balance;
-}
-.creative-quake-hook strong {
-  color: #e5b889;
-  font-weight: 525;
-}
-html:root .earthquake-intro .creative-quake-role {
-  margin-bottom: clamp(15px, 2.5vw, 28px);
-  max-width: 27ch;
-  color: #ccd4da;
-  font-size: clamp(14px, 1.4vw, 19px);
-}
-html:root .earthquake-feature[data-comparing='false'] .orbit-event {
+html:root .earthquake-feature .orbit-event {
   top: clamp(
     18px,
     calc(var(--portfolio-header-height) + 15px - var(--creative-orbit-top, 0px)),
@@ -37,13 +14,6 @@ html:root .earthquake-feature[data-comparing='false'] .orbit-event {
   );
   scroll-margin-top: calc(var(--portfolio-header-height) + 12px);
   color: #f2ebe3;
-}
-html:root .earthquake-feature[data-comparing='true'] .earthquake-still {
-  border-radius: 6px;
-  background: #142027;
-}
-html:root .earthquake-inspection .earthquake-date {
-  margin-bottom: 13px;
 }
 
 .creative-depth {
@@ -188,21 +158,33 @@ html:root .earthquake-inspection .earthquake-date {
   position: sticky;
   top: 0;
   z-index: 4;
-  background: #131316f8;
+  background: inherit;
   border-bottom: 1px solid #68646b45;
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   min-height: 64px;
   padding: 0 max(20px, calc((100vw - 1170px) / 2));
 }
 .creative-case-nav > a {
   display: inline-flex;
+  justify-self: start;
+  font: 490 15px/1.2 var(--font-display);
+  letter-spacing: -0.015em;
   align-items: center;
   gap: 7px;
   min-height: 44px;
 }
-.creative-case-nav > a svg {
+.creative-case-nav .resume-link {
+  justify-self: end;
+}
+.creative-case-nav .resume-link svg,
+.creative-case .work-story-ending a svg {
+  rotate: -45deg;
+  width: 16px;
+}
+.creative-case-nav > a:first-child svg,
+.creative-case-footer a:first-child svg {
   rotate: 180deg;
   width: 15px;
 }
@@ -211,7 +193,7 @@ html:root .earthquake-inspection .earthquake-date {
   width: min(1170px, calc(100% - 40px));
   overflow: visible;
   max-height: none;
-  padding: 0 0 64px;
+  padding: 0 0 28px;
 }
 .creative-case-heading {
   padding: clamp(36px, 7vw, 100px) 0 clamp(24px, 4vw, 58px);
@@ -242,33 +224,156 @@ html:root .earthquake-inspection .earthquake-date {
   max-width: none;
   margin-bottom: 34px;
 }
-.creative-case :is(.work-story, .work-story-ending) {
+
+.creative-case .work-story {
   margin-top: 32px;
 }
-.creative-case-next,
-.creative-case-footer {
-  border-top: 1px solid #716c735e;
-  margin-top: 40px;
-  padding-top: 18px;
-}
-.creative-case-next p {
-  margin-bottom: 10px;
-  color: #d1cfd3;
-  max-width: 62ch;
-}
-.creative-case-next a {
-  color: #f0e0ca;
-  font-size: clamp(18px, 2.5vw, 30px);
-}
-.creative-case-next svg {
-  width: 17px;
-  display: inline-block;
-}
+.creative-case .work-story-ending,
 .creative-case-footer {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
+  gap: 6px;
+  border-top: 1px solid #ffffff20;
+  margin: 0;
+}
+.creative-case .work-story-ending {
+  gap: clamp(14px, 3vw, 36px);
+  padding: 10px 0;
+}
+.creative-case .work-story-ending a,
+.creative-case-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 15px;
+  text-decoration: none;
+}
+.creative-case .work-story-ending a {
+  color: var(--opening-accent);
+  letter-spacing: -0.01em;
+}
+.creative-case-next {
+  border-top: 1px solid #ffffff20;
+}
+.creative-case-next > a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 28px;
+  align-items: center;
+  gap: clamp(24px, 5.5vw, 80px);
+  padding: clamp(32px, 4vw, 56px) 0;
+  text-decoration: none;
+  color: #f1eee8;
+}
+.case-preview {
+  display: grid;
+  gap: 11px;
+}
+.case-preview small,
+.case-metric small {
+  font-size: 14px;
+  color: var(--opening-copy);
+}
+.case-preview strong {
+  font-size: clamp(32px, 3.7vw, 52px);
+  line-height: 1.05;
+  letter-spacing: -0.048em;
+  font-weight: 480;
+  text-wrap: balance;
+}
+.case-preview > span {
+  font-size: 16px;
+  line-height: 1.5;
+  color: #c3c9cb;
+  max-width: 45ch;
+  text-wrap: pretty;
+}
+.creative-case-next > a > svg {
+  width: 26px;
+  height: 26px;
+  color: var(--opening-accent);
+}
+.case-metric {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  color: var(--opening-accent);
+}
+.creative-case[data-case='everythingisfine'] .case-metric {
+  color: #b0e0d0;
+}
+.case-metric strong {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: clamp(38px, 5.5vw, 80px);
+  line-height: 1;
+  letter-spacing: -0.067em;
+  font-weight: 450;
+}
+.case-metric svg {
+  width: 44px;
+  height: 44px;
+  stroke-width: 1.1;
+}
+.creative-case-footer {
   justify-content: space-between;
-  gap: 12px;
+  padding-top: 14px;
+}
+.creative-case :is(.creative-case-footer, .creative-case-nav, .work-story-ending) a:hover,
+.creative-case-next > a:hover .case-preview strong {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+}
+@media (max-width: 600px) {
+  .creative-case-next > a {
+    grid-template-columns: minmax(0, 1fr) 24px;
+    gap: 12px;
+    padding: 29px 0;
+  }
+  .case-metric {
+    display: none;
+  }
+  .case-preview > span {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .case-preview small {
+    font-size: 13px;
+  }
+  .creative-case-next > a > svg {
+    align-self: start;
+    margin-top: 34px;
+    width: 23px;
+    height: 23px;
+  }
+  .creative-case-footer a,
+  .creative-case-nav > a,
+  .creative-case .work-story-ending a {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .creative-case .work-story-ending {
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .creative-case .work-story-ending a svg {
+    width: 13px;
+  }
+}
+@media (max-width: 374px) {
+  .case-opening-label {
+    font-size: 13px;
+  }
+  .creative-case-footer a,
+  .creative-case-nav > a {
+    font-size: 12px;
+  }
+  .creative-case-footer a:first-child svg {
+    width: 13px;
+  }
 }
 .creative-case-share {
   margin-block: 16px 30px;
@@ -294,17 +399,8 @@ html:root .earthquake-inspection .earthquake-date {
 }
 
 @media (max-width: 767px) {
-  html:root .earthquake-feature[data-comparing='false'] .orbit-event {
+  html:root .earthquake-feature .orbit-event {
     top: auto;
-  }
-  html:root .earthquake-intro .creative-quake-hook {
-    font-size: clamp(24px, 6.7vw, 35px);
-    max-width: 19ch;
-    line-height: 1.06;
-  }
-  html:root .earthquake-intro .creative-quake-role {
-    margin-bottom: 13px;
-    max-width: 34ch;
   }
   .creative-studio-tour {
     display: block;
@@ -312,5 +408,32 @@ html:root .earthquake-inspection .earthquake-date {
   .creative-tour-actions {
     justify-content: flex-start;
     margin-top: 6px;
+  }
+}
+
+@media (min-width: 520px) and (max-height: 500px) {
+  html:root .earthquake-feature .orbit-event {
+    top: 4px;
+    right: 2vw;
+    width: min(47vw, 340px);
+    max-height: calc(100% - 52px);
+    overflow-y: auto;
+    padding: 9px 12px;
+  }
+  html:root .earthquake-feature .orbit-event h4 {
+    font-size: 18px;
+    margin-bottom: 3px;
+  }
+  html:root .earthquake-feature .orbit-event p {
+    margin-top: 2px;
+    line-height: 1.25;
+  }
+  .orbit-evidence {
+    margin-block: 6px 0;
+    gap: 0;
+  }
+  html:root .earthquake-feature .orbit-event :is(a, .orbit-compare-event) {
+    margin-block: 0;
+    min-height: 34px;
   }
 }

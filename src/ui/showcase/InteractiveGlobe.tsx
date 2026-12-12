@@ -1,5 +1,5 @@
 import { useGlobeCardPosition } from './useGlobeCardPosition';
-import { GlobeControls, GlobeScreenshotButton } from './GlobeControls';
+import { GlobeIcon, GlobeControls, GlobeScreenshotButton } from './GlobeControls';
 import { GlobeEventCard, type GlobeEvidence } from './GlobeEventCard';
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { ScreenshotViewer } from '../ScreenshotViewer';
@@ -178,11 +178,11 @@ export function InteractiveGlobe({
   }, [ready, inspecting]);
   useGlobeCardPosition(figure, ready && !!selected);
   useEffect(() => {
-    if (ready && requestedFocus.current) {
+    if (ready && !inspecting && requestedFocus.current) {
       requestedFocus.current = false;
       canvas.current?.focus({ preventScroll: true });
     }
-  }, [ready]);
+  }, [ready, inspecting]);
   return (
     <>
       <figure
@@ -191,14 +191,14 @@ export function InteractiveGlobe({
         data-globe-phase={phase}
         data-has-event={ready && !!selected}
       >
-        <div className="project-preview orbit-preview" data-project="everythingisfine" data-atlas>
+        <div className="orbit-preview">
           <GlobeArtwork
             image={image}
             fallback={posterUnavailable}
             canvas={canvas}
             started={!!mode}
             loading={phase === 'loading'}
-            ready={ready}
+            ready={ready && !inspecting}
             journey={journey}
             onPosterReady={onPosterReady}
             onPosterUnavailable={onPosterUnavailable}
@@ -218,6 +218,7 @@ export function InteractiveGlobe({
                   setMode('manual');
                 }}
               >
+                {journey && <GlobeIcon />}
                 {mode === 'manual' && phase === 'loading'
                   ? 'Preparing globe…'
                   : phase === 'error'

@@ -1,25 +1,32 @@
+import { ControlIcon } from '../ControlIcon';
+
 export const stories = {
   everythingisfine: {
     label: 'meanwhile.',
     title: 'One quake. Two depths.',
     role: 'I built the event matching that keeps both agencies’ measurements attached to the same quake.',
     next: 'ad-slot-details-120-1-api-call',
-    nextLabel: 'See the batching decision',
-    nextDetail:
-      'The batching case also brings related records together while keeping the data the interface needs.',
+    nextLabel: 'Ad Slot Details',
+    nextMetric: (
+      <>
+        120
+        <span className="sr-only"> to </span>
+        <ControlIcon name="arrow" />1
+      </>
+    ),
+    nextUnit: 'API requests',
+    nextDetail: 'Batching API requests cut load time from about a minute to two seconds.',
   },
   iodine: {
     label: 'iodine',
     title: 'An edit you can take back.',
     role: 'I contributed scoped terminal approvals, edit recovery and clickable file paths to the open-source IDE.',
     next: 'publisher-account-migrations',
-    nextLabel: 'Read about transactional publisher migrations',
-    nextDetail: (
-      <>
-        At <span data-nosnippet>LiveIntent</span>, the same concern with recovery shaped how I moved
-        publisher data between accounts.
-      </>
-    ),
+    nextLabel: 'Publisher migrations',
+    nextMetric: '13',
+    nextUnit: 'account migrations',
+    nextDetail:
+      'I moved inventory, campaigns and permissions together so a failed transfer could roll back.',
   },
   'ad-slot-details-120-1-api-call': {
     label: 'Ad Slot Details',
@@ -33,7 +40,8 @@ export const stories = {
     ),
     next: 'monolith-django-rest-react-rewrite',
     nextLabel: 'How two engineers replaced a live publisher backend',
-    nextDetail:
-      'See how I took ownership across the database, API, and interface in a six-month rewrite.',
+    nextMetric: '30,000+',
+    nextUnit: 'newsletters served',
+    nextDetail: 'I built the data models, API serializers and React components over six months.',
   },
 } as const;

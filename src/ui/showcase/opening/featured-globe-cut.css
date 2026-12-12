@@ -35,10 +35,6 @@ html[data-featured-globe-cut]
     overflow: visible;
     z-index: 8;
   }
-  html[data-featured-globe-cut] #sec-work .earthquake-feature[data-comparing='false'] {
-    min-height: calc(100svh - var(--portfolio-header-height) - 12px);
-    isolation: isolate;
-  }
 }
 @media (prefers-reduced-motion: no-preference) and (min-height: 500px) {
   /* Start the sticky globe at the cut. Return its leading space at the end
@@ -55,31 +51,6 @@ html[data-featured-globe-cut]
     padding-block-end: var(--globe-cut-lead);
   }
 }
-@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  html[data-featured-globe-cut] .portfolio-chrome #project-everythingisfine .orbit-feature {
-    width: min(80vw, calc(83svh * 1120 / 732), 1320px);
-    margin-inline-end: calc(-1 * var(--portfolio-gutter));
-  }
-  html[data-featured-globe-cut] #project-everythingisfine .earthquake-title {
-    z-index: 3;
-  }
-  html[data-featured-globe-cut] #project-everythingisfine .orbit-feature {
-    position: relative;
-    z-index: 2;
-  }
-  html[data-featured-globe-cut] #project-everythingisfine .earthquake-detail {
-    z-index: 3;
-  }
-}
-@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
-  html[data-featured-globe-cut] .portfolio-chrome #project-everythingisfine .preview-thumbnail {
-    height: clamp(255px, 46svh, 410px);
-  }
-  html[data-featured-globe-cut] #project-everythingisfine .creative-quake-hook {
-    font-size: clamp(18px, 5.4vw, 26px);
-    max-width: 22ch;
-  }
-}
 @media (max-width: 767px) {
   html[data-featured-globe-cut]
     #project-iodine
@@ -93,118 +64,6 @@ html[data-featured-globe-cut]
   html[data-featured-globe-cut]:root .portfolio-chrome #sec-work {
     background: #091219;
   }
-  html[data-featured-globe-cut]:root
-    .portfolio-chrome
-    #sec-work
-    .earthquake-feature[data-comparing='false']::before {
-    inset: calc(-1 * var(--portfolio-header-height)) auto 0 50%;
-    width: 100vw;
-    opacity: 1;
-    background: #091219 url('/projects/globe-stars-desktop.svg') center / cover;
-    mask-image: none;
-  }
-  html[data-featured-globe-cut]:root
-    .portfolio-chrome
-    #sec-work
-    #project-everythingisfine
-    .earthquake-title
-    h3 {
-    font-size: clamp(54px, 9vw, 132px);
-    letter-spacing: -0.075em;
-  }
-  html[data-featured-globe-cut]:root
-    .portfolio-chrome
-    #sec-work
-    #project-everythingisfine
-    .orbit-art[data-poster='true'] {
-    mask-image: none;
-  }
-}
-@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
-  html[data-featured-globe-cut]:root
-    .portfolio-chrome
-    #sec-work
-    .earthquake-feature[data-comparing='false']::before {
-    background-image: url('/projects/globe-stars-mobile.svg');
-  }
-  html[data-featured-globe-cut]:root
-    .portfolio-chrome
-    #sec-work
-    #project-everythingisfine
-    .earthquake-title
-    h3 {
-    font-size: clamp(45px, 13.5vw, 64px);
-  }
-}
-
-#project-everythingisfine[data-report-open] .quake-reading-track {
-  visibility: visible;
-  opacity: 1;
-}
-#project-everythingisfine[data-report-open] .orbit-viewport {
-  pointer-events: none;
-}
-#project-everythingisfine[data-report-open] .orbit-actions {
-  display: none;
-}
-#project-everythingisfine[data-report-agency='EMSC'][data-report-open]
-  .quake-journey-readings
-  dl
-  > div:first-child,
-#project-everythingisfine[data-report-agency='USGS'][data-report-open]
-  .quake-journey-readings
-  dl
-  > div:last-child {
-  opacity: 0.55;
-}
-.linked-quake-report h4 {
-  font-size: clamp(18px, 2.1vw, 32px);
-  font-weight: 500;
-  line-height: 1.1;
-}
-.linked-quake-report p {
-  color: #afc7c9;
-  font-size: 14px;
-}
-.linked-quake-report [role='group'] {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.linked-quake-report [role='group'] button {
-  border-bottom: 1px solid #527075;
-  font-size: 13px;
-  min-height: 44px;
-}
-.linked-quake-report [aria-pressed='true'] {
-  color: #f3cf98;
-  border-color: currentColor !important;
-}
-
-@media (min-width: 768px) {
-  html[data-featured-globe-cut] #project-everythingisfine[data-report-open] .earthquake-title {
-    z-index: 3;
-  }
-}
-
-@media (max-width: 767px) {
-  html[data-featured-globe-cut]:root
-    .portfolio-chrome
-    #sec-work
-    #project-everythingisfine
-    .preview-thumbnail {
-    height: clamp(242px, 41svh, 365px);
-  }
-  html[data-featured-globe-cut]:root #sec-work #project-everythingisfine .orbit-art {
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    transform: none;
-    aspect-ratio: auto;
-  }
-  html[data-featured-globe-cut] #sec-work #project-everythingisfine .orbit-art img {
-    object-fit: contain;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -214,17 +73,10 @@ html[data-featured-globe-cut]
   html:root #sec-intro .garage-intro {
     translate: 0 var(--intro-title-offset, 0px);
   }
-  html:root .orbit-feature:not([data-globe-phase='ready']) .quake-reading-track {
-    --pin-x: var(--poster-pin-x, 54%);
-    --pin-y: var(--poster-pin-y, 35%);
-  }
-  html:root .opening-loop-control {
-    opacity: var(--garage-controls-opacity, 1);
-  }
   html[data-intro-cleared] #sec-intro .garage-intro,
   html[data-intro-cleared]
     body:not([data-photo-mode], .modal-open)
-    :is(#mobile-bar, #desktop-dock, .opening-loop-control, .orbit-invitation, .orbit-status) {
+    :is(#mobile-bar, #desktop-dock, .orbit-invitation, .orbit-status) {
     visibility: hidden;
   }
 }

@@ -9,9 +9,11 @@ const cases = {
   'request-batching': {
     id: 'ad-slot-details-120-1-api-call',
     title: 'Ad Slot Details went from about a minute to two seconds. | Aiden Jang',
-    description: 'How a batched API response cut page load from 60 seconds to 2.',
-    image: '/projects/batch-share.png',
-    alt: '120 requests collapse into one. 60 seconds to 2 seconds.',
+    shareTitle: 'Ad Slot Details loads in 2s · Aiden Jang',
+    description:
+      'How batching 120 API requests into one cut page load time from about 60 seconds to 2.',
+    image: '/projects/batch-share-49e00aef.png',
+    alt: '120 requests merge into one. Page load time fell from about 60 seconds to 2.',
   },
   meanwhile: {
     id: 'everythingisfine',
@@ -65,15 +67,16 @@ export function casePreviews(): Plugin {
       for (const [slug, story] of Object.entries(cases)) {
         const pathname = '/cases/' + slug + '/';
         const url = origin + pathname;
+        const shareTitle = 'shareTitle' in story ? story.shareTitle : story.title;
         const attributes: Record<string, string> = {
           description: story.description,
           'og:type': 'article',
-          'og:title': story.title,
+          'og:title': shareTitle,
           'og:description': story.description,
           'og:url': url,
           'og:image': origin + story.image,
           'og:image:alt': story.alt,
-          'twitter:title': story.title,
+          'twitter:title': shareTitle,
           'twitter:description': story.description,
           'twitter:image': origin + story.image,
           'twitter:image:alt': story.alt,

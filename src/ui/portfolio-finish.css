@@ -90,25 +90,6 @@
     margin-top: 0;
   }
 }
-@media (min-width: 768px) {
-  #project-everythingisfine .quake-journey-copy {
-    max-width: min(35vw, 480px);
-  }
-  html:root #project-everythingisfine .earthquake-intro .creative-quake-hook {
-    max-width: 100%;
-    font-size: clamp(31px, 3.72vw, 58px);
-    line-height: 1.03;
-    text-wrap: initial;
-  }
-  #project-everythingisfine .creative-quake-hook strong {
-    display: block;
-    max-width: 19ch;
-    margin-top: 7px;
-    font-size: 0.78em;
-    line-height: 1.1;
-    text-wrap: balance;
-  }
-}
 #mobile-navigation > button {
   display: flex;
   min-height: 44px;

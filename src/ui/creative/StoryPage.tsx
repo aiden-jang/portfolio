@@ -129,9 +129,8 @@ export function StoryPage({
         )}
         {id === 'iodine' && <ScopedApprovals />}
         <WorkStory item={item} />
-        <WorkStoryEnding item={item} />
+        <WorkStoryEnding item={item} compact />
         <aside className="creative-case-next">
-          <p>{story.nextDetail}</p>
           <a
             href={next}
             onClick={(event) => {
@@ -139,17 +138,26 @@ export function StoryPage({
               followRelatedStory(event);
             }}
           >
-            {story.nextLabel} <ControlIcon name="arrow" />
+            <span className="case-preview">
+              <small>Next case study</small>
+              <strong>{story.nextLabel}</strong>
+              <span>{story.nextDetail}</span>
+            </span>
+            <span className="case-metric">
+              <strong>{story.nextMetric}</strong>
+              <small>{story.nextUnit}</small>
+            </span>
+            <ControlIcon name="arrow" />
           </a>
         </aside>
         <footer className="creative-case-footer">
-          <a href={root + '#sec-contact'}>Contact Aiden</a>
+          <a href={root + section} onClick={returnClick}>
+            <ControlIcon name="arrow" /> Portfolio
+          </a>
           <a href={workIndex} onClick={followWorkIndex}>
             Work index
           </a>
-          <a href={root + section} onClick={returnClick}>
-            Back to the portfolio
-          </a>
+          <a href={root + '#sec-contact'}>Contact Aiden</a>
         </footer>
       </CasePageFrame>
     </IodineSession.Provider>

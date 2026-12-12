@@ -46,9 +46,7 @@ test('phone controls have a touch close action and omit keyboard instructions', 
   await brand.focus();
   await page.keyboard.press('Control+k');
   const dialog = page.getByRole('dialog', { name: 'Command menu' });
-  await expect(
-    dialog.getByText('↑ ↓ browse · Home End jump · Enter run', { exact: true }),
-  ).toBeHidden();
+  await expect(dialog.locator('.command-menu-footer .keyboard-hint')).toBeHidden();
   await expect(dialog.locator('#command-repaint > span').last()).toBeHidden();
   await expect(dialog.getByText(/^(⌘|Ctrl|ESC)$/).filter({ visible: true })).toHaveCount(0);
   await dialog.getByRole('combobox', { name: 'Search portfolio controls' }).fill('share');
@@ -58,10 +56,13 @@ test('phone controls have a touch close action and omit keyboard instructions', 
   await expect(dialog).toHaveCount(0);
   await expect(brand).toBeFocused();
   await page.setViewportSize({ width: 320, height: 844 });
-  await page.keyboard.press('Control+k');
+  const trigger = page.getByRole('button', { name: 'Search work, cars and actions' });
+  await expect(trigger).toBeInViewport({ ratio: 1 });
+  await trigger.tap();
+  await expect(dialog.getByRole('combobox')).toBeFocused();
   await expect(dialog.locator('.keyboard-hint').filter({ visible: true })).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Close controls', exact: true }).tap();
-  await expect(brand).toBeFocused();
+  await expect(trigger).toBeFocused();
 
   await page.setViewportSize({ width: 844, height: 844 });
   await brand.focus();
@@ -78,6 +79,35 @@ test('phone controls have a touch close action and omit keyboard instructions', 
     page.getByText('Arrow keys to browse · Enter to choose', { exact: true }),
   ).toBeHidden();
   await page.getByRole('button', { name: 'Close car browser', exact: true }).click();
+});
+
+test('the F40 dock leaves room for the camera and Featured work in both orientations', async ({
+  page,
+}) => {
+  await page.route('**/assets/Scene-*.js', () => {});
+  await page.goto('/?car=0', { waitUntil: 'domcontentloaded' });
+  const cue = page.locator('#sec-intro .intro-work-cue');
+  await expect(cue).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [568, 320],
+    [844, 390],
+    [1280, 320],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const dock = page.locator(width < 768 ? '#mobile-bar' : '#desktop-dock');
+    const garage = dock.getByRole('button', { name: 'Enter garage', exact: true });
+    await expect(garage).toBeVisible();
+    const row = (await dock.locator('.car-controls-row').boundingBox())!;
+    const action = (await garage.boundingBox())!;
+    const camera = (await page.locator('.opening-loop-control').boundingBox())!;
+    const work = (await cue.boundingBox())!;
+    expect(work.y + work.height).toBeLessThanOrEqual(camera.y);
+    expect(camera.y + camera.height).toBeLessThanOrEqual(row.y);
+    expect(action.x + action.width).toBeLessThanOrEqual(row.x + row.width);
+  }
 });
 
 test('a slow car swap keeps its loading feedback above the dock', async ({ page }) => {

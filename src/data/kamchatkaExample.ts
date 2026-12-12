@@ -11,3 +11,6 @@ export const kamchatkaExample = {
   difference: { seconds: 1.554, kilometres: 6.48 },
   report: 'https://earthquake.usgs.gov/earthquakes/eventpage/usd0015edq',
 } as const;
+
+const [usgs, emsc] = kamchatkaExample.sources;
+export const depthGap = Math.abs(usgs.depthKm - emsc.depthKm).toFixed(1);

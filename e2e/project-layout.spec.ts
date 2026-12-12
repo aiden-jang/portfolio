@@ -135,3 +135,33 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
     expect(indexOverflow).toBeLessThanOrEqual(1);
   });
 }
+
+test('featured case studies name the next story and keep the return links together', async ({
+  page,
+}) => {
+  for (const [slug, destination] of [
+    ['meanwhile', '/cases/request-batching/'],
+    ['iodine', '/#work/publisher-account-migrations'],
+    ['request-batching', '/#work/monolith-django-rest-react-rewrite'],
+  ]) {
+    await page.goto('/cases/' + slug + '/');
+    const next = page.locator('.creative-case-next a');
+    await expect(next).toContainText('Next case study');
+    await expect(next).toHaveAttribute('href', destination);
+    const links = page.locator('.creative-case-footer a');
+    await expect(links).toHaveText(['Portfolio', 'Work index', 'Contact Aiden']);
+    for (const width of [1440, 820, 390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.evaluate(() => document.fonts.ready);
+      const [back, index, contact] = await links.evaluateAll((nodes) =>
+        nodes.map((n) => n.getBoundingClientRect().toJSON()),
+      );
+      expect(back.y).toBeCloseTo(index.y, 0);
+      expect(index.y).toBeCloseTo(contact.y, 0);
+      expect(back.right).toBeLessThan(index.left);
+      expect(index.right).toBeLessThan(contact.left);
+      expect(contact.right).toBeLessThanOrEqual(width);
+      expect(Math.min(back.height, index.height, contact.height)).toBeGreaterThanOrEqual(44);
+    }
+  }
+});

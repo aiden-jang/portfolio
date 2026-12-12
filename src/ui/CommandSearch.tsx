@@ -1,4 +1,5 @@
 import type { RefObject } from 'react';
+import { ControlIcon } from './ControlIcon';
 import type { Command } from './commands';
 
 type Props = {
@@ -30,6 +31,7 @@ export function CommandSearch({
   };
   return (
     <div className="command-menu-search">
+      <ControlIcon name="search" />
       <input
         ref={inputRef}
         value={query}
@@ -80,5 +82,21 @@ export function CommandSearch({
         ×
       </button>
     </div>
+  );
+}
+
+export function CommandHints() {
+  return (
+    <span className="keyboard-hint">
+      <span>
+        <kbd>↑ ↓</kbd> Browse
+      </span>
+      <span>
+        <kbd>↵</kbd> Open
+      </span>
+      <span>
+        <kbd>Esc</kbd> Close
+      </span>
+    </span>
   );
 }

@@ -1,179 +1,759 @@
+html:root .portfolio-chrome #sec-work:has(.quake-journey-run) {
+  background: #091219;
+  padding-inline: 0;
+}
+#sec-work .garage-work {
+  max-width: none;
+}
+.quake-journey-run {
+  --offset: calc(var(--portfolio-header-height) + 12px);
+  --inset: 5.5vw;
+  --amber: #f5cd96;
+  --sea: #a8dbd6;
+  padding-top: var(--offset);
+  position: relative;
+  display: flow-root;
+}
+.earthquake-feature {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  height: max(480px, 100svh - var(--offset));
+  background: #091219;
+  color: #f8f3e7;
+  font: 450 15px/1.3 var(--font-display);
+  letter-spacing: -0.017em;
+}
 @media (prefers-reduced-motion: no-preference) and (min-height: 500px) {
   .quake-journey-run::after {
     display: block;
     content: '';
-    height: min(36svh, 330px);
+    height: min(40svh, 360px);
   }
-  html:root .quake-journey-run > .earthquake-feature {
+  .quake-journey-run > .earthquake-feature {
     position: sticky;
-    top: calc(var(--portfolio-header-height) + 12px);
+    top: var(--offset);
   }
 }
-
-.quake-reading-track {
-  --pin-x: var(--event-x, 52%);
-  --pin-y: var(--event-y, 39%);
-  --reading-width: clamp(174px, 16vw, 236px);
-  --reading-left: clamp(8px, calc(var(--pin-x) + 28px), calc(100% - var(--reading-width) - 8px));
+@media (max-height: 699px) and (max-width: 767px) {
+  .quake-journey-run {
+    --offset: calc(var(--portfolio-header-height) + 4px);
+  }
+  .quake-journey-run::after {
+    height: 138px;
+  }
+}
+.earthquake-feature > h3 {
   position: absolute;
-  inset: 0;
-  z-index: 2;
-  visibility: hidden;
-  opacity: min(var(--depth-reveal, 0), var(--globe-depth-reveal, 1));
+  top: calc(50% - min(14rem, 30svh));
+  left: var(--inset);
+  font:
+    430 min(8.4vw, 14svh)/1 Fraunces,
+    Georgia,
+    serif;
+  letter-spacing: -0.067em;
+  margin: 0;
   pointer-events: none;
 }
+.earthquake-app {
+  position: absolute;
+  right: var(--inset);
+  top: 3%;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 14px;
+  min-height: 44px;
+}
+.earthquake-app span {
+  color: var(--amber);
+  font-size: 1.2em;
+}
+.earthquake-record {
+  position: absolute;
+  left: var(--inset);
+  bottom: calc(3% + 13px);
+  color: #a0b4bc;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.earthquake-feature :is(a, button):hover {
+  color: var(--amber);
+}
+.earthquake-feature :is(a, button):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.earthquake-orbit-slot,
+.orbit-feature,
+html:root .earthquake-feature .orbit-preview {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  pointer-events: none;
+}
+html:root .earthquake-feature .preview-thumbnail {
+  position: absolute;
+  width: min(83vw, 128svh);
+  aspect-ratio: 1170 / 765;
+  left: 68.5%;
+  top: 48%;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  overflow: visible;
+  z-index: -1;
+}
+.orbit-art {
+  position: absolute;
+  inset: 0;
+}
+.orbit-art :is(picture, img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+}
+.orbit-art .screenshot-image:not(.is-loading) {
+  animation: none;
+}
+.orbit-viewport canvas,
+.orbit-event {
+  pointer-events: auto;
+}
+[data-report-open] .orbit-viewport canvas {
+  pointer-events: none;
+}
+html:root .earthquake-feature .orbit-preview:has(canvas:focus-visible) {
+  outline-offset: -4px;
+}
+.quake-reading-track {
+  position: absolute;
+  z-index: 2;
+  top: var(--event-y, var(--poster-pin-y, 34.51%));
+  left: var(--event-x, var(--poster-pin-x, 53.68%));
+  color: var(--amber);
+  border: 1px solid #ffd59a85;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.quake-reading-track::before {
+  content: '';
+  position: absolute;
+  width: 7vw;
+  left: 100%;
+  top: 50%;
+  border-top: 1px solid #ffdfacb0;
+  transform: rotate(-32deg);
+  transform-origin: left center;
+}
+.quake-reading-track span {
+  position: absolute;
+  left: calc(6vw + 30px);
+  top: calc(-3.7vw + 2px);
+  font-size: clamp(13px, 1.2vw, 18px);
+  font-weight: 530;
+  letter-spacing: -0.025em;
+  text-shadow:
+    0 1px 4px #020e17,
+    0 0 10px #020e17;
+  color: #fff5e5;
+}
+.quake-reading-track small {
+  display: block;
+  font-size: 0.84em;
+  color: var(--amber);
+  margin-top: 1px;
+}
+.quake-journey-readings,
+.quake-journey-run:not([data-report-open]) .quake-reading-track {
+  visibility: hidden;
+  opacity: min(var(--depth-reveal, 0), var(--globe-depth-reveal, 1));
+}
+[data-depth-readings] .quake-journey-readings,
 .quake-journey-run[data-depth-readings]:not([data-quake-manual]) .quake-reading-track {
   visibility: visible;
 }
-.quake-reading-pin {
-  position: absolute;
-  top: var(--pin-y);
-  left: var(--pin-x);
-  width: 12px;
-  height: 12px;
-  border: 1px solid #f5c68f;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-}
-.quake-reading-line {
-  position: absolute;
-  top: var(--pin-y);
-  left: calc(var(--pin-x) + 6px);
-  width: max(0px, calc(var(--reading-left) - var(--pin-x) - 6px));
-  border-top: 1px solid #f5c68fad;
-}
-.quake-journey-readings {
-  position: absolute;
-  top: max(14px, calc(var(--pin-y) - 23px));
-  left: var(--reading-left);
-  width: var(--reading-width);
-  padding: 11px 13px 13px;
-  color: #eef5f3;
-  background: #101c22f2;
-  border: 1px solid #6f9797a6;
-  border-radius: 6px;
-}
-.quake-journey-readings p {
-  margin: 0;
-  color: #ccdfdf;
-  font-size: 12px;
-  line-height: 1.25;
-}
-.quake-journey-readings dl {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 8px 0 0;
-  font-variant-numeric: tabular-nums;
-}
-.quake-journey-readings dt {
-  margin-bottom: 3px;
-  color: #afc9ca;
-  font-size: 11px;
-}
-.quake-journey-readings dd {
-  margin: 0;
-  font-size: clamp(20px, 2.25vw, 34px);
-  letter-spacing: -0.04em;
-  line-height: 1;
-  white-space: nowrap;
-}
-.quake-journey-readings small {
-  color: #c6d7d1;
-  font-size: 0.57em;
-  letter-spacing: 0;
-}
-
-@media (max-width: 767px) {
-  .quake-reading-track {
-    --pin-x: var(--event-x, 45%);
-    --pin-y: var(--event-y, 35%);
-    --reading-width: clamp(142px, 42vw, 164px);
-    --reading-left: clamp(
-      12px,
-      calc(var(--pin-x) + 14px),
-      calc(100% - var(--reading-width) - 12px)
-    );
-  }
-  .quake-journey-readings {
-    top: clamp(9px, calc(var(--pin-y) - 19px), calc(100% - 94px));
-    padding: 9px 9px 10px;
-  }
-  .quake-journey-readings dl {
-    margin-top: 6px;
-  }
-}
-
-.quake-journey-run:not([data-quake-manual]) .orbit-done {
-  display: none;
-}
-.pin-depth-section {
-  display: none;
-}
-#project-everythingisfine[data-report-open] .pin-depth-section {
-  position: relative;
-  display: block;
-  height: clamp(94px, 14svh, 138px);
-  margin: 10px 0 5px 3px;
-  border-top: 1px solid #63878f;
-  border-left: 1px solid #64858e;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0 calc(25% - 1px),
-    #668e972d calc(25% - 1px) 25%
-  );
-}
-#project-everythingisfine[data-report-open] .quake-journey-readings dl {
-  position: absolute;
-  clip-path: inset(50%);
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
-.pin-depth-section .depth-surface {
-  position: absolute;
-  top: 1px;
-  right: 1px;
-  color: #aac4c8;
-  font: 10px/1.2 var(--font-mono);
-}
-.pin-depth-section i {
+html:root .earthquake-feature .orbit-actions {
   position: absolute;
   display: flex;
+  z-index: 5;
+  pointer-events: auto;
+  right: calc(var(--inset) - 12px);
+  bottom: 3%;
   align-items: center;
-  left: -3px;
-  right: 0;
-  transform: translateY(-50%);
-  font: 500 clamp(10px, 0.86vw, 13px)/1.1 var(--font-mono);
-  color: #ffcd91;
+  gap: 6px;
 }
-.pin-depth-section i::before {
+html:root .quake-journey-run:not([data-quake-manual]) .orbit-actions .orbit-done {
+  display: none;
+}
+html:root .earthquake-feature .orbit-actions[hidden] {
+  display: none;
+}
+html:root .earthquake-feature .orbit-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  cursor: pointer;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  gap: 8px;
+  font-size: 14px;
+}
+html:root .earthquake-feature .orbit-actions button:hover {
+  color: var(--amber);
+}
+.earthquake-feature .orbit-screenshot::before {
   content: '';
-  width: clamp(9px, 1.8vw, 34px);
-  margin-right: 5px;
-  border-top: 2px solid currentColor;
+  height: 17px;
+  position: absolute;
+  right: 44px;
+  border-left: 1px solid #a2c4cf55;
 }
-.pin-depth-section i[data-source='EMSC'] {
-  color: #9edbd0;
+html:root .earthquake-feature .orbit-fallback {
+  position: absolute;
+  right: var(--inset);
+  bottom: calc(3% + 52px);
+  max-width: min(32vw, 380px);
+  text-align: right;
+  font-size: 12px;
+  color: #c4d3db;
+  background: #091219ee;
 }
-#project-everythingisfine[data-report-agency='USGS'] i[data-source='EMSC'],
-#project-everythingisfine[data-report-agency='EMSC'] i[data-source='USGS'] {
-  opacity: 0.68;
+
+[data-report-open] .orbit-fallback {
+  display: none;
 }
-#project-everythingisfine[data-report-open] .quake-journey-readings {
-  top: clamp(4px, calc(var(--pin-y) - 44px), max(4px, calc(100% - 162px)));
+
+.quake-summary,
+.linked-quake-report {
+  position: absolute;
+  left: var(--inset);
+  top: calc(50% - min(4.5rem, 9svh));
+  width: min(39vw, 520px);
 }
-@media (prefers-reduced-motion: no-preference) {
-  [data-report-open] .pin-depth-section {
-    animation: open-depth 260ms ease-out both;
-    transform-origin: top left;
+.quake-summary p {
+  margin: 0;
+  font: 420 clamp(21px, 1.85vw, 32px)/1.26 var(--font-display);
+  color: #d5e2e3;
+  letter-spacing: -0.033em;
+}
+.quake-summary strong {
+  color: #f6d09c;
+  font-weight: 470;
+}
+.quake-journey-readings dl {
+  display: flex;
+  gap: clamp(36px, 4vw, 68px);
+  margin: 5.4svh 0 3.4svh;
+  font: 500 13px/1.2 var(--font-display);
+}
+.earthquake-feature [data-source='USGS'] {
+  color: var(--amber);
+}
+.earthquake-feature [data-source='EMSC'] {
+  color: var(--sea);
+}
+.quake-journey-readings dd {
+  font: 440 clamp(34px, 3.45vw, 64px)/1.08 var(--font-display);
+  letter-spacing: -0.049em;
+  font-variant-numeric: tabular-nums;
+  margin: 6px 0 0;
+}
+.quake-journey-readings small {
+  font-size: 0.43em;
+  letter-spacing: -0.02em;
+  color: #c0cdd0;
+}
+.quake-links,
+.quake-links > * {
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  min-height: 44px;
+  gap: 8px;
+  letter-spacing: -0.022em;
+}
+.quake-links {
+  gap: clamp(18px, 2.3vw, 37px);
+}
+.quake-links button {
+  border-bottom: 1px solid #edc58a;
+}
+.quake-links a {
+  color: #bdcfd4;
+}
+.linked-quake-report .quake-links button svg {
+  transform: rotate(180deg);
+}
+[data-report-open] .earthquake-feature > h3 {
+  top: 4%;
+  font-size: clamp(46px, 5vw, 90px);
+}
+.linked-quake-report {
+  top: 24%;
+  width: 35vw;
+}
+.linked-quake-report h4 {
+  font: 450 clamp(30px, 2.75vw, 55px)/1.07 var(--font-display);
+  letter-spacing: -0.046em;
+  color: #f5f1e5;
+  margin: 0;
+  max-width: 16ch;
+}
+.linked-quake-report h4:focus {
+  outline: 0;
+}
+.linked-quake-report time {
+  display: block;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #afc4cd;
+  margin: 14px 0;
+}
+.linked-quake-report p {
+  font-size: clamp(15px, 1.28vw, 21px);
+  margin: 0 0 1.6svh;
+  color: #d5e2e3;
+}
+.quake-scale {
+  height: clamp(130px, 22svh, 280px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  margin: 4.5svh 0 3.5svh;
+  font-variant-numeric: tabular-nums;
+}
+.quake-scale > span {
+  color: #a4bfcc;
+  display: flex;
+  align-items: center;
+  height: 0;
+  font-size: 13px;
+}
+.quake-scale > span::after {
+  content: '';
+  position: absolute;
+  left: 45px;
+  right: 0;
+  border-top: 1px solid #a5c7d530;
+}
+.quake-scale button {
+  position: absolute;
+  left: max(50px, 16%);
+  right: 0;
+  height: clamp(25px, 20%, 44px);
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  cursor: pointer;
+}
+.quake-scale button::before {
+  content: '';
+  flex: 1;
+  border-top: 1px solid currentColor;
+  margin-right: 11px;
+}
+.quake-scale button::after {
+  content: '';
+  left: -4px;
+  border-radius: 50%;
+  background: currentColor;
+  position: absolute;
+  width: 8px;
+  height: 8px;
+}
+.quake-scale button span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #091219;
+  padding-left: 6px;
+}
+.quake-scale button span::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: 1px solid;
+  border-radius: 50%;
+  margin-right: 3px;
+}
+.quake-scale button[aria-pressed='true'] span::before {
+  background: currentColor;
+}
+.quake-scale button b {
+  font-weight: 500;
+  font-size: 1.38em;
+  letter-spacing: -0.04em;
+}
+@media (max-width: 960px) and (orientation: portrait), (max-width: 519px) {
+  .quake-journey-run {
+    --inset: clamp(20px, 5.2vw, 52px);
   }
-  @keyframes open-depth {
-    from {
-      clip-path: inset(0 0 90% 0);
-    }
-    to {
-      clip-path: inset(0);
-    }
+  .earthquake-feature > h3,
+  [data-report-open] .earthquake-feature > h3 {
+    top: 2.6%;
+    font-size: min(12vw, 92px);
+  }
+  .earthquake-app {
+    top: 2.7%;
+    font-size: 13px;
+  }
+  html:root .earthquake-feature .preview-thumbnail {
+    width: min(111vw, 60svh);
+    left: 49%;
+    top: 39%;
+  }
+  html:root [data-report-open] .earthquake-feature .preview-thumbnail {
+    width: min(93vw, 53svh);
+    top: 31%;
+  }
+  .quake-reading-track span {
+    font-size: clamp(12px, 2.4vw, 17px);
+    left: calc(6vw + 27px);
+    top: calc(-3.7vw + 4px);
+  }
+  .quake-summary,
+  .linked-quake-report {
+    top: auto;
+    bottom: max(8.6%, 60px);
+    width: auto;
+    right: var(--inset);
+  }
+  .quake-summary p {
+    font-size: clamp(18px, 3vw, 27px);
+    line-height: 1.15;
+  }
+  .quake-journey-readings dl {
+    margin: 2.4svh 0 0.95svh;
+    gap: 11vw;
+  }
+  .quake-journey-readings dd {
+    font-size: clamp(31px, 6vw, 50px);
+    margin-top: 2px;
+  }
+  .earthquake-record {
+    font-size: clamp(11px, 1.55vw, 13px);
+    bottom: 2.7%;
+    line-height: 1.35;
+  }
+  html:root .earthquake-feature .orbit-actions {
+    bottom: 2%;
+    gap: 2px;
+  }
+  html:root .earthquake-feature .orbit-actions button {
+    font-size: clamp(12px, 1.65vw, 15px);
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .quake-links,
+  .quake-links > * {
+    font-size: clamp(13px, 2vw, 16px);
+  }
+  .quake-links {
+    gap: 5.5vw;
+  }
+  .linked-quake-report h4 {
+    font-size: clamp(20px, 3.9vw, 34px);
+    max-width: none;
+  }
+  .linked-quake-report time {
+    margin: 5px 0;
+    font-size: 13px;
+  }
+  .quake-scale {
+    height: max(128px, 16.1svh);
+    margin: 2.9svh 0 2.5svh;
+  }
+  .linked-quake-report p {
+    font-size: clamp(14px, 2.3vw, 19px);
+    margin-bottom: 0.9svh;
+  }
+  .quake-scale button {
+    font-size: 13px;
+  }
+  .quake-scale > span {
+    font-size: 11px;
+  }
+  html:root .earthquake-feature .orbit-fallback {
+    width: 100%;
+    max-width: none;
+    right: 0;
+    text-align: center;
+    bottom: 45%;
+  }
+}
+@media (min-width: 768px) and (max-width: 960px) and (orientation: portrait) {
+  html:root .earthquake-feature .preview-thumbnail {
+    width: min(125vw, 83svh);
+    left: 50%;
+  }
+  html:root [data-report-open] .earthquake-feature .preview-thumbnail {
+    width: min(110vw, 66svh);
+    top: 34%;
+  }
+  .earthquake-feature > h3,
+  [data-report-open] .earthquake-feature > h3 {
+    font-size: 10vw;
+  }
+}
+@media (max-width: 767px) {
+  html:root .earthquake-feature .preview-thumbnail {
+    aspect-ratio: 390 / 346;
+  }
+  .quake-reading-track {
+    top: var(--event-y, var(--poster-pin-y, 35.26%));
+    left: var(--event-x, var(--poster-pin-x, 54.87%));
+  }
+  .earthquake-record span {
+    display: none;
+  }
+  .earthquake-record a {
+    display: block;
+  }
+  .quake-links,
+  .quake-links > * {
+    font-size: clamp(12px, 3.4vw, 15px);
+    gap: 5px;
+  }
+  .quake-links {
+    justify-content: space-between;
+  }
+  .orbit-actions .orbit-event-trigger span {
+    display: none;
+  }
+  .quake-journey-run:not([data-report-open])
+    .earthquake-feature:has([data-globe-phase='ready'])
+    .earthquake-record {
+    font-size: 10px;
+    max-width: calc(100% - 252px);
+  }
+  .earthquake-feature:has([data-globe-phase='ready']) .quake-summary {
+    bottom: max(10%, 78px);
+  }
+}
+@media (max-width: 767px) and (max-height: 699px) {
+  html:root .earthquake-feature .preview-thumbnail {
+    aspect-ratio: 375/273;
+  }
+  .quake-reading-track {
+    top: var(--event-y, var(--poster-pin-y, 35.16%));
+    left: var(--event-x, var(--poster-pin-x, 53.87%));
+  }
+}
+@media (max-width: 700px) and (max-height: 755px) and (orientation: portrait) {
+  .earthquake-feature > h3,
+  [data-report-open] .earthquake-feature > h3 {
+    font-size: min(11vw, 7.4svh);
+  }
+  html:root .earthquake-feature .preview-thumbnail {
+    width: min(100vw, 54svh);
+    top: 35%;
+  }
+  html:root [data-report-open] .earthquake-feature .preview-thumbnail {
+    width: min(88vw, max(180px, 68svh - 212px));
+    top: clamp(21%, 54svh - 205px, 26%);
+  }
+  .quake-journey-readings dl {
+    margin: 1.6svh 0 0.4svh;
+  }
+  .linked-quake-report h4 {
+    font-size: 18px;
+  }
+  .linked-quake-report time {
+    margin: 3px 0;
+    font-size: 12px;
+  }
+  .quake-scale {
+    margin: 17px 0 15px;
+  }
+  .linked-quake-report p {
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 375px) {
+  .quake-journey-run {
+    --inset: 16px;
+  }
+  .earthquake-record {
+    font-size: 10px;
+  }
+  html:root .earthquake-feature .orbit-actions .orbit-launch {
+    padding-inline: 5px;
+    gap: 4px;
+  }
+  .quake-summary p {
+    font-size: 17px;
+  }
+}
+@media (min-width: 520px) and (orientation: landscape) and (max-height: 700px) {
+  .earthquake-feature > h3 {
+    top: 14%;
+    font-size: min(8vw, 77px);
+  }
+  .quake-summary {
+    top: 36%;
+    width: 45vw;
+  }
+  .quake-summary p {
+    font-size: clamp(16px, 2.2vw, 21px);
+  }
+  .quake-journey-readings dl {
+    margin: 3svh 0 1.4svh;
+  }
+  .quake-links,
+  .quake-links > * {
+    font-size: 13px;
+  }
+  .linked-quake-report {
+    top: 22%;
+    width: 39vw;
+  }
+  .linked-quake-report h4 {
+    font-size: 24px;
+  }
+  .linked-quake-report time {
+    margin: 5px 0;
+    font-size: 13px;
+  }
+  .quake-scale {
+    margin: 22px 0 20px;
+  }
+  .linked-quake-report p {
+    margin-bottom: 4px;
+  }
+  .earthquake-record {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 359px) {
+  .quake-journey-run[data-quake-manual]
+    .earthquake-feature:has([data-globe-phase='ready'])
+    .earthquake-record {
+    max-width: none;
+    bottom: 50px;
+  }
+  .quake-journey-run[data-quake-manual] .earthquake-record a {
+    display: inline;
+  }
+  .quake-journey-run[data-quake-manual] .earthquake-record span {
+    display: inline;
+  }
+  html:root .earthquake-feature .orbit-actions {
+    bottom: 1%;
+  }
+}
+@media (min-width: 520px) and (orientation: landscape) and (max-height: 500px) {
+  .quake-journey-run {
+    --offset: 60px;
+    --inset: 4vw;
+  }
+  .earthquake-feature {
+    height: max(236px, 100svh - var(--offset));
+  }
+  .earthquake-feature > h3,
+  [data-report-open] .earthquake-feature > h3 {
+    top: 3%;
+    font-size: min(6vw, 11svh);
+  }
+  .earthquake-app {
+    top: 0;
+    font-size: 12px;
+  }
+  html:root .earthquake-feature .preview-thumbnail {
+    left: 73%;
+    width: min(75vw, 95svh);
+  }
+  .quake-summary {
+    top: 26%;
+    width: 47vw;
+  }
+  .quake-journey-readings dd {
+    font-size: 26px;
+    margin-top: 0;
+  }
+  .earthquake-record {
+    bottom: 10px;
+    font-size: 10px;
+  }
+  html:root .earthquake-feature .orbit-actions {
+    bottom: 0;
+    gap: 0;
+  }
+  html:root .earthquake-feature .orbit-actions button {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .linked-quake-report {
+    top: 16%;
+    width: 46vw;
+  }
+  .linked-quake-report h4 {
+    max-width: none;
+    font-size: clamp(16px, 2.3vw, 21px);
+  }
+  .linked-quake-report time {
+    font-size: 11px;
+    margin: 2px 0;
+  }
+  .quake-scale {
+    height: max(118px, 32svh);
+    margin: 11px 0;
+  }
+  .quake-scale > span {
+    font-size: 10px;
+  }
+  .quake-scale button,
+  .quake-links > *,
+  .linked-quake-report p {
+    font-size: 12px;
+    margin-bottom: 0;
+  }
+  [data-report-open] .earthquake-record {
+    left: auto;
+    right: var(--inset);
+    text-align: right;
+  }
+}
+
+@media (min-width: 520px) and (max-width: 559px) and (max-height: 500px) {
+  .quake-journey-run {
+    --offset: var(--portfolio-header-height);
+  }
+}
+@media (min-width: 520px) and (max-height: 360px) {
+  [data-report-open] .earthquake-feature > h3 {
+    top: 1%;
+    font-size: 24px;
+  }
+  .linked-quake-report {
+    top: 30px;
+  }
+  .linked-quake-report h4 {
+    font-size: 15px;
+  }
+  .linked-quake-report p {
+    position: absolute;
+    left: 100%;
+    top: -20px;
+    width: max-content;
+    transform: translateX(-50%);
+  }
+  .linked-quake-report .quake-links,
+  .linked-quake-report .quake-links > * {
+    min-height: 32px;
+  }
+  .quake-journey-readings dl {
+    margin: 2svh 0 0;
   }
 }

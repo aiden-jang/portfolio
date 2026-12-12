@@ -8,31 +8,7 @@ export function RenderComparison() {
   const [pass, setPass] = useState<'clay' | 'reflection'>('reflection');
   return (
     <figure className="recorded-study">
-      <figcaption>Recorded F40 · matched camera</figcaption>
-      <div className="recorded-study-frame">
-        <img src={directory + 'render-finished.webp'} alt="Finished Ferrari F40 in Studio" />
-        <img
-          className="render-comparison-pass"
-          style={{ clipPath: `inset(0 0 0 ${split}%)` }}
-          src={directory + 'render-' + pass + '.webp'}
-          alt={pass === 'clay' ? 'Matte clay pass' : 'Floor reflection pass'}
-        />
-        <span
-          className="render-comparison-guide"
-          style={{ left: split + '%' }}
-          aria-hidden="true"
-        />
-      </div>
-      <label>
-        Finished / {pass}
-        <input
-          type="range"
-          min="0"
-          max="100"
-          value={split}
-          onChange={(e) => setSplit(e.target.valueAsNumber)}
-        />
-      </label>
+      <figcaption>Recorded Ferrari F40 · matched camera</figcaption>
       <div className="garage-exhibit-set" role="group" aria-label="Recorded passes">
         <button
           type="button"
@@ -45,6 +21,51 @@ export function RenderComparison() {
           Clay
         </button>
       </div>
+      <div className="recorded-study-frame">
+        <img src={directory + 'render-finished.webp'} alt="Finished Ferrari F40 in Studio" />
+        <img
+          className="render-comparison-pass"
+          style={{ clipPath: `inset(0 0 0 ${split}%)` }}
+          src={directory + 'render-' + pass + '.webp'}
+          alt={pass === 'clay' ? 'Matte clay pass' : 'Floor reflection pass'}
+        />
+        <div className="render-comparison-sides" aria-hidden="true">
+          <span>Finished</span>
+          <span>{pass === 'clay' ? 'Clay' : 'Reflection'}</span>
+        </div>
+        <span
+          className="render-comparison-guide"
+          style={{ left: `${split}%` }}
+          aria-hidden="true"
+        />
+        <span
+          className="render-comparison-grip"
+          style={{ left: `clamp(22px, ${split}%, 100% - 22px)` }}
+          aria-hidden="true"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.55"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" />
+          </svg>
+        </span>
+        <input
+          className="render-comparison-slider"
+          type="range"
+          aria-label={`Finished / ${pass}`}
+          aria-valuetext={`${split}% finished, ${100 - split}% ${pass}`}
+          min="0"
+          max="100"
+          value={split}
+          onChange={(e) => setSplit(e.target.valueAsNumber)}
+        />
+      </div>
+      <p className="render-comparison-hint">Drag the divider to compare</p>
     </figure>
   );
 }

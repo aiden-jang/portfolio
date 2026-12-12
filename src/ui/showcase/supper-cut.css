@@ -192,3 +192,79 @@
     display: none;
   }
 }
+
+#project-wherever .meal-head .meal-notes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#project-wherever .meal-notes::after {
+  content: '→';
+}
+#project-wherever[data-moment='vote'] .meal-ticket-note {
+  gap: 0.7em;
+  margin: clamp(12px, 2.2cqh, 22px) 0 0;
+  font: 610 clamp(15px, 1.32cqw, 21px)/1.23 var(--font-display);
+  letter-spacing: -0.018em;
+  color: #913821;
+}
+.meal-pick-caption {
+  position: relative;
+}
+.meal-ticket-note:has(.meal-pick-caption) svg {
+  width: 1.76em;
+  height: 1.13em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.meal-ticket-note .meal-pick-caption svg {
+  position: absolute;
+  bottom: -7px;
+  left: 0;
+  height: 8px;
+  width: 100%;
+  stroke-width: 1.6;
+}
+.index-dinner-story #project-wherever .meal-photo {
+  box-shadow:
+    3px 6px 17px #1f100f50,
+    6px 24px 36px -24px #1f100f80;
+}
+@media (min-width: 1001px) and (min-height: 760px) {
+  .index-dinner-story #project-wherever .meal-stage {
+    --supper-paper-y: 26.5cqh;
+    --supper-photo-y: 25cqh;
+    --supper-photo-h: 54cqh;
+  }
+  .index-dinner-story #project-wherever .meal-intro h2 {
+    font-size: clamp(40px, 7.15cqh, 70px);
+    letter-spacing: -0.06em;
+  }
+  .index-dinner-story #project-wherever .meal-intro {
+    top: 12.3cqh;
+  }
+}
+@media (max-width: 740px) and (min-height: 780px) {
+  .index-dinner-story #project-wherever .meal-stage {
+    --supper-photo-y: 19cqh;
+    --supper-paper-y: 53.5cqh;
+  }
+  .index-dinner-story #project-wherever .meal-intro {
+    top: 10.6cqh;
+  }
+  .index-dinner-story #project-wherever .meal-intro h2 {
+    font-size: clamp(31px, 5.1cqh, 46px);
+  }
+  #project-wherever[data-moment='vote'] .meal-ticket {
+    padding-bottom: 27px;
+  }
+}
+@media (max-height: 715px) {
+  #project-wherever[data-moment='vote'] .meal-ticket-note {
+    margin: 6px 0;
+    font-size: 13px;
+  }
+}

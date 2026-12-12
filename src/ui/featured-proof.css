@@ -48,22 +48,7 @@ html:root #project-iodine .recovery[data-restored='true'] .recovery-line {
   color: #dbffe9;
 }
 @media (max-width: 767px) {
-  html:root .portfolio-chrome #project-everythingisfine .orbit-actions {
-    position: relative;
-    inset: auto;
-    margin: 6px var(--portfolio-gutter) 0;
-  }
   html:root .portfolio-chrome #sec-more-work #project-iodine .project-scene-body {
     min-height: min(60svh, 510px);
-  }
-}
-@media (max-width: 767px) and (500px <= height < 700px) and (prefers-reduced-motion: no-preference) {
-  html:root #sec-work .quake-journey-run::after {
-    display: block;
-    height: 138px;
-  }
-  html:root #sec-work .quake-journey-run > .earthquake-feature {
-    position: sticky;
-    top: calc(var(--portfolio-header-height) + 4px);
   }
 }

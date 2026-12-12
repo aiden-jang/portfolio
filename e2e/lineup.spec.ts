@@ -58,7 +58,10 @@ for (const width of [1440, 390]) {
       await garage.press('Control+k');
       const menu = page.getByRole('dialog', { name: 'Command menu' });
       await expect(menu.getByRole('option', { name: /^Lineup/ })).toBeVisible({ timeout: 5_000 });
-      await menu.getByRole('option', { name: /^Lineup/ }).click();
+      const search = menu.getByRole('combobox');
+      await search.fill('lineup');
+      await expect(search).toHaveAttribute('aria-activedescendant', 'command-lineup');
+      await search.press('Enter');
 
       const lineup = page.getByRole('dialog', { name: 'Lineup', exact: true });
       const exit = lineup.getByRole('button', { name: 'Back to Garage' });

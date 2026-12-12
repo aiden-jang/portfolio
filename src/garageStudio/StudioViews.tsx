@@ -1,3 +1,4 @@
+import { StudioGlide } from '../garageStudy/StudyControls';
 import { useGarageExhibit } from '../garageExhibits/state';
 import { resetStudyCamera } from '../garageStudy/state';
 import { useAppStore } from '../store';
@@ -11,7 +12,9 @@ const choices: Record<'detail' | 'lineup', [string, string]> = {
 export function StudioViews({
   chapter,
   waiting,
+  viewer = false,
 }: {
+  viewer?: boolean;
   chapter: 'lineup' | 'detail';
   waiting: boolean;
 }) {
@@ -88,12 +91,17 @@ export function StudioViews({
           </button>
         </div>
       ) : (
-        <div className="garage-studio-row">
-          <span className="studio-scale">
-            {porsche ? 'Matched wheelbases' : '4.36 m / ≈ 5.64 m'}
-          </span>
+        <div className={viewer ? 'studio-lineup-controls' : 'garage-studio-row'}>
+          {viewer ? (
+            <StudioGlide waiting={waiting} />
+          ) : (
+            <span className="studio-scale">
+              {porsche ? 'Matched wheelbases' : '4.36 m / ≈ 5.64 m'}
+            </span>
+          )}
           {proposed && (
             <button
+              className="studio-lineup-alt"
               aria-pressed={guides}
               onClick={() => {
                 useGarageStudio.setState({ guides: !guides });

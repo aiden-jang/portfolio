@@ -1,3 +1,4 @@
+import { Bean } from './showcase/Bean';
 import { FlowWalkthrough } from './showcase/FlowWalkthrough';
 import { StoryScreenshot } from './StoryScreenshot';
 import { workId } from '../data/workItems';
@@ -46,6 +47,7 @@ export function WorkStory({ item }: { item: WorkDetail }) {
           image={view.image}
           name={item.shortName ?? item.title}
           caption={view.caption}
+          actions={item.mark === 'mrrp' ? <Bean /> : undefined}
         />
       )}
     </div>

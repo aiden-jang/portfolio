@@ -31,6 +31,21 @@
   height: 100%;
   object-fit: cover;
 }
+/* Center the desktop frame's car and its key light together on portrait tablets. */
+@media (min-width: 600px) and (max-aspect-ratio: 1/1) {
+  .rear-finish-stage :is(img, canvas) {
+    --paint-height: min(100svh, 130vw);
+    height: var(--paint-height);
+    top: calc((100svh - var(--paint-height)) / 2);
+    object-position: calc(50% - 0.336 * var(--paint-height)) center;
+    mask-image: linear-gradient(to top, transparent, #000 12%);
+  }
+  html:root .rear-finish .rear-finish-stage .rear-lamplit {
+    --key-x: 43%;
+    --key-y: 49%;
+    --key-width: 42%;
+  }
+}
 .rear-finish-stage .rear-paint {
   opacity: var(--finish-paint, 0);
 }

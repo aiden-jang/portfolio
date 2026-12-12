@@ -21,23 +21,6 @@
   height: 100%;
   object-fit: fill;
 }
-.render-comparison-guide {
-  position: absolute;
-  inset-block: 0;
-  width: 2px;
-  background: #ececea;
-  pointer-events: none;
-}
-.recorded-study label {
-  display: grid;
-  gap: 4px;
-  font-size: 13px;
-}
-.recorded-study input {
-  width: 100%;
-  min-height: 28px;
-  accent-color: #ececea;
-}
 .recorded-study-frame[data-wedge-detail] svg {
   position: absolute;
   inset: 0;
@@ -48,4 +31,267 @@
 }
 .recorded-study .garage-exhibit-set {
   flex-wrap: wrap;
+}
+
+.studio-gallery.studio-passroom {
+  --pass-width: min(89.8vw, 1100px, 109vh);
+  --white: #f7f2e7;
+  --shade: #c6c1b7;
+  --gold: #e2c694;
+  --baseline: #fbedd73b;
+  background: #0d0c0b;
+  padding: max(clamp(28px, 4.5vh, 66px), env(safe-area-inset-top)) 5.1vw
+    max(24px, env(safe-area-inset-bottom));
+  grid-template-rows: min-content auto;
+}
+.studio-gallery.studio-passroom[open] {
+  display: grid;
+}
+.studio-gallery.studio-passroom header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 auto min(4vh, 40px);
+  width: var(--pass-width);
+}
+.studio-gallery.studio-passroom header h2 {
+  font-size: clamp(42px, 4.9vw, 74px);
+  font-weight: 450;
+  letter-spacing: -0.05em;
+}
+.studio-gallery.studio-passroom header button {
+  gap: 10px;
+  font-size: 14px;
+}
+.studio-gallery.studio-passroom header button span {
+  font-size: 24px;
+  font-weight: 310;
+}
+.studio-gallery.studio-passroom .recorded-study {
+  height: fit-content;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  max-width: none;
+  width: var(--pass-width);
+  padding: 0;
+  gap: 9px 16px;
+}
+.studio-gallery.studio-passroom figcaption {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--shade);
+  grid-area: 1 / 1;
+}
+.studio-gallery.studio-passroom .garage-exhibit-set {
+  background: none;
+  justify-self: end;
+  padding: 0;
+  gap: 27px;
+  border: 0;
+  grid-area: 1 / 2;
+}
+.studio-gallery.studio-passroom .garage-exhibit-set button {
+  font-size: 15px;
+  font-weight: 480;
+  position: relative;
+  color: var(--shade);
+  text-decoration: none;
+  min-width: 48px;
+  text-align: center;
+}
+.studio-gallery.studio-passroom .garage-exhibit-set button:hover {
+  color: var(--gold);
+}
+.studio-gallery.studio-passroom .garage-exhibit-set button[aria-pressed='true'] {
+  color: var(--white);
+}
+.studio-gallery.studio-passroom .garage-exhibit-set button[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  inset: auto 0 2px;
+  height: 1.5px;
+  background: var(--gold);
+}
+.studio-gallery.studio-passroom .recorded-study-frame {
+  grid-area: 2 / 1 / auto / -1;
+  isolation: isolate;
+  border-radius: 0;
+}
+.studio-gallery.studio-passroom .render-comparison-guide {
+  position: absolute;
+  inset-block: 0;
+  width: 1.5px;
+  background: #fffbefbe;
+}
+.studio-gallery.studio-passroom .render-comparison-slider {
+  position: absolute;
+  inset: 0;
+  appearance: none;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  margin: 0;
+}
+.studio-gallery.studio-passroom .render-comparison-sides {
+  position: absolute;
+  inset: 24px 27px auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  color: #e7e0d4;
+  font-weight: 430;
+}
+.studio-gallery.studio-passroom .render-comparison-grip {
+  position: absolute;
+  top: 80%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 100%;
+  color: var(--white);
+  border: 1px solid #f4ebd980;
+  background: #131212d9;
+  box-shadow: 0 2px 18px #0006;
+}
+.studio-gallery.studio-passroom .render-comparison-grip svg {
+  width: 22px;
+}
+.studio-gallery.studio-passroom .render-comparison-hint {
+  grid-area: 3 / 1 / auto / -1;
+  justify-self: center;
+  font-size: 13px;
+  color: var(--shade);
+  font-weight: 420;
+  padding: 9px 0;
+}
+@media (max-width: 920px) {
+  .studio-gallery.studio-passroom header {
+    margin-bottom: 6vh;
+  }
+  .studio-gallery.studio-passroom .recorded-study {
+    gap: 14px;
+  }
+}
+@media (max-width: 680px) {
+  .studio-gallery.studio-passroom {
+    --pass-width: 89.8vw;
+    padding-top: max(24px, env(safe-area-inset-top));
+  }
+  .studio-gallery.studio-passroom header {
+    margin-bottom: 12px;
+  }
+  .studio-gallery.studio-passroom header h2 {
+    font-size: clamp(26px, 9.23vw, 36px);
+  }
+  .studio-gallery.studio-passroom header button {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .studio-gallery.studio-passroom .recorded-study {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .studio-gallery.studio-passroom figcaption {
+    font-size: 14px;
+  }
+  .studio-gallery.studio-passroom .garage-exhibit-set {
+    grid-area: 2 / 1;
+    justify-self: stretch;
+    gap: 0;
+    justify-content: space-around;
+    margin-top: 24px;
+    border-bottom: 1px solid var(--baseline);
+    border-radius: 0;
+  }
+  .studio-gallery.studio-passroom .garage-exhibit-set button {
+    flex-basis: 50%;
+    font-size: 15px;
+    min-height: 50px;
+  }
+  .studio-gallery.studio-passroom .garage-exhibit-set button[aria-pressed='true']:after {
+    bottom: -1px;
+    height: 2px;
+  }
+  .studio-gallery.studio-passroom .recorded-study-frame {
+    grid-area: 3 / 1;
+    margin-inline: -5.1vw;
+  }
+  .studio-gallery.studio-passroom .render-comparison-hint {
+    grid-area: 4 / 1;
+    font-size: 13px;
+    padding: 0;
+  }
+  .studio-gallery.studio-passroom .render-comparison-sides {
+    inset: 17px 20px auto;
+    font-size: 13px;
+  }
+  .studio-gallery.studio-passroom .render-comparison-grip {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 920px) and (orientation: portrait) and (min-height: 630px) {
+  .studio-gallery.studio-passroom header {
+    margin-bottom: 0;
+  }
+  .studio-gallery.studio-passroom .recorded-study {
+    align-self: center;
+    margin-bottom: 8vh;
+  }
+  .studio-gallery.studio-passroom .recorded-study-frame {
+    margin-inline: -5.1vw;
+  }
+  .studio-gallery.studio-passroom .recorded-study-frame img:not(.render-comparison-pass) {
+    width: 121%;
+    max-width: none;
+    margin-left: -10.5%;
+  }
+  .studio-gallery.studio-passroom .recorded-study-frame img.render-comparison-pass {
+    object-fit: cover;
+  }
+}
+@media (max-width: 680px) and (min-height: 630px) {
+  .studio-gallery.studio-passroom .recorded-study {
+    margin-bottom: 11vh;
+  }
+  .studio-gallery.studio-passroom figcaption {
+    position: absolute;
+    top: calc(max(24px, env(safe-area-inset-top)) + 60px);
+    left: var(--edge);
+  }
+  .studio-gallery.studio-passroom .garage-exhibit-set {
+    margin: 0;
+  }
+}
+.render-comparison-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 1px;
+  height: 44px;
+}
+.render-comparison-slider::-moz-range-thumb {
+  width: 1px;
+  height: 44px;
+}
+.recorded-study-frame:has(.render-comparison-slider:focus-visible) .render-comparison-grip {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+@media (max-height: 580px) and (orientation: landscape) {
+  .studio-gallery.studio-passroom {
+    --pass-width: min(85vw, 550px);
+    padding-top: 15px;
+  }
+  .studio-gallery.studio-passroom header {
+    margin-bottom: 8px;
+  }
+  .studio-gallery.studio-passroom header h2 {
+    font-size: 30px;
+  }
 }

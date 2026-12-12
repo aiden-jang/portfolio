@@ -39,19 +39,6 @@ html:root .portfolio-chrome .garage-project-featured .project-evidence {
   margin-top: 24px;
   max-width: 41ch;
 }
-html:root .portfolio-chrome #project-everythingisfine > .garage-project-copy {
-  top: 50%;
-  width: 33%;
-  max-width: 400px;
-}
-html:root .portfolio-chrome #project-everythingisfine .preview-thumbnail {
-  aspect-ratio: 1.95;
-}
-html:root .portfolio-chrome #project-everythingisfine .orbit-feature figcaption {
-  margin-top: 16px;
-  max-width: 70ch;
-  font-size: 11px;
-}
 
 html:root .portfolio-chrome .project-preview:hover img {
   filter: brightness(1.035);
@@ -62,9 +49,6 @@ html:root .portfolio-chrome .project-preview img {
 @media (min-width: 768px) and (max-width: 1199px) {
   html:root .portfolio-chrome .garage-intro h1 {
     font-size: 88px;
-  }
-  html:root .portfolio-chrome #project-everythingisfine .preview-thumbnail {
-    aspect-ratio: 1.65;
   }
   html:root .portfolio-chrome .garage-project-featured h3 {
     font-size: 32px;
@@ -88,14 +72,12 @@ html:root .portfolio-chrome .project-preview img {
   html:root .portfolio-chrome .project-featured-group {
     gap: 80px;
   }
-  html:root .portfolio-chrome .garage-project-featured,
-  html:root .portfolio-chrome #project-everythingisfine {
+  html:root .portfolio-chrome .garage-project-featured {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
-  html:root .portfolio-chrome .garage-project-featured > .garage-project-copy,
-  html:root .portfolio-chrome #project-everythingisfine > .garage-project-copy {
+  html:root .portfolio-chrome .garage-project-featured > .garage-project-copy {
     display: contents;
   }
   html:root .portfolio-chrome .garage-project-featured .project-title {
@@ -133,14 +115,6 @@ html:root .portfolio-chrome .project-preview img {
     grid-row: 5;
     margin-top: 10px;
     font-size: 13px;
-  }
-  html:root .portfolio-chrome #project-everythingisfine .preview-thumbnail {
-    aspect-ratio: 1.05;
-  }
-  html:root .portfolio-chrome #project-everythingisfine .orbit-feature figcaption {
-    display: block;
-    margin-top: 12px;
-    font-size: 11px;
   }
 }
 @media (max-width: 767px) and (max-height: 740px) {

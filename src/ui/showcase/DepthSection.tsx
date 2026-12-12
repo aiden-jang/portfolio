@@ -1,10 +1,9 @@
-import { kamchatkaExample } from '../../data/kamchatkaExample';
+import { depthGap, kamchatkaExample } from '../../data/kamchatkaExample';
 import type { CSSProperties } from 'react';
 
 type Agency = (typeof kamchatkaExample.sources)[number]['name'];
 const [usgs, emsc] = kamchatkaExample.sources;
 const range = 80;
-const gap = (emsc.depthKm - usgs.depthKm).toFixed(1);
 
 export function DepthSection({
   selected,
@@ -59,7 +58,7 @@ export function DepthSection({
           <div className="creative-depth-gap">
             <span>
               <span className="sr-only">Depth difference of </span>
-              {gap} km
+              {depthGap} km
             </span>
           </div>
         </div>

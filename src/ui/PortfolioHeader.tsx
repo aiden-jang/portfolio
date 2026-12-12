@@ -1,6 +1,9 @@
 import type { MouseEvent } from 'react';
 import { SECTION_IDS, SECTION_LABELS, type SectionId } from '../config';
 import { useAppStore } from '../store';
+import { ControlIcon } from './ControlIcon';
+import { COMMAND_MENU_EVENT } from './useCommandMenuEvents';
+import { modifierKey } from './commands';
 import { Brand } from './Brand';
 import { ResumeButton } from './ResumeButton';
 import './portfolio-header.css';
@@ -32,6 +35,21 @@ export function PortfolioHeader({ onLink }: { onLink: (id: SectionId) => void })
         <a href="/work/#projects-heading">Projects</a>
         {sectionLink('sec-contact')}
         <ResumeButton />
+        <button
+          type="button"
+          className="search-control"
+          aria-label="Search work, cars and actions"
+          aria-keyshortcuts="Meta+K Control+K"
+          aria-haspopup="dialog"
+          onClick={(event) => {
+            event.currentTarget.focus({ preventScroll: true });
+            window.dispatchEvent(new Event(COMMAND_MENU_EVENT));
+          }}
+        >
+          <ControlIcon name="search" />
+          <span>Search</span>
+          <kbd>{modifierKey()}K</kbd>
+        </button>
       </nav>
     </header>
   );

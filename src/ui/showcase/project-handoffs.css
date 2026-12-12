@@ -92,10 +92,6 @@ html:root #project-worth .project-preview img.dinner-rating-photo {
 html .portfolio-chrome #sec-work {
   background: linear-gradient(180deg, #0c1117, #101b24 52svh, var(--color-bg) 144svh);
 }
-html #sec-work .earthquake-feature[data-comparing='false']::before {
-  mask-image: linear-gradient(transparent, #000 6% 88%, transparent);
-  opacity: 1;
-}
 html #sec-more-work #project-iodine .project-scene-body {
   background:
     radial-gradient(ellipse at 60% 52%, #192720, transparent 63%),

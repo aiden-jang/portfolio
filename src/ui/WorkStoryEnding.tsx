@@ -1,6 +1,13 @@
 import type { WorkDetail } from '../types';
+import { ControlIcon } from './ControlIcon';
 
-export function WorkStoryEnding({ item }: { item: WorkDetail }) {
+export function WorkStoryEnding({
+  item,
+  compact = false,
+}: {
+  item: WorkDetail;
+  compact?: boolean;
+}) {
   const links = [...(item.link ? [item.link] : []), ...(item.links ?? [])];
   if (!links.length) return null;
   return (
@@ -13,8 +20,8 @@ export function WorkStoryEnding({ item }: { item: WorkDetail }) {
           rel="noopener"
           aria-describedby="external-link-hint"
         >
-          {link.label}
-          <span aria-hidden="true">↗</span>
+          {compact ? link.label.replace(/^Open /, '') : link.label}
+          {compact ? <ControlIcon name="arrow" /> : <span aria-hidden="true">↗</span>}
         </a>
       ))}
     </div>

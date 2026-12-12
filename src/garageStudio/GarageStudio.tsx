@@ -3,7 +3,7 @@ import { restoreStudioFocus, useStudioToolFocus } from './restoreStudioFocus';
 import { useMatchedCar } from './matchedSwap';
 import { stageStudioCut } from './studioCut';
 import { GarageArrivalPoster } from './GarageArrivalPoster';
-import { StudioLoading } from './StudioLoading';
+import { StudioLoading, StudioProgress } from './StudioLoading';
 import { isMechanical } from '../garageExhibits/mechanical';
 import { StudioChapters } from './StudioChapters';
 import { exhibitNames, useGarageExhibit } from '../garageExhibits/state';
@@ -38,6 +38,7 @@ import { studioPrintDetails } from './printDetails';
 import { StudioShotLink } from './StudioShotLink';
 import './garage-studio.css';
 import './compact-studio.css';
+import './studio-viewer.css';
 import '../ui/car-picker.css';
 
 export function GarageStudio() {
@@ -64,7 +65,8 @@ export function GarageStudio() {
   const waiting = pair
     ? pairReady !== 'ready'
     : !firstFrameShown || loading || !!error || (swap !== null && swap.incoming !== id);
-  const canChoose = !pair;
+  const viewer = exhibit === 'free' && !study && !photo && (chapter === 'walk' || pair);
+  const progress = viewer && waiting && !swap && !error && (!pair || pairReady !== 'failed');
   const openPicker: MouseEventHandler<HTMLButtonElement> = (event) =>
     setPickerTrigger(event.currentTarget);
   usePageScrollLock(true);
@@ -154,6 +156,7 @@ export function GarageStudio() {
     leaveTool();
     close();
   }
+  const views = <StudioChapters chapter={chapter} onSelect={selectChapter} />;
   const title = study
     ? 'Behind the render'
     : louvers
@@ -171,7 +174,7 @@ export function GarageStudio() {
   return (
     <section
       ref={dialog}
-      className="garage-studio"
+      className={viewer ? 'garage-studio studio-viewer' : 'garage-studio'}
       aria-label="Garage Studio"
       aria-modal="true"
       role="dialog"
@@ -190,6 +193,8 @@ export function GarageStudio() {
       {!photo && (
         <StudioHeading
           title={title}
+          views={viewer && views}
+          waiting={waiting}
           car={subtitle}
           incoming={swap && waiting && !error ? swap.incoming : undefined}
           leadWithCar={exhibit === 'free' && !study && !pair && chapter !== 'light'}
@@ -210,7 +215,7 @@ export function GarageStudio() {
           onExit={exitStudio}
         />
       )}
-      {waiting && (!swap || error) && (
+      {waiting && !progress && (!swap || error) && (
         <StudioLoading
           car={swap?.incoming ?? id}
           pair={pair}
@@ -225,15 +230,17 @@ export function GarageStudio() {
       {!photo && (
         <footer className="garage-studio-footer">
           <StudioTour waiting={waiting} />
+          {progress && <StudioProgress car={id} pair={pair} />}
           {!study &&
+            !waiting &&
             (louvers ? (
               <p className="studio-invitation">Drag sideways to look through the slats</p>
             ) : (
               <StudioInvitation dragging={dragging} />
             ))}
           <div className="garage-studio-dock" id="studio-full-dock">
-            <StudioChapters chapter={chapter} onSelect={selectChapter} />
-            {!study && !isMechanical(exhibit) && (pair || chapter === 'detail') && (
+            {!viewer && views}
+            {!viewer && !study && !isMechanical(exhibit) && (pair || chapter === 'detail') && (
               <StudioViews chapter={chapter} waiting={waiting} />
             )}
             {study && <StudioStudy study={study} onSelect={setStudy} onDone={leaveTool} />}
@@ -241,7 +248,7 @@ export function GarageStudio() {
               <StudioTools
                 waiting={waiting}
                 pair={pair}
-                canChoose={canChoose}
+                viewer={viewer}
                 onChoose={openPicker}
                 onPhoto={() => {
                   dismissLink();
@@ -255,12 +262,16 @@ export function GarageStudio() {
                 onStudy={() => setStudy('finished')}
               />
             )}
-            {notice && (
-              <p className="studio-tool-note" role="status">
-                {notice}
-              </p>
+            {(notice || link) && (
+              <div className="studio-share">
+                {notice && (
+                  <p className="studio-tool-note" role="status">
+                    {notice}
+                  </p>
+                )}
+                {link && !study && <StudioShotLink value={link} onClose={dismissLink} />}
+              </div>
             )}
-            {link && !study && <StudioShotLink value={link} onClose={dismissLink} />}
           </div>
         </footer>
       )}

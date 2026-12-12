@@ -7,6 +7,26 @@ for (const [width, height] of [
 ]) {
   test.describe('Project notes at ' + width, () => {
     test.use({ viewport: { width, height }, hasTouch: width < 700, isMobile: width < 700 });
+    test('Bean’s room keeps the pet interaction and opens the complete app screenshot', async ({
+      page,
+    }) => {
+      await page.goto('/#work/mrrp');
+      const reader = page.getByRole('dialog', { name: /mrrp:/ });
+      const room = reader.locator('figure[data-project="mrrp"]');
+      const inspect = room.getByRole('button', { name: /View full screenshot/ });
+      const image = room.locator('.screenshot-image');
+      await expect(image).toBeVisible();
+      expect((await image.boundingBox())!.width).toBeGreaterThan(
+        (await room.boundingBox())!.width * 2,
+      );
+      await room.getByRole('button', { name: 'Pet Bean' }).click();
+      await expect(room.getByRole('status')).toHaveText('mrrp.');
+      await inspect.click();
+      const viewer = page.getByRole('dialog', { name: 'mrrp screenshot', exact: true });
+      await expect(viewer.getByRole('img')).toHaveAttribute('src', '/projects/mrrp-room.jpg');
+      await viewer.press('Escape');
+      await expect(inspect).toBeFocused();
+    });
     test('the iguess round leads the notes and opens the full game screenshot', async ({
       page,
     }) => {

@@ -38,7 +38,7 @@ for (const viewport of [
       }, progress);
 
     const globe = page.locator('.orbit-feature');
-    const readings = globe.getByRole('complementary', {
+    const readings = page.locator('#project-everythingisfine').getByRole('complementary', {
       name: 'Recorded Kamchatka depth readings',
     });
     const title = page.getByRole('heading', { name: 'meanwhile.', exact: true });
@@ -73,7 +73,7 @@ for (const viewport of [
     await expect(status).toHaveText('Agent edit', { timeout: 4000 });
     await expect(status).toHaveText('Edit undone');
     expect(await page.evaluate(() => scrollY)).toBe(parkedEditor);
-    await expect(page.getByRole('link', { name: 'My open-source contributions' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'My contributions' })).toHaveAttribute(
       'href',
       /edit=restored/,
     );
@@ -94,7 +94,7 @@ test.describe('Iodine on a short phone', () => {
     await expect(editor.getByRole('status')).toHaveText('Edit undone');
     const agentContext = editor.locator('.undo-agent-context');
     await expect(agentContext.getByText('edit_reverted', { exact: true })).toBeInViewport();
-    const caseLink = editor.getByRole('link', { name: 'My open-source contributions' });
+    const caseLink = editor.getByRole('link', { name: 'My contributions' });
     await caseLink.tap();
     const evidence = page.getByRole('region', { name: 'Recorded Iodine edit recovery' });
     await expect(evidence.locator('.undo-agent-context')).toHaveAttribute('data-restored', 'true');

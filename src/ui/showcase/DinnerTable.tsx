@@ -1,12 +1,13 @@
 import { useRef, useState, type PointerEvent } from 'react';
 import { dinnerPhoto, WorthCharacter } from './DinnerRating';
-import { DinnerProgress } from './DinnerProgress';
+import { DinnerProgress, PickPrompt } from './DinnerProgress';
 import { useDinnerSequence } from './useDinnerSequence';
 import './dinner-table.css';
 import { useDinnerCut } from './useDinnerCut';
 import './supper-cut.css';
 import './worth-clay-cut.css';
 import './dinner-progress.css';
+import './dinner-portrait.css';
 
 type Props = {
   rememberVisit?: boolean;
@@ -214,7 +215,7 @@ export function DinnerTable({
           </div>
           <div className="meal-ticket-note">
             {voting ? (
-              'Pick this place'
+              <PickPrompt />
             ) : atWorth ? (
               <>
                 <MealIcon name="check" />

@@ -6,6 +6,15 @@ import { useAppStore } from '../store';
 import { repaintStudio } from './state';
 import './studio-loading.css';
 
+export function StudioProgress({ car, pair }: { car: number; pair: boolean }) {
+  return (
+    <div role="status" className="studio-progress">
+      {pair ? 'Loading both cars…' : 'Loading model'}
+      {!pair && <CarLoadMeter index={car} />}
+    </div>
+  );
+}
+
 type Props = {
   car: number;
   pair: boolean;

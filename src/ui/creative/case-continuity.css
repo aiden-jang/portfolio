@@ -81,12 +81,7 @@ html:root .orbit-event .orbit-evidence a {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-case-continuity]
-    :is(
-      .earthquake-feature[data-comparing='false'] .orbit-art,
-      .earthquake-feature[data-comparing='true'] .earthquake-still,
-      .quake-opening-globe
-    ) {
+  html[data-case-continuity] :is(.earthquake-feature .orbit-art, .quake-opening-globe) {
     view-transition-name: case-quake-globe;
   }
   ::view-transition-group(case-quake-globe) {

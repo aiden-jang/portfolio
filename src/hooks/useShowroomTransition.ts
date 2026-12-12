@@ -29,7 +29,7 @@ function posterMarker(poster: HTMLElement) {
   const imageHeight = contain ? image.naturalHeight * scale : height;
   const x = (width - imageWidth) / 2 + imageWidth * pinX;
   const y = (height - imageHeight) / 2 + imageHeight * pinY;
-  return { x, y, height };
+  return { x, y, width, height };
 }
 
 function revealMarker(
@@ -58,7 +58,6 @@ export function useShowroomTransition() {
 
     const quake = work.querySelector<HTMLElement>('.quake-journey-run');
     const track = quake?.querySelector<HTMLElement>('.quake-reading-track');
-    const reading = quake?.querySelector<HTMLElement>('.quake-journey-readings');
     const header = document.querySelector<HTMLElement>('.portfolio-header');
     const root = document.documentElement;
     root.setAttribute('data-featured-globe-cut', '');
@@ -117,7 +116,12 @@ export function useShowroomTransition() {
             : focus + gap * (1 - Math.exp(-dt / 64));
         previousTime = now;
         advanceQuake(quake, focus, reduced);
-        if (!reduced && workTop <= 0 && workTop > -h * 2 && reading && header) {
+        // Returning from the comparison mounts a fresh set of depth readings.
+        const reading =
+          !reduced && workTop <= 0 && workTop > -h * 2
+            ? quake.querySelector<HTMLElement>('.quake-journey-readings')
+            : null;
+        if (reading && header) {
           const clearance =
             reading.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
           quake.style.setProperty('--globe-depth-reveal', String(smoothProgress(clearance, 4, 32)));
@@ -149,8 +153,8 @@ export function useShowroomTransition() {
         poster?.closest('.orbit-feature')?.getAttribute('data-globe-phase') !== 'ready';
       const marker = poster && pending ? posterMarker(poster) : undefined;
       if (marker && track) {
-        track.style.setProperty('--poster-pin-x', `${marker.x}px`);
-        track.style.setProperty('--poster-pin-y', `${marker.y}px`);
+        track.style.setProperty('--poster-pin-x', `${(marker.x / marker.width) * 100}%`);
+        track.style.setProperty('--poster-pin-y', `${(marker.y / marker.height) * 100}%`);
       }
 
       if (pulsingPoster && (pulsingPoster !== poster || !movingForward)) clearPulse();

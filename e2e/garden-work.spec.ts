@@ -106,11 +106,13 @@ for (const [width, height] of [
       await expect(resume).toHaveAttribute('target', '_blank');
       await expect(page.getByText('30,000+', { exact: true })).toHaveCount(1);
       const first = page.getByRole('button', { name: /Replaced a live PHP backend/ });
-      if (width < 700) {
-        const story = await first.locator('.experience-story').boundingBox();
-        const row = await first.boundingBox();
-        expect(story!.width / row!.width).toBeGreaterThan(0.9);
-      }
+      const story = (await first.locator('.experience-story').boundingBox())!;
+      const metric = (await first.locator('.experience-figure').boundingBox())!;
+      const timeline = (await experience.locator('.experience-history').boundingBox())!;
+      expect(metric.x + metric.width).toBeLessThan(story.x);
+      expect(metric.y + metric.height).toBeGreaterThan(story.y);
+      if (width < 700) expect(timeline.y + timeline.height).toBeLessThan(metric.y);
+      else expect(timeline.x + timeline.width).toBeLessThan(metric.x);
       await page.locator('.experience-more summary').click();
       const row = page.getByRole('button', { name: /Google Ad Manager native ads/ });
       await row.evaluate((el) => el.scrollIntoView({ block: 'center' }));

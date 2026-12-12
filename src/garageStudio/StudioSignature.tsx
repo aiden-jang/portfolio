@@ -38,7 +38,7 @@ export function StudioSignature({
       type="button"
       disabled={waiting}
       onClick={(event) => {
-        const rail = event.currentTarget.closest('.studio-rail');
+        const rail = event.currentTarget.closest('.garage-studio');
         onChoose?.();
         if (snapshot) {
           restoreStudioSnapshot(snapshot);

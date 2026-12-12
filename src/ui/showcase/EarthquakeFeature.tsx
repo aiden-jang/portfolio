@@ -1,7 +1,8 @@
 import { useContext, useLayoutEffect, useRef, useState } from 'react';
 import type { WorkDetail } from '../../types';
 import type { ProductPreview } from '../../data/projectPreviews';
-import { kamchatkaExample as example } from '../../data/kamchatkaExample';
+import { depthGap, kamchatkaExample as example } from '../../data/kamchatkaExample';
+import { DepthComparison, QuakeReadings } from './quakeJourney';
 import { InteractiveGlobe } from './InteractiveGlobe';
 import { ControlIcon } from '../ControlIcon';
 import { OpenEvidence, type EvidenceFrame } from '../creative/evidenceNavigation';
@@ -48,8 +49,11 @@ export function EarthquakeFeature({ item, preview }: Props) {
       const position = returnScroll.current;
       const frame = requestAnimationFrame(() => {
         window.scrollTo({ top: position, behavior: 'instant' });
-        const target = open.current?.isConnected ? open.current : compareButton.current;
-        target?.focus({ preventScroll: true });
+        const fromEvent = open.current?.classList.contains('orbit-compare-event');
+        const target = fromEvent
+          ? journey.current?.querySelector<HTMLButtonElement>('.orbit-compare-event')
+          : compareButton.current;
+        (target ?? compareButton.current)?.focus({ preventScroll: true });
         open.current = null;
         returnScroll.current = null;
       });
@@ -69,7 +73,8 @@ export function EarthquakeFeature({ item, preview }: Props) {
   const closeComparison = () => {
     if (history.state?.quakeComparison) history.back();
     else {
-      history.replaceState(null, '', '#project-everythingisfine');
+      returnScroll.current = window.scrollY;
+      history.replaceState(history.state, '', '#project-everythingisfine');
       setComparing(false);
     }
   };
@@ -77,14 +82,24 @@ export function EarthquakeFeature({ item, preview }: Props) {
     <article
       ref={journey}
       id="project-everythingisfine"
-      className="garage-project garage-project-featured quake-journey-run"
+      className="quake-journey-run"
       data-report-open={comparing || undefined}
       data-report-agency={agency}
     >
-      <div className="earthquake-feature" data-comparing="false" data-study-pin>
-        <div className="earthquake-intro earthquake-title">
-          <h3>{item.shortName}</h3>
-        </div>
+      <div className="earthquake-feature" data-study-pin>
+        <h3>{item.shortName}</h3>
+        {item.link && (
+          <a
+            className="earthquake-app"
+            href={item.link.url}
+            target="_blank"
+            aria-describedby="external-link-hint"
+            aria-label="Open meanwhile."
+            rel="noopener"
+          >
+            Open app <span aria-hidden="true">↗</span>
+          </a>
+        )}
         <div className="earthquake-orbit-slot">
           <InteractiveGlobe
             image={preview.image}
@@ -96,95 +111,72 @@ export function EarthquakeFeature({ item, preview }: Props) {
             evidence={{ agency, setAgency, openEvidence }}
           />
         </div>
-        {comparing ? (
-          <div className="earthquake-intro earthquake-detail linked-quake-report">
-            <h4 tabIndex={-1} ref={heading}>
-              {example.place}
-            </h4>
-            <p>Two depth estimates, 16.3 km apart.</p>
-            <div role="group" aria-label="Choose depth reading">
-              {example.sources.map(({ name, depthKm }) => (
-                <button
-                  key={name}
-                  aria-pressed={agency === name}
-                  onClick={() => {
-                    setAgency(name);
-                    history.replaceState(history.state, '', compareRoute + '/' + name);
-                  }}
-                >
-                  {name} <strong>{depthKm.toFixed(1)} km</strong>
-                </button>
-              ))}
-            </div>
-            <button className="featured-text-action" onClick={closeComparison}>
-              ← Back to globe
-            </button>
-            <a
-              className="featured-text-action"
-              href={evidenceHref('everythingisfine', { agency })}
-              onClick={(event) =>
-                openEvidence?.(event, 'everythingisfine', () => globeFrame.current?.capture())
-              }
-            >
-              Case study <span aria-hidden="true">→</span>
-            </a>
-          </div>
-        ) : (
-          <div className="earthquake-intro earthquake-detail">
-            <div className="quake-journey-copy">
-              <p className="creative-quake-hook">
-                Same quake. <strong>Depth estimates differ by 16.3 km.</strong>
+        <div className={comparing ? 'linked-quake-report' : 'quake-summary'}>
+          {comparing ? (
+            <>
+              <h4 tabIndex={-1} ref={heading}>
+                {example.place}
+              </h4>
+              <time dateTime={example.timestamp}>
+                {example.date} &nbsp; · &nbsp; {example.time}
+              </time>
+              <DepthComparison
+                agency={agency}
+                select={(name) => {
+                  setAgency(name);
+                  history.replaceState(history.state, '', compareRoute + '/' + name);
+                }}
+              />
+              <p>The estimates differ by {depthGap} km.</p>
+            </>
+          ) : (
+            <>
+              <p>
+                One earthquake. Two agencies.
+                <br />
+                Depth estimates <strong>{depthGap} km apart.</strong>
               </p>
-            </div>
-            <button
-              ref={compareButton}
-              type="button"
-              className="featured-primary earthquake-compare"
-              aria-label="Compare the Kamchatka reports"
-              onClick={(event) => launchComparison(event.currentTarget)}
-            >
-              Compare reports <ControlIcon name="arrow" />
-            </button>
+              <QuakeReadings />
+            </>
+          )}
+          <div className="quake-links">
+            {comparing ? (
+              <button type="button" onClick={closeComparison}>
+                <ControlIcon name="arrow" /> Back to globe
+              </button>
+            ) : (
+              <button
+                ref={compareButton}
+                type="button"
+                className="earthquake-compare"
+                aria-label="Compare the Kamchatka reports"
+                onClick={(event) => launchComparison(event.currentTarget)}
+              >
+                Compare reports <ControlIcon name="arrow" />
+              </button>
+            )}
             <a
-              className="featured-text-action"
               href={evidenceHref('everythingisfine', { agency })}
+              aria-label={comparing ? undefined : 'How I matched the reports'}
               onClick={(event) =>
                 openEvidence?.(event, 'everythingisfine', () => globeFrame.current?.capture())
               }
             >
-              How I matched the reports <ControlIcon name="arrow" />
+              {comparing ? 'Case study' : 'How I matched them'} <ControlIcon name="arrow" />
             </a>
           </div>
-        )}
-        {!comparing && (
-          <div className="earthquake-footer">
-            <span className="earthquake-record">
-              Recorded layers · USGS · NOAA ·{' '}
-              <a
-                href="https://www.rainviewer.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-describedby="external-link-hint"
-              >
-                Radar by RainViewer
-              </a>
-            </span>
-            <div className="earthquake-links">
-              {item.link && (
-                <a
-                  className="earthquake-app"
-                  href={item.link.url}
-                  target="_blank"
-                  aria-describedby="external-link-hint"
-                  aria-label="Open meanwhile."
-                  rel="noopener"
-                >
-                  Open app <span aria-hidden="true">↗</span>
-                </a>
-              )}
-            </div>
-          </div>
-        )}
+        </div>
+        <span className="earthquake-record">
+          Recorded layers · USGS · NOAA <span>· </span>
+          <a
+            href="https://www.rainviewer.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-describedby="external-link-hint"
+          >
+            Radar by RainViewer
+          </a>
+        </span>
       </div>
     </article>
   );

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAppStore } from '../store';
+import { OpeningLoopControl } from './OpeningLoopControl';
 import { COMMAND_MENU_EVENT } from './useCommandMenuEvents';
 import { useGarageStudio } from '../garageStudio/state';
 import './all-controls.css';
@@ -24,7 +25,6 @@ export function AllControlsButton() {
 
 export function Hint() {
   const [triedOrbit, setTriedOrbit] = useState(false);
-  const sectionIndex = useAppStore((state) => state.sectionIndex);
   const loading = useAppStore((state) => state.isCarLoading);
   const error = useAppStore((state) => state.carLoadError);
   const manual = useAppStore((state) => state.hasManualView);
@@ -40,12 +40,13 @@ export function Hint() {
   }, []);
   return (
     <>
-      {sectionIndex === 0 && !loading && !error && !manual && !triedOrbit && (
-        <p className="orbit-invitation">
-          <span className="orbit-hint-desktop hidden md:inline">Drag the car to orbit.</span>
+      <div className="orbit-invitation">
+        <span className="orbit-gesture" aria-hidden={loading || !!error || manual || triedOrbit}>
+          <span className="orbit-hint-desktop hidden md:inline">Drag to orbit</span>
           <span className="orbit-hint-mobile md:hidden">Swipe sideways to orbit.</span>
-        </p>
-      )}
+        </span>
+        <OpeningLoopControl />
+      </div>
       <p className="orbit-status">Drag to orbit · release to scroll</p>
     </>
   );

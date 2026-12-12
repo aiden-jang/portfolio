@@ -5,12 +5,10 @@ import { ControlIcon } from './ControlIcon';
 import './opening-loop-control.css';
 
 export function OpeningLoopControl() {
-  const visible = useAppStore((state) => state.sectionIndex === 0 && !state.sceneUnavailable);
   const disabled = useAppStore((state) => state.isCarLoading || !!state.carLoadError);
   const manual = useAppStore((state) => state.hasManualView);
   const playback = useOpeningPlayback((state) => state.playback);
   const reduced = useReducedMotion();
-  if (!visible) return null;
 
   const restarting = reduced || manual || disabled || playback === 'off';
   const paused = playback === 'paused';
@@ -33,6 +31,7 @@ export function OpeningLoopControl() {
       onClick={restarting ? resetShowroomCamera : useOpeningPlayback.getState().toggle}
     >
       <ControlIcon name={restarting ? 'reset' : paused ? 'play' : 'pause'} />
+      {label.split(' ')[0]}
     </button>
   );
 }

@@ -130,9 +130,6 @@
   .car-controls-row {
     gap: 4px;
   }
-  #desktop-dock .car-choice {
-    width: 212px;
-  }
   #desktop-dock .car-paint-slot {
     width: 212px;
   }
@@ -156,14 +153,23 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
   }
   #mobile-bar .car-paint-slot {
-    flex: 0 1 154px;
-    min-width: 0;
+    flex: none;
+    width: 44px;
+  }
+  #mobile-bar .car-paint-slot > button {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+  #mobile-bar .car-paint-slot .mobile-paint-name {
+    display: none;
   }
   #mobile-bar .car-action-slot {
-    flex: 0 0 70px;
+    flex: none;
+    width: 70px;
   }
   #mobile-bar .car-choice-mobile {
     grid-column: 1 / -1;
@@ -176,21 +182,17 @@
     flex: 1;
     width: auto;
   }
-  #mobile-bar .car-paint-slot > button,
   #mobile-bar button[aria-label^='Lighting:'] {
     display: grid;
-    width: 100%;
+    flex: none;
+    width: 104px;
     height: 44px;
-    grid-template-columns: 18px minmax(0, 1fr);
+    grid-template-columns: 16px minmax(0, max-content);
+    justify-content: center;
     gap: 6px;
     text-align: left;
   }
-  #mobile-bar button[aria-label^='Lighting:'] {
-    flex: 0 0 104px;
-    grid-template-columns: 16px minmax(0, max-content);
-    justify-content: center;
-  }
-  #mobile-bar :is(.mobile-paint-name, .mobile-light-name) {
+  #mobile-bar .mobile-light-name {
     position: static;
     grid-column: 2;
     grid-row: 1;
@@ -204,10 +206,41 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  #mobile-bar .car-paint-slot .swatch,
   #mobile-bar button[aria-label^='Lighting:'] svg {
     grid-column: 1;
     grid-row: 1;
+  }
+  /* Keep the camera button above the dock when headlights or DRS add another control. */
+  #mobile-bar
+    .car-control-buttons:has(.car-action-slot:not(:empty))
+    button[aria-label^='Lighting:'] {
+    display: flex;
+    width: 44px;
+  }
+  #mobile-bar .car-control-buttons:has(.car-action-slot:not(:empty)) .mobile-light-name {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  #mobile-bar .car-controls-row {
+    width: calc(100vw - 16px);
+  }
+  #mobile-bar .car-action-slot {
+    width: 64px;
+  }
+  #mobile-bar .intro-actions > button {
+    padding-inline: 4px;
+  }
+}
+@media (560px <= width < 768px) and (max-height: 500px) {
+  #mobile-bar .car-controls-row {
+    width: min(580px, calc(100vw - 32px));
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  #mobile-bar .car-choice-mobile {
+    grid-column: auto;
+    padding-bottom: 0;
+    border: 0;
   }
 }
 .mobile-paint-name {
@@ -279,20 +312,4 @@
 .intro-actions > button:focus-visible {
   outline: 2px solid var(--color-fg);
   outline-offset: -2px;
-}
-@media (max-width: 767px) {
-  #mobile-bar .car-control-buttons {
-    flex-wrap: wrap;
-    gap: 3px;
-  }
-  #mobile-bar .car-paint-slot {
-    flex-basis: 44px;
-  }
-  #mobile-bar .car-paint-slot > button {
-    display: flex;
-    justify-content: center;
-  }
-  #mobile-bar .car-paint-slot .mobile-paint-name {
-    display: none;
-  }
 }

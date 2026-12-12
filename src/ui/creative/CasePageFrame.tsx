@@ -21,7 +21,7 @@ export function CasePageFrame({ id, fromIndex, backHref, onBack, children }: Pro
           <ControlIcon name="arrow" /> {fromIndex ? 'Work index' : 'Portfolio'}
         </a>
         <span className="case-opening-label">{story.label}</span>
-        <ResumeButton />
+        <ResumeButton inline />
       </header>
       <main className="story-scroll-area creative-case-content">
         <header

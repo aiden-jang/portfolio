@@ -165,7 +165,7 @@ for (const [width, height] of [
     await expect(story).toBeVisible();
     const iodine = page.locator('#project-iodine');
     await expect(iodine.getByRole('status')).toHaveText('Edit undone');
-    await iodine.getByRole('link', { name: 'My open-source contributions' }).click();
+    await iodine.getByRole('link', { name: 'My contributions' }).click();
     await expect(page.getByRole('heading', { name: 'An edit you can take back.' })).toBeVisible();
     await expect(page).toHaveURL(/cases\/iodine\/\?edit=restored$/);
     await page.getByText('Editor recording', { exact: true }).click();

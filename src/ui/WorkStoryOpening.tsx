@@ -1,4 +1,3 @@
-import { Bean } from './showcase/Bean';
 import { SharedSignInOpening } from './showcase/SharedSignInOpening';
 import { OwewellOpening } from './OwewellOpening';
 import { PublisherMigrationOpening } from './PublisherMigrationOpening';
@@ -99,12 +98,6 @@ export function WorkStoryOpening({ item }: { item: WorkDetail }) {
       {item.mark === 'worth' && <WorthOpening />}
       <p className="work-modal-summary">{item.summary}</p>
       {item.mark === 'auth' && <SharedSignInOpening />}
-      {item.mark === 'mrrp' && (
-        <div className="reader-bean">
-          <span>Pet Bean</span>
-          <Bean />
-        </div>
-      )}
       <CareerEvidence id={id} />
     </>
   );

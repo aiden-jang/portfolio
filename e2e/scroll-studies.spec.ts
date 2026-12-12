@@ -50,8 +50,29 @@ for (const width of [1440, 390]) {
     await expect(verdict).toContainText('54.7 km');
     await expect(verdict).toContainText('71.0 km');
     expect(await page.evaluate(() => scrollY)).toBe(parkedScroll);
+    const pinPosition = () =>
+      quake.locator('.quake-reading-track').evaluate((pin) => {
+        const art = pin.parentElement!.getBoundingClientRect();
+        const rect = pin.getBoundingClientRect();
+        return {
+          x: (rect.left + rect.width / 2 - art.left) / art.width,
+          y: (rect.top + rect.height / 2 - art.top) / art.height,
+        };
+      });
+    const original = await pinPosition();
+    const compare = quake.getByRole('button', { name: 'Compare the Kamchatka reports' });
+    await compare.click();
+    const back = quake.getByRole('button', { name: 'Back to globe' });
+    await expect(back).toBeVisible();
+    const resized = await pinPosition();
+    expect(resized.x).toBeCloseTo(original.x, 2);
+    expect(resized.y).toBeCloseTo(original.y, 2);
+    await back.click();
+    await expect(compare).toBeFocused();
     await place('#sec-work', 0.8);
     await expect(verdict).toBeHidden();
+    await place('#sec-work', 0);
+    await expect(verdict).toHaveCSS('opacity', '1');
 
     const track = page.locator('.scroll-film-track');
     const stage = page.locator('.rear-finish-stage');

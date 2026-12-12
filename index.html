@@ -100,20 +100,29 @@
     <div id="root">
       <main>
         <template id="home-opening">
-          <picture class="opening-poster studio-media" data-corvette aria-hidden="true">
+          <picture
+            class="opening-poster studio-media"
+            data-corvette
+            data-after-hours
+            aria-hidden="true"
+          >
             <source
-              media="(width < 768px) and (min-aspect-ratio: 1/2)"
+              media="(width < 768px) and (orientation: portrait) and (min-aspect-ratio: 1/2)"
               srcset="
                 /showroom/corvette/after-hours-phone-short.webp    1x,
                 /showroom/corvette/after-hours-phone-short@2x.webp 2x
               "
             />
             <source
-              media="(width < 768px)"
+              media="(width < 768px) and (orientation: portrait)"
               srcset="
                 /showroom/corvette/after-hours-phone.webp    1x,
                 /showroom/corvette/after-hours-phone@2x.webp 2x
               "
+            />
+            <source
+              media="(768px <= width < 1024px) and (max-aspect-ratio: 23/25)"
+              srcset="/showroom/corvette/after-hours-desktop@2x.webp"
             />
             <source
               srcset="
@@ -150,6 +159,7 @@
                   ><span>Résumé</span
                   ><span class="text-[var(--color-muted)]" aria-hidden="true">↗</span></a
                 >
+                <span class="search-control" aria-hidden="true"></span>
               </nav>
             </header>
             <div id="scroll" class="relative z-10">
@@ -160,10 +170,8 @@
                 <div class="panel garage-intro pointer-events-auto">
                   <h1>Aiden Jang</h1>
                   <p class="intro-role">
-                    Software engineer in New York. Making useful things after hours.
-                  </p>
-                  <p>
-                    I build tools for publishers, and apps for notes, games and everyday decisions.
+                    <span>Software engineer in New York.</span> I build tools for publishers and
+                    make apps after hours.
                   </p>
                   <a class="intro-work-cue" href="#summary-work"
                     >Featured work

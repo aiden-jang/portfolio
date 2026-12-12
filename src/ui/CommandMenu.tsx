@@ -5,7 +5,7 @@ import { paintFinish } from '../paint';
 import { buildCommands, matchCommands, type Command } from './commands';
 import { usePageScrollLock } from './usePageScrollLock';
 import { CommandResults } from './CommandResults';
-import { CommandSearch } from './CommandSearch';
+import { CommandHints, CommandSearch } from './CommandSearch';
 import { useAppStore } from '../store';
 import { useCommandMenuEvents } from './useCommandMenuEvents';
 import { useDialogFocus } from './useDialogFocus';
@@ -22,6 +22,8 @@ export function CommandMenu({ onSection }: { onSection: (id: SectionId) => void 
   const dialogRef = useRef<HTMLElement>(null);
   useDialogFocus(open, dialogRef, inputRef);
   const sceneUnavailable = useAppStore((state) => state.sceneUnavailable);
+  // A search started during loading should gain camera actions as soon as the car is ready.
+  useAppStore((state) => open && !state.isCarLoading && !state.carLoadError);
   const commands = open ? buildCommands({ onSection, setNotice, sceneUnavailable }) : [];
 
   const results = matchCommands(commands, query);
@@ -104,9 +106,7 @@ export function CommandMenu({ onSection }: { onSection: (id: SectionId) => void 
                 }}
               />
               <div aria-live="polite" className="command-menu-footer">
-                {notice || (
-                  <span className="keyboard-hint">↑ ↓ browse · Home End jump · Enter run</span>
-                )}
+                {notice || <CommandHints />}
               </div>
             </section>
           </div>,

@@ -13,14 +13,6 @@ html:root .portfolio-chrome #sec-work {
 html:root .portfolio-chrome #sec-work .project-featured-group {
   gap: 0;
 }
-html:root .portfolio-chrome #sec-work .earthquake-feature[data-comparing='false']::before {
-  inset: 0 auto 0 50%;
-  width: 100vw;
-  transform: translateX(-50%);
-  background: url('/projects/atlas-stars-desktop.svg') center / 100% 100% no-repeat;
-  mask-image: linear-gradient(transparent, #000 10% 86%, transparent);
-  opacity: 0.86;
-}
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-showroom-handoff]
@@ -38,7 +30,6 @@ html:root .portfolio-chrome #sec-work .earthquake-feature[data-comparing='false'
   }
 }
 
-html:root .portfolio-chrome #sec-work #project-everythingisfine .earthquake-title h3,
 html:root .portfolio-chrome #sec-more-work #project-iodine .project-scene-heading h3,
 html:root #sec-experience .experience-batch-copy h2 {
   color: #eeeee9;
@@ -62,18 +53,6 @@ html:root #sec-experience .experience-content .batch-lane::before {
 }
 html:root #sec-experience .experience-batch-copy .experience-measure {
   margin-block-start: clamp(14px, 3.2svh, 30px);
-}
-.earthquake-detail > .featured-text-action {
-  display: inline-flex;
-  align-items: center;
-  margin-inline-start: 14px;
-  min-height: 44px;
-}
-.earthquake-detail > .earthquake-compare {
-  min-height: 44px;
-}
-html:root .portfolio-chrome #sec-work .earthquake-feature[data-comparing='false'] {
-  padding-block-start: 9px;
 }
 
 html:root .portfolio-chrome #sec-more-work .gallery-companions {
@@ -212,17 +191,11 @@ html:root .portfolio-chrome #sec-about {
   html:root {
     --proof-title: clamp(34px, 9.6vw, 50px);
   }
-  html:root .portfolio-chrome #sec-work .earthquake-feature[data-comparing='false']::before {
-    background-image: url('/projects/atlas-stars-phone.svg');
-  }
   html:root .portfolio-chrome #sec-more-work .gallery-companions {
     grid-template-columns: minmax(0, 1fr);
   }
   html:root .portfolio-chrome #sec-more-work #project-worth .preview-thumbnail {
     aspect-ratio: 1.58;
-  }
-  .earthquake-detail > .featured-text-action {
-    margin-inline-start: 10px;
   }
   .connect-draw-cue {
     right: var(--portfolio-gutter);
@@ -293,12 +266,5 @@ html:root .portfolio-chrome #sec-more-work #project-iodine .iodine-scene-content
   #project-wherever .dinner-ticket[data-flicking] .dinner-ticket-photo {
     transition: none;
     cursor: grabbing;
-  }
-}
-
-@media (max-width: 375px) {
-  .earthquake-detail > .featured-text-action {
-    margin-inline-start: 7px;
-    font-size: 13px;
   }
 }

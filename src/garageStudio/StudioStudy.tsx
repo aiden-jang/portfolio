@@ -36,7 +36,16 @@ export function StudioStudy({
             {passes[pass]}
           </button>
         ))}
-        <button onClick={() => comparison.current?.showModal()}>Compare passes</button>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={(event) => {
+            event.currentTarget.focus({ preventScroll: true });
+            comparison.current?.showModal();
+          }}
+        >
+          Compare passes
+        </button>
         <button onClick={onDone}>Done</button>
       </div>
       <p className="studio-tool-note">{notes[study]}</p>
@@ -57,13 +66,13 @@ export function StudioStudy({
       </div>
       <dialog
         ref={comparison}
-        className="studio-gallery"
+        className="studio-gallery studio-passroom"
         aria-label="Compare recorded rendering passes"
       >
         <header>
           <h2>Compare passes</h2>
           <button type="button" onClick={() => comparison.current?.close()}>
-            Close
+            Close <span aria-hidden="true">×</span>
           </button>
         </header>
         <RenderComparison />

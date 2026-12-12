@@ -53,3 +53,19 @@ export function DinnerProgress({ app }: { app: keyof typeof steps }) {
     </div>
   );
 }
+
+export function PickPrompt() {
+  return (
+    <>
+      <span className="meal-pick-caption">
+        Pick this place
+        <svg viewBox="0 0 133 10" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M2 7Q56 -1 131 4M97 5Q65 4 29 7" />
+        </svg>
+      </span>
+      <svg viewBox="0 0 33 19" aria-hidden="true">
+        <path d="M2 10Q18 6 31 10M23 2Q26 7 31 10Q26 12 21 17" />
+      </svg>
+    </>
+  );
+}

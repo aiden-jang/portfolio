@@ -43,6 +43,13 @@ export function BatchingSpread({ lane }: { lane: RefObject<HTMLDivElement> }) {
       data-phase="before"
       aria-label="Request batching comparison"
     >
+      <figcaption className="batch-summary">
+        <h3 id="experience-lead-title">Ad Slot Details</h3>
+        <p>
+          I combined 120 API calls into one, cutting the wait from a minute to{' '}
+          <strong>2 seconds.</strong>
+        </p>
+      </figcaption>
       <div className="batch-graphic" aria-hidden="true">
         <span className="batch-fallback batch-fallback-before">120</span>
         <span className="batch-fallback batch-fallback-after">1</span>
@@ -52,20 +59,6 @@ export function BatchingSpread({ lane }: { lane: RefObject<HTMLDivElement> }) {
           <span>to open Ad Slot Details</span>
         </div>
       </div>
-      <figcaption className="batch-caption">
-        <div className="batch-measure" aria-hidden="true">
-          <strong>120 → 1</strong>
-          <span>API requests</span>
-        </div>
-        <div className="batch-measure" aria-hidden="true">
-          <strong>60s</strong>
-          <span>Original load</span>
-        </div>
-        <span className="sr-only">
-          120 separate API calls became one batched request. Ad Slot Details opened in 2 seconds
-          instead of about 60.
-        </span>
-      </figcaption>
       <div className="batch-folio">
         <a
           className="experience-case"

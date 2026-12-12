@@ -124,6 +124,23 @@ for (const width of [1440, 390]) {
         await button(pass).click();
         await expect(button(pass)).toHaveAttribute('aria-pressed', 'true');
       }
+      await button('Compare passes').click();
+      const comparison = studio.getByRole('dialog', { name: 'Compare recorded rendering passes' });
+      const clay = comparison.getByRole('button', { name: 'Clay' });
+      const reflection = comparison.getByRole('button', { name: 'Reflection' });
+      await expect(clay).toBeInViewport();
+      await expect(reflection).toBeInViewport();
+      const gap = (await clay.boundingBox())!.x - (await reflection.boundingBox())!.x;
+      expect(gap).toBeGreaterThanOrEqual(64);
+      await clay.click();
+      await expect(clay).toHaveAttribute('aria-pressed', 'true');
+      const divider = comparison.getByRole('slider', { name: 'Finished / clay' });
+      await divider.press('ArrowRight');
+      await expect(divider).toHaveValue('51');
+      await expect(comparison.getByRole('img', { name: 'Matte clay pass' })).toBeVisible();
+      await divider.press('Escape');
+      await expect(comparison).toBeHidden();
+      await expect(button('Compare passes')).toBeFocused();
       await button('Done').click();
       await selectStudioExhibit(studio, 'Blackout');
       await expect(studio.getByRole('heading', { name: 'Blackout', exact: true })).toBeVisible();
@@ -136,8 +153,9 @@ for (const width of [1440, 390]) {
 
     test('restores a shared mechanical shot and returns to the portfolio', async ({ page }) => {
       const { studio, button, ready } = await openStudio(page);
-      await button('Explore RB16B').click();
+      await button('Explore RB16B').press('Enter');
       await ready();
+      await expect(button('Details')).toBeFocused();
       await button('Open DRS').click();
       await clickStudioAdvanced(studio, 'Share shot');
       const link = new URL(
@@ -157,6 +175,9 @@ for (const width of [1440, 390]) {
       const { studio, button, garage, ready } = await openStudio(page);
       await button('Lineup').click();
       await ready();
+      await expect(button('Choose car')).toHaveCount(0);
+      await expect(studio.getByText('4.36 m', { exact: true })).toBeInViewport();
+      await expect(studio.getByText('≈ 5.64 m', { exact: true })).toBeInViewport();
       await button('Overhead').click();
       await expect(button('Overhead')).toHaveAttribute('aria-pressed', 'true');
       await button('Axle guides').click();

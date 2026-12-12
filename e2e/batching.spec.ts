@@ -44,13 +44,17 @@ for (const viewport of [
     }
     const lane = page.locator('#batching-study');
     const figure = lane.getByRole('figure', { name: 'Request batching comparison' });
-    const measures = figure.locator('.batch-measure');
+    const summary = figure.locator('.batch-summary');
     const result = figure.getByText('2s', { exact: true });
-    const expectMeasures = async () => {
-      await expect(measures.nth(0)).toHaveText('120 → 1API requests');
-      await expect(measures.nth(1)).toHaveText('60sOriginal load');
-      await expect(measures.nth(0)).toBeInViewport({ ratio: 1 });
-      await expect(measures.nth(1)).toBeInViewport({ ratio: 1 });
+    const expectSummary = async () => {
+      await expect(
+        summary.getByRole('heading', { name: 'Ad Slot Details', exact: true }),
+      ).toBeInViewport({ ratio: 1 });
+      const description = summary.locator('p');
+      await expect(description).toHaveText(
+        'I combined 120 API calls into one, cutting the wait from a minute to 2 seconds.',
+      );
+      await expect(description).toBeInViewport({ ratio: 1 });
     };
     const canvas = figure.locator('canvas');
     const requestInk = () =>
@@ -81,7 +85,7 @@ for (const viewport of [
       await scrub(0.72, true);
       await expect(figure).toHaveAttribute('data-phase', 'after');
       await expect(result).toBeInViewport({ ratio: 1 });
-      await expectMeasures();
+      await expectSummary();
       await expect(canvas).toBeInViewport({ ratio: 0.6 });
     };
 
@@ -90,13 +94,13 @@ for (const viewport of [
     if (shortPhone) await expectFastArrival();
     await scrub(0);
     await expect(figure).toHaveAttribute('data-phase', 'before');
-    await expectMeasures();
+    await expectSummary();
     await expect(canvas).toBeInViewport({ ratio: 0.6 });
     const start = await requestInk();
     expect(start).toBeGreaterThan(120);
     await scrub(0.36);
     await expect(figure).toHaveAttribute('data-phase', 'batching');
-    await expectMeasures();
+    await expectSummary();
     await expect.poll(requestInk).toBeLessThan(start);
     if (viewport.width === 1440 || viewport.width === 390) {
       const position = () => figure.evaluate((el) => Number(el.getAttribute('data-pulse')));
@@ -115,18 +119,18 @@ for (const viewport of [
       await expect(result).toBeInViewport({ ratio: 1 });
       await page.evaluate((top) => scrollBy({ top, behavior: 'instant' }), followupSwipe);
       await expect(
-        page.getByRole('button', { name: /Replaced a live PHP backend/ }),
+        page.getByRole('button', { name: /Replacing a live PHP backend/ }),
       ).toBeInViewport({ ratio: 1 });
     }
     await scrub(0.7);
     await expect(figure).toHaveAttribute('data-phase', 'after');
     await expect(result).toBeVisible();
     await expect(result).toBeInViewport({ ratio: 1 });
-    await expectMeasures();
+    await expectSummary();
     await expect.poll(requestInk).toBeLessThan(start * 0.68);
     await scrub(0);
     await expect(figure).toHaveAttribute('data-phase', 'before');
-    await expectMeasures();
+    await expectSummary();
     await expect.poll(requestInk).toBeGreaterThan(start * 0.95);
 
     if (!shortPhone) {
@@ -138,7 +142,7 @@ for (const viewport of [
     await scrub(0);
     await expect(figure).toHaveAttribute('data-phase', 'after');
     await expect(result).toBeInViewport({ ratio: 1 });
-    await expectMeasures();
+    await expectSummary();
     await expect.poll(requestInk).toBeLessThan(start * 0.68);
     await expect(figure.getByRole('button', { includeHidden: true })).toHaveCount(0);
   });

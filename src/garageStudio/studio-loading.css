@@ -66,8 +66,9 @@
   font: 510 clamp(12px, 1.2vw, 15px)/1.35 var(--font-display);
   color: #f4e6cb;
 }
-.studio-swap-name:empty {
-  visibility: hidden;
+.garage-studio-title .studio-swap-name:empty {
+  min-height: 0;
+  margin-top: 0;
 }
 
 .garage-arrival-poster {

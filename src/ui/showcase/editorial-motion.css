@@ -1,20 +1,6 @@
 .work-exhibit {
   margin: clamp(10px, 2svh, 18px) 0 clamp(58px, 9svh, 106px);
 }
-html:root .work-exhibit .earthquake-feature[data-comparing='false']::before {
-  inset: -18px auto -14px 50%;
-  width: 100vw;
-  transform: translateX(-50%);
-  background: url('/projects/atlas-stars-desktop.svg') center / 100% 100% no-repeat;
-  mask-image: linear-gradient(transparent, #000 9% 90%, transparent);
-  mask-composite: add;
-  opacity: 0.88;
-}
-@media (max-width: 767px) {
-  html:root .work-exhibit .earthquake-feature[data-comparing='false']::before {
-    background-image: url('/projects/atlas-stars-phone.svg');
-  }
-}
 
 /* The top of the star field and the last pixels of the garage floor share one tint. */
 html:root .portfolio-chrome #sec-work {
@@ -93,7 +79,4 @@ html[data-showroom-handoff] body:has(.portfolio-chrome:not([inert])) .portfolio-
   html:root .scroll-film-track {
     --scroll-travel: 0px;
   }
-}
-html:root .experience-proof-strip .experience-highlight {
-  row-gap: 6px;
 }

@@ -1,6 +1,6 @@
 import type { Ref } from 'react';
 import { ScreenshotImage } from '../ScreenshotImage';
-import { QuakeReadings } from './quakeJourney';
+import { kamchatkaExample } from '../../data/kamchatkaExample';
 
 type Props = {
   canvasId?: string;
@@ -58,7 +58,13 @@ export function GlobeArtwork({
           </div>
         )}
       </div>
-      {journey && <QuakeReadings />}
+      {journey && !fallback && (
+        <div className="quake-reading-track" aria-hidden="true">
+          <span>
+            Kamchatka <small>M{kamchatkaExample.sources[0].magnitude}</small>
+          </span>
+        </div>
+      )}
     </div>
   );
 }
@@ -67,7 +73,7 @@ export function GlobeCaption({ phase, captured }: { phase: string; captured: str
   return (
     <figcaption aria-live="polite" className={phase === 'error' ? 'orbit-fallback' : 'sr-only'}>
       {phase === 'error'
-        ? 'The globe could not start. Retry it, view the screenshot, or open Compare agency reports.'
+        ? 'The globe could not start. Retry it, view the screenshot, or compare reports.'
         : phase === 'ready'
           ? `Drag to rotate and select a marker. Recorded USGS earthquakes${captured ? ' · ' + captured + ' UTC' : ''}, NOAA wind and aurora, and RainViewer radar.`
           : phase === 'loading'

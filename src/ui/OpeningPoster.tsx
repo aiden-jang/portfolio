@@ -145,6 +145,7 @@ export function OpeningPoster() {
       className="opening-poster studio-media"
       aria-hidden="true"
       data-corvette={corvette || undefined}
+      data-after-hours={afterHours || undefined}
       data-fading={phase === 'fading' || undefined}
       onTransitionEnd={(event) => {
         if (phase === 'fading' && event.propertyName === 'opacity') finish.current?.();

@@ -112,3 +112,21 @@ export function GlobeScreenshotButton({
     </button>
   );
 }
+
+export function GlobeIcon() {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      width="17"
+      height="17"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.35"
+      aria-hidden="true"
+    >
+      <circle cx="10" cy="10" r="8" />
+      <ellipse cx="10" cy="10" rx="3.6" ry="8" />
+      <path d="M2 10h16" />
+    </svg>
+  );
+}

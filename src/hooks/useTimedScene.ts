@@ -9,12 +9,16 @@ export function useTimedScene(
     hold = 0,
     startThreshold = 0.64,
     restartAfterExit = false,
+    playbackControl,
+    manualFrame,
   }: {
     enabled?: boolean;
     duration: number;
     hold?: number;
     startThreshold?: number;
     restartAfterExit?: boolean;
+    playbackControl?: RefObject<HTMLElement>;
+    manualFrame?: 0 | 1;
   },
 ) {
   const clock = useRef({ elapsed: 0, remainingHold: hold, started: false });
@@ -26,6 +30,10 @@ export function useTimedScene(
 
   useEffect(() => {
     const node = subject.current;
+    if (manualFrame !== undefined) {
+      clock.current.elapsed = duration * manualFrame;
+      clock.current.remainingHold = hold;
+    }
     if (!node || !enabled) return;
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
     const timeline = clock.current;
@@ -74,7 +82,9 @@ export function useTimedScene(
     }
 
     function schedule() {
-      const reading = Boolean(node?.parentElement?.querySelector(':focus-visible'));
+      // A keyboard user can resume while keeping focus on the playback control.
+      const focus = node?.parentElement?.querySelector(':focus-visible');
+      const reading = focus && focus !== playbackControl?.current;
       const running =
         visible &&
         timeline.started &&
@@ -155,6 +165,16 @@ export function useTimedScene(
       document.removeEventListener('focusin', schedule);
       document.removeEventListener('focusout', wake);
     };
-  }, [subject, draw, enabled, duration, hold, startThreshold, restartAfterExit]);
+  }, [
+    subject,
+    draw,
+    enabled,
+    duration,
+    hold,
+    startThreshold,
+    restartAfterExit,
+    playbackControl,
+    manualFrame,
+  ]);
   return fastForward;
 }

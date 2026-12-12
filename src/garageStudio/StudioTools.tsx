@@ -7,6 +7,7 @@ import { F40_INDEX } from '../config';
 import { useAppStore } from '../store';
 import { HeadlightButton } from '../ui/HeadlightButton';
 import { ControlIcon } from '../ui/ControlIcon';
+import { StudioViews } from './StudioViews';
 import { StudioCamera } from './StudioCamera';
 import { StudioToolDialog } from './StudioToolDialog';
 import { useCompactStudio } from './useCompactStudio';
@@ -14,7 +15,7 @@ import { useCompactStudio } from './useCompactStudio';
 type ToolsProps = {
   waiting: boolean;
   pair: boolean;
-  canChoose: boolean;
+  viewer: boolean;
   onChoose: MouseEventHandler<HTMLButtonElement>;
   onPhoto: () => void;
   onShare: () => void;
@@ -24,7 +25,7 @@ type ToolsProps = {
 export function StudioTools({
   waiting,
   pair,
-  canChoose,
+  viewer,
   onChoose,
   onPhoto,
   onShare,
@@ -50,15 +51,21 @@ export function StudioTools({
       </button>
     );
   }
-  return (
-    <div className="garage-studio-row studio-tools" aria-label="Garage tools" role="group">
+  const controls = pair ? (
+    viewer && <StudioViews chapter="lineup" waiting={waiting} viewer />
+  ) : (
+    <>
       {cameraTools && <StudioCamera waiting={waiting} />}
       {cameraTools && chapter === 'walk' && car === F40_INDEX && (
         <HeadlightButton studio waiting={waiting} onChange={repaintStudio} />
       )}
-      <button className="studio-choose-full" disabled={!canChoose} onClick={onChoose}>
+      <button className="studio-choose-full" onClick={onChoose}>
         <ControlIcon name="car" /> Choose car
       </button>
+    </>
+  );
+  const actions = (
+    <>
       {!compact && photoAction()}
       <StudioToolDialog
         title={compact ? 'More' : 'Advanced'}
@@ -105,6 +112,12 @@ export function StudioTools({
           </>
         )}
       </StudioToolDialog>
+    </>
+  );
+  return (
+    <div className="garage-studio-row studio-tools" aria-label="Garage tools" role="group">
+      {viewer ? <div className="studio-view-controls">{controls}</div> : controls}
+      {viewer ? <div className="studio-view-actions">{actions}</div> : actions}
     </div>
   );
 }

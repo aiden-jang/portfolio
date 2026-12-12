@@ -104,34 +104,6 @@ html:root .garage-project-featured {
   padding: 0;
   border: 0;
 }
-html:root #project-everythingisfine {
-  display: block;
-  position: relative;
-}
-html:root #project-everythingisfine > figure {
-  position: relative;
-}
-html:root #project-everythingisfine > .garage-project-copy {
-  position: absolute;
-  left: 0;
-  top: 48%;
-  transform: translateY(-50%);
-  width: 34%;
-  max-width: 400px;
-  z-index: 3;
-}
-html:root #project-everythingisfine .project-preview::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(to right, #101014 0%, #101014 31%, #101014c7 43%, transparent 63%),
-    linear-gradient(to top, #101014, transparent 13%);
-}
-html:root #project-everythingisfine .project-preview > span {
-  z-index: 4;
-}
 html:root .garage-project-featured .garage-project-copy {
   display: block;
   margin: 0;
@@ -160,16 +132,6 @@ html:root .garage-project-featured .garage-project-links {
 html:root .garage-project-featured .project-role {
   margin-block: -10px 20px;
   font-size: 12px;
-}
-html:root #project-everythingisfine .preview-thumbnail {
-  aspect-ratio: 1.65;
-  border-radius: 14px;
-}
-html:root #project-everythingisfine .project-preview img {
-  width: 165%;
-  max-width: none;
-  height: auto;
-  transform: translate(-22.7%, -18.4%);
 }
 html:root .garage-project-featured figcaption {
   font-size: 11px;
@@ -256,19 +218,6 @@ html:root :is(a, button, summary):focus-visible {
     align-items: stretch;
     gap: 0;
   }
-  html:root #project-everythingisfine {
-    display: flex;
-  }
-  html:root #project-everythingisfine > .garage-project-copy {
-    position: static;
-    transform: none;
-    width: 100%;
-    max-width: none;
-    margin-top: 22px;
-  }
-  html:root #project-everythingisfine .project-preview::after {
-    display: none;
-  }
   html:root .garage-project-featured > figure {
     order: 1;
   }
@@ -290,13 +239,6 @@ html:root :is(a, button, summary):focus-visible {
   }
   html:root .garage-project-featured .garage-project-links {
     margin-top: 12px;
-  }
-  html:root #project-everythingisfine .preview-thumbnail {
-    aspect-ratio: 1.12;
-  }
-  html:root #project-everythingisfine .project-preview img {
-    width: 230%;
-    transform: translate(-43.5%, -12%);
   }
   html:root .garage-project-featured .project-proof {
     display: block;

@@ -8,13 +8,14 @@ import type { WorkDetail } from '../../types';
 import { Section } from './shared';
 import { ControlIcon } from '../ControlIcon';
 
-const OUTCOMES: Record<string, { figure: string; label: string; title: string; detail: string }> = {
+type Outcome = { figure: string; label: string; title: string; detail: string };
+const WORK_OUTCOMES: Record<string, Outcome> = {
   'monolith-django-rest-react-rewrite': {
     figure: '30,000+',
     label: 'newsletters served',
     title: 'Replaced a live PHP backend',
     detail:
-      'Two engineers, six months. I owned the database models, API serializers, and the React components that used them.',
+      'Two engineers, six months. I built the data models, API serializers and React components.',
   },
   'agentic-ai-playwright-framework': {
     figure: 'Playwright',
@@ -25,8 +26,8 @@ const OUTCOMES: Record<string, { figure: string; label: string; title: string; d
   'sponsorships-audience-extension-blackout-periods': {
     figure: '100M+',
     label: 'weekly Sponsorships impressions',
-    title: 'Owned publisher controls end to end',
-    detail: 'Scheduling and demand controls used by publishers including The Washington Post.',
+    title: 'Publisher controls',
+    detail: 'I built scheduling and demand controls for publishers including The Washington Post.',
   },
   'creative-mapping-v2': {
     figure: 'Schema → UI',
@@ -43,9 +44,48 @@ const OUTCOMES: Record<string, { figure: string; label: string; title: string; d
   'publisher-account-migrations': {
     figure: '13',
     label: 'publisher migrations',
-    title: 'Moved live publisher data safely',
+    title: 'Moving live data safely',
     detail:
-      'ACID-safe inventory, campaign and permission migrations, including BuzzFeed and Dotdash Meredith.',
+      'I moved inventory, campaigns and permissions together so a failed transfer could roll back.',
+  },
+};
+
+const HOME_OUTCOMES: Record<string, Outcome> = {
+  'monolith-django-rest-react-rewrite': {
+    figure: '30,000+',
+    label: 'active newsletters',
+    title: 'Replacing a live PHP backend',
+    detail: 'Two of us rebuilt publisher onboarding with Django and React in six months.',
+  },
+  'sponsorships-audience-extension-blackout-periods': {
+    figure: '100M+',
+    label: 'weekly impressions',
+    title: 'Scheduling sponsored ads',
+    detail: 'I built scheduling tools for publishers including The Washington Post.',
+  },
+  'publisher-account-migrations': {
+    figure: '13',
+    label: 'publisher migrations',
+    title: 'Migrating publisher accounts',
+    detail: 'I wrote migration scripts for publishers including BuzzFeed and Dotdash Meredith.',
+  },
+  'agentic-ai-playwright-framework': {
+    figure: 'Playwright',
+    label: 'Zeta Global',
+    title: 'Tests that adapt to UI changes',
+    detail: 'Agents plan, write and repair tests during the move to React.',
+  },
+  'creative-mapping-v2': {
+    figure: 'Creative Mapping',
+    label: 'LiveIntent',
+    title: 'An editor for ad placements',
+    detail: 'I built the MySQL schema, REST API and Angular editor.',
+  },
+  'google-ad-manager-native-integration': {
+    figure: 'Ad Manager',
+    label: 'LiveIntent',
+    title: 'Serving native ads',
+    detail: 'I connected Google Ad Manager to the XML delivery pipeline.',
   },
 };
 
@@ -85,38 +125,21 @@ export function ExperienceSection({ onOpen }: Props) {
               data-study-pin
               aria-labelledby="experience-lead-title"
             >
-              <h3 id="experience-lead-title" className="sr-only">
-                120 calls → 1
-              </h3>
               <BatchingSpread lane={lane} />
             </article>
           </div>
         )}
         <div className="experience-followup">
-          <h3>Selected engineering work</h3>
-          <ExperienceOutcomes onOpen={onOpen} />
-          <MoreEngineeringWork onOpen={onOpen} />
+          <h3>Engineering work</h3>
+          <ExperienceOutcomes onOpen={onOpen} home />
+          <MoreEngineeringWork onOpen={onOpen} home />
         </div>
       </div>
     </Section>
   );
 }
 
-export function ExperienceHistory({ onOpen }: Props) {
-  return (
-    <div className="experience-content">
-      <ExperienceOutcomes onOpen={onOpen} />
-      <div className="experience-grid">
-        <ExperienceRoles />
-        <div className="experience-proof">
-          <MoreEngineeringWork onOpen={onOpen} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ExperienceRoles() {
+export function ExperienceRoles() {
   return (
     <div className="experience-history">
       <ol role="list">
@@ -138,33 +161,32 @@ function ExperienceRoles() {
   );
 }
 
-function ExperienceOutcomes({ onOpen }: Props) {
-  return (
-    <div className="experience-proof-strip" aria-label="Selected engineering outcomes">
-      {supporting.map((item) => (
-        <HighlightRow key={item.title} item={item} onOpen={onOpen} />
-      ))}
-    </div>
-  );
+type StoriesProps = Props & { home?: boolean };
+
+export function ExperienceOutcomes({ onOpen, home }: StoriesProps) {
+  return supporting.map((item) => (
+    <HighlightRow key={item.title} item={item} onOpen={onOpen} home={home} />
+  ));
 }
 
-function MoreEngineeringWork({ onOpen }: Props) {
+export function MoreEngineeringWork({ onOpen, home }: StoriesProps) {
   if (!additional.length) return null;
   return (
     <details className="experience-more">
       <summary>
-        More engineering work <span aria-hidden="true">+</span>
+        {home && additional.length === 3 ? 'Three more stories' : 'More engineering work'}{' '}
+        <span aria-hidden="true">+</span>
       </summary>
       {additional.map((item) => (
-        <HighlightRow key={item.title} item={item} onOpen={onOpen} />
+        <HighlightRow key={item.title} item={item} onOpen={onOpen} home={home} />
       ))}
     </details>
   );
 }
 
-function HighlightRow({ item, onOpen }: { item: WorkDetail } & Props) {
+function HighlightRow({ item, onOpen, home }: { item: WorkDetail } & StoriesProps) {
   const id = workId(item);
-  const outcome = OUTCOMES[id];
+  const outcome = (home ? HOME_OUTCOMES : WORK_OUTCOMES)[id];
   return (
     <button
       type="button"

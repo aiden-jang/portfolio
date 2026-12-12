@@ -129,14 +129,3 @@ html:root #sec-experience > .experience-content {
     gap: 0;
   }
 }
-
-@media (max-width: 580px) {
-  html:root .playable-header .route-nav {
-    gap: clamp(9px, 3.35vw, 17px);
-    font-size: clamp(11px, 3.36vw, 13px);
-  }
-
-  html:root .portfolio-chrome .playable-header {
-    padding-inline: clamp(12px, 4.5vw, 24px);
-  }
-}

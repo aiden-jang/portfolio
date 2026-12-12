@@ -2,6 +2,7 @@ import { useCallback, useContext, useRef, useState, type Ref } from 'react';
 import example from '../../data/iodineExample.json';
 import { evidenceHref } from '../creative/storyRoutes';
 import { useScrollArrival } from '../../hooks/scrollArrival';
+import { useReducedMotion } from '../../hooks/reducedMotion';
 import { useTimedScene } from '../../hooks/useTimedScene';
 import './iodine-timed.css';
 import './playable-iodine.css';
@@ -19,12 +20,19 @@ export function IodinePresentation() {
   const frame = useRef<HTMLDivElement>(null);
   const openCase = useContext(OpenEvidence);
   const [restored, restore] = useState(false);
-  const [manual, setManual] = useState(false);
+  const [playback, setPlayback] = useState<'auto' | 'paused' | 'manual'>('auto');
+  const paused = playback !== 'auto';
+  const reduced = useReducedMotion();
+  const playbackControl = useRef<HTMLButtonElement>(null);
+  const meter = useRef<SVGCircleElement>(null);
   const draw = useCallback((progress: number) => {
     restore(progress >= 1);
+    meter.current?.setAttribute('stroke-dashoffset', String(1 - progress));
   }, []);
   const seek = useTimedScene(frame, draw, {
-    enabled: !manual,
+    enabled: !paused,
+    playbackControl,
+    manualFrame: playback === 'manual' ? (restored ? 1 : 0) : undefined,
     duration: 1900,
     hold: 2150,
     startThreshold: 0.4,
@@ -35,7 +43,7 @@ export function IodinePresentation() {
     },
     [seek],
   );
-  useScrollArrival(stage, !manual, arrive, frame);
+  useScrollArrival(stage, true, arrive, frame);
 
   const href = evidenceHref('iodine', {
     edit: restored ? 'restored' : 'edited',
@@ -53,19 +61,31 @@ export function IodinePresentation() {
             iodine
             <span className="editor-caret" aria-hidden="true" />
           </h3>
+          <p className="undo-intro">I made AI edits reversible in this open‑source code editor.</p>
           <a
             href={href}
             onClick={(event) => {
-              if (openCase?.(event, 'iodine')) setManual(true);
+              if (openCase?.(event, 'iodine')) setPlayback('paused');
             }}
           >
-            <span>My open-source contributions</span> <ControlIcon name="arrow" />
+            <span>My contributions</span> <ControlIcon name="arrow" />
           </a>
         </header>
         <div className="recovery undo-buffer" ref={frame} data-restored={restored}>
           <div className="undo-file">
-            <code>{example.file}</code>
-            <span role="status" aria-live={manual ? 'polite' : 'off'}>
+            <code>
+              <svg width="16" height="18" viewBox="0 0 18 20" fill="none" aria-hidden="true">
+                <path
+                  d="M10 2H3v16h12V7l-5-5Zm0 0v5h5M6 10h6M6 13h4"
+                  stroke="currentColor"
+                  strokeWidth="1.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              {example.file}
+            </code>
+            <span role="status" aria-live={paused ? 'polite' : 'off'}>
               {restored ? 'Edit undone' : 'Agent edit'}
             </span>
           </div>
@@ -97,8 +117,8 @@ export function IodinePresentation() {
               type="button"
               data-action={restored ? 'reset' : 'undo'}
               onClick={() => {
-                setManual(true);
-                restore((wasRestored) => !wasRestored);
+                setPlayback('manual');
+                draw(restored ? 0 : 1);
               }}
             >
               {restored ? (
@@ -120,9 +140,49 @@ export function IodinePresentation() {
               )}
               {restored ? 'Reapply edit' : 'Undo edit'}
             </button>
-            {!restored && <p className="undo-file-result">Snapshot saved</p>}
+            {!restored && (
+              <p className="undo-file-result">
+                <ControlIcon name="check" /> Snapshot saved
+              </p>
+            )}
+            {!reduced && (
+              <button
+                type="button"
+                ref={playbackControl}
+                className="undo-playback"
+                aria-label={paused ? 'Resume edit demo' : 'Pause edit demo'}
+                onClick={() => setPlayback(paused ? 'auto' : 'paused')}
+              >
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10.5" strokeOpacity=".35" />
+                  <circle
+                    ref={meter}
+                    cx="12"
+                    cy="12"
+                    r="10.5"
+                    pathLength="1"
+                    strokeDasharray="1"
+                    transform="rotate(-90 12 12)"
+                  />
+                  <path
+                    d={paused ? 'M10 8.5 15.5 12 10 15.5Z' : 'M10 9v6m4-6v6'}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="1.6"
+                  />
+                </svg>
+                <span>{paused ? 'Resume' : 'Pause'}</span>
+              </button>
+            )}
           </div>
-          <UndoAgentContext restored={restored} announce={manual} />
+          <UndoAgentContext restored={restored} announce={paused} />
         </div>
       </div>
     </article>

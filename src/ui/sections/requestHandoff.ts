@@ -30,6 +30,8 @@ export function connectRequestHandoff(
     const t = clamp((innerHeight * 0.91 - seam) / (innerHeight * 0.7));
     if (t === 0 || t === 1) return clear();
     const bounds = source.getBoundingClientRect();
+    // An offscreen editor cannot hand off its underline to the request graphic.
+    if (bounds.top >= innerHeight || bounds.bottom <= 0) return clear();
     const line = getComputedStyle(source, '::after');
     const bottom = bounds.bottom - parseFloat(line.bottom);
     const top = bottom - parseFloat(line.height);
