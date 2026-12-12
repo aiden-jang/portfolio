@@ -12,14 +12,7 @@ import { StudioPhotoControls } from './StudioPhotoControls';
 import { StudioTools } from './StudioTools';
 import { StudyControls, StudioInvitation } from '../garageStudy/StudyControls';
 import { useGarageStudy } from '../garageStudy/state';
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type MouseEventHandler,
-} from 'react';
+import { useCallback, useEffect, useRef, useState, type MouseEventHandler } from 'react';
 import { CARS } from '../config';
 import { useAppStore } from '../store';
 import { StudioHeading } from './StudioHeading';
@@ -30,7 +23,6 @@ import { copyText } from '../browserSharing';
 import { useLineup } from '../lineup/state';
 import {
   chapters,
-  photoRatio,
   repaintStudio,
   shotUrl,
   useGarageStudio,
@@ -158,15 +150,17 @@ export function GarageStudio() {
       if (version === captureVersion.current) setBusy(false);
     }
   }
-  const title = photo
-    ? 'Photo mode'
-    : study
-      ? 'Behind the render'
-      : louvers
-        ? 'Rear louvers'
-        : exhibit === 'free'
-          ? chapters[chapter]
-          : exhibitNames[exhibit];
+  function exitStudio() {
+    leaveTool();
+    close();
+  }
+  const title = study
+    ? 'Behind the render'
+    : louvers
+      ? 'Rear louvers'
+      : exhibit === 'free'
+        ? chapters[chapter]
+        : exhibitNames[exhibit];
   const subtitle = pair
     ? exhibit === 'wings'
       ? 'Red Bull RB16B & Ferrari F1-75'
@@ -188,26 +182,32 @@ export function GarageStudio() {
       data-ready={!waiting}
       data-studio-tool={photo || study ? 'active' : undefined}
       data-dragging={dragging}
+      data-photo-capture={photo && !image ? 'true' : undefined}
       data-photo-review={image ? 'true' : undefined}
     >
       {!firstFrameShown && !pair && !swap && <GarageArrivalPoster car={id} />}
-      <StudioOrbit enabled={!waiting && !image} onDrag={setDragging} />
-      <StudioHeading
-        title={title}
-        car={subtitle}
-        incoming={swap && waiting && !error ? swap.incoming : undefined}
-        leadWithCar={exhibit === 'free' && !photo && !study && !pair && chapter !== 'light'}
-        exit={exit}
-        onExit={() => {
-          leaveTool();
-          close();
-        }}
-      />
+      {!image && <StudioOrbit enabled={!waiting} onDrag={setDragging} />}
+      {!photo && (
+        <StudioHeading
+          title={title}
+          car={subtitle}
+          incoming={swap && waiting && !error ? swap.incoming : undefined}
+          leadWithCar={exhibit === 'free' && !study && !pair && chapter !== 'light'}
+          exit={exit}
+          onExit={exitStudio}
+        />
+      )}
       {photo && !image && (
-        <div
-          className="studio-photo-guide"
-          style={{ '--photo-ratio': photoRatio(photo) } as CSSProperties}
-          aria-hidden="true"
+        <StudioPhotoControls
+          car={subtitle}
+          photo={photo}
+          chapter={chapter}
+          busy={busy}
+          waiting={waiting}
+          notice={notice}
+          onCapture={takePhoto}
+          onDone={leaveTool}
+          onExit={exitStudio}
         />
       )}
       {waiting && (!swap || error) && (
@@ -222,53 +222,48 @@ export function GarageStudio() {
         />
       )}
       {!photo && !study && <StudyControls waiting={waiting} />}
-      <footer className="garage-studio-footer">
-        <StudioTour waiting={waiting} />
-        {!photo &&
-          !study &&
-          (louvers ? (
-            <p className="studio-invitation">Drag sideways to look through the slats</p>
-          ) : (
-            <StudioInvitation dragging={dragging} />
-          ))}
-        <div className="garage-studio-dock" id="studio-full-dock">
-          {!image && <StudioChapters chapter={chapter} onSelect={selectChapter} />}
-          {!photo && !study && !isMechanical(exhibit) && (pair || chapter === 'detail') && (
-            <StudioViews chapter={chapter} waiting={waiting} />
-          )}
-          {photo && !image && (
-            <StudioPhotoControls
-              photo={photo}
-              busy={busy}
-              waiting={waiting}
-              onCapture={takePhoto}
-              onDone={leaveTool}
-            />
-          )}
-          {study && <StudioStudy study={study} onSelect={setStudy} onDone={leaveTool} />}
-          {!photo && !study && (
-            <StudioTools
-              waiting={waiting}
-              pair={pair}
-              canChoose={canChoose}
-              onChoose={openPicker}
-              onPhoto={() => {
-                useGarageStudy.setState({ playing: false });
-                useGarageStudio.setState({ photo: 'portrait' });
-                repaintStudio();
-              }}
-              onShare={() => void share()}
-              onStudy={() => setStudy('finished')}
-            />
-          )}
-          {notice && (
-            <p className="studio-tool-note" role="status">
-              {notice}
-            </p>
-          )}
-          {link && !photo && !study && <StudioShotLink value={link} onClose={dismissLink} />}
-        </div>
-      </footer>
+      {!photo && (
+        <footer className="garage-studio-footer">
+          <StudioTour waiting={waiting} />
+          {!study &&
+            (louvers ? (
+              <p className="studio-invitation">Drag sideways to look through the slats</p>
+            ) : (
+              <StudioInvitation dragging={dragging} />
+            ))}
+          <div className="garage-studio-dock" id="studio-full-dock">
+            <StudioChapters chapter={chapter} onSelect={selectChapter} />
+            {!study && !isMechanical(exhibit) && (pair || chapter === 'detail') && (
+              <StudioViews chapter={chapter} waiting={waiting} />
+            )}
+            {study && <StudioStudy study={study} onSelect={setStudy} onDone={leaveTool} />}
+            {!study && (
+              <StudioTools
+                waiting={waiting}
+                pair={pair}
+                canChoose={canChoose}
+                onChoose={openPicker}
+                onPhoto={() => {
+                  dismissLink();
+                  useGarageStudy.setState({ playing: false });
+                  useGarageStudio.setState({
+                    photo: window.innerWidth < window.innerHeight ? 'portrait' : 'landscape',
+                  });
+                  repaintStudio();
+                }}
+                onShare={() => void share()}
+                onStudy={() => setStudy('finished')}
+              />
+            )}
+            {notice && (
+              <p className="studio-tool-note" role="status">
+                {notice}
+              </p>
+            )}
+            {link && !study && <StudioShotLink value={link} onClose={dismissLink} />}
+          </div>
+        </footer>
+      )}
       {photo && image && (
         <StudioPhotoReview
           image={image}

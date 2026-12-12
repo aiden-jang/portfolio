@@ -1,5 +1,18 @@
 import { photoRatio, type PhotoShape } from './state';
 
+export function studioCrop(sourceWidth: number, sourceHeight: number, shape: PhotoShape) {
+  const ratio = photoRatio(shape);
+  const width = Math.min(sourceWidth, sourceHeight * ratio);
+  const height = width / ratio;
+  const factor = Math.min(1.6, 1440 / Math.max(width, height));
+  return {
+    width,
+    height,
+    outputWidth: Math.max(1, Math.round(width * factor)),
+    outputHeight: Math.max(1, Math.round(height * factor)),
+  };
+}
+
 export async function cropStudioPhoto(
   frame: Blob,
   shape: PhotoShape,
@@ -7,13 +20,14 @@ export async function cropStudioPhoto(
 ): Promise<Blob> {
   const source = await createImageBitmap(frame);
   try {
-    const ratio = photoRatio(shape);
-    const width = Math.min(source.width, source.height * ratio);
-    const height = width / ratio;
-    const factor = Math.min(1.6, 1440 / Math.max(width, height));
+    const { width, height, outputWidth, outputHeight } = studioCrop(
+      source.width,
+      source.height,
+      shape,
+    );
     const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(width * factor));
-    canvas.height = Math.max(1, Math.round(height * factor));
+    canvas.width = outputWidth;
+    canvas.height = outputHeight;
     const context = canvas.getContext('2d');
     if (!context) throw new Error('Image export is unavailable.');
     context.imageSmoothingQuality = 'high';

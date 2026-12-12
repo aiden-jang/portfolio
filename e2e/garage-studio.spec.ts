@@ -178,15 +178,40 @@ for (const width of [1440, 390]) {
       await expect(photograph).toHaveCSS('object-position', '50% 45%');
       await button(phone ? 'Wide 16:9' : 'Portrait 4:5').click();
       await expect(photograph).toHaveAttribute('src', captured!);
+      async function savePhoto() {
+        const download = page.waitForEvent('download');
+        await button('Save photo').click();
+        const saved = await download;
+        return PNG.sync.read(await readFile((await saved.path())!));
+      }
+      await crop.press(phone ? 'Shift+ArrowDown' : 'Shift+ArrowLeft');
+      const offset = await savePhoto();
       await button('Center').click();
       await expect(photograph).toHaveCSS('object-position', '50% 50%');
-      const download = page.waitForEvent('download');
-      await button('Save photo').click();
-      const saved = await download;
-      const { width: photoWidth, height: photoHeight } = PNG.sync.read(
-        await readFile((await saved.path())!),
-      );
+      const { width: photoWidth, height: photoHeight, data: centered } = await savePhoto();
+      expect(offset.data.equals(centered)).toBe(false);
       expect(photoWidth / photoHeight).toBeCloseTo(phone ? 16 / 9 : 4 / 5, 2);
+
+      await button('Print border').click();
+      const caption = studio.locator('.studio-print-caption');
+      await expect(caption).toBeVisible();
+      const preview = PNG.sync.read(
+        Buffer.from(
+          await caption.evaluate(
+            (element) => (element as HTMLCanvasElement).toDataURL().split(',')[1],
+          ),
+          'base64',
+        ),
+      );
+      const print = await savePhoto();
+      expect(preview.data.some((channel) => channel < 100)).toBe(true);
+      expect(print.width).toBeGreaterThan(photoWidth);
+      expect(print.width).toBe(preview.width);
+      expect(print.height).toBe(photoHeight + (print.width - photoWidth) / 2 + preview.height);
+      const savedCaption = print.data.subarray(-preview.data.length);
+      expect(savedCaption.equals(preview.data)).toBe(true);
+      await button('Print border').click();
+      await expect(caption).toHaveCount(0);
 
       await button('Done').click();
       await button('Back to portfolio').click();

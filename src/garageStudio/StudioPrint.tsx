@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
-import { downloadPhoto, makePostcard } from '../ui/photo/postcard';
+import { PhotoIcon } from '../ui/photo/PhotoControls';
+import { downloadPhoto, makePostcard, type PrintDetails } from '../ui/photo/postcard';
 import { cropStudioPhoto } from './photo';
 import type { PhotoShape } from './state';
 
-export type StudioPrintDetails = { car: string; view: string; credit: string };
 type Props = {
   frame: Blob;
   shape: PhotoShape;
   position: { x: number; y: number };
   name: string;
-  print?: StudioPrintDetails;
+  print?: PrintDetails;
 };
 
 export function StudioPrintActions({ frame, shape, position, name, print }: Props) {
@@ -54,25 +54,27 @@ export function StudioPrintActions({ frame, shape, position, name, print }: Prop
 
   return (
     <>
-      <button className="photo-save" type="button" disabled={pending} onClick={() => void save()}>
-        Save photo
-      </button>
-      {share?.build === build && (
-        <button
-          type="button"
-          onClick={() => {
-            setNotice('');
-            void navigator
-              .share({ title: car ?? 'Garage Studio', files: [share.file] })
-              .catch((error: unknown) => {
-                if (!(error instanceof DOMException && error.name === 'AbortError'))
-                  setNotice('Sharing is unavailable. Use Save photo.');
-              });
-          }}
-        >
-          Share image
+      <div className="studio-print-actions">
+        <button className="photo-save" type="button" disabled={pending} onClick={() => void save()}>
+          <PhotoIcon name="save" /> Save photo
         </button>
-      )}
+        {share?.build === build && (
+          <button
+            type="button"
+            onClick={() => {
+              setNotice('');
+              void navigator
+                .share({ title: car ?? 'Garage Studio', files: [share.file] })
+                .catch((error: unknown) => {
+                  if (!(error instanceof DOMException && error.name === 'AbortError'))
+                    setNotice('Sharing is unavailable. Use Save photo.');
+                });
+            }}
+          >
+            <PhotoIcon name="share" /> Share image
+          </button>
+        )}
+      </div>
       {notice && <p role="status">{notice}</p>}
     </>
   );

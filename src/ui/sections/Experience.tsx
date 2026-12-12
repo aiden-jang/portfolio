@@ -1,8 +1,7 @@
 import { useRef } from 'react';
-import { batchingStory } from '../creative/evidenceNavigation';
 import { BatchingSpread } from './BatchingSpread';
-import { workId, WORK_ITEMS } from '../../data/workItems';
-import { isPortfolioProject } from '../../data/workBrowsing';
+import { workId } from '../../data/workItems';
+import { experience } from '../../data/workBrowsing';
 import './experience.css';
 import './experience-fullscreen.css';
 import type { WorkDetail } from '../../types';
@@ -68,20 +67,7 @@ type Props = {
   onOpen: (item: WorkDetail, el: HTMLElement) => void;
 };
 
-const leadId = batchingStory;
-const supportingIds = [
-  'monolith-django-rest-react-rewrite',
-  'sponsorships-audience-extension-blackout-periods',
-  'publisher-account-migrations',
-];
-const work = WORK_ITEMS.filter((item) => !isPortfolioProject(item));
-const lead = work.find((item) => workId(item) === leadId);
-const supporting = supportingIds
-  .map((id) => work.find((item) => workId(item) === id))
-  .filter((item) => item !== undefined);
-const additional = work.filter(
-  (item) => workId(item) !== leadId && !supportingIds.includes(workId(item)),
-);
+const { lead, supporting, additional } = experience;
 
 export function ExperienceSection({ onOpen }: Props) {
   const lane = useRef<HTMLDivElement>(null);

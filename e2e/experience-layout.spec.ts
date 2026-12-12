@@ -1,4 +1,51 @@
 import { expect, test } from '@playwright/test';
+
+for (const width of [1440, 390, 320]) {
+  test(`engineering examples stay visible while navigating case studies at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: width === 320 ? 668 : width === 390 ? 844 : 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/#work/agentic-ai-playwright-framework');
+    const reader = page.getByRole('dialog');
+    const repair = reader.getByRole('button', { name: 'Repair', exact: true });
+    await expect(repair).toHaveAttribute('aria-pressed', 'true');
+    if (width === 320) {
+      await page.evaluate(() => document.fonts.ready);
+      await expect(
+        reader.getByRole('button', { name: 'Copy case link', exact: true }),
+      ).toBeVisible();
+      const migrations = reader.getByRole('link', { name: 'Previous case study: Migrations' });
+      const lines = await migrations.locator('span').evaluate((label) => {
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        return range.getClientRects().length;
+      });
+      expect(lines).toBe(1);
+    }
+    await expect(reader.getByText('await expect(saved).toBeVisible()')).toBeInViewport({
+      ratio: 1,
+    });
+    await repair.press('ArrowLeft');
+    await expect(reader.getByRole('button', { name: 'Generate', exact: true })).toBeFocused();
+    await expect(reader.getByText("name: 'Save changes',")).toHaveCount(0);
+    await repair.click();
+    await expect(reader.getByText("name: 'Save changes',")).toBeInViewport({ ratio: 1 });
+    await reader.getByRole('link', { name: 'Next case study: Creative mapping' }).click();
+    await expect(reader.getByRole('img', { name: /newsletter’s top banner/ })).toBeInViewport({
+      ratio: 1,
+    });
+    await expect(reader.getByRole('list', { name: 'Placement rule delivery' })).toBeInViewport({
+      ratio: 1,
+    });
+    await reader.getByRole('link', { name: 'Next case study: Ad Manager' }).click();
+    const targeting = reader.getByRole('table', { name: 'Ad eligibility by reader location' });
+    await expect(targeting).toBeInViewport({ ratio: 1 });
+    await expect(targeting.getByRole('row', { name: 'New York Eligible' })).toBeVisible();
+    await expect(targeting.getByRole('row', { name: 'New Jersey Excluded' })).toBeVisible();
+  });
+}
+
 for (const width of [2560, 1440, 1024, 768, 390, 375, 320]) {
   test(`experience history and outcomes do not overlap at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 320 ? 568 : width === 375 ? 667 : 900 });

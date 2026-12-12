@@ -116,10 +116,18 @@ for (const [width, height] of [
       await row.evaluate((el) => el.scrollIntoView({ block: 'center' }));
       const position = (await row.boundingBox())!.y;
       await row.click();
-      const next = page.getByRole('link', { name: 'Next case study: Migrations', exact: true });
-      await expect(next).toHaveAttribute('href', '/#work/publisher-account-migrations');
-      await next.click();
-      await expect(page).toHaveURL(/#work\/publisher-account-migrations$/);
+      const reader = page.getByRole('navigation', { name: 'Browse case studies' });
+      for (const [label, id] of [
+        ['120 → 1', 'ad-slot-details-120-1-api-call'],
+        ['PHP rewrite', 'monolith-django-rest-react-rewrite'],
+        ['Publisher tools', 'sponsorships-audience-extension-blackout-periods'],
+        ['Migrations', 'publisher-account-migrations'],
+      ]) {
+        const next = reader.getByRole('link', { name: 'Next case study: ' + label, exact: true });
+        await expect(next).toHaveAttribute('href', '/#work/' + id);
+        await next.click();
+        await expect(page).toHaveURL((url) => url.hash === '#work/' + id);
+      }
       const migration = page.getByRole('dialog', { name: 'Publisher account migrations' });
       const commit = migration.getByRole('button', { name: 'Commit', exact: true });
       const rollback = migration.getByRole('button', { name: 'Roll back', exact: true });

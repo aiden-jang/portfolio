@@ -45,6 +45,7 @@ for (const width of [1440, 390, 320]) {
       await trigger.click();
       const photo = page.getByRole('region', { name: 'Photo mode' });
       await expect(photo).toBeVisible();
+      await expect(photo.getByRole('heading', { name: 'Ferrari F40' })).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Aiden Jang', exact: true })).toBeHidden();
       await expect(photo.getByRole('button', { name: 'Exit photo mode' })).toBeFocused();
       await expect(photo.getByText('Drag to frame your shot.', { exact: true })).toBeVisible({
@@ -60,32 +61,47 @@ for (const width of [1440, 390, 320]) {
           .violations,
       ).toEqual([]);
       const camera = photo.getByRole('combobox', { name: 'Camera view' });
+      const shutter = photo.getByRole('button', { name: 'Capture photo', exact: true });
+      const bounds = (await shutter.boundingBox())!;
+      expect(bounds.width).toBeGreaterThanOrEqual(64);
+      expect(Math.abs(bounds.x + bounds.width / 2 - width / 2)).toBeLessThan(1);
+      expect((await camera.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await expect(camera.getByRole('option', { name: 'Rear three-quarter' })).toHaveCount(1);
       await expect(camera.getByRole('option', { name: 'Front wheel close-up' })).toHaveCount(1);
       await camera.selectOption('profile');
       await page.screenshot({ path: test.info().outputPath('photo-mode.png') });
-      await photo.getByRole('button', { name: 'Capture photo', exact: true }).click();
+      await shutter.click();
       await expect(photo.getByRole('status')).toHaveText('Capture is unavailable. Try again.');
       await expect(photo.getByRole('button', { name: 'Exit photo mode' })).toBeEnabled();
-      await photo.getByRole('button', { name: 'Capture photo', exact: true }).click();
-      await expect(photo.getByRole('img', { name: 'Your showroom postcard' })).toBeVisible({
-        timeout: 20000,
+      await shutter.click();
+      const preview = photo.getByRole('img', { name: 'Your showroom postcard' });
+      await expect(preview).toBeVisible({ timeout: 20000 });
+      await expect(photo.getByRole('heading', { name: 'Photo preview' })).toBeVisible();
+      await expect(photo.getByRole('button', { name: 'Done', exact: true })).toBeVisible();
+      const save = photo.getByRole('button', { name: 'Save photo', exact: true });
+      await expect(save).toBeFocused();
+      const naturalSize = await preview.evaluate(async (img: HTMLImageElement) => {
+        await img.decode();
+        return [img.naturalWidth, img.naturalHeight];
       });
-      await expect(photo.getByRole('button', { name: 'Save image', exact: true })).toBeFocused();
+      const frame = (await preview.boundingBox())!;
+      expect(frame.y + frame.height).toBeLessThan((await save.boundingBox())!.y);
       await page.screenshot({ path: test.info().outputPath('photo-preview.png') });
       if (width < 768) {
-        await photo.getByRole('button', { name: 'Share image', exact: true }).click();
+        await photo.getByRole('button', { name: 'Share photo', exact: true }).click();
         await expect(page.locator('html')).toHaveAttribute(
           'data-photo-shared',
           'showroom-ferrari-f40.png',
         );
       }
       const download = page.waitForEvent('download');
-      await photo.getByRole('button', { name: 'Save image', exact: true }).click();
+      await save.click();
       const file = await download;
       expect(file.suggestedFilename()).toBe('showroom-ferrari-f40.png');
       await file.saveAs(test.info().outputPath('postcard.png'));
       const png = PNG.sync.read(await readFile((await file.path())!));
+      expect([png.width, png.height]).toEqual(naturalSize);
+      expect(Array.from(png.data.subarray(0, 4))).toEqual([237, 236, 228, 255]);
       expect(png.width).toBeGreaterThanOrEqual(width);
       expect(png.height).toBeGreaterThan(844);
       let red = 0;
@@ -99,7 +115,7 @@ for (const width of [1440, 390, 320]) {
       }
       expect(red, 'the exported image contains the rendered red car').toBeGreaterThan(2000);
       await photo.getByRole('button', { name: 'Retake', exact: true }).click();
-      await expect(photo.getByRole('button', { name: 'Capture photo', exact: true })).toBeFocused();
+      await expect(shutter).toBeFocused();
       await page.keyboard.press('Escape');
       await expect(photo).toHaveCount(0);
       await expect(trigger).toBeFocused();

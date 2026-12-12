@@ -17,12 +17,21 @@ describe('case study browsing', () => {
     const worth = WORK_ITEMS.find((item) => item.mark === 'worth')!;
     expect(caseStudyLane(worth, 'ai')).toEqual(visibleProjects('all'));
   });
-  it('keeps employer work separate from side projects', () => {
+  it('browses only employer work, in Work index order, even with a project filter', () => {
     const work = WORK_ITEMS.find((item) => !isPortfolioProject(item))!;
     const lane = caseStudyLane(work, 'ai');
     expect(lane).toContain(work);
     expect(lane.every((item) => !isPortfolioProject(item))).toBe(true);
     expect(lane.some((item) => item.contribution)).toBe(false);
+    expect(lane.map(workId)).toEqual([
+      'ad-slot-details-120-1-api-call',
+      'monolith-django-rest-react-rewrite',
+      'sponsorships-audience-extension-blackout-periods',
+      'publisher-account-migrations',
+      'agentic-ai-playwright-framework',
+      'creative-mapping-v2',
+      'google-ad-manager-native-integration',
+    ]);
   });
   it('browses project notes in Work index order and preserves the featured case study link', () => {
     expect(FEATURED_PROJECTS).toEqual(['everythingisfine', 'iodine']);

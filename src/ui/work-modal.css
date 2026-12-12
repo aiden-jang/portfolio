@@ -285,7 +285,7 @@
   .work-modal-next {
     text-align: end;
   }
-  .work-modal-position {
+  .work-modal-position [aria-hidden] {
     display: none;
   }
   .work-modal-links {
@@ -349,5 +349,10 @@
   }
   .story-copy-case svg {
     display: none;
+  }
+}
+@media (width < 360px) {
+  .work-modal-footer:has(.story-copy-case) .work-modal-nav a {
+    font-size: 13px;
   }
 }

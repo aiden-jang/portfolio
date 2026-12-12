@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useLayoutEffect, useMemo, type CSSProperties } from 'react';
+import { PhotoIcon, PhotoRatios } from '../ui/photo/PhotoControls';
+import { paintCaption, paper, printLayout, type PrintDetails } from '../ui/photo/postcard';
+import { studioCrop } from './photo';
 import { clamp } from '../math';
-import { StudioPrintActions, type StudioPrintDetails } from './StudioPrint';
+import { StudioPrintActions } from './StudioPrint';
 import { photoRatio, type PhotoShape } from './state';
 import './studio-photo-review.css';
 
@@ -11,7 +14,7 @@ type Props = {
   image: { src: string; frame: Blob };
   shape: PhotoShape;
   name: string;
-  print: StudioPrintDetails;
+  print: PrintDetails;
   onShape: (shape: PhotoShape) => void;
   onRetake: () => void;
   onDone: () => void;
@@ -22,23 +25,38 @@ export function StudioPhotoReview({ image, shape, name, print, onShape, onRetake
   const drag = useRef<{ id: number; x: number; y: number; initial: Point }>();
   const [position, setPosition] = useState(center);
   const [border, setBorder] = useState(false);
-  const ratio = photoRatio(shape);
+  const [source, setSource] = useState<{ width: number; height: number }>();
+  const sheet = useMemo(() => {
+    if (!border || !source) return null;
+    const crop = studioCrop(source.width, source.height, shape);
+    return printLayout(crop.outputWidth, crop.outputHeight);
+  }, [source, shape, border]);
+  const sheetStyle = {
+    '--sheet-ratio': sheet ? sheet.width / sheet.height : photoRatio(shape),
+    '--side': sheet ? `${(100 * sheet.pad) / sheet.width}%` : '0%',
+    '--top': sheet ? `${(100 * sheet.pad) / sheet.height}%` : '0%',
+    '--bottom': sheet ? `${(100 * sheet.caption) / sheet.height}%` : '0%',
+    backgroundColor: sheet ? paper : undefined,
+  } as CSSProperties;
 
   useEffect(() => guide.current?.focus({ preventScroll: true }), []);
 
   return (
     <section className="studio-photo-review" aria-label="Review photograph">
       <header>
-        <div>
-          <h3>Frame your photograph</h3>
-          <p>Drag the image or use the arrow keys.</p>
-        </div>
+        <button type="button" onClick={onRetake}>
+          <PhotoIcon name="back" />
+          Retake
+        </button>
+        <h3>
+          Drag <span>or use the arrow keys </span>to reframe
+        </h3>
         <button type="button" onClick={onDone}>
           Done
         </button>
       </header>
-      <div className="studio-photo-mat" style={{ '--crop-ratio': ratio } as React.CSSProperties}>
-        <div className="studio-photo-sheet">
+      <div className="studio-photo-mat">
+        <div className="studio-photo-sheet" style={sheetStyle}>
           <div
             className="studio-photo-crop"
             ref={guide}
@@ -95,57 +113,74 @@ export function StudioPhotoReview({ image, shape, name, print, onShape, onRetake
           >
             <img
               src={image.src}
+              onLoad={({ currentTarget: img }) =>
+                setSource({ width: img.naturalWidth, height: img.naturalHeight })
+              }
               alt="Captured studio photograph"
               draggable={false}
               style={{ objectPosition: `${position.x * 100}% ${position.y * 100}%` }}
             />
           </div>
-          {border && (
-            <div className="studio-print-caption">
-              <strong>{print.car}</strong>
-              <span>
-                {print.view} · {print.credit}
-              </span>
-            </div>
-          )}
+          {sheet && <PrintCaption layout={sheet} details={print} />}
         </div>
       </div>
       <footer>
-        <div role="group" aria-label="Photo format">
-          <button
-            type="button"
-            aria-pressed={shape === 'portrait'}
-            onClick={() => onShape('portrait')}
-          >
-            Portrait 4:5
-          </button>
-          <button
-            type="button"
-            aria-pressed={shape === 'landscape'}
-            onClick={() => onShape('landscape')}
-          >
-            Wide 16:9
-          </button>
+        <div className="studio-review-edits">
+          <PhotoRatios shape={shape} onShape={onShape} landscapeLabel="Wide 16:9" />
           <button type="button" onClick={() => setPosition(center)}>
+            <PhotoIcon name="center" />
             Center
           </button>
         </div>
-        <div>
-          <button type="button" onClick={onRetake}>
-            Retake
-          </button>
-          <button type="button" aria-pressed={border} onClick={() => setBorder(!border)}>
-            Print border
-          </button>
-          <StudioPrintActions
-            frame={image.frame}
-            shape={shape}
-            position={position}
-            name={name}
-            print={border ? print : undefined}
-          />
-        </div>
+        <button
+          className="studio-border"
+          type="button"
+          aria-pressed={border}
+          onClick={() => setBorder(!border)}
+        >
+          Print border <span aria-hidden="true" />
+        </button>
+        <StudioPrintActions
+          frame={image.frame}
+          shape={shape}
+          position={position}
+          name={name}
+          print={border ? print : undefined}
+        />
       </footer>
     </section>
+  );
+}
+
+function PrintCaption({
+  layout,
+  details,
+}: {
+  layout: ReturnType<typeof printLayout>;
+  details: PrintDetails;
+}) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const ctx = ref.current?.getContext('2d');
+    if (!ctx) return;
+    paintCaption(ctx, layout, details);
+    if (document.fonts.status === 'loaded') return;
+    let active = true;
+    void document.fonts.ready.then(() => {
+      if (active) paintCaption(ctx, layout, details);
+    });
+    return () => {
+      active = false;
+    };
+  }, [layout, details]);
+  return (
+    <canvas
+      className="studio-print-caption"
+      ref={ref}
+      role="img"
+      aria-label={`${details.car}, ${details.view}, ${details.credit}`}
+      width={layout.width}
+      height={layout.caption}
+    />
   );
 }

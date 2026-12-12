@@ -8,7 +8,6 @@ export function workId(item: WorkDetail): string {
     .replace(/(^-|-$)/g, '');
 }
 
-// An entry's "Live" badge comes from it having a `link`, not from a flag of its own.
 export const WORK_ITEMS: WorkDetail[] = [
   {
     title: 'A platform of shipped side projects',
@@ -209,8 +208,8 @@ export const WORK_ITEMS: WorkDetail[] = [
     navigationTitle: 'UI tests',
     displayTitle: 'Tests that adapt to a changing UI',
     context: 'Zeta Global',
-    summary:
-      'I built the platform’s first automated tests: Playwright agents that plan, write and repair test specs.',
+    showByline: true,
+    summary: 'I built the platform’s first automated tests using Playwright agents.',
     body: [
       'A planner turns a feature specification into scenarios. A generator writes runnable Playwright specs, and a repair stage updates selectors and waits when the interface changes.',
       'I started it as a research project for a platform without automated tests. It became the first automated coverage and continued running after the frontend moved into a monorepo during the Angular-to-React migration.',
@@ -245,7 +244,9 @@ export const WORK_ITEMS: WorkDetail[] = [
     title: 'Creative Mapping v2',
     navigationTitle: 'Creative mapping',
     context: 'LiveIntent · 2023–2024',
-    summary: 'Owned Creative Mapping v2 end to end across MySQL, REST, and Angular.',
+    showByline: true,
+    summary:
+      'I built the editor, API and database schema that let publishers choose where each ad appears.',
     body: [
       'I designed the MySQL schema, built the REST API and delivered the Angular editor that publisher operations uses to map creatives to ad placements. Those rules feed the XML ad-serving pipeline.',
       'Related work included third-party demand controls, publisher migrations and a search-endpoint performance fix.',
@@ -256,7 +257,9 @@ export const WORK_ITEMS: WorkDetail[] = [
     title: 'Google Ad Manager native integration',
     navigationTitle: 'Ad Manager',
     context: 'LiveIntent · 2022–2023',
-    summary: 'Built the Google Ad Manager integration for Native Ad Slots from scratch.',
+    showByline: true,
+    summary:
+      'I built the endpoints and location targeting that connect native ad slots to Google Ad Manager.',
     body: [
       'I built the endpoints, geo-targeting and Native Ad Slot support connecting Google Ad Manager to the XML ad-serving pipeline.',
     ],

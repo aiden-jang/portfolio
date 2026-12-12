@@ -11,7 +11,40 @@ import { SCENE_ACTIVITY_EVENT } from '../../three/useSceneActivity';
 import { usePhotoMode } from './state';
 import { captureScene } from './capture';
 import { downloadPhoto, makePostcard } from './postcard';
+import { PhotoIcon, PhotoShutter } from './PhotoControls';
 import './photo.css';
+
+function CameraSelect() {
+  const [view, setView] = useState<CameraView | ''>('');
+  const carIndex = useAppStore((state) => state.carIndex);
+  const renderFinish = useAppStore((state) => state.renderFinish);
+  const views = cameraViews({ renderFinish, carIndex });
+  return (
+    <div className="photo-camera">
+      <PhotoIcon name="view" />
+      <span aria-hidden="true">{view ? views[view]?.label : 'Camera view'}</span>
+      <PhotoIcon name="down" />
+      <select
+        aria-label="Camera view"
+        value={view}
+        onChange={(event) => {
+          const next = event.target.value as CameraView;
+          useAppStore.getState().setCameraView(next);
+          setView(next);
+        }}
+      >
+        <option value="" disabled>
+          Camera view
+        </option>
+        {Object.entries(views).map(([id, preset]) => (
+          <option key={id} value={id}>
+            {preset.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
 
 export function PhotoMode() {
   const active = usePhotoMode((s) => s.active),
@@ -22,7 +55,6 @@ export function PhotoMode() {
     loading = useAppStore((s) => s.isCarLoading),
     error = useAppStore((s) => s.carLoadError);
   const carIndex = useAppStore((s) => s.carIndex);
-  const finish = useAppStore((s) => s.renderFinish);
   const [file, setFile] = useState<File | null>(null),
     [preview, setPreview] = useState(''),
     [busy, setBusy] = useState(false),
@@ -129,87 +161,92 @@ export function PhotoMode() {
         version === generation.current.version &&
         !(e instanceof Error && e.name === 'AbortError')
       )
-        setNotice('Sharing is unavailable. Use Save image instead.');
+        setNotice('Sharing is unavailable. Use Save photo instead.');
     }
   };
   return (
-    <section ref={region} className="photo-mode" role="region" aria-label="Photo mode">
-      {preview && (
-        <div className="photo-preview">
-          <img src={preview} alt="Your showroom postcard" />
-        </div>
-      )}
-      <button className="photo-exit" ref={exit} onClick={close} aria-label="Exit photo mode">
-        <span aria-hidden="true">‹</span> Exit
-      </button>
-      <div className="photo-toolbar">
-        {file ? (
-          <div className="photo-review-actions">
+    <section
+      ref={region}
+      className="photo-mode"
+      role="region"
+      aria-label="Photo mode"
+      data-review={file ? true : undefined}
+    >
+      {file ? (
+        <>
+          <header>
             <button
               onClick={() => {
+                generation.current.version++;
                 setFile(null);
                 setNotice('');
               }}
             >
-              Retake
+              <PhotoIcon name="back" /> Retake
             </button>
-            <button
-              className="photo-save-image"
-              ref={primaryAction}
-              onClick={() => {
-                downloadPhoto(file);
-                setNotice('Image downloaded.');
-              }}
-            >
-              Save image
+            <h2>Photo preview</h2>
+            <button onClick={close}>Done</button>
+          </header>
+          <figure className="photo-preview" onPointerDown={(event) => event.stopPropagation()}>
+            {preview && <img src={preview} alt="Your showroom postcard" />}
+          </figure>
+          <footer>
+            <div className="photo-review-actions">
+              <button
+                className="photo-save"
+                ref={primaryAction}
+                onClick={() => {
+                  downloadPhoto(file);
+                  setNotice('Image downloaded.');
+                }}
+              >
+                <PhotoIcon name="save" /> Save photo
+              </button>
+              {navigator.canShare?.({ files: [file] }) && (
+                <button aria-label="Share photo" title="Share photo" onClick={() => void share()}>
+                  <PhotoIcon name="share" />
+                </button>
+              )}
+            </div>
+            <p role="status" className={notice ? undefined : 'sr-only'}>
+              {notice || 'Your postcard is ready.'}
+            </p>
+          </footer>
+        </>
+      ) : (
+        <>
+          <header>
+            <button ref={exit} onClick={close} aria-label="Exit photo mode">
+              <PhotoIcon name="back" /> Exit
             </button>
-            {navigator.canShare?.({ files: [file] }) && (
-              <button onClick={() => void share()}>Share image</button>
-            )}
+            <h2>{CARS[carIndex].name}</h2>
+          </header>
+          <div className="photo-toolbar">
+            <p role="status">
+              {notice ||
+                (busy ? (
+                  'Preparing your postcard…'
+                ) : (
+                  <>
+                    <span className="photo-drag-hint">Drag to frame your shot.</span>
+                    <span className="photo-hold-hint">Hold the car, then drag to frame.</span>
+                  </>
+                ))}
+            </p>
+            <div className="photo-capture-actions">
+              <CameraSelect />
+              <PhotoShutter
+                ref={primaryAction}
+                aria-label={busy ? 'Capturing…' : 'Capture photo'}
+                aria-disabled={busy || undefined}
+                title="Capture photo"
+                onClick={() => void capture()}
+              />
+              <CarZoomControls />
+            </div>
           </div>
-        ) : (
-          <div className="photo-capture-actions">
-            <select
-              aria-label="Camera view"
-              defaultValue=""
-              onChange={(event) =>
-                useAppStore.getState().setCameraView(event.target.value as CameraView)
-              }
-            >
-              <option value="" disabled>
-                Camera view
-              </option>
-              {Object.entries(cameraViews({ renderFinish: finish, carIndex })).map(([id, view]) => (
-                <option key={id} value={id}>
-                  {view.label}
-                </option>
-              ))}
-            </select>
-            <button
-              className="photo-shutter"
-              ref={primaryAction}
-              aria-label={busy ? 'Capturing…' : 'Capture photo'}
-              aria-disabled={busy || undefined}
-              title="Capture photo"
-              onClick={() => void capture()}
-            />
-            <CarZoomControls />
-          </div>
-        )}
-        <p role="status">
-          {notice ||
-            (file ? (
-              'Your postcard is ready.'
-            ) : busy ? (
-              'Preparing your postcard…'
-            ) : (
-              <>
-                <span className="photo-drag-hint">Drag to frame your shot.</span>
-                <span className="photo-hold-hint">Hold the car, then drag to frame.</span>
-              </>
-            ))}
-        </p>
-      </div>
+        </>
+      )}
     </section>
   );
 }

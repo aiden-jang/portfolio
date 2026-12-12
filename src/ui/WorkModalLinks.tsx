@@ -40,7 +40,13 @@ export function WorkModalLinks({ item }: { item: WorkDetail }) {
             onClick={() => void share(true)}
           >
             <ControlIcon name={result === 'copied' ? 'check' : 'copy'} />
-            {result === 'copied' ? 'Link copied' : 'Copy case link'}
+            {result === 'copied' ? (
+              'Link copied'
+            ) : (
+              <span>
+                Copy <span className="max-[360px]:sr-only">case</span> link
+              </span>
+            )}
           </button>
           <span className="sr-only" role="status">
             {result === 'copied'

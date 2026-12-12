@@ -275,18 +275,6 @@ button.studio-strong:not([aria-pressed='true']) {
   gap: 10px;
   font-size: 13px;
 }
-.studio-photo-guide {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  pointer-events: none;
-  width: min(100vw, calc(100svh * var(--photo-ratio)));
-  aspect-ratio: var(--photo-ratio);
-  translate: -50% -50%;
-  border: 1px solid #ffead384;
-  box-shadow: 0 0 0 100vmax #04040375;
-  z-index: -1;
-}
 .garage-studio[data-chapter='lineup'] .garage-studio-title h2 {
   font-size: clamp(42px, 6.4vw, 87px);
 }

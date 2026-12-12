@@ -1,15 +1,29 @@
 .car-zoom-controls {
   display: inline-flex;
   align-items: center;
-  flex: 0 0 88px;
-  width: 88px;
+  justify-self: end;
+  gap: 4px;
   min-height: 44px;
+}
+.car-zoom-controls::before {
+  content: '';
+  order: 1;
+  height: 15px;
+  border-right: 1px solid #fff5;
+}
+.car-zoom-controls > button:last-child {
+  order: 2;
 }
 .car-zoom-controls > button {
   width: 44px;
   min-width: 44px;
   height: 44px;
   padding: 8px;
+  color: inherit;
+}
+.car-zoom-controls .photo-icon {
+  width: 21px;
+  height: 21px;
 }
 .car-zoom-controls > button:disabled {
   opacity: 0.38;

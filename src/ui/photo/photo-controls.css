@@ -1,0 +1,129 @@
+.photo-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+button.photo-shutter {
+  width: 66px;
+  height: 66px;
+  border: 2px solid #f5f2e7;
+  padding: 5px;
+  border-radius: 50%;
+  background: #f5f2e7 content-box;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button.photo-shutter:active:enabled {
+  padding: 9px;
+}
+button.photo-shutter:is(:disabled, [aria-disabled='true']) {
+  opacity: 0.58;
+  cursor: wait;
+}
+button.photo-shutter:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+.photo-ratios {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 18px;
+}
+.photo-ratios button {
+  position: relative;
+  min-width: 46px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: #b9b8b1;
+  cursor: pointer;
+}
+.photo-ratios button[aria-pressed='true'],
+.photo-ratios button:hover:enabled {
+  color: #fffaf0;
+}
+.photo-ratios [aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  inset-inline: 5px;
+  height: 1.5px;
+  background: currentColor;
+}
+.photo-ratios button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+button.photo-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 20px;
+  min-height: 46px;
+  font-size: 14px;
+  font-weight: 540;
+  letter-spacing: -0.02em;
+  color: #141414;
+  background: #edece4;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+button.photo-save:enabled:hover {
+  background: #fffef8;
+}
+button.photo-save:disabled {
+  cursor: wait;
+  opacity: 0.75;
+}
+.photo-save .photo-icon {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 650px) {
+  button.photo-shutter {
+    width: 64px;
+    height: 64px;
+  }
+  .photo-ratios {
+    gap: 3px;
+  }
+  .photo-ratios button {
+    font-size: 13px;
+  }
+  button.photo-save {
+    min-height: 48px;
+    font-size: 15px;
+    border-radius: 10px;
+  }
+}
+@media (max-height: 440px) {
+  button.photo-shutter {
+    width: 54px;
+    height: 54px;
+  }
+}
+@media (forced-colors: active) {
+  button.photo-shutter,
+  button.photo-save {
+    border: 2px solid ButtonText;
+  }
+  .photo-ratios [aria-pressed='true'] {
+    text-decoration: underline;
+  }
+}

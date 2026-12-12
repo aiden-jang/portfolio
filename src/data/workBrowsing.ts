@@ -10,6 +10,23 @@ export function isPortfolioProject(item: WorkDetail): boolean {
   return !!(item.mark || item.contribution);
 }
 
+export const batchingStory = 'ad-slot-details-120-1-api-call';
+const supportingIds = [
+  'monolith-django-rest-react-rewrite',
+  'sponsorships-audience-extension-blackout-periods',
+  'publisher-account-migrations',
+];
+const work = WORK_ITEMS.filter((item) => !isPortfolioProject(item));
+export const experience = {
+  lead: work.find((item) => workId(item) === batchingStory),
+  supporting: supportingIds
+    .map((id) => work.find((item) => workId(item) === id))
+    .filter((item) => item !== undefined),
+  additional: work.filter(
+    (item) => workId(item) !== batchingStory && !supportingIds.includes(workId(item)),
+  ),
+};
+
 export function visibleProjects(filter: ProjectFilter): WorkDetail[] {
   return WORK_ITEMS.filter(
     (item) => isPortfolioProject(item) && (filter === 'all' || item.categories?.includes(filter)),
@@ -17,8 +34,10 @@ export function visibleProjects(filter: ProjectFilter): WorkDetail[] {
 }
 
 export function caseStudyLane(item: WorkDetail, filter: ProjectFilter): WorkDetail[] {
-  if (!isPortfolioProject(item))
-    return WORK_ITEMS.filter((candidate) => !isPortfolioProject(candidate));
+  if (!isPortfolioProject(item)) {
+    const { lead, supporting, additional } = experience;
+    return lead ? [lead, ...supporting, ...additional] : [...supporting, ...additional];
+  }
   const filtered = visibleProjects(filter);
   return filtered.includes(item) ? filtered : visibleProjects('all');
 }

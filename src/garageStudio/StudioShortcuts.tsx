@@ -26,7 +26,7 @@ const shortcutGroups = [
   },
 ] as const;
 
-export function StudioShortcuts() {
+export function StudioShortcuts({ iconOnly = false }: { iconOnly?: boolean }) {
   const panel = useRef<HTMLDialogElement>(null);
   const title = useId();
 
@@ -36,9 +36,11 @@ export function StudioShortcuts() {
         type="button"
         className="studio-shortcuts-trigger"
         aria-haspopup="dialog"
+        aria-label="Keyboard shortcuts"
+        title={iconOnly ? 'Keyboard shortcuts' : undefined}
         onClick={() => panel.current?.showModal()}
       >
-        <ControlIcon name="keyboard" /> Keyboard shortcuts
+        <ControlIcon name="keyboard" /> {!iconOnly && 'Keyboard shortcuts'}
       </button>
       <dialog ref={panel} className="studio-shortcuts-panel" aria-labelledby={title}>
         <div className="studio-shortcuts-heading">

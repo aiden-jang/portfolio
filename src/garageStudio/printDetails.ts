@@ -26,7 +26,7 @@ export function studioPrintDetails(id: number, chapter: Chapter, car: string) {
     car,
     view: camera === 'orbit' ? view : view + ' · ' + camera,
     credit: authors.length
-      ? 'Models by ' + [...new Set(authors)].join(' and ')
+      ? (authors.length === 1 ? 'Model by ' : 'Models by ') + [...new Set(authors)].join(' and ')
       : 'Aiden Jang · Garage Studio',
   };
 }

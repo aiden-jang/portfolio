@@ -13,6 +13,6 @@ export type OpenEvidenceLink = (
   capture?: () => EvidenceFrame | undefined,
 ) => boolean;
 
-export const batchingStory = 'ad-slot-details-120-1-api-call';
+export { batchingStory } from '../../data/workBrowsing';
 
 export const OpenEvidence = createContext<OpenEvidenceLink | null>(null);
