@@ -120,7 +120,8 @@ export function ProjectPair({ name }: { name: keyof typeof evidence }) {
       </figure>
       {selected && view !== null && (
         <ScreenshotViewer
-          name={name}
+          name={isWherever ? name : 'Shared sign-in'}
+          alt={'alt' in selected ? selected.alt : undefined}
           image={'/projects/' + selected.key + '.webp'}
           narrowImage={isWherever ? '/projects/' + selected.key + '-mobile.webp' : undefined}
           caption={selected.caption}
@@ -129,7 +130,7 @@ export function ProjectPair({ name }: { name: keyof typeof evidence }) {
           navigation={{
             index: view,
             count: frames.length,
-            label: selected.title,
+            label: 'heading' in selected ? selected.heading : selected.title,
             onSelect: setView,
           }}
         />

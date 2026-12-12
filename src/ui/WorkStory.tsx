@@ -9,8 +9,9 @@ import { usePreviewSelection } from './usePreviewSelection';
 import { EngineeringStory } from './EngineeringStory';
 
 export function WorkStory({ item }: { item: WorkDetail }) {
+  const id = workId(item);
   const projectStory = PROJECT_STORIES[item.mark ?? item.shortName ?? ''];
-  const story = projectStory ?? CAREER_STORIES[workId(item)];
+  const story = projectStory ?? CAREER_STORIES[id];
   const decision = story?.decision ?? item.principle;
   const preview = PREVIEWS[item.mark ?? ''];
   const [selected] = usePreviewSelection(item.shortName ?? '', preview?.states?.length ?? 1);
@@ -61,12 +62,10 @@ export function WorkStory({ item }: { item: WorkDetail }) {
           {overview}
         </details>
       ) : (
-        overview
+        id !== 'publisher-account-migrations' && overview
       )}
       {item.shortName === 'iguess' && <FlowWalkthrough />}
-      {projectStory?.engineering && (
-        <EngineeringStory story={projectStory.engineering} id={workId(item)} />
-      )}
+      {projectStory?.engineering && <EngineeringStory story={projectStory.engineering} id={id} />}
       {item.body.length > 1 && (
         <details>
           <summary>Engineering details</summary>

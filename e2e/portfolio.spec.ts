@@ -217,26 +217,49 @@ for (const width of [1440, 390]) {
       await expect(page.getByRole('dialog', { name: 'bloomnote screenshot' })).toBeVisible();
       const viewer = page.getByRole('dialog', { name: 'bloomnote screenshot' });
       if (width === 390) {
-        await page.setViewportSize({ width: 320, height: 900 });
-        const heights = await viewer
-          .locator('.preview-dialog-heading button')
-          .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().height));
-        expect(
-          Math.max(...heights),
-          'screenshot actions stay on one line on a narrow phone',
-        ).toBeLessThanOrEqual(48);
+        for (const compactWidth of [320, 360]) {
+          await page.setViewportSize({ width: compactWidth, height: 900 });
+          await viewer.evaluate(async (dialog) => {
+            await document.fonts.ready;
+            await Promise.allSettled(dialog.getAnimations().map((animation) => animation.finished));
+          });
+          const toolbar = viewer.locator('.preview-dialog-heading');
+          const projectName = toolbar.getByText('bloomnote', { exact: true });
+          await expect(projectName).toBeVisible();
+          const fitsOnOneLine = await projectName.evaluate((label) => {
+            const text = document.createRange();
+            text.selectNodeContents(label);
+            return (
+              text.getClientRects().length === 1 &&
+              text.getBoundingClientRect().right <= label.getBoundingClientRect().right + 1
+            );
+          });
+          expect(fitsOnOneLine, 'the entire project name fits on one line').toBe(true);
+          expect((await toolbar.boundingBox())!.height).toBeLessThanOrEqual(60);
+          const controls = await viewer.getByRole('button').evaluateAll((buttons) =>
+            buttons.map((button) => {
+              const { top, width, height } = button.getBoundingClientRect();
+              return { top, width, height };
+            }),
+          );
+          for (const control of controls) {
+            expect(control.top).toBeCloseTo(controls[0]!.top, 0);
+            expect(control.width).toBeGreaterThanOrEqual(44);
+            expect(control.height).toBeGreaterThanOrEqual(44);
+          }
+        }
         await page.setViewportSize({ width, height: 900 });
       }
       const image = viewer.getByRole('img');
       const firstView = await image.getAttribute('src');
-      await viewer.getByRole('button', { name: 'Next →', exact: true }).click();
+      await viewer.getByRole('button', { name: 'Next screenshot', exact: true }).click();
       await expect(image).not.toHaveAttribute('src', firstView!);
       await expect(viewer.getByRole('group', { name: 'Screenshot views' })).toContainText('2 / 2');
       await page.keyboard.press('ArrowLeft');
       await expect(image).toHaveAttribute('src', firstView!);
       await page.keyboard.press('ArrowLeft');
       await expect(image).not.toHaveAttribute('src', firstView!);
-      await viewer.getByRole('button', { name: 'Previous', exact: false }).click();
+      await viewer.getByRole('button', { name: 'Previous screenshot', exact: true }).click();
       await expect(image).toHaveAttribute('src', firstView!);
       await page.keyboard.press('ArrowRight');
       await expect(image).not.toHaveAttribute('src', firstView!);
@@ -244,7 +267,7 @@ for (const width of [1440, 390]) {
       await expect(image).toHaveAttribute('src', firstView!);
       for (const forcedColors of ['none', 'active'] as const) {
         await page.emulateMedia({ forcedColors });
-        await viewer.getByRole('button', { name: 'Next →', exact: true }).focus();
+        await viewer.getByRole('button', { name: 'Next screenshot', exact: true }).focus();
         await page.screenshot({
           path: test.info().outputPath(`details2-viewer-${width}-${forcedColors}.png`),
           animations: 'disabled',

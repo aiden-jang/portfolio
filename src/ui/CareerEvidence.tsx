@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { SponsorshipModel } from './SponsorshipModel';
 import './career-evidence.css';
 
 const testSteps = [
@@ -50,35 +51,7 @@ function PlaywrightSequence() {
 }
 
 export function CareerEvidence({ id }: { id: string }) {
-  if (id === 'monolith-django-rest-react-rewrite') {
-    return (
-      <p className="work-modal-summary">Platform scale · 30,000+ active publisher newsletters</p>
-    );
-  }
   if (id === 'agentic-ai-playwright-framework') return <PlaywrightSequence />;
-  if (id === 'sponsorships-audience-extension-blackout-periods') {
-    return (
-      <figure className="career-evidence">
-        <figcaption>
-          <strong>One sponsorship, more than one newsletter</strong>
-          <span>Illustrative relationships</span>
-        </figcaption>
-        <div className="career-evidence-relation">
-          <div>
-            <strong>Line item A</strong>
-            <span>Newsletter one · Newsletter two</span>
-          </div>
-          <div>
-            <strong>Line item B</strong>
-            <span>Newsletter two</span>
-          </div>
-        </div>
-        <p>
-          Newsletter two can be associated with either line item. Each line item can reach multiple
-          newsletters.
-        </p>
-      </figure>
-    );
-  }
+  if (id === 'sponsorships-audience-extension-blackout-periods') return <SponsorshipModel />;
   return null;
 }

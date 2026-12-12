@@ -16,16 +16,6 @@
 .career-evidence figcaption strong {
   color: var(--color-fg);
 }
-.career-evidence .career-evidence-relation {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-}
-.career-evidence .career-evidence-relation {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.career-evidence .career-evidence-relation > div,
 .career-evidence-code {
   display: grid;
   min-width: 0;

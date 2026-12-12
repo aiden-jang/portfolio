@@ -21,21 +21,20 @@ for (const width of [1440, 390]) {
       exact: true,
     });
     await inspect.click();
-    const views = page.getByRole('group', { name: 'Screenshot views' });
-    await expect(views).toContainText('Open the garden');
-    await views.getByRole('button', { name: 'Next →', exact: true }).click();
-    await expect(views).toContainText('Read the note');
+    const dialog = page.getByRole('dialog', { name: 'bloomnote screenshot' });
+    const views = dialog.getByRole('group', { name: 'Screenshot views' });
+    await expect(dialog.getByText('Open the garden', { exact: true })).toBeVisible();
+    await views.getByRole('button', { name: 'Next screenshot', exact: true }).click();
+    await expect(dialog.getByText('Read the note', { exact: true })).toBeVisible();
     await page.evaluate(() => {
       const url = new URL(location.href);
       url.searchParams.set('preview', 'bloomnote:1');
       history.pushState(null, '', url);
     });
     await page.goBack();
-    await expect(views).toContainText('Open the garden');
+    await expect(dialog.getByText('Open the garden', { exact: true })).toBeVisible();
     await page.goForward();
-    await expect(views).toContainText('Read the note');
-    const dialog = page.getByRole('dialog', { name: 'bloomnote screenshot' });
-    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText('Read the note', { exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );

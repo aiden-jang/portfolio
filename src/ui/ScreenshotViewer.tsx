@@ -1,24 +1,19 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ScreenshotImage } from './ScreenshotImage';
-import { ControlIcon } from './ControlIcon';
+import { ScreenshotToolbar, type ScreenshotControls } from './ScreenshotToolbar';
 import { prefersReducedMotion } from '../hooks/reducedMotion';
 import { frameFromTrigger } from './triggerMotion';
 import './screenshot-viewer.css';
 
-type Props = {
+type Props = ScreenshotControls & {
   image: string;
   alt?: string;
   narrowImage?: string;
-  name: string;
   caption: string;
   returnFocus: HTMLElement | null;
-  onClose: () => void;
-  onShare?: () => void;
-  shareStatus?: 'idle' | 'copied' | 'failed';
   viewLink?: string;
   editorDetail?: boolean;
-  navigation?: { index: number; count: number; label: string; onSelect: (index: number) => void };
 };
 
 export function ScreenshotViewer({
@@ -135,17 +130,28 @@ export function ScreenshotViewer({
     }
     area.scrollTo({ left: zoomed ? (area.scrollWidth - area.clientWidth) / 2 : 0, top: 0 });
   }, [zoomed, image, editorDetail]);
-  const zoomLabel = zoomed ? 'Fit image' : 'Zoom in';
-  const copyLabel =
-    shareStatus === 'copied'
-      ? 'Link copied'
-      : shareStatus === 'failed'
-        ? 'Copy unavailable'
-        : 'Copy view link';
+  const navigate = (step: number) => {
+    if (!navigation) return;
+    setZoomed(false);
+    zoomOrigin.current = undefined;
+    zoomAnimation.current?.cancel();
+    navigation.onSelect((navigation.index + step + navigation.count) % navigation.count);
+  };
   return createPortal(
     <dialog
       ref={dialog}
-      className={`preview-dialog${editorDetail ? ' preview-dialog-editor' : ''}`}
+      className={`preview-dialog ${editorDetail ? 'preview-dialog-editor' : 'preview-dialog-gallery'}`}
+      data-sequence={navigation ? true : undefined}
+      data-share={onShare ? true : undefined}
+      onLoadCapture={(event) => {
+        const picture = event.target;
+        if (!(picture instanceof HTMLImageElement) || !picture.naturalHeight) return;
+        event.currentTarget.style.setProperty('--photo-width', picture.naturalWidth + 'px');
+        event.currentTarget.style.setProperty(
+          '--photo-ratio',
+          String(picture.naturalWidth / picture.naturalHeight),
+        );
+      }}
       aria-label={`${name} screenshot`}
       onKeyDown={(event) => {
         event.stopPropagation();
@@ -153,7 +159,7 @@ export function ScreenshotViewer({
         const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
         if (!step) return;
         event.preventDefault();
-        navigation.onSelect((navigation.index + step + navigation.count) % navigation.count);
+        navigate(step);
       }}
       onCancel={(event) => {
         event.preventDefault();
@@ -163,68 +169,18 @@ export function ScreenshotViewer({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="preview-dialog-heading">
-        <span>{name}</span>
-        <div className="preview-dialog-actions">
-          {onShare && (
-            <button type="button" title={copyLabel} onClick={onShare}>
-              <span className="preview-action-label" aria-live="polite">
-                {copyLabel}
-              </span>
-              <ControlIcon
-                name={shareStatus === 'copied' ? 'check' : 'copy'}
-                className="preview-action-icon"
-              />
-            </button>
-          )}
-          {shareStatus === 'failed' && viewLink && (
-            <a href={viewLink}>
-              Open view link <span aria-hidden="true">→</span>
-            </a>
-          )}
-          <button
-            type="button"
-            disabled={failedImage === image}
-            title={zoomLabel}
-            aria-pressed={zoomed}
-            onClick={() => zoom()}
-          >
-            <span className="preview-action-label">{zoomLabel}</span>
-            <ControlIcon name={zoomed ? 'fit' : 'zoom'} className="preview-action-icon" />
-          </button>
-        </div>
-        <button
-          type="button"
-          className="preview-dialog-close"
-          ref={closeButton}
-          onClick={onClose}
-          aria-label="Close screenshot"
-          title="Close screenshot"
-        >
-          <ControlIcon name="close" className="preview-action-icon" />
-        </button>
-      </div>
-      {navigation && (
-        <div className="preview-view-navigation" role="group" aria-label="Screenshot views">
-          <button
-            type="button"
-            onClick={() =>
-              navigation.onSelect((navigation.index - 1 + navigation.count) % navigation.count)
-            }
-          >
-            ← Previous
-          </button>
-          <span aria-live="polite">
-            {navigation.index + 1} / {navigation.count} · {navigation.label}
-          </span>
-          <button
-            type="button"
-            onClick={() => navigation.onSelect((navigation.index + 1) % navigation.count)}
-          >
-            Next →
-          </button>
-        </div>
-      )}
+      <ScreenshotToolbar
+        name={name}
+        closeButton={closeButton}
+        onClose={onClose}
+        onShare={onShare}
+        shareStatus={shareStatus}
+        navigation={navigation}
+        onNavigate={navigate}
+        zoomed={zoomed}
+        unavailable={failedImage === image}
+        onZoom={() => zoom()}
+      />
       <div
         ref={viewport}
         tabIndex={0}
@@ -250,11 +206,26 @@ export function ScreenshotViewer({
           onReady={onReady}
         />
       </div>
+      {navigation && (
+        <strong className="preview-frame-label">
+          <span>{navigation.label}</span>
+          {onShare && (
+            <span className="preview-caption-count" aria-hidden="true">
+              {navigation.index + 1} / {navigation.count}
+            </span>
+          )}
+        </strong>
+      )}
       <p>
         {zoomed && (
           <span className="preview-zoom-help">Scroll to explore · Fit image to return</span>
         )}
         {caption}
+        {shareStatus === 'failed' && viewLink && (
+          <a className="preview-share-fallback" href={viewLink}>
+            Open view link <span aria-hidden="true">→</span>
+          </a>
+        )}
       </p>
     </dialog>,
     document.body,

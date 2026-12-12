@@ -120,7 +120,16 @@ for (const [width, height] of [
       await expect(next).toHaveAttribute('href', '/#work/publisher-account-migrations');
       await next.click();
       await expect(page).toHaveURL(/#work\/publisher-account-migrations$/);
-      await page.getByRole('button', { name: 'Close', exact: true }).click();
+      const migration = page.getByRole('dialog', { name: 'Publisher account migrations' });
+      const commit = migration.getByRole('button', { name: 'Commit', exact: true });
+      const rollback = migration.getByRole('button', { name: 'Roll back', exact: true });
+      await commit.press('ArrowRight');
+      await expect(rollback).toBeFocused();
+      await expect(migration.getByText('Source account', { exact: true })).toBeVisible();
+      await rollback.press('Home');
+      await expect(commit).toBeFocused();
+      await expect(migration.getByText('Destination account', { exact: true })).toBeVisible();
+      await migration.getByRole('button', { name: 'Close', exact: true }).click();
       await expect(page).toHaveURL(/\/work\/#experience$/);
       await expect(row).toBeFocused();
       await expect

@@ -46,7 +46,8 @@ export function SharedSignInOpening() {
       </figure>
       {view && selected && (
         <ScreenshotViewer
-          name="platform"
+          name="Shared sign-in"
+          alt={selected.alt}
           image={`/projects/${selected.key}.webp`}
           caption={selected.caption}
           returnFocus={view.trigger}
@@ -54,7 +55,7 @@ export function SharedSignInOpening() {
           navigation={{
             index: view.index,
             count: platformScreenshots.length,
-            label: selected.title,
+            label: selected.heading,
             onSelect: (index) => setView({ ...view, index }),
           }}
         />

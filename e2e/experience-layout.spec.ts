@@ -29,9 +29,14 @@ for (const width of [2560, 1440, 1024, 768, 390, 375, 320]) {
       await page
         .getByRole('link', { name: 'How two engineers replaced a live publisher backend' })
         .click();
-      const migration = page.getByRole('dialog', { name: 'Replacing a live publisher backend' });
-      await expect(migration).toContainText('I owned the PostgreSQL models');
-      await migration.getByRole('button', { name: 'Close', exact: true }).click();
+      const rewrite = page.getByRole('dialog', { name: 'Replacing a live publisher backend' });
+      const architecture = rewrite.getByRole('region', {
+        name: 'Publisher onboarding before and after the rewrite',
+      });
+      await expect(architecture.getByText('PHP monolith', { exact: true })).toBeInViewport();
+      await expect(architecture.getByText('PostgreSQL models', { exact: true })).toBeInViewport();
+      await expect(rewrite.getByText(/30,000\+ active publisher newsletters/)).toBeInViewport();
+      await rewrite.getByRole('button', { name: 'Close', exact: true }).click();
       await expect(
         page.getByRole('heading', {
           name: 'Ad Slot Details went from about a minute to two seconds.',
@@ -72,5 +77,13 @@ for (const width of [2560, 1440, 1024, 768, 390, 375, 320]) {
     });
     expect(layout.length).toBeGreaterThan(0);
     expect(layout.every((row) => row.withinViewport && row.withoutOverflow)).toBe(true);
+    if (width === 390) {
+      await section.getByRole('button', { name: /Owned publisher controls end to end/ }).click();
+      const relationship = page.getByRole('img', {
+        name: 'Line item A reaches newsletters one and two. Line item B also reaches newsletter two.',
+      });
+      await expect(relationship).toBeInViewport({ ratio: 1 });
+      await expect(relationship.getByText('Newsletter two', { exact: true })).toHaveCount(1);
+    }
   });
 }

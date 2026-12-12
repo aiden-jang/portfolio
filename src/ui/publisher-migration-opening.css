@@ -1,0 +1,213 @@
+.migration-note {
+  color: #eeeae3;
+  padding: 0 0 15px;
+}
+.migration-metric {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.2vw, 32px);
+  margin: 0 0 16px;
+}
+.migration-metric .migration-count {
+  font:
+    460 clamp(79px, 7.8vw, 112px)/0.96 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.083em;
+  color: #f2ede4;
+}
+.migration-metric strong {
+  display: block;
+  font:
+    480 clamp(23px, 2.45vw, 35px)/1.09 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.047em;
+}
+.story-scroll-area .migration-note .migration-metric p {
+  font:
+    400 15px/1.47 var(--font-display),
+    sans-serif;
+  color: #b8b6b1;
+  margin: 7px 0 0;
+}
+.story-scroll-area .migration-note .migration-intro {
+  font:
+    400 clamp(16px, 1.4vw, 20px)/1.48 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.014em;
+  color: #d6d3cd;
+  margin: 0 0 28px;
+  max-width: 66ch;
+}
+.migration-figure {
+  border-block: 1px solid #46433e;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+.migration-figure-head {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0 0;
+}
+.migration-figure-head > span:first-child {
+  font:
+    450 13px/1.4 var(--font-display),
+    sans-serif;
+  color: #c6c2bc;
+  margin: 0;
+}
+.migration-choice {
+  display: flex;
+  gap: 18px;
+}
+.migration-choice button {
+  font:
+    500 13px/1.2 var(--font-display),
+    sans-serif;
+  color: #b0ada8;
+  min-height: 44px;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  position: relative;
+}
+.migration-choice button[aria-pressed='true'] {
+  color: #f0ede7;
+}
+.migration-choice button[aria-pressed='true']::after {
+  position: absolute;
+  content: '';
+  height: 1px;
+  background: currentColor;
+  left: 0;
+  right: 0;
+  bottom: 7px;
+}
+.migration-choice button:focus-visible {
+  outline: 2px solid #eee5ce;
+  outline-offset: 3px;
+}
+.migration-diagram {
+  --ink: #a5baa9;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(72px, 10vw, 155px) minmax(0, 1.4fr);
+  align-items: center;
+  margin: 13px 0 22px;
+}
+.migration-note[data-outcome='rollback'] .migration-diagram {
+  --ink: #cab68d;
+}
+.migration-entities {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  min-width: 0;
+}
+.migration-entities li {
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font:
+    450 clamp(17px, 2vw, 27px)/1.13 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.042em;
+  min-height: 33px;
+  white-space: nowrap;
+}
+.migration-entities li::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: #4b4945;
+}
+.migration-join {
+  width: 100%;
+  height: 99px;
+  display: block;
+  color: var(--ink);
+}
+.migration-result {
+  padding-left: 16px;
+  min-width: 0;
+}
+.migration-result small {
+  display: block;
+  font:
+    400 12px/1.3 var(--font-display),
+    sans-serif;
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+.migration-result strong {
+  font:
+    460 clamp(22px, 2.4vw, 33px)/1.05 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.05em;
+  color: #eeebe5;
+}
+.story-scroll-area .migration-note .migration-outcome {
+  margin: 0;
+  padding: 0 0 18px;
+  min-height: 38px;
+  font:
+    400 15px/1.45 var(--font-display),
+    sans-serif;
+  color: #c9c5be;
+}
+@media (max-width: 767px) {
+  .migration-note {
+    padding: 0 0 12px;
+  }
+  .migration-metric {
+    gap: 18px;
+    margin-bottom: 15px;
+  }
+  .migration-metric .migration-count {
+    font-size: 75px;
+  }
+  .migration-metric strong {
+    font-size: 23px;
+  }
+  .story-scroll-area .migration-note .migration-metric p {
+    font-size: 13px;
+    line-height: 1.32;
+    max-width: 23ch;
+    margin-top: 4px;
+  }
+  .story-scroll-area .migration-note .migration-intro {
+    font-size: 15px;
+    line-height: 1.45;
+    margin-bottom: 21px;
+  }
+  .migration-choice {
+    gap: 13px;
+  }
+  .migration-figure-head {
+    gap: 10px;
+    padding-top: 2px;
+  }
+  .migration-diagram {
+    grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr);
+    margin: 6px 0 13px;
+  }
+  .migration-entities li {
+    font-size: 17px;
+    gap: 6px;
+  }
+  .migration-result {
+    padding-left: 8px;
+  }
+  .migration-result strong {
+    font-size: 22px;
+  }
+  .story-scroll-area .migration-note .migration-outcome {
+    min-height: 50px;
+    padding: 0 0 14px;
+    font-size: 14px;
+  }
+}

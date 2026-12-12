@@ -1,6 +1,8 @@
 import { Bean } from './showcase/Bean';
 import { SharedSignInOpening } from './showcase/SharedSignInOpening';
 import { OwewellOpening } from './OwewellOpening';
+import { PublisherMigrationOpening } from './PublisherMigrationOpening';
+import { PublisherRewriteOpening } from './PublisherRewriteOpening';
 import { WhereverOpening } from './WhereverOpening';
 import { WorthOpening } from './WorthOpening';
 import { workId } from '../data/workItems';
@@ -47,7 +49,10 @@ export function WorkStoryOpening({ item }: { item: WorkDetail }) {
       </section>
     );
   }
-  if (workId(item) === 'ad-slot-details-120-1-api-call') return <RequestComparison />;
+  const id = workId(item);
+  if (id === 'ad-slot-details-120-1-api-call') return <RequestComparison />;
+  if (id === 'publisher-account-migrations') return <PublisherMigrationOpening />;
+  if (id === 'monolith-django-rest-react-rewrite') return <PublisherRewriteOpening />;
   return (
     <>
       {item.mark === 'iguess' && (
@@ -100,7 +105,7 @@ export function WorkStoryOpening({ item }: { item: WorkDetail }) {
           <Bean />
         </div>
       )}
-      <CareerEvidence id={workId(item)} />
+      <CareerEvidence id={id} />
     </>
   );
 }

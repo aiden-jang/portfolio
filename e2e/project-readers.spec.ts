@@ -39,7 +39,7 @@ for (const [width, height] of [
     for (const opening of [
       {
         id: 'platform',
-        name: 'platform screenshot',
+        name: 'Shared sign-in screenshot',
         frames: ['Choose worth in the hub', 'Open worth, already signed in'],
         assets: ['platform-hub', 'platform-app'],
       },
@@ -82,7 +82,10 @@ for (const [width, height] of [
             'src',
             '/projects/' + opening.assets[index] + '.webp',
           );
-          await viewer.getByRole('button', { name: 'Next →', exact: true }).click();
+          await expect(fullImage).toHaveAttribute('aria-busy', 'false');
+          await expect(fullImage).toBeInViewport({ ratio: 0.99 });
+          await expect(viewer.getByText(opening.frames[index]!, { exact: true })).toBeVisible();
+          await viewer.getByRole('button', { name: 'Next screenshot', exact: true }).click();
           await expect(fullImage).toHaveAttribute(
             'src',
             '/projects/' + opening.assets[1 - index] + '.webp',
@@ -131,6 +134,25 @@ for (const [width, height] of [
         .boundingBox())!;
       const sample = (await opening.boundingBox())!;
       expect(summary.y).toBeGreaterThanOrEqual(sample.y + sample.height - 1);
+      await verdict.click();
+      const viewer = page.getByRole('dialog', { name: 'worth screenshot' });
+      const fullVerdict = viewer.getByRole('img');
+      await expect(fullVerdict).toHaveAttribute('aria-busy', 'false');
+      const nativeWidth = await fullVerdict.evaluate((img: HTMLImageElement) => img.naturalWidth);
+      await expect
+        .poll(async () => (await fullVerdict.boundingBox())!.width)
+        .toBeCloseTo(nativeWidth, 0);
+      await expect(fullVerdict).toBeInViewport({ ratio: 0.99 });
+      await viewer.getByRole('button', { name: 'Zoom in' }).click();
+      await expect
+        .poll(async () => (await fullVerdict.boundingBox())!.width)
+        .toBeGreaterThan(nativeWidth);
+      await viewer.getByRole('button', { name: 'Fit image' }).click();
+      await expect
+        .poll(async () => (await fullVerdict.boundingBox())!.width)
+        .toBeCloseTo(nativeWidth, 0);
+      await viewer.press('Escape');
+      await expect(verdict).toBeFocused();
       const status = opening.getByRole('status');
       await expect(status).toContainText('#4');
       await opening.getByRole('button', { name: 'Revisit and move up' }).click();
