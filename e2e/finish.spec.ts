@@ -120,12 +120,20 @@ for (const width of [1440, 390]) {
       } as typeof get;
     });
     await page.goto('/?car=1&paint=%233f464e&light=night');
-    await expect(page.getByText('Ferrari F40 photographs · 3D is unavailable.')).toBeVisible();
+    await expect(page.getByText('3D unavailable', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: /Browse cars\./ })).toBeHidden();
-    await expect(page.getByRole('img', { name: 'Ferrari F40 · Opening angle' })).toBeVisible();
+    const front = page.getByRole('img', { name: 'Ferrari F40 · Front' });
+    await expect(front).toBeVisible();
+    await expect
+      .poll(() => front.evaluate((node: HTMLImageElement) => node.currentSrc))
+      .toMatch(/\/showroom\/studio\/studio-(phone(-tall)?|desktop)\.webp$/);
     const angles = page.getByRole('group', { name: 'F40 photographs' });
-    for (const angle of ['Side profile', 'Rear deck']) {
+    for (const angle of ['Profile', 'Rear deck']) {
       await angles.getByRole('button', { name: angle, exact: true }).click();
+      await expect(angles.getByRole('button', { name: angle, exact: true })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
       const image = page.getByRole('img', { name: `Ferrari F40 · ${angle}` });
       await expect
         .poll(() => image.evaluate((node: HTMLImageElement) => node.naturalWidth))

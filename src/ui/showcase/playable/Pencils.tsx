@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { Icon } from './StudioIcon';
 import { inks } from './portrait';
 
 export function Pencils({
@@ -20,7 +21,7 @@ export function Pencils({
           onClick={() => select(n, ink.name)}
           style={{ '--swatch': ink.color } as CSSProperties}
         >
-          <span aria-hidden="true" />
+          <span aria-hidden="true">{selected === n && <Icon name="tick" size={17} />}</span>
         </button>
       ))}
     </div>

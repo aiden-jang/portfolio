@@ -1,26 +1,29 @@
 html:root #sec-more-work #project-bloomnote.studio-garden {
-  --garden-page: #1c2b36;
   --garden-ink: #fff3dd;
   --garden-moss: #ead6c3;
-  --petal: #ac562f;
+  --petal: #f4ae65;
+  --note-accent: #fbd29f;
   position: relative;
   min-width: 0;
   margin: 0;
   padding: 0;
   background:
-    linear-gradient(90deg, #14202e66, transparent 72%),
-    url('../../../../studio-art/evening-garden.svg') 60% center / cover var(--garden-page);
+    linear-gradient(0deg, #14151f8f, transparent 39%),
+    radial-gradient(ellipse at 74% 52%, #5f424660, transparent 54%),
+    linear-gradient(124deg, #101827 1%, #222236 58%, #382d38 94%);
   color: var(--garden-ink);
   text-align: left;
   text-shadow: none;
   color-scheme: dark;
   scroll-margin-top: var(--portfolio-header-height);
 }
-#project-bloomnote.studio-garden[data-selected-flower='0'] {
-  --petal: #9268a4;
+html:root #sec-more-work #project-bloomnote[data-selected-flower='0'] {
+  --petal: #caaceb;
+  --note-accent: #e5d1fb;
 }
-#project-bloomnote.studio-garden[data-selected-flower='2'] {
-  --petal: #ab5770;
+html:root #sec-more-work #project-bloomnote[data-selected-flower='2'] {
+  --petal: #f2a8bf;
+  --note-accent: #ffd0df;
 }
 .studio-garden-page {
   min-height: calc(100svh - var(--portfolio-header-height));
@@ -97,7 +100,7 @@ html:root #sec-more-work .studio-garden-head h2 {
     Georgia,
     serif;
   letter-spacing: -0.046em;
-  text-wrap: pretty;
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
 .studio-note-tools {
@@ -110,11 +113,10 @@ html:root #sec-more-work .studio-garden-head h2 {
   color: var(--garden-moss);
 }
 .studio-note-tools .studio-grow {
-  gap: 11px;
-  border: 1px solid #9fac95;
-  border-radius: 30px;
-  padding: 0 17px;
-  color: var(--garden-ink);
+  gap: 9px;
+  padding: 0;
+  color: var(--note-accent);
+  font-weight: 520;
   background: transparent;
 }
 .studio-note-form {
@@ -196,9 +198,24 @@ html:root #sec-more-work .studio-garden-head h2 {
   font: 500 13px/1.3 var(--font-display);
 }
 .studio-flower[aria-pressed='true'] .studio-flower-name {
-  color: var(--garden-ink);
-  text-decoration: underline;
-  text-underline-offset: 5px;
+  gap: 7px;
+  color: var(--note-accent);
+  font-weight: 540;
+}
+.studio-letter-from::before,
+.studio-flower[aria-pressed='true'] .studio-flower-name::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 5px;
+  border-radius: 85% 15%;
+  background: var(--petal);
+  rotate: -32deg;
+}
+.studio-letter-from::before {
+  width: 16px;
+  height: 8px;
+  rotate: -26deg;
 }
 .studio-garden-foot {
   justify-content: flex-end;
@@ -233,8 +250,8 @@ html:root #sec-more-work .studio-garden-head h2 {
     text-underline-offset: 4px;
   }
   .studio-note-tools .studio-grow:hover {
-    background: #3c4341;
-    border-color: var(--garden-moss);
+    text-decoration: underline;
+    text-underline-offset: 5px;
   }
 }
 @media (max-width: 739px) {
@@ -245,6 +262,13 @@ html:root #sec-more-work .studio-garden-head h2 {
   }
   html:root #sec-more-work .studio-garden-head h2 {
     font-size: 40px;
+  }
+  .studio-garden-head {
+    row-gap: 0;
+  }
+  .studio-garden-links {
+    margin: 0;
+    gap: 22px;
   }
   .studio-garden-links > *,
   .studio-garden-foot button {
@@ -269,9 +293,7 @@ html:root #sec-more-work .studio-garden-head h2 {
   }
   .studio-note-tools .studio-grow {
     font-size: 12px;
-    min-height: 38px;
-    padding: 0 14px;
-    gap: 9px;
+    min-height: 44px;
   }
   .studio-flower {
     --plant-size: clamp(105px, 16.5svh, 164px);

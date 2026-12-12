@@ -22,6 +22,7 @@ import {
   keyboardTip,
   makeInkSurface,
   paintBase,
+  paintPrint,
   paperColor,
   restore,
   savePortrait,
@@ -58,7 +59,7 @@ export function DrawingPad({
   const [initial] = useState(restore);
   const strokes = useRef<Stroke[]>(initial);
   const [snapshot, setSnapshot] = useState(initial);
-  const [guess, setGuess] = useState('');
+  const thumbnail = useRef<HTMLCanvasElement>(null);
   const [selected, setSelected] = useState(2);
   const [freeTouch, setFreeTouch] = useState(false);
   const [keyboard, setKeyboard] = useState(false);
@@ -77,22 +78,6 @@ export function DrawingPad({
   } | null>(null);
   const keyStroke = useRef<Stroke | null>(null);
 
-  useEffect(() => {
-    let live = true;
-    if (!warm || !snapshot.length) setGuess('');
-    else
-      void import('./guessDrawing')
-        .then(({ guessDrawing }) => {
-          if (live) setGuess(guessDrawing(snapshot));
-        })
-        .catch(() => {
-          if (live) setGuess('');
-        });
-    return () => {
-      live = false;
-    };
-  }, [snapshot, warm]);
-
   const paintScreen = useCallback(() => {
     frame.current = 0;
     const canvas = board.current;
@@ -109,6 +94,8 @@ export function DrawingPad({
       else if (revealed.current > 0) paintBase(ctx, scratch, revealed.current);
     } else {
       for (const stroke of strokes.current) inkStroke(ctx, stroke);
+      if (gesture.current?.stroke && thumbnail.current)
+        paintPrint(thumbnail.current, strokes.current, printProjection(strokes.current), guide);
     }
   }, [board, geometry, guide, scratch]);
 
@@ -117,17 +104,11 @@ export function DrawingPad({
   }, [paintScreen]);
 
   const printSheet = useCallback(() => {
-    const ctx = master.getContext('2d')!;
     const p = printProjection(strokes.current);
     geometry.current.print = p;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, W, H);
+    paintPrint(master, strokes.current, p, guide);
+    if (thumbnail.current) paintPrint(thumbnail.current, strokes.current, p, guide);
     master.dataset.ground = paperColor;
-    ctx.setTransform(p.scale, 0, 0, p.scale, p.x, p.y);
-    if (strokes.current.length) {
-      for (const stroke of strokes.current) inkStroke(ctx, stroke);
-    } else ctx.drawImage(guide, 0, 0);
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
     master.dataset.marked = String(strokes.current.length > 0);
     drawingChanged();
   }, [drawingChanged, geometry, guide, master]);
@@ -181,6 +162,7 @@ export function DrawingPad({
   function add(point: XY) {
     const stroke = { ink: selected, points: [point] };
     strokes.current = [...strokes.current.slice(-95), stroke];
+    if (!snapshot.length) setSnapshot(strokes.current.slice());
     return stroke;
   }
   function down(e: PointerEvent<HTMLCanvasElement>) {
@@ -310,8 +292,9 @@ export function DrawingPad({
       <DrawingControls
         title={title}
         link={link}
-        marked={snapshot.length > 0}
-        guess={guess}
+        snapshot={snapshot}
+        warm={warm}
+        thumbnail={thumbnail}
         keyboard={keyboard}
         freeTouch={freeTouch}
         selected={selected}

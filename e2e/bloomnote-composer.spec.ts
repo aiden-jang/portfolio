@@ -16,11 +16,20 @@ for (const [width, height] of [
     await expect(sentence).toBeFocused();
     await sentence.fill('You brought soup and stayed until dusk.');
     await garden.getByRole('button', { name: 'Grow a flower' }).click();
-    await expect(write).toBeFocused();
+    const edit = garden.getByRole('button', { name: 'Edit your note' });
+    await expect(edit).toBeFocused();
+    await edit.press('Enter');
+    await expect(sentence).toHaveValue('You brought soup and stayed until dusk.');
+    await sentence.fill('You stayed until dawn.');
+    await garden.getByRole('button', { name: 'Cancel' }).click();
+    await expect(edit).toBeFocused();
     await expect(note).toHaveText('“You brought soup and stayed until dusk.”');
     await garden.getByRole('button', { name: 'Anemone' }).press('Enter');
     await expect(note).toHaveText('“You notice the little things.”');
+    await expect(write).toBeVisible();
+    await expect(edit).toHaveCount(0);
     await garden.getByRole('button', { name: 'Gerbera' }).press('Enter');
+    await expect(edit).toBeVisible();
     await expect(note).toHaveText('“You brought soup and stayed until dusk.”');
   });
 }

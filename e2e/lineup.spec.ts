@@ -73,6 +73,17 @@ for (const width of [1440, 390]) {
       await expect(opening).toBeEnabled({ timeout: 60_000 });
       await expect(opening).toHaveAttribute('aria-pressed', 'true');
       await expect(lineup.getByText('≈ 5.64 m long')).toBeVisible();
+      await expect(lineup.getByText('4.36 m long')).toBeVisible();
+      const credits = lineup.getByText('Scale and model credits');
+      const backBox = (await exit.boundingBox())!;
+      const creditsBox = (await credits.boundingBox())!;
+      expect(backBox.x + backBox.width).toBeLessThan(creditsBox.x);
+      expect(backBox.y).toBeCloseTo(creditsBox.y, 0);
+      await credits.click();
+      await expect(lineup.getByRole('link', { name: 'documented length' })).toBeInViewport();
+      await page.keyboard.press('Escape');
+      await expect(credits).toBeFocused();
+      await expect(lineup.getByRole('link', { name: 'documented length' })).toBeHidden();
       await expect(page.locator('.portfolio-scene canvas')).toHaveCount(1);
       expect(new URL(page.url()).search).toBe(initialSetup);
       await expect
@@ -101,7 +112,7 @@ for (const width of [1440, 390]) {
         .toBeGreaterThan(500);
 
       await page.keyboard.press('Shift+Tab');
-      await expect(lineup.getByText('Scale and model credits')).toBeFocused();
+      await expect(credits).toBeFocused();
       if (phone) await exit.click();
       else await page.keyboard.press('Escape');
       await expect(lineup).toHaveCount(0);

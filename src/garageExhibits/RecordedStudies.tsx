@@ -90,7 +90,12 @@ export function WedgeStudy() {
     <figure className="recorded-study">
       <figcaption>Three ways to draw a wedge</figcaption>
       <div className="recorded-study-frame" data-wedge-detail={detail}>
-        <img src={directory + 'wedge-' + car.id + '.jpg'} alt={car.name + ' in profile'} />
+        <img
+          src={directory + 'wedge-' + car.id + '.jpg'}
+          width="1100"
+          height="293"
+          alt={car.name + ' in profile'}
+        />
         <svg aria-hidden="true" viewBox="0 0 1100 293">
           <polyline
             points={car.traces[detail]}

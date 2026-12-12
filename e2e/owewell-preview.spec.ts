@@ -1,4 +1,24 @@
 import { expect, test } from '@playwright/test';
+
+test('a direct dinner link marks the current step and keeps short screens usable', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/work/dinner/#project-owewell');
+  const receipt = page.getByRole('group', { name: 'Dinner progress' });
+  const current = receipt.locator('[aria-current="step"]');
+  await expect(current).toHaveText('Split');
+  const split = page.getByRole('button', { name: 'Split $48' });
+  await expect(split).toBeInViewport({ ratio: 1 });
+  await split.press('Enter');
+  await expect(current).toHaveText('Save');
+  await expect(receipt).toBeInViewport({ ratio: 1 });
+  const favorite = page.getByRole('button', { name: 'Favorite', exact: true });
+  await expect(favorite).toBeFocused();
+  await expect(favorite).toBeInViewport({ ratio: 1 });
+});
+
 for (const [width, height] of [
   [1440, 900],
   [390, 844],
@@ -11,6 +31,8 @@ for (const [width, height] of [
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.route('**/*.glb', (route) => route.abort());
     const dinner = page.locator('#project-wherever');
+    const progress = dinner.getByRole('group', { name: 'Dinner progress' });
+    const current = progress.locator('[aria-current="step"]');
     await page.goto('/#project-mrrp');
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator('.studio-route')).toHaveAttribute('data-mode', 'room');
@@ -51,6 +73,8 @@ for (const [width, height] of [
     const total = dinner.getByText('$48.00', { exact: true });
     const initialTotal = await total.elementHandle();
     await expect(dinner).toHaveAttribute('data-moment', 'vote');
+    await expect(progress.locator('span')).toHaveText(['Pick', 'Split', 'Save']);
+    await expect(current).toHaveText('Pick');
     expect(
       await dinner.evaluate((scene) => {
         const room = document.querySelector('#project-mrrp');
@@ -66,6 +90,7 @@ for (const [width, height] of [
     await dinner.getByRole('button', { name: /Pick this place: Neighborhood/ }).press('Enter');
     await expect(dinner).toHaveAttribute('data-moment', 'bill');
     await expect(dinner.getByRole('button', { name: 'Split $48', exact: true })).toBeFocused();
+    await expect(current).toHaveText('Split');
     const photo = await dinner.getByRole('img', { name: /Pepperoni pizza/ }).elementHandle();
     await expect(dinner.getByRole('link', { name: 'Open app: owewell' })).toHaveAttribute(
       'href',
@@ -74,6 +99,8 @@ for (const [width, height] of [
     await dinner.getByRole('button', { name: 'Split $48', exact: true }).click();
     await expect(dinner.getByText('$24.00', { exact: true })).toHaveCount(2);
     await expect(dinner).toHaveAttribute('data-moment', 'entry');
+    await expect(current).toHaveText('Save');
+    await expect(current.locator('svg')).toBeInViewport({ ratio: 1 });
     const receipt = dinner.getByText('$24 each', { exact: true });
     await expect(receipt).toBeVisible();
     await expect(receipt).toBeInViewport();
@@ -89,6 +116,7 @@ for (const [width, height] of [
     ).toBe(true);
     await dinner.evaluate((scene) => scene.scrollIntoView({ block: 'start', behavior: 'instant' }));
     await expect(dinner).toHaveAttribute('data-moment', 'vote');
+    await expect(current).toHaveText('Pick');
     await page.evaluate(() => document.getElementById('project-worth')?.scrollIntoView());
     await expect(dinner).toHaveAttribute('data-phase', 'worth');
     await expect(dinner.getByRole('button', { name: 'Favorite', exact: true })).toBeInViewport();

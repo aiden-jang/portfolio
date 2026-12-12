@@ -136,18 +136,6 @@ html:root .earthquake-inspection .earthquake-date {
 #sec-about .about-framing-study {
   margin-bottom: 24px;
 }
-.creative-tour-start {
-  min-height: 44px;
-  padding-inline: 12px;
-  margin-top: 10px;
-  border: 1px solid #63594a;
-  border-radius: 5px;
-  color: #eee0ca;
-  text-align: left;
-}
-.creative-tour-start:hover {
-  background: #e9d7b512;
-}
 .creative-studio-tour {
   color: #f1e6d5;
   background: #191713f5;

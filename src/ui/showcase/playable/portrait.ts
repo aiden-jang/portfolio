@@ -1,3 +1,4 @@
+import type { Projection } from './sheetGeometry';
 import { paintCat } from '../catDrawing';
 
 export const inks = [
@@ -83,6 +84,23 @@ export function inkStroke(ctx: CanvasRenderingContext2D, s: Stroke) {
   for (let i = 1; i < s.points.length; i++) ctx.lineTo(...s.points[i]);
   ctx.stroke();
 }
+export function paintPrint(
+  canvas: HTMLCanvasElement,
+  strokes: Stroke[],
+  p: Projection,
+  guide: HTMLCanvasElement,
+) {
+  const ctx = canvas.getContext('2d')!;
+  const scale = canvas.width / W;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.setTransform(p.scale * scale, 0, 0, p.scale * scale, p.x * scale, p.y * scale);
+  if (strokes.length) {
+    for (const stroke of strokes) inkStroke(ctx, stroke);
+  } else ctx.drawImage(guide, 0, 0);
+  ctx.restore();
+}
+
 export function keyboardTip(key: string, tip: XY, largeStep: boolean): XY | null {
   const steps: Record<string, XY> = {
     ArrowLeft: [-1, 0],

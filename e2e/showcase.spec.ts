@@ -11,10 +11,27 @@ for (const [width, height] of [
     await page.goto('/#project-iguess');
     const desk = page.locator('#project-iguess');
     const canvas = desk.locator('#drawing-board');
+    const mini = desk.locator('.ink-print');
+    const colors = () =>
+      mini.evaluate((el: HTMLCanvasElement) => {
+        const pixels = el.getContext('2d')!.getImageData(0, 0, el.width, el.height).data;
+        const colors = new Set<string>();
+        for (let i = 0; i < pixels.length; i += 4) {
+          if (pixels[i + 3] < 200) continue;
+          if (pixels[i] > pixels[i + 1]) colors.add('poppy');
+          if (pixels[i] < pixels[i + 1]) colors.add('spruce');
+        }
+        return [...colors].sort();
+      });
+    const visit = desk.getByRole('button', { name: 'Visit Bean’s room' });
+    await expect(visit).toBeVisible();
+    await expect(mini).toBeHidden();
     await canvas.focus();
     await canvas.press('ArrowRight');
     await canvas.press('ArrowDown');
     await expect(canvas).toHaveAttribute('data-mark-count', '1');
+    await expect(mini).toBeVisible();
+    await expect.poll(colors).toEqual(['spruce']);
     await desk.getByRole('button', { name: 'Poppy pencil' }).click();
     await canvas.focus();
     await canvas.press('Shift+ArrowLeft');
@@ -24,14 +41,20 @@ for (const [width, height] of [
     expect((await canvas.boundingBox())?.width).toBe(
       await page.evaluate(() => document.documentElement.clientWidth),
     );
-    await desk.getByRole('button', { name: 'Hang my drawing' }).click();
+    await expect.poll(colors).toEqual(['poppy', 'spruce']);
+    await desk.getByRole('button', { name: 'Hang drawing' }).click();
     const room = page.locator('#project-mrrp');
     const frame = room.locator('.framed-print');
     await expect(room.getByRole('button', { name: 'Pet Bean' })).toBeInViewport();
     const notes = room.getByRole('button', { name: 'Project notes for mrrp', exact: true });
     const app = room.getByRole('link', { name: 'Open app: mrrp', exact: true });
-    await expect(notes).toContainText('mrrp', { useInnerText: true });
-    await expect(app).toContainText('Open app', { useInnerText: true });
+    await expect(notes).toContainText('Project notes', { useInnerText: true });
+    await expect(app).toContainText('mrrp', { useInnerText: true });
+    const title = room.getByRole('heading', { name: 'Bean’s room' });
+    await expect(title).toBeInViewport();
+    const tools = room.getByRole('group', { name: 'Room controls' });
+    expect((await title.boundingBox())!.y).toBeLessThan((await tools.boundingBox())!.y);
+    expect(await tools.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
     await expect(app).toHaveAttribute('href', 'https://mrrp.aidenjang.com');
     await expect(frame).toHaveAccessibleName('Your drawing in the picture frame');
     await expect
@@ -61,8 +84,11 @@ for (const [width, height] of [
     const undo = desk.getByRole('button', { name: 'Undo last mark' });
     await undo.click();
     await expect(canvas).toHaveAttribute('data-mark-count', '1');
+    await expect.poll(colors).toEqual(['spruce']);
     await undo.click();
     await expect(canvas).toHaveAttribute('data-mark-count', '0');
+    await expect(mini).toBeHidden();
+    await expect(visit).toBeVisible();
   });
 }
 

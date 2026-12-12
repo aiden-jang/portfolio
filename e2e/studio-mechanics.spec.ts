@@ -107,7 +107,7 @@ test.describe('Studio tour on a short phone', () => {
     await page.goto('/?garage=studio&car=0');
     const studio = page.getByRole('dialog', { name: 'Garage Studio', exact: true });
     const gallery = await openStudioExhibits(studio);
-    await gallery.getByRole('button', { name: 'Take the four-stop Studio tour' }).click();
+    await gallery.getByRole('button', { name: 'Four-stop tour', exact: true }).click();
     const tour = studio.getByRole('region', { name: 'Guided Studio visit' });
     const next = tour.getByRole('button', { name: 'Next stop' });
     await expect(tour.getByText('F40 rear louvers')).toBeVisible();

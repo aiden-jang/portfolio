@@ -48,25 +48,23 @@ const wherever = orderedCollection.find((item) => item.mark === 'wherever')!;
 const owewell = orderedCollection.find((item) => item.mark === 'owewell')!;
 const worth = orderedCollection.find((item) => item.mark === 'worth')!;
 
-function AppLink({ item }: { item: WorkDetail }) {
-  if (!item.link) return null;
-  return <SceneAppLink href={item.link.url} name={item.shortName ?? item.title} />;
-}
-
-function ProjectNotes({ item, onOpen }: Props & { item: WorkDetail }) {
+function StudioLinks({ item, onOpen }: Props & { item: WorkDetail }) {
   const name = item.shortName ?? item.title;
   return (
-    <button
-      type="button"
-      className="studio-project-notes"
-      aria-label={`Project notes for ${name}`}
-      onClick={(event) => onOpen(item, event.currentTarget)}
-    >
-      <span>{name}</span>
-      <span className="studio-notes-label">
+    <div className="studio-project-links">
+      <button
+        type="button"
+        aria-label={`Project notes for ${name}`}
+        onClick={(event) => onOpen(item, event.currentTarget)}
+      >
         Project notes <span aria-hidden="true">→</span>
-      </span>
-    </button>
+      </button>
+      {item.link && (
+        <SceneAppLink href={item.link.url} name={name}>
+          {item === mrrp ? name : 'Open app'}
+        </SceneAppLink>
+      )}
+    </div>
   );
 }
 
@@ -93,14 +91,9 @@ export function MoreProjectsSection({ onOpen }: Props) {
             <Duet
               flower={garden.flower}
               backToGarden={garden.backToGarden}
-              drawTitle={<ProjectNotes item={iguess} onOpen={onOpen} />}
-              drawLink={<AppLink item={iguess} />}
-              roomLink={
-                <>
-                  <ProjectNotes item={mrrp} onOpen={onOpen} />
-                  <AppLink item={mrrp} />
-                </>
-              }
+              drawTitle={iguess.shortName ?? iguess.title}
+              drawLink={<StudioLinks item={iguess} onOpen={onOpen} />}
+              roomLink={<StudioLinks item={mrrp} onOpen={onOpen} />}
             />
             <DinnerTable
               dinner={wherever.link!.url}

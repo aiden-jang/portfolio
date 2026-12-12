@@ -40,6 +40,7 @@ export function BloomPreview({
     (flower, index) => plants.find((plant) => plant.index === index)?.note ?? flower.phrase,
   );
   const personal = plants.map((plant) => plant.index);
+  const owned = personal.includes(selected);
   const [composing, setComposing] = useState(false);
   const [sharedExample, setSharedExample] = useState(false);
   const [growth, setGrowth] = useState(0);
@@ -127,7 +128,7 @@ export function BloomPreview({
           <div className="studio-garden-letter">
             {composing ? (
               <FlowerNoteEditor
-                initial={personal.includes(selected) ? notes[selected] : ''}
+                initial={owned ? notes[selected] : ''}
                 onGrow={(note) => {
                   onPlant({ index: selected, note });
                   finishEditing();
@@ -138,7 +139,7 @@ export function BloomPreview({
             ) : (
               <>
                 <p className="studio-letter-from">
-                  {personal.includes(selected) ? 'Your note' : 'Maya’s note for Sarah'}
+                  {owned ? 'Your note' : 'Maya’s note for Sarah'}
                 </p>
                 <blockquote aria-live="polite">
                   <span className="studio-quote-text">“{notes[selected]}”</span>
@@ -150,8 +151,8 @@ export function BloomPreview({
                     className="studio-grow"
                     onClick={() => setComposing(true)}
                   >
-                    Write a note
                     <Icon name="pencil" size={15} />
+                    {owned ? 'Edit your note' : 'Write a note'}
                   </button>
                 </div>
               </>

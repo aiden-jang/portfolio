@@ -1,10 +1,12 @@
 import { useRef, useState, type PointerEvent } from 'react';
 import { dinnerPhoto, WorthCharacter } from './DinnerRating';
+import { DinnerProgress } from './DinnerProgress';
 import { useDinnerSequence } from './useDinnerSequence';
 import './dinner-table.css';
 import { useDinnerCut } from './useDinnerCut';
 import './supper-cut.css';
 import './worth-clay-cut.css';
+import './dinner-progress.css';
 
 type Props = {
   rememberVisit?: boolean;
@@ -202,6 +204,7 @@ export function DinnerTable({
         </header>
         <div className="meal-ticket">
           <div className="meal-ticket-stock" aria-hidden="true" />
+          <DinnerProgress app={app} />
           <h3 className="meal-name" ref={title} tabIndex={-1} aria-label={restaurant}>
             <span>Neighborhood</span> <span>Pizza Kitchen</span>
           </h3>

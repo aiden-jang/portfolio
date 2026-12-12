@@ -12,7 +12,7 @@ import { CommandMenu } from './CommandMenu';
 import { HeadlightButton } from './HeadlightButton';
 import { CarPicker } from './CarPicker';
 import { useAppStore } from '../store';
-import { DEFAULT_CAR_INDEX } from '../config';
+import { DEFAULT_CAR_INDEX, F40_INDEX } from '../config';
 import type { WorkDetail } from '../types';
 
 let host: HTMLDivElement;
@@ -132,7 +132,33 @@ it('keeps the portfolio readable when the scene fails', async () => {
     ),
   );
   expect(host.textContent).toContain('Selected work');
-  expect(host.querySelector('[role="status"]')?.textContent).toContain('3D is unavailable');
+  expect(host.querySelector('[role="status"]')?.textContent).toContain('3D unavailable');
+});
+
+it('keeps the F40 photo set in the studio without changing the requested lighting', async () => {
+  const previous = useAppStore.getState();
+  try {
+    useAppStore.setState({ carIndex: F40_INDEX, sectionIndex: 0, themeName: 'night' });
+    await act(() => root.render(createElement(SceneFallback)));
+    const photo = () => host.querySelector('img')!;
+    expect(photo().getAttribute('src')).toBe('/showroom/studio/studio-desktop.webp');
+    expect(
+      host.querySelector('picture source[srcset="/showroom/studio/studio-phone.webp"]'),
+    ).not.toBeNull();
+    const choices = host.querySelectorAll<HTMLButtonElement>('[role="group"] button');
+    for (const [index, src] of [
+      [2, 'fallback/desktop-rear-deck'],
+      [1, 'fallback/desktop-profile'],
+      [0, 'studio/studio-desktop'],
+    ] as const) {
+      await act(() => choices[index].click());
+      expect(choices[index].getAttribute('aria-pressed')).toBe('true');
+      expect(photo().getAttribute('src')).toBe('/showroom/' + src + '.webp');
+    }
+    expect(useAppStore.getState().themeName).toBe('night');
+  } finally {
+    await act(() => useAppStore.setState(previous));
+  }
 });
 
 it('keeps the selected Corvette and lighting until the visitor chooses Ferrari photos', async () => {
@@ -148,8 +174,8 @@ it('keeps the selected Corvette and lighting until the visitor chooses Ferrari p
     await act(() => useAppStore.getState().setThemeName('studio'));
     expect(photo().getAttribute('src')).toBe('/showroom/corvette/corvette-desktop.webp');
     await act(() => button('F40 photos').click());
-    await act(() => button('Side profile').click());
-    expect(photo().alt).toBe('Ferrari F40 · Side profile');
+    await act(() => button('Profile').click());
+    expect(photo().alt).toBe('Ferrari F40 · Profile');
     await act(() => button('Back to Corvette').click());
     expect(photo().alt).toContain('Chevrolet Corvette');
     expect(useAppStore.getState().carIndex).toBe(DEFAULT_CAR_INDEX);

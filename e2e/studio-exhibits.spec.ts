@@ -59,6 +59,28 @@ for (const width of [1440, 390]) {
       const { studio, button, open } = await openStudio(page);
       const exhibits = await openStudioExhibits(studio);
       await expect(exhibits.getByRole('button', { name: 'Dusk lighting' })).toHaveCount(0);
+      const photos = exhibits.locator('.studio-gallery-shots img');
+      await expect(photos).toHaveCount(3);
+      const [first, second] = await photos.evaluateAll((images) =>
+        images.map((image) => image.getBoundingClientRect().toJSON()),
+      );
+      expect(first.width).toBeGreaterThan(width * (phone ? 0.8 : 0.25));
+      if (phone) expect(second.top).toBeGreaterThan(first.bottom);
+      else expect(second.top).toBeCloseTo(first.top, 0);
+      const all = exhibits.getByRole('group', { name: 'All exhibits' });
+      await expect(all.getByRole('heading')).toHaveText([
+        'Look closer',
+        'Compare',
+        'Lighting and camera',
+      ]);
+      const wedges = all.getByRole('button', { name: 'Wedge profiles' });
+      await wedges.click();
+      const profiles = exhibits.getByRole('group', { name: 'Wedge profiles' });
+      await expect(profiles).toBeInViewport();
+      await profiles.getByRole('button', { name: 'Porsche 917K' }).click();
+      await expect(exhibits.getByRole('img', { name: 'Porsche 917K in profile' })).toBeVisible();
+      await wedges.click();
+      await expect(profiles).toHaveCount(0);
       await exhibits.getByRole('button', { name: 'Close', exact: true }).click();
       if (phone) await page.keyboard.press('Escape');
 

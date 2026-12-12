@@ -43,6 +43,12 @@ export function Lineup() {
       if (event.key !== 'Escape') return;
       event.preventDefault();
       event.stopImmediatePropagation();
+      const credits = dialog.current?.querySelector<HTMLDetailsElement>('details[open]');
+      if (credits) {
+        credits.open = false;
+        credits.querySelector('summary')?.focus();
+        return;
+      }
       close();
     };
     window.addEventListener('keydown', escape, true);
@@ -67,6 +73,14 @@ export function Lineup() {
       aria-labelledby="lineup-title"
       data-live-scene
     >
+      <h2 className="lineup-heading" id="lineup-title">
+        Lineup
+      </h2>
+      <button ref={exit} type="button" className="lineup-exit" onClick={close}>
+        <ControlIcon name="arrow" />
+        Back to Garage
+      </button>
+      <LineupCredits />
       <div
         {...events}
         className="lineup-stage"
@@ -76,14 +90,6 @@ export function Lineup() {
         tabIndex={status === 'ready' ? 0 : -1}
         data-dragging={dragging}
       />
-      <div className="lineup-heading">
-        <h2 id="lineup-title">Lineup</h2>
-        <p>Ferrari F40 &amp; Red Bull RB16B</p>
-      </div>
-      <button ref={exit} type="button" className="lineup-exit" onClick={close}>
-        <ControlIcon name="arrow" />
-        Back to Garage
-      </button>
       {status !== 'ready' && (
         <div className="lineup-loading">
           <p role="status">
@@ -97,6 +103,38 @@ export function Lineup() {
         </div>
       )}
       <div className="lineup-footer">
+        <dl className="lineup-specs">
+          <div>
+            <dt>{F40.name}</dt>
+            <dd>{F40_LENGTH.toFixed(2)} m long</dd>
+          </div>
+          <div>
+            <dt>{RB16B.name}</dt>
+            <dd>{length ? `≈ ${length.toFixed(2)} m long` : '2021 Formula 1'}</dd>
+          </div>
+        </dl>
+        <div className="lineup-controls" role="group" aria-label="Lineup camera">
+          <button
+            type="button"
+            disabled={status !== 'ready'}
+            aria-pressed={view === 'opening'}
+            onClick={() => choose('opening')}
+          >
+            Opening
+          </button>
+          <button
+            type="button"
+            disabled={status !== 'ready'}
+            aria-pressed={view === 'side'}
+            onClick={() => choose('side')}
+          >
+            Side view
+          </button>
+          <button type="button" disabled={status !== 'ready'} onClick={toggleOrbit}>
+            <ControlIcon name={playing ? 'pause' : 'play'} />
+            {playing ? 'Pause' : reduced ? 'Step orbit' : 'Play orbit'}
+          </button>
+        </div>
         <p className="lineup-gesture" id="lineup-gesture">
           {dragging || playing ? 'Orbiting both cars' : 'Drag to orbit both cars'}
           <span className="sr-only">
@@ -104,41 +142,6 @@ export function Lineup() {
             Use the left and right arrow keys to orbit with a keyboard.
           </span>
         </p>
-        <div className="lineup-dock">
-          <dl className="lineup-specs">
-            <div>
-              <dt>{F40.name}</dt>
-              <dd>{F40_LENGTH.toFixed(2)} m long</dd>
-            </div>
-            <div>
-              <dt>{RB16B.name}</dt>
-              <dd>{length ? `≈ ${length.toFixed(2)} m long` : '2021 Formula 1'}</dd>
-            </div>
-          </dl>
-          <div className="lineup-controls" role="group" aria-label="Lineup camera">
-            <button
-              type="button"
-              disabled={status !== 'ready'}
-              aria-pressed={view === 'opening'}
-              onClick={() => choose('opening')}
-            >
-              Opening
-            </button>
-            <button
-              type="button"
-              disabled={status !== 'ready'}
-              aria-pressed={view === 'side'}
-              onClick={() => choose('side')}
-            >
-              Side view
-            </button>
-            <button type="button" disabled={status !== 'ready'} onClick={toggleOrbit}>
-              <ControlIcon name={playing ? 'pause' : 'play'} />
-              {playing ? 'Pause' : reduced ? 'Step orbit' : 'Play orbit'}
-            </button>
-          </div>
-        </div>
-        <LineupCredits />
       </div>
     </section>
   );
@@ -149,7 +152,9 @@ function LineupCredits() {
   const redBull = RB16B.credit;
   return (
     <details className="lineup-credits">
-      <summary>Scale and model credits</summary>
+      <summary>
+        Scale and model credits <span aria-hidden="true">+</span>
+      </summary>
       <div>
         <p>
           The F40 uses its{' '}

@@ -1,12 +1,5 @@
 /* The light moves from open sky to a window to the surface of the dinner table. */
 html:has(.portfolio-chrome) {
-  & #sec-more-work #project-bloomnote.studio-garden {
-    isolation: isolate;
-    background-position:
-      center,
-      65% 59%;
-  }
-  & #project-bloomnote.studio-garden::before,
   & .full-garden .garden-spread::before {
     content: '';
     position: absolute;
@@ -25,7 +18,7 @@ html:has(.portfolio-chrome) {
     gap: 2.5vw;
   }
   & #project-bloomnote .studio-garden-letter blockquote {
-    max-width: 14ch;
+    max-width: 15ch;
     font-size: clamp(40px, min(5.35vw, 8svh), 85px);
     line-height: 1.045;
     color: #fff2dc;
@@ -43,6 +36,11 @@ html:has(.portfolio-chrome) {
   }
   & #project-bloomnote .studio-flower[aria-pressed='true'] {
     --plant-size: clamp(260px, 56svh, 620px);
+    --bloom-scale: 2.17;
+  }
+  /* Leave room for the outer petals at the edge of the screen. */
+  & #project-bloomnote .studio-flower:is(:first-child, :last-child)[aria-pressed='true'] {
+    --bloom-scale: 1.76;
   }
   &
     :is(
@@ -50,18 +48,19 @@ html:has(.portfolio-chrome) {
       .full-garden .garden-specimens button
     )[aria-pressed='true']
     .studio-flower-head {
-    scale: 1.62;
+    scale: var(--bloom-scale, 1.62);
     transform-origin: center;
     transform-box: fill-box;
   }
   & #project-bloomnote .studio-flower[aria-pressed='false'] svg {
-    filter: saturate(0.71) brightness(0.79);
+    filter: saturate(0.82);
+    opacity: 0.8;
   }
-  & #project-bloomnote .studio-flower:nth-child(1) .studio-botanical {
+  & #project-bloomnote .studio-flower:first-child[aria-pressed='false'] .studio-botanical {
     rotate: -5deg;
     transform-origin: bottom;
   }
-  & #project-bloomnote .studio-flower:nth-child(3) .studio-botanical {
+  & #project-bloomnote .studio-flower:last-child[aria-pressed='false'] .studio-botanical {
     rotate: 5deg;
     transform-origin: bottom;
   }
@@ -69,7 +68,7 @@ html:has(.portfolio-chrome) {
     color: #f6e6cd;
   }
   & #project-bloomnote .studio-flower[aria-pressed='true'] .studio-flower-name {
-    text-decoration-color: #f3bb82;
+    color: var(--note-accent);
   }
   & #project-bloomnote .studio-garden-head h2 {
     font-size: clamp(39px, 4.55vw, 80px);
@@ -87,10 +86,6 @@ html:has(.portfolio-chrome) {
   }
   & #project-iguess :is(.ink-tip, .ink-mast, .ink-footer) {
     z-index: 2;
-  }
-  & #sec-more-work #project-iguess .ink-mast h2 button {
-    color: #d9c3b0;
-    font-size: clamp(36px, 3.6vw, 60px);
   }
   & #sec-more-work #project-iguess .ink-guess {
     color: #ffefdc;
@@ -208,12 +203,6 @@ html:has(.portfolio-chrome) {
 }
 @media (max-width: 740px) {
   html:has(.portfolio-chrome) {
-    & #sec-more-work #project-bloomnote.studio-garden {
-      background-position:
-        center,
-        67% bottom;
-    }
-    & #project-bloomnote.studio-garden::before,
     & .full-garden .garden-spread::before {
       background: linear-gradient(
         155deg,
@@ -228,13 +217,16 @@ html:has(.portfolio-chrome) {
       gap: 8px;
     }
     & #project-bloomnote .studio-garden-letter blockquote {
-      font-size: clamp(31px, min(9.25vw, 5.6svh), 49px);
+      font-size: clamp(31px, min(8.72vw, 5.6svh), 42px);
+      line-height: 1.055;
+      max-width: 17ch;
     }
     & #project-bloomnote .studio-flower-bed {
       padding-bottom: 0;
     }
     & #project-bloomnote .studio-flower[aria-pressed='true'] {
       --plant-size: 28svh;
+      --bloom-scale: 2.04;
     }
     & #project-bloomnote .studio-flower[aria-pressed='false'] {
       --plant-size: 15svh;

@@ -1,12 +1,14 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode, type RefObject } from 'react';
+import type { Stroke } from './portrait';
 import { Icon } from './StudioIcon';
 import { Pencils } from './Pencils';
 
 export function DrawingControls({
   title,
   link,
-  marked,
-  guess,
+  snapshot,
+  warm,
+  thumbnail,
   keyboard,
   freeTouch,
   selected,
@@ -17,8 +19,9 @@ export function DrawingControls({
 }: {
   title: ReactNode;
   link: ReactNode;
-  marked: boolean;
-  guess: string;
+  snapshot: Stroke[];
+  warm: boolean;
+  thumbnail: RefObject<HTMLCanvasElement>;
   keyboard: boolean;
   freeTouch: boolean;
   selected: number;
@@ -27,6 +30,25 @@ export function DrawingControls({
   undo: () => void;
   hang: () => void;
 }) {
+  const marked = snapshot.length > 0;
+  const showGuess = marked && !keyboard;
+  const [guess, setGuess] = useState('');
+  useEffect(() => {
+    let live = true;
+    if (!warm || !snapshot.length) setGuess('');
+    else
+      void import('./guessDrawing')
+        .then(({ guessDrawing }) => {
+          if (live) setGuess(guessDrawing(snapshot));
+        })
+        .catch(() => {
+          if (live) setGuess('');
+        });
+    return () => {
+      live = false;
+    };
+  }, [snapshot, warm]);
+
   return (
     <>
       <header className="ink-mast">
@@ -36,12 +58,14 @@ export function DrawingControls({
         {link}
       </header>
       <footer className="ink-footer">
-        <div className="ink-answer">
+        <div className="ink-answer" data-guess={showGuess || undefined}>
           <p className="ink-guess" aria-live="polite">
             {marked ? guess || 'One more stroke…' : 'Draw for Bean.'}
           </p>
           <p className="ink-hint">
-            {keyboard ? (
+            {showGuess ? (
+              'My guess'
+            ) : keyboard ? (
               'Arrows draw · Space lifts the pencil'
             ) : (
               <>
@@ -72,7 +96,15 @@ export function DrawingControls({
           </button>
         </div>
         <button type="button" className="ink-hang" onClick={hang}>
-          Hang my drawing <Icon name="arrow" size={17} />
+          <canvas
+            ref={thumbnail}
+            className="ink-print"
+            width={250}
+            height={150}
+            hidden={!marked}
+            aria-hidden="true"
+          />
+          {marked ? 'Hang drawing' : 'Visit Bean’s room'} <Icon name="arrow" size={17} />
         </button>
       </footer>
     </>
