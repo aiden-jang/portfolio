@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { engineeringCases } from './engineering-cases';
 
 for (const [width, height] of [
   [1440, 900],
@@ -89,7 +90,9 @@ for (const [width, height] of [
       await page.getByRole('link', { name: '← Work index' }).click();
       await expect(origin).toBeFocused();
     });
-    test('Close and Back restore the selected index row and disclosure', async ({ page }) => {
+    test('Work index and browser history restore the selected engineering row', async ({
+      page,
+    }) => {
       await page.goto('/work/');
       await page.getByRole('link', { name: 'Experience', exact: true }).click();
       await expect(page.getByRole('heading', { name: 'Experience', exact: true })).toBeInViewport();
@@ -104,8 +107,10 @@ for (const [width, height] of [
       await expect(resume).toBeInViewport();
       await expect(resume).toHaveAttribute('href', '/Aiden_Jang_Resume.pdf');
       await expect(resume).toHaveAttribute('target', '_blank');
-      await expect(page.getByText('30,000+', { exact: true })).toHaveCount(1);
-      const first = page.getByRole('button', { name: /Replaced a live PHP backend/ });
+      const rows = experience.locator('a.experience-outcome');
+      await expect(rows).toHaveCount(7);
+      const first = rows.filter({ hasText: 'Publisher platform' });
+      await expect(first).toContainText('30,000+ active newsletters');
       const story = (await first.locator('.experience-story').boundingBox())!;
       const metric = (await first.locator('.experience-figure').boundingBox())!;
       const timeline = (await experience.locator('.experience-history').boundingBox())!;
@@ -113,24 +118,32 @@ for (const [width, height] of [
       expect(metric.y + metric.height).toBeGreaterThan(story.y);
       if (width < 700) expect(timeline.y + timeline.height).toBeLessThan(metric.y);
       else expect(timeline.x + timeline.width).toBeLessThan(metric.x);
-      await page.locator('.experience-more summary').click();
-      const row = page.getByRole('button', { name: /Google Ad Manager native ads/ });
+      const row = experience.locator('a.experience-outcome[href="/cases/native-ads/"]');
+      const preview = experience.locator('.engineering-preview');
+      if (width > 1100) {
+        await first.focus();
+        await expect(preview).toHaveAttribute('href', '/cases/publisher-platform/');
+        await row.hover();
+        await expect(preview).toHaveAttribute('href', '/cases/native-ads/');
+      } else await expect(preview).toBeHidden();
       await row.evaluate((el) => el.scrollIntoView({ block: 'center' }));
       const position = (await row.boundingBox())!.y;
       await row.click();
-      const reader = page.getByRole('navigation', { name: 'Browse case studies' });
-      for (const [label, id] of [
-        ['120 → 1', 'ad-slot-details-120-1-api-call'],
-        ['PHP rewrite', 'monolith-django-rest-react-rewrite'],
-        ['Publisher tools', 'sponsorships-audience-extension-blackout-periods'],
-        ['Migrations', 'publisher-account-migrations'],
+      await expect(page).toHaveURL(/\/cases\/native-ads\/$/);
+      await expect(page.locator('.creative-case-nav a')).toHaveText('Work index');
+      for (const slug of [
+        'request-batching',
+        'publisher-platform',
+        'sponsorships',
+        'publisher-migrations',
       ]) {
-        const next = reader.getByRole('link', { name: 'Next case study: ' + label, exact: true });
-        await expect(next).toHaveAttribute('href', '/#work/' + id);
+        const next = page.locator('.creative-case-next a');
+        const path = '/cases/' + slug + '/';
+        await expect(next).toHaveAttribute('href', path);
         await next.click();
-        await expect(page).toHaveURL((url) => url.hash === '#work/' + id);
+        await expect(page).toHaveURL((url) => url.pathname === path && !url.search);
       }
-      const migration = page.getByRole('dialog', { name: 'Publisher account migrations' });
+      const migration = page.locator('.migration-note');
       const commit = migration.getByRole('button', { name: /^Run (migration|again)$/ });
       const rollback = migration.getByRole('button', { name: 'Simulate a failure at Inventory' });
       const outcome = migration.getByRole('status').filter({ hasText: /account/ });
@@ -141,17 +154,17 @@ for (const [width, height] of [
       await expect(commit).toBeFocused();
       await expect(outcome).toContainText('All three moved to the destination account together');
       await expect(migration.getByRole('button', { name: 'Run again' })).toBeFocused();
-      await migration.getByRole('button', { name: 'Close', exact: true }).click();
+      await page.locator('.creative-case-footer').getByRole('link', { name: 'Work index' }).click();
       await expect(page).toHaveURL(/\/work\/#experience$/);
       await expect(row).toBeFocused();
       await expect
         .poll(async () => Math.abs((await row.boundingBox())!.y - position))
         .toBeLessThan(3);
       await page.goForward();
-      await expect(page.getByRole('dialog')).toBeVisible();
+      await expect(page.locator('.geo-demo')).toBeVisible();
       await page.goBack();
       await expect(row).toBeFocused();
-      await expect(page.locator('.experience-more')).toHaveJSProperty('open', true);
+      await expect(row).toHaveAttribute('data-selected', 'true');
       const signIn = page.getByRole('link', {
         name: 'Shared sign-in — Project notes',
         exact: true,
@@ -173,7 +186,9 @@ test('a failed Work entry still offers experience, résumé and email', async ({
     page.goto('/work/'),
   ]);
   await expect(page.getByRole('heading', { name: 'Experience' })).toBeVisible();
-  await expect(page.locator('a[href^="/#work/"]')).toHaveCount(3);
+  for (const slug of ['request-batching', ...engineeringCases.map(([, slug]) => slug)]) {
+    await expect(page.locator('a[href="/cases/' + slug + '/"]')).toBeVisible();
+  }
   await expect(page.getByRole('link', { name: 'Résumé' })).toHaveAttribute(
     'href',
     '/Aiden_Jang_Resume.pdf',

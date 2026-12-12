@@ -1,6 +1,7 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { basename, parse } from 'node:path';
+import { engineeringCases } from './engineering-cases';
 
 test.use({ javaScriptEnabled: false });
 
@@ -12,6 +13,10 @@ const routes = [
   ['/cases/request-batching/', '/cases/request-batching/', '/projects/batch-share-49e00aef.png'],
   ['/cases/meanwhile/', '/cases/meanwhile/', '/projects/meanwhile-share.jpg'],
   ['/cases/iodine/', '/cases/iodine/', '/projects/iodine-share.jpg'],
+  ...engineeringCases.map(([, slug]) => {
+    const path = '/cases/' + slug + '/';
+    return [path, path, '/projects/' + slug + '-share.jpg'];
+  }),
 ];
 
 test('shared pages publish their own cards without JavaScript', async ({ page }) => {
@@ -30,6 +35,21 @@ test('shared pages publish their own cards without JavaScript', async ({ page })
       );
     }
     await expect(page.locator('main h1')).toBeVisible();
+    if (engineeringCases.some(([, slug]) => path === '/cases/' + slug + '/')) {
+      await expect(page.locator('#demo')).toBeVisible();
+      await expect(page.locator('.creative-case-next a')).toBeVisible();
+      await expect(metadata.locator('meta[property="og:url"]')).toHaveAttribute(
+        'content',
+        absolute + canonical,
+      );
+      const size = await page.evaluate(async (src) => {
+        const card = new Image();
+        card.src = src;
+        await card.decode();
+        return [card.naturalWidth, card.naturalHeight];
+      }, image);
+      expect(size, image).toEqual([1200, 630]);
+    }
   }
 });
 

@@ -24,7 +24,7 @@ function paint(layer: HTMLElement, { top, width, rule, target, fontSize }: Geome
   const size = lerp(fontSize * (enlarged / target.width), fontSize, pull);
   const center = lerp(height / 2, target.top - top + target.height / 2, easedProgress(t, 0.6, 0.8));
   const caret = left + (Math.round(typed) / 11) * enlarged;
-  const ruleY = lerp(rule.top - top, center + size * 0.44, grow);
+  const ruleY = lerp(rule.bottom - 1 - top, center + size * 0.44, grow);
   const style = layer.style;
   const length = (name: string, value: number) => style.setProperty(name, value + 'px');
   length('--token-size', size);
@@ -62,8 +62,8 @@ export function EditorArrival({
     const layer = visual.current;
     const article = stage.current;
     const expression = article?.querySelector<HTMLElement>('.undo-expression');
-    const stories = document.querySelector('#sec-experience .experience-more');
-    if (!article || !expression || !stories || !layer) return;
+    const source = document.querySelector('#sec-experience .engineering-stories > :last-child');
+    if (!article || !expression || !source || !layer) return;
     let nearby = false;
     let frame = 0;
     let idle = 0;
@@ -115,11 +115,8 @@ export function EditorArrival({
           ?.querySelector(':focus-visible')
       )
         return cancel();
-      const source = stories.querySelector(
-        stories.hasAttribute('open') ? '[data-work-row]:last-child' : 'summary',
-      );
       const target = expression.getBoundingClientRect();
-      if (!source || target.width <= 0) return cancel();
+      if (target.width <= 0) return cancel();
       const geometry = {
         top,
         width: layer.clientWidth || innerWidth,

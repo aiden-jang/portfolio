@@ -94,30 +94,6 @@ html:root #sec-experience > .experience-content {
     transform: translateY(-50%);
   }
 
-  #sec-experience .experience-followup .experience-outcome {
-    grid-template-columns: minmax(0, 1fr) 18px;
-    gap: 7px 12px;
-  }
-
-  #sec-experience .experience-followup .experience-figure {
-    grid-area: 1 / 1;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: baseline;
-  }
-
-  #sec-experience .experience-followup .experience-story {
-    grid-area: 2 / 1;
-  }
-
-  #sec-experience .experience-followup .experience-story > span {
-    display: inline;
-  }
-
-  #sec-experience .experience-followup .experience-arrow {
-    grid-area: 1 / 2;
-  }
-
   .experience-opening {
     grid-template-columns: 1fr;
     gap: 21px;

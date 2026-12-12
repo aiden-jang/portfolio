@@ -1,10 +1,12 @@
+import { quakeCaseEntry } from './quake-case-entry';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { IodineCaseOpening } from '../src/ui/creative/CaseOpening';
 import { stories } from '../src/ui/creative/caseStories';
 import { StoryPage } from '../src/ui/creative/StoryPage';
 import type { StoryId } from '../src/ui/creative/storyRoutes';
 
-export function featuredCaseEntry(id: Exclude<StoryId, 'everythingisfine'>, url: string) {
+export function featuredCaseEntry(id: StoryId, url: string) {
+  if (id === 'everythingisfine') return quakeCaseEntry();
   const page = renderToStaticMarkup(<StoryPage id={id} initialUrl={new URL(url)} />);
   const restored =
     id === 'iodine'
@@ -30,7 +32,8 @@ export function featuredCaseEntry(id: Exclude<StoryId, 'everythingisfine'>, url:
         const back = document.querySelector('.creative-case-nav a');
         back.href = work;
         back.lastChild.textContent = ' Work index';
-        document.querySelector('.creative-case-footer a[href="/work/"]').href = work;
+        const index = document.querySelector('.creative-case-footer a[href="/work/"]');
+        if (index) index.href = work;
       }
       const restored = document.getElementById('restored-edit');
       if (restored && params.get('edit') === 'restored') {

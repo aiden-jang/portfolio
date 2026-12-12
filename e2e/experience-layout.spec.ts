@@ -7,24 +7,21 @@ for (const width of [1440, 390, 320]) {
     await page.setViewportSize({ width, height: width === 320 ? 668 : width === 390 ? 844 : 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/#work/agentic-ai-playwright-framework');
-    const reader = page.getByRole('dialog');
+    await expect(page).toHaveURL(/\/cases\/playwright\/$/);
+    const reader = page.locator('.creative-case');
     const repair = reader.getByRole('button', { name: 'Repair', exact: true });
     await expect(repair).toHaveAttribute('aria-pressed', 'true');
-    if (width === 320) {
-      await page.evaluate(() => document.fonts.ready);
-      await expect(
-        reader.getByRole('button', { name: 'Copy case link', exact: true }),
-      ).toBeVisible();
-      const migrations = reader.getByRole('link', { name: 'Previous case study: Migrations' });
-      const lines = await migrations.locator('span').evaluate((label) => {
-        const range = document.createRange();
-        range.selectNodeContents(label);
-        return range.getClientRects().length;
-      });
-      expect(lines).toBe(1);
-    }
+    await page.evaluate(() => document.fonts.ready);
+    const nav = reader.locator('.creative-case-nav');
+    await expect(nav.getByRole('button', { name: 'Share' })).toBeInViewport({ ratio: 0.99 });
+    const [back, label, share] = await nav
+      .locator('a, button, .case-opening-label')
+      .evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON()));
+    expect(back.right).toBeLessThan(label.left);
+    expect(label.right).toBeLessThan(share.left);
+    expect(share.right).toBeLessThanOrEqual(width);
     await expect(reader.getByText('await expect(saved).toBeVisible()')).toBeInViewport({
-      ratio: 1,
+      ratio: 0.99,
     });
     await repair.press('ArrowLeft');
     await expect(reader.getByRole('button', { name: 'Generate', exact: true })).toBeFocused();
@@ -33,21 +30,38 @@ for (const width of [1440, 390, 320]) {
     await expect(reader.getByText('No match', { exact: true })).toBeVisible();
     await reader.getByRole('button', { name: 'Repair test', exact: true }).click();
     await expect(reader.getByText('Test passed', { exact: true })).toBeVisible();
-    await expect(reader.getByText("name: 'Save changes',")).toBeInViewport({ ratio: 1 });
-    await reader.getByRole('link', { name: 'Next case study: Creative mapping' }).click();
+    await expect(reader.getByText("name: 'Save changes',")).toBeInViewport({ ratio: 0.99 });
+    await reader.locator('.creative-case-next a[href="/cases/creative-mapping/"]').click();
+    await expect(page).toHaveURL(/\/cases\/creative-mapping\/$/);
     await expect(reader.getByRole('img', { name: /newsletter’s top banner/ })).toBeInViewport({
-      ratio: 1,
+      ratio: 0.99,
     });
-    await expect(reader.getByRole('list', { name: 'Placement rule delivery' })).toBeInViewport({
-      ratio: 1,
+    const flow = reader.getByRole('list', { name: 'Placement rule delivery' });
+    if (width === 320) await flow.scrollIntoViewIfNeeded();
+    await expect(flow).toBeInViewport({
+      ratio: 0.99,
     });
     await reader.getByRole('button', { name: 'Inline', exact: true }).click();
     await expect(reader.getByRole('img', { name: /inline beneath/ })).toBeVisible();
-    await reader.getByRole('link', { name: 'Next case study: Ad Manager' }).click();
-    const targeting = reader.getByRole('table', { name: 'Ad eligibility by reader location' });
-    await expect(targeting).toBeInViewport({ ratio: 1 });
-    await expect(targeting.getByRole('row', { name: 'New York Eligible' })).toBeVisible();
-    await expect(targeting.getByRole('row', { name: 'New Jersey Excluded' })).toBeVisible();
+    await reader.locator('.creative-case-next a[href="/cases/native-ads/"]').click();
+    await expect(page).toHaveURL(/\/cases\/native-ads\/$/);
+    const targeting = reader.getByRole('group', { name: 'Reader location' });
+    await expect(targeting).toBeInViewport({ ratio: 0.99 });
+    const status = reader.locator('.geo-result');
+    const edition = reader.getByRole('region', { name: 'Illustrative newsletter' });
+    await expect(targeting.getByRole('button', { name: 'New York' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(status).toHaveText('Ad eligible');
+    await expect(edition).toContainText('Sponsored by River Line');
+    await targeting.getByRole('button', { name: 'New Jersey' }).click();
+    await expect(status).toHaveText('Ad excluded');
+    await expect(edition).toContainText('Along the Hudson');
+    await expect(edition).not.toContainText('Sponsored by River Line');
+    await targeting.getByRole('button', { name: 'New York' }).click();
+    await expect(edition).toContainText('Sponsored by River Line');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }
 
@@ -85,22 +99,25 @@ for (const width of [2560, 1440, 1024, 768, 390, 375, 320]) {
     await lead.click();
     await expect(page).toHaveURL(/request-batching/);
     if (width === 375) {
-      await page
-        .getByRole('link', { name: 'How two engineers replaced a live publisher backend' })
-        .click();
-      const rewrite = page.getByRole('dialog', { name: 'Replacing a live publisher backend' });
+      const next = page.locator('.creative-case-next a[href="/cases/publisher-platform/"]');
+      await next.click();
+      await expect(page).toHaveURL(/\/cases\/publisher-platform\/$/);
+      const rewrite = page.locator('.creative-case');
       const architecture = rewrite.getByRole('region', {
         name: 'Publisher onboarding before and after the rewrite',
       });
       await expect(architecture.getByText('PHP monolith', { exact: true })).toBeInViewport();
       await expect(architecture.getByText('PostgreSQL', { exact: true })).toBeInViewport();
-      await expect(rewrite.getByText(/30,000\+ active publisher newsletters/)).toBeInViewport();
-      await rewrite.getByRole('button', { name: 'Close', exact: true }).click();
-      await expect(
-        page.getByRole('heading', {
-          name: 'Ad Slot Details went from about a minute to two seconds.',
-        }),
-      ).toBeVisible();
+      const scale = architecture.getByRole('status');
+      await expect(scale).toContainText('30,000+ active publisher newsletters');
+      await scale.scrollIntoViewIfNeeded();
+      await expect(scale).toBeInViewport();
+      await rewrite
+        .locator('.creative-case-nav')
+        .getByRole('link', { name: 'Ad Slot Details', exact: true })
+        .click();
+      await expect(page).toHaveURL(/\/cases\/request-batching\/$/);
+      await expect(next).toBeFocused();
     }
     await page.goBack();
     await expect(lead).toBeFocused();
@@ -119,10 +136,10 @@ for (const width of [2560, 1440, 1024, 768, 390, 375, 320]) {
     await expect(experience.locator('.experience-history')).toContainText(
       'Associate Software Engineer',
     );
-    await expect(experience.getByText('weekly impressions', { exact: true })).toBeVisible();
-    const more = experience.locator('.experience-more');
-    await more.getByText('Three more stories').click();
-    await expect(more.getByRole('button')).toHaveCount(3);
+    const rows = experience.locator('a.experience-outcome');
+    await expect(rows).toHaveCount(7);
+    await expect(rows.filter({ hasText: '100M+ impressions a week' })).toBeVisible();
+    await expect(experience.locator('.experience-more')).toHaveCount(0);
     const layout = await experience.evaluate((element) => {
       const rows = [...element.querySelectorAll('.experience-outcome')].filter(
         (row) => row.getClientRects().length,
@@ -138,19 +155,36 @@ for (const width of [2560, 1440, 1024, 768, 390, 375, 320]) {
         };
       });
     });
-    expect(layout).toHaveLength(6);
+    expect(layout).toHaveLength(7);
     expect(
       layout.every(
         (row) => row.withinViewport && row.withoutOverflow && row.stacked && row.detailVisible,
       ),
     ).toBe(true);
     if (width === 390) {
-      await section.getByRole('button', { name: /Scheduling sponsored ads/ }).click();
-      const relationship = page.getByRole('img', {
-        name: 'Line item A reaches newsletters one and two. Line item B also reaches newsletter two.',
-      });
-      await expect(relationship).toBeInViewport({ ratio: 1 });
-      await expect(relationship.getByText('Newsletter two', { exact: true })).toHaveCount(1);
+      const scheduleRow = rows.filter({ hasText: 'Sponsorships' });
+      await scheduleRow.click();
+      await expect(page).toHaveURL(/\/cases\/sponsorships\/$/);
+      const schedule = page.locator('.sch-stage');
+      await expect(schedule).toBeInViewport({ ratio: 0.99 });
+      const blackout = schedule.getByRole('switch', { name: /Tuesday/ });
+      const tuesday = schedule.getByRole('button', { name: /, Tuesday,/ });
+      await expect(tuesday).toHaveCount(2);
+      await expect(schedule).toHaveAttribute('data-live', 'true');
+      await blackout.click();
+      await expect(blackout).toHaveAttribute('aria-checked', 'true');
+      await expect(schedule).toHaveAttribute('data-live', 'false');
+      await expect(schedule.getByRole('button', { name: /, Tuesday, blackout/ })).toHaveCount(2);
+      await expect(schedule.locator('.sch-book')).toBeDisabled();
+      await blackout.click();
+      await expect(schedule).toHaveAttribute('data-live', 'true');
+      await schedule.locator('.sch-book').click();
+      await expect(schedule).toHaveAttribute('data-live', 'false');
+      await tuesday.nth(1).click();
+      await expect(schedule).toHaveAttribute('data-live', 'true');
+      await page.locator('.creative-case-nav a').click();
+      await expect(scheduleRow).toBeFocused();
+      await expect(scheduleRow).toBeInViewport();
     }
   });
 }

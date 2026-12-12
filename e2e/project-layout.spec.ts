@@ -53,9 +53,9 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
     await expect(page).toHaveURL(/\/work\/#projects-heading$/);
     await expect(page.getByRole('link', { name: 'Shared sign-in — Project notes' })).toBeVisible();
     await expect(page.locator('.index-project')).toHaveCount(9);
-    await expect(page.locator('#experience a[href="/cases/request-batching/"]')).toContainText(
-      '120 → 1',
-    );
+    await expect(
+      page.locator('#experience a.experience-outcome[href="/cases/request-batching/"]'),
+    ).toContainText('120 requests became one');
     await expect(page.locator('.index-catalog a[href="/cases/request-batching/"]')).toHaveCount(0);
     await expect(page.getByRole('link', { name: /^(120 calls → 1|F40 study)/ })).toHaveCount(0);
     await page.mouse.move(0, 0);
@@ -185,8 +185,8 @@ test('featured case studies name the next story and keep the return links togeth
 }) => {
   for (const [slug, destination] of [
     ['meanwhile', '/cases/request-batching/'],
-    ['iodine', '/#work/publisher-account-migrations'],
-    ['request-batching', '/#work/monolith-django-rest-react-rewrite'],
+    ['iodine', '/cases/publisher-migrations/'],
+    ['request-batching', '/cases/publisher-platform/'],
   ]) {
     await page.goto('/cases/' + slug + '/');
     const next = page.locator('.creative-case-next a');

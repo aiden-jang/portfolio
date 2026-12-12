@@ -96,14 +96,16 @@ it('hands the last story rule to the live edit and yields to focus and manual ch
   const stories = document.createElement('div');
   stories.id = 'sec-experience';
   stories.innerHTML =
-    '<div class="experience-followup"><details class="experience-more"><summary>Three more stories</summary><button data-work-row></button></details></div>';
+    '<div class="experience-followup"><div class="engineering-stories"><a data-work-row></a><a data-work-row></a></div></div>';
   host.before(stories);
   try {
     render();
     const editor = host.querySelector<HTMLElement>('#project-iodine')!;
     const expression = editor.querySelector<HTMLElement>('.undo-expression')!;
-    const source = stories.querySelector('summary')!;
-    vi.spyOn(source, 'getBoundingClientRect').mockReturnValue(new DOMRect(30, 520, 600, 40));
+    const source = stories.querySelector('[data-work-row]:last-child')!;
+    const sourceRect = vi
+      .spyOn(source, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(30, 520, 600, 40));
     vi.spyOn(expression, 'getBoundingClientRect').mockReturnValue(new DOMRect(610, 500, 160, 34));
     const box = vi.spyOn(editor, 'getBoundingClientRect');
     const scroll = (progress: number) => {
@@ -125,12 +127,11 @@ it('hands the last story rule to the live edit and yields to focus and manual ch
     expect(visual()).toBeNull();
     expect(editor.style.getPropertyValue('--arriving-line')).toBe('');
 
-    stories.querySelector('details')!.open = true;
-    const last = stories.querySelector('button')!;
-    vi.spyOn(last, 'getBoundingClientRect').mockReturnValue(new DOMRect(72, 530, 740, 50));
+    sourceRect.mockReturnValue(new DOMRect(72, 530, 740, 50));
     scroll(-0.1);
     scroll(0.08);
     expect(visual()?.style.getPropertyValue('--edge-x')).toBe('72px');
+    expect(visual()?.style.getPropertyValue('--edge-y')).toBe('579px');
     act(() => playback()!.focus());
     expect(visual()).toBeNull();
     scroll(-0.1);

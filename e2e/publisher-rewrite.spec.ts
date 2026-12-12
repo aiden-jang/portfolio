@@ -10,7 +10,8 @@ for (const viewport of [
     await page.setViewportSize(viewport);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/#work/monolith-django-rest-react-rewrite');
-    const reader = page.getByRole('dialog', { name: 'Replacing a live publisher backend' });
+    await expect(page).toHaveURL(/\/cases\/publisher-platform\/$/);
+    const reader = page.locator('.creative-case');
     const opening = reader.getByRole('region', {
       name: 'Publisher onboarding before and after the rewrite',
     });
@@ -40,8 +41,12 @@ for (const viewport of [
     );
     await opening.getByRole('button', { name: 'Replay request' }).click();
     await expect(form).toHaveAttribute('aria-current', 'step');
-    await expect(page).toHaveURL(/#work\/monolith-django-rest-react-rewrite$/);
-    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(/\/cases\/publisher-platform\/$/);
+    await reader
+      .locator('.creative-case-nav')
+      .getByRole('link', { name: 'Experience', exact: true })
+      .click();
+    await expect(page).toHaveURL(/#sec-experience$/);
     await expect(reader).toHaveCount(0);
   });
 }

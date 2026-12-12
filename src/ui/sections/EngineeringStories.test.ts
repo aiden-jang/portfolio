@@ -1,0 +1,79 @@
+// @vitest-environment jsdom
+import { act, createElement } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { EngineeringStories } from './EngineeringStories';
+import { OpenEvidence, type OpenEvidenceLink } from '../creative/evidenceNavigation';
+import { caseStudyLane, experience } from '../../data/workBrowsing';
+import { workId } from '../../data/workItems';
+import { storyAtLocation } from '../creative/storyRoutes';
+
+let host: HTMLElement;
+let root: Root;
+beforeEach(() => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  host = document.createElement('div');
+  document.body.append(host);
+  root = createRoot(host);
+});
+afterEach(() => {
+  act(() => root.unmount());
+  host.remove();
+  vi.unstubAllGlobals();
+});
+
+function render(work = false, open: OpenEvidenceLink | null = null) {
+  act(() =>
+    root.render(
+      createElement(
+        OpenEvidence.Provider,
+        { value: open },
+        createElement(EngineeringStories, { indexRoles: work ? 'Work index' : undefined }),
+      ),
+    ),
+  );
+  return [...host.querySelectorAll<HTMLAnchorElement>('[data-work-row]')];
+}
+
+function preview() {
+  return host.querySelector<HTMLAnchorElement>('.engineering-preview')!;
+}
+
+it('links every engineering story directly from both indexes and retains the Work return anchor', () => {
+  const lane = caseStudyLane(experience.lead!, 'all').map(workId);
+  const readPages = (work: boolean) => render(work).map((link) => storyAtLocation(link));
+  expect(readPages(false)).toEqual([...lane.slice(1), lane[0]]);
+  expect(readPages(true)).toEqual(lane);
+  expect(host.querySelector('[data-work-row="request-batching"]')?.getAttribute('href')).toBe(
+    '/cases/request-batching/',
+  );
+});
+
+it('opens the focused story from the visual preview with the same evidence route', () => {
+  const open = vi.fn<OpenEvidenceLink>((event) => {
+    event.preventDefault();
+    return true;
+  });
+  const [first, second] = render(false, open);
+  expect(preview().href).toBe(first.href);
+  act(() => second.focus());
+  expect(preview().href).toBe(second.href);
+  expect(preview().querySelector('img')?.src).toBe(second.querySelector('img')?.src);
+  act(() => preview().click());
+  expect(open.mock.calls[0][1]).toBe(second.dataset.workRow);
+  act(() => first.click());
+  expect(open.mock.calls[1][1]).toBe(first.dataset.workRow);
+});
+
+it('keeps the preview still during a touch scroll and follows mouse hover', () => {
+  const [first, second] = render(true);
+  const point = (pointerType: string) => {
+    act(() => {
+      second.dispatchEvent(new PointerEvent('pointerover', { pointerType, bubbles: true }));
+    });
+  };
+  point('touch');
+  expect(preview().href).toBe(first.href);
+  point('mouse');
+  expect(preview().href).toBe(second.href);
+});

@@ -5,9 +5,14 @@ import type { ReactNode } from 'react';
 import { StoryPage } from './StoryPage';
 import { OpenEvidence, type EvidenceFrame, type OpenEvidenceLink } from './evidenceNavigation';
 import { storyAtLocation, type StoryId } from './storyRoutes';
+import { prepareEngineeringTransition } from './engineeringTransition';
 import { animateRequests } from './requestTransition';
 import { batchingStory } from './evidenceNavigation';
 import './iodine-route.css';
+
+function featuredSource(id: StoryId | null) {
+  return id === 'iodine' || id === 'everythingisfine' || id === batchingStory;
+}
 
 export function EvidenceRoute({
   initialStory,
@@ -30,18 +35,23 @@ export function EvidenceRoute({
     frame?: EvidenceFrame;
   } | null>(null);
 
-  const show = (value: StoryId | null, restoreToLink = true) => {
+  const show = (value: StoryId | null) => {
     if (active.current === value) return;
     const prior = active.current;
     const returning =
-      prior === batchingStory &&
-      value === 'everythingisfine' &&
-      typeof history.state?.caseReturnTop === 'number';
+      history.state?.caseReturnTo === prior && typeof history.state?.caseReturnTop === 'number';
+    const forward = history.state?.previousStory === prior;
+    stopTransfer.current?.();
     const poster =
-      prior === 'everythingisfine' && value === batchingStory
+      forward && prior === 'everythingisfine' && value === batchingStory
         ? document.querySelector('.request-preview-art')?.getBoundingClientRect()
         : undefined;
-    stopTransfer.current?.();
+    const transfer =
+      returning && prior && (value === 'iodine' || value === batchingStory)
+        ? prepareEngineeringTransition(prior, true)
+        : forward && value && (prior === 'iodine' || prior === batchingStory)
+          ? prepareEngineeringTransition(value)
+          : undefined;
     active.current = value;
     const token = Symbol();
     routeToken.current = token;
@@ -56,7 +66,7 @@ export function EvidenceRoute({
       restoreFrame.current = requestAnimationFrame(() => {
         if (token !== routeToken.current) return;
         window.scrollTo({ top: bookmark.scrollY, behavior: 'instant' });
-        if (restoreToLink) bookmark.link.focus({ preventScroll: true });
+        bookmark.link.focus({ preventScroll: true });
         document.title = bookmark.title;
         history.scrollRestoration = bookmark.restoration;
       });
@@ -64,9 +74,11 @@ export function EvidenceRoute({
     const update = () => {
       if (token !== routeToken.current) return;
       flushSync(() => setOpen(value));
-      if (returning) {
+      if (value && returning) {
         window.scrollTo({ top: history.state.caseReturnTop, behavior: 'instant' });
-        document.querySelector<HTMLElement>('.request-preview a')?.focus({ preventScroll: true });
+        document
+          .querySelector<HTMLElement>('.creative-case-next > a')
+          ?.focus({ preventScroll: true });
       } else if (value) {
         window.scrollTo({ top: 0, behavior: 'instant' });
         document
@@ -78,13 +90,13 @@ export function EvidenceRoute({
     };
     if (
       poster ||
-      !restoreToLink ||
+      transfer ||
       previous ||
       matchMedia('(prefers-reduced-motion: reduce)').matches ||
       !document.startViewTransition
     ) {
       update();
-      if (poster) stopTransfer.current = animateRequests(poster);
+      stopTransfer.current = poster ? animateRequests(poster) : transfer?.();
       if (!value) restoreFocus();
       return;
     }
@@ -137,7 +149,11 @@ export function EvidenceRoute({
       restoration: history.scrollRestoration,
       frame,
     };
-    history.pushState({ ...nextWorkState(), portfolioEvidence: id }, '', event.currentTarget.href);
+    history.pushState(
+      { ...nextWorkState(), portfolioEvidence: id, caseDepth: 1 },
+      '',
+      event.currentTarget.href,
+    );
     show(id);
     return true;
   };
@@ -154,45 +170,34 @@ export function EvidenceRoute({
           key={open}
           id={open}
           frame={origin.current?.frame}
-          viaMeanwhile={open === batchingStory && Boolean(history.state?.previousCase)}
+          previous={
+            history.state?.previousCase && featuredSource(history.state.previousStory)
+              ? { id: history.state.previousStory, href: history.state.previousCase }
+              : undefined
+          }
           returnToPortfolio={
-            initialStory ? undefined : () => history.go(history.state?.previousCase ? -2 : -1)
+            initialStory ? undefined : () => history.go(-(history.state?.caseDepth ?? 1))
           }
           onNextCase={(event) => {
             if (!plainClick(event)) return;
+            const next = storyAtLocation(new URL(event.currentTarget.href));
+            if (!next) return;
             event.preventDefault();
-            const previousCase = location.href;
-            history.replaceState({ ...history.state, caseReturnTop: window.scrollY }, '');
+            const caseDepth = (history.state?.caseDepth ?? 0) + 1;
+            const source = featuredSource(open)
+              ? { previousCase: location.href, previousStory: open }
+              : {};
+            history.replaceState(
+              { ...history.state, caseReturnTop: window.scrollY, caseReturnTo: next },
+              '',
+            );
             history.pushState(
-              { ...nextWorkState(), portfolioEvidence: batchingStory, previousCase },
+              { ...nextWorkState(), portfolioEvidence: next, caseDepth, ...source },
               '',
               event.currentTarget.href,
             );
-            show(batchingStory);
+            show(next);
           }}
-          openRelatedWork={
-            initialStory
-              ? undefined
-              : (event) => {
-                  if (
-                    event.defaultPrevented ||
-                    event.button !== 0 ||
-                    event.metaKey ||
-                    event.ctrlKey ||
-                    event.shiftKey ||
-                    event.altKey
-                  )
-                    return;
-                  event.preventDefault();
-                  history.pushState(
-                    { ...nextWorkState(), portfolioWork: true },
-                    '',
-                    event.currentTarget.href,
-                  );
-                  show(null, false);
-                  dispatchEvent(new HashChangeEvent('hashchange'));
-                }
-          }
         />
       )}
     </OpenEvidence.Provider>

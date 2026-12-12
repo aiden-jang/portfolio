@@ -119,7 +119,7 @@ for (const viewport of [
       await expect(result).toBeInViewport({ ratio: 1 });
       await page.evaluate((top) => scrollBy({ top, behavior: 'instant' }), followupSwipe);
       await expect(
-        page.getByRole('button', { name: /Replacing a live PHP backend/ }),
+        page.locator('#sec-experience a.experience-outcome[href="/cases/publisher-platform/"]'),
       ).toBeInViewport({ ratio: 1 });
     }
     await scrub(0.7);

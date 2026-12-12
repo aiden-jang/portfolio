@@ -83,7 +83,8 @@ export function useNavigation(sceneOnly = false) {
         delete document.body.dataset.carControls;
       };
     }
-    const dialogIsOpen = () =>
+    const navigationPaused = () =>
+      !!storyAtLocation(location) ||
       !!document.querySelector(
         'dialog[open], [role="dialog"][aria-modal="true"]:not([aria-hidden="true"])',
       );
@@ -99,7 +100,7 @@ export function useNavigation(sceneOnly = false) {
       onScroll();
     };
     const onWheel = (e: WheelEvent) => {
-      if (dialogIsOpen()) return;
+      if (navigationPaused()) return;
       const absX = Math.abs(e.deltaX);
       const absY = Math.abs(e.deltaY);
       if (absX > absY && absX >= MIN_WHEEL_DELTA) {
@@ -111,10 +112,10 @@ export function useNavigation(sceneOnly = false) {
       }
     };
     const onTouchStart = () => {
-      if (!dialogIsOpen()) yieldToUser();
+      if (!navigationPaused()) yieldToUser();
     };
     const onKey = (e: KeyboardEvent) => {
-      if (dialogIsOpen()) return;
+      if (navigationPaused()) return;
       handleNavigationKey(e, currentSection.current, {
         goToSection,
         nextCar: cycleCarThrottled,

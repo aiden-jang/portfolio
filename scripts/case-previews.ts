@@ -2,35 +2,26 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, type Plugin } from 'vite';
-import { quakeCaseEntry } from './quake-case-entry';
+import { caseSlugs, storyIds, storyAtLocation, type StoryId } from '../src/ui/creative/storyRoutes';
+import { caseMetadata } from './case-metadata';
 
-const origin = 'https://www.aidenjang.com';
-const cases = {
-  'request-batching': {
-    id: 'ad-slot-details-120-1-api-call',
-    title: 'Ad Slot Details went from about a minute to two seconds. | Aiden Jang',
-    shareTitle: 'Ad Slot Details loads in 2s · Aiden Jang',
-    description:
-      'How batching 120 API requests into one cut page load time from about 60 seconds to 2.',
-    image: '/projects/batch-share-49e00aef.png',
-    alt: '120 requests merge into one. Page load time fell from about 60 seconds to 2.',
-  },
-  meanwhile: {
-    id: 'everythingisfine',
-    title: 'One quake. Two depths. | Aiden Jang',
-    description: 'How meanwhile. matches two agencies’ earthquake reports and keeps both readings.',
-    image: '/projects/meanwhile-share.jpg',
-    alt: 'One quake. Two depths. A globe marks the Kamchatka event studied by USGS and EMSC.',
-  },
-  iodine: {
-    id: 'iodine',
-    title: 'An edit you can take back. | Aiden Jang',
-    description:
-      'Scoped terminal approvals, agent edit recovery and clickable file paths in Iodine.',
-    image: '/projects/iodine-share.jpg',
-    alt: 'Undo an agent edit. Iodine’s recovery example shows name.trim() and Undo edit.',
-  },
-} as const;
+type CaseEntry = typeof import('./featured-case-entry').featuredCaseEntry;
+
+function casePage(index: string, id: StoryId, render: CaseEntry) {
+  const { title, url, attributes } = caseMetadata(id);
+  return index
+    .replace(/<title>[^<]*<\/title>/, () => '<title>' + title + '</title>')
+    .replace(/(<link rel="canonical" href=")[^"]+/, (_, prefix) => prefix + url)
+    .replace(/(<meta\s+(?:name|property)="([^"]+)"\s+content=")[^"]*/g, (tag, prefix, key) =>
+      key in attributes ? prefix + attributes[key] : tag,
+    )
+    .replace(/((?:href|src)=["'])\.\//g, '$1../../')
+    .replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, '')
+    .replace(
+      /(<div id="root">\s*)<main\b[^>]*>[\s\S]*?<\/main>/,
+      (_, root) => root + render(id, url),
+    );
+}
 
 async function loadFeaturedCaseEntry() {
   // Use Vite's asset pipeline so the server markup references the same recording and poster as the client.
@@ -61,8 +52,22 @@ export function casePreviews(): Plugin {
   const templateId = fileURLToPath(new URL('../' + template, import.meta.url));
   return {
     name: 'case-previews',
-    apply: 'build',
     enforce: 'pre',
+    transformIndexHtml: {
+      order: 'pre',
+      async handler(html, context) {
+        if (!context.server) return;
+        const { pathname } = new URL(context.originalUrl ?? context.path, 'http://localhost');
+        const id = storyAtLocation({ pathname, search: '' });
+        if (!id) return;
+        const entry = await context.server.ssrLoadModule('/scripts/featured-case-entry.tsx');
+        return casePage(
+          html.replace('/src/main.tsx', '/src/cases.tsx'),
+          id,
+          entry.featuredCaseEntry,
+        );
+      },
+    },
     resolveId(id) {
       if (id === templateId) return id;
     },
@@ -80,44 +85,11 @@ export function casePreviews(): Plugin {
         const index = Buffer.from(asset.source).toString();
         delete bundle[template];
         const featuredCaseEntry = await loadFeaturedCaseEntry();
-        for (const [slug, story] of Object.entries(cases)) {
-          const pathname = '/cases/' + slug + '/';
-          const url = origin + pathname;
-          const shareTitle = 'shareTitle' in story ? story.shareTitle : story.title;
-          const attributes: Record<string, string> = {
-            description: story.description,
-            'og:type': 'article',
-            'og:title': shareTitle,
-            'og:description': story.description,
-            'og:url': url,
-            'og:image': origin + story.image,
-            'og:image:alt': story.alt,
-            'twitter:title': shareTitle,
-            'twitter:description': story.description,
-            'twitter:image': origin + story.image,
-            'twitter:image:alt': story.alt,
-          };
-          const page = index
-            .replace(/<title>[^<]*<\/title>/, () => '<title>' + story.title + '</title>')
-            .replace(/(<link rel="canonical" href=")[^"]+/, (_, prefix) => prefix + url)
-            .replace(
-              /(<meta\s+(?:name|property)="([^"]+)"\s+content=")[^"]*/g,
-              (tag, prefix, key) => (key in attributes ? prefix + attributes[key] : tag),
-            )
-            .replace(/((?:href|src)=["'])\.\//g, '$1../../')
-            .replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, '')
-            .replace(
-              /(<div id="root">\s*)<main\b[^>]*>[\s\S]*?<\/main>/,
-              (_, root) =>
-                root +
-                (story.id === 'everythingisfine'
-                  ? quakeCaseEntry()
-                  : featuredCaseEntry(story.id, url)),
-            );
+        for (const id of storyIds) {
           this.emitFile({
             type: 'asset',
-            fileName: join('cases', slug, 'index.html'),
-            source: page,
+            fileName: join('cases', caseSlugs[id], 'index.html'),
+            source: casePage(index, id, featuredCaseEntry),
           });
         }
       },

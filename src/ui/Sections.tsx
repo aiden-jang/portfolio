@@ -12,6 +12,7 @@ import { ExperienceSection } from './sections/Experience';
 import { IntroSection } from './sections/Intro';
 import { MoreProjectsSection, WorkSection } from './sections/Work';
 import { WorkModal } from './WorkModal';
+import { legacyCase, evidenceHref } from './creative/storyRoutes';
 import { nextWorkState, returnToWorkIndex } from './workIndexNavigation';
 import type { WorkDetail } from '../types';
 
@@ -35,6 +36,11 @@ export function Sections() {
   useEffect(() => {
     let initial = true;
     const syncFromHash = () => {
+      const legacy = legacyCase(location.hash);
+      if (legacy) {
+        location.replace(evidenceHref(legacy));
+        return;
+      }
       const match = /^#work\/(.+)$/.exec(window.location.hash);
       const item = match ? WORK_ITEMS.find((candidate) => workId(candidate) === match[1]) : null;
       if (match && !item) return;
@@ -137,7 +143,7 @@ export function Sections() {
     <main id="scroll" tabIndex={-1} className="relative z-10 outline-none">
       <IntroSection />
       <WorkSection />
-      <ExperienceSection onOpen={openWork} />
+      <ExperienceSection />
       <MoreProjectsSection onOpen={openWork} />
       <RearFinish />
       <ProjectHandoffs />

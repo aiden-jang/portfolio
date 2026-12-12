@@ -1,5 +1,28 @@
-export const storyIds = ['everythingisfine', 'iodine', 'ad-slot-details-120-1-api-call'] as const;
-export type StoryId = (typeof storyIds)[number];
+export const caseSlugs = {
+  everythingisfine: 'meanwhile',
+  iodine: 'iodine',
+  'ad-slot-details-120-1-api-call': 'request-batching',
+  'monolith-django-rest-react-rewrite': 'publisher-platform',
+  'sponsorships-audience-extension-blackout-periods': 'sponsorships',
+  'publisher-account-migrations': 'publisher-migrations',
+  'agentic-ai-playwright-framework': 'playwright',
+  'creative-mapping-v2': 'creative-mapping',
+  'google-ad-manager-native-integration': 'native-ads',
+} as const;
+
+export type StoryId = keyof typeof caseSlugs;
+export type FeaturedStory = 'everythingisfine' | 'iodine' | 'ad-slot-details-120-1-api-call';
+export type EngineeringId = Exclude<StoryId, 'everythingisfine' | 'iodine'>;
+export const storyIds = Object.keys(caseSlugs) as StoryId[];
+
+export function isStoryId(id: string): id is StoryId {
+  return Object.prototype.hasOwnProperty.call(caseSlugs, id);
+}
+
+export function legacyCase(hash: string) {
+  const id = /^#work\/([\w-]+)$/.exec(hash)?.[1];
+  return id && isStoryId(id) && id !== 'everythingisfine' && id !== 'iodine' ? id : undefined;
+}
 
 export function storyHref(
   id: StoryId,
@@ -12,22 +35,16 @@ export function storyHref(
   return portfolioPath(pathname) + '?' + query.toString();
 }
 
-const caseSlugs = {
-  everythingisfine: 'meanwhile',
-  iodine: 'iodine',
-  'ad-slot-details-120-1-api-call': 'request-batching',
-} as const;
-type FeaturedStory = keyof typeof caseSlugs;
-
 function caseRoute(path: string) {
-  return /\/cases\/(meanwhile|iodine|request-batching)(?:\/index\.html|\/)?$/.exec(path);
+  const match = /\/cases\/([\w-]+)(?:\/index\.html|\/)?$/.exec(path);
+  if (!match) return;
+  const id = storyIds.find((id) => caseSlugs[id] === match[1]);
+  if (id) return { id, index: match.index };
 }
 
 export function storyAtLocation({ pathname, search }: Pick<Location, 'pathname' | 'search'>) {
-  const slug = caseRoute(pathname)?.[1];
-  if (slug) return storyIds.find((id) => caseSlugs[id] === slug);
   const query = new URLSearchParams(search).get('story');
-  return storyIds.find((id) => id === query);
+  return caseRoute(pathname)?.id ?? (query && isStoryId(query) ? query : undefined);
 }
 
 export function portfolioPath(path: string) {
@@ -37,13 +54,12 @@ export function portfolioPath(path: string) {
 
 export function evidenceHref(
   id: StoryId,
-  state: Parameters<typeof storyHref>[1],
+  state?: Parameters<typeof storyHref>[1],
   pathname = location.pathname,
 ) {
-  if (!(id in caseSlugs)) return storyHref(id, state, pathname);
   const query = new URLSearchParams();
   if (state?.edit) query.set('edit', state.edit);
   if (state?.agency) query.set('agency', state.agency);
   const search = query.size ? '?' + query.toString() : '';
-  return portfolioPath(pathname) + 'cases/' + caseSlugs[id as FeaturedStory] + '/' + search;
+  return portfolioPath(pathname) + 'cases/' + caseSlugs[id] + '/' + search;
 }

@@ -30,57 +30,6 @@ html:root .work-modal-summary:has(+ .career-example) {
   text-wrap: balance;
 }
 
-.targeting-example {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
-  padding-block: 29px;
-  column-gap: 6%;
-  border-color: #393f44;
-  background: linear-gradient(120deg, #161b20, #1b2126);
-}
-.targeting-example table {
-  text-align: left;
-  border-collapse: separate;
-  border-spacing: 6px 0;
-  margin-inline: -6px;
-}
-.targeting-example thead th {
-  padding-bottom: 7px;
-  color: #b0bfc4;
-  font: 440 13px/1.4 var(--font-display);
-}
-.targeting-example tbody th {
-  height: 48px;
-  width: 100%;
-  font: 460 clamp(20px, 1.8vw, 26px)/1.3 var(--font-display);
-  letter-spacing: -0.035em;
-}
-.targeting-example tbody tr + tr > * {
-  border-top: 1px solid #41484d;
-}
-.targeting-example td span {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font: 450 15px/1.3 var(--font-display);
-  color: #d8d7d4;
-}
-.targeting-example td .ad-eligible {
-  color: #acd3c5;
-}
-.targeting-example svg {
-  width: 16px;
-  height: 16px;
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-}
-
-@media (max-width: 900px) {
-  .targeting-example {
-    column-gap: 20px;
-  }
-}
 @media (max-width: 767px) {
   html:root .work-modal-summary:has(+ .career-example) {
     font-size: 16px;
@@ -99,18 +48,5 @@ html:root .work-modal-summary:has(+ .career-example) {
   .career-example figcaption > span {
     font-size: 12px;
     margin-bottom: 7px;
-  }
-  .targeting-example table {
-    margin-top: 19px;
-    width: calc(100% + 12px);
-  }
-  .targeting-example tbody th {
-    height: 40px;
-  }
-  .targeting-example td span {
-    font-size: 14px;
-  }
-  .targeting-example thead th {
-    font-size: 12px;
   }
 }

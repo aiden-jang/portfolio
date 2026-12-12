@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CARS } from '../config';
 import { useAppStore } from '../store';
 import { parseScenePaint, type ActiveBodyColor } from '../paint';
+import { storyAtLocation } from '../ui/creative/storyRoutes';
 import { parseLighting } from '../lighting';
 
 export function useSceneUrl() {
@@ -27,7 +28,7 @@ export function useSceneUrl() {
   }, [setThemeName]);
 
   useEffect(() => {
-    if (!sceneReady) return;
+    if (!sceneReady || storyAtLocation(location)) return;
     const url = new URL(window.location.href);
     url.searchParams.set('car', String(carIndex));
     url.searchParams.set('paint', activeBodyColor);

@@ -3,7 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { EvidenceRoute } from './ui/creative/EvidenceRoute';
-import { storyAtLocation } from './ui/creative/storyRoutes';
+import { storyAtLocation, legacyCase, evidenceHref } from './ui/creative/storyRoutes';
 import './ui/composition-polish.css';
 import './ui/portfolio-sequence.css';
 import './ui/shorter-timing.css';
@@ -22,6 +22,8 @@ const initialSection = document.getElementById(location.hash.slice(1))?.dataset.
 if (initialSection) history.replaceState(history.state, '', '#' + initialSection);
 
 acceptWorkOrigin();
+const legacy = legacyCase(location.hash);
+if (legacy) history.replaceState(history.state, '', evidenceHref(legacy));
 const story = storyAtLocation(location);
 if (!story && location.hash === '#sec-work')
   document.documentElement.setAttribute('data-work-deep-link', '');

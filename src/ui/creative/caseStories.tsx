@@ -19,16 +19,16 @@ export const stories = {
     nextMetric: '13',
     nextUnit: 'account migrations',
     nextDetail:
-      'I moved inventory, campaigns and permissions together so a failed transfer could roll back.',
+      'I ran 13 migrations. See how a failed transfer rolls back without leaving a partial move.',
   },
   'ad-slot-details-120-1-api-call': {
     label: 'Ad Slot Details',
     title: 'Ad Slot Details went from about a minute to two seconds.',
     role: 'Opening a large ad slot took about 120 requests. I changed the API to return all linked line items in one response.',
     next: 'monolith-django-rest-react-rewrite',
-    nextLabel: 'How two engineers replaced a live publisher backend',
+    nextLabel: 'The backend rewrite',
     nextMetric: '30,000+',
     nextUnit: 'newsletters served',
-    nextDetail: 'I built the data models, API serializers and React components over six months.',
+    nextDetail: 'Two of us replaced a PHP backend for a platform serving 30,000+ newsletters.',
   },
 } as const;

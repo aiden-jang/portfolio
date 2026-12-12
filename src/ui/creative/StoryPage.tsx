@@ -1,10 +1,4 @@
-import {
-  followRelatedStory,
-  followWorkIndex,
-  indexHref,
-  plainClick,
-  workOrigin,
-} from '../workIndexNavigation';
+import { followWorkIndex, indexHref, plainClick, workOrigin } from '../workIndexNavigation';
 import { useEffect, useState } from 'react';
 import { WORK_ITEMS, workId } from '../../data/workItems';
 import { copyText } from '../../browserSharing';
@@ -12,7 +6,7 @@ import { WorkStory } from '../WorkStory';
 import { WorkStoryEnding } from '../WorkStoryEnding';
 import { IodineSession, type IodinePhase } from '../showcase/iodine-session';
 import { IodineDemo } from '../showcase/IodineDemo';
-import { RequestWaterfall } from './RequestWaterfall';
+import { EngineeringPage } from './EngineeringPage';
 import { IodineCaseOpening } from './CaseOpening';
 import { ScopedApprovals } from '../showcase/ScopedApprovals';
 import { ControlIcon } from '../ControlIcon';
@@ -22,29 +16,41 @@ import { stories } from './caseStories';
 import { QuakeCaseOpening } from './QuakeCaseOpening';
 import { QuakeWalkthrough } from './QuakeWalkthrough';
 import './quake-walkthrough.css';
-import { evidenceHref, portfolioPath, storyHref, type StoryId } from './storyRoutes';
+import {
+  evidenceHref,
+  portfolioPath,
+  storyHref,
+  type StoryId,
+  type FeaturedStory,
+} from './storyRoutes';
 import './creative.css';
 import './case-continuity.css';
 import './next-case.css';
+import './engineering-preview.css';
 import type { EvidenceFrame } from './evidenceNavigation';
 
-export function StoryPage({
-  id,
-  frame,
-  returnToPortfolio,
-  openRelatedWork,
-  onNextCase,
-  viaMeanwhile,
-  initialUrl,
-}: {
+type StoryProps = {
   id: StoryId;
   frame?: EvidenceFrame;
   returnToPortfolio?: () => void;
   onNextCase?: React.MouseEventHandler<HTMLAnchorElement>;
-  viaMeanwhile?: boolean;
-  openRelatedWork?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
+  previous?: { id: FeaturedStory; href: string };
   initialUrl?: URL;
-}) {
+};
+
+export function StoryPage(props: StoryProps) {
+  const { id } = props;
+  if (id !== 'iodine' && id !== 'everythingisfine') return <EngineeringPage {...props} id={id} />;
+  return <ProjectCase {...props} id={id} />;
+}
+
+function ProjectCase({
+  id,
+  frame,
+  returnToPortfolio,
+  onNextCase,
+  initialUrl,
+}: StoryProps & { id: 'iodine' | 'everythingisfine' }) {
   const item = WORK_ITEMS.find((candidate) => workId(candidate) === id)!;
   const story = stories[id];
   const { pathname, origin, search } = initialUrl ?? location;
@@ -71,28 +77,10 @@ export function StoryPage({
     history.replaceState(history.state, '', browserUrl);
     setShare('idle');
   }, [browserUrl, shareUrl]);
-  const relatedWork =
-    story.next === 'publisher-account-migrations' ||
-    story.next === 'monolith-django-rest-react-rewrite';
-  const next = relatedWork
-    ? root + '#work/' + story.next
-    : evidenceHref(story.next, undefined, pathname);
-  const section =
-    id === 'ad-slot-details-120-1-api-call'
-      ? '#sec-experience'
-      : id === 'iodine'
-        ? '#project-iodine'
-        : '#project-everythingisfine';
+  const next = evidenceHref(story.next, undefined, pathname);
+  const section = id === 'iodine' ? '#project-iodine' : '#project-everythingisfine';
   const returnClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (
-      !returnToPortfolio ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    )
-      return;
+    if (!returnToPortfolio || !plainClick(event)) return;
     event.preventDefault();
     returnToPortfolio();
   };
@@ -117,32 +105,17 @@ export function StoryPage({
       <CasePageFrame
         id={id}
         fromIndex={fromIndex}
-        previous={
-          viaMeanwhile
-            ? {
-                href: history.state.previousCase,
-                onClick: (e) => {
-                  if (plainClick(e)) {
-                    e.preventDefault();
-                    history.back();
-                  }
-                },
-              }
-            : undefined
-        }
         backHref={fromIndex ? workIndex : root + section}
         onBack={fromIndex ? followWorkIndex : returnClick}
       >
         {id === 'everythingisfine' ? (
           <QuakeCaseOpening agency={agency} onSelect={setAgency} frame={frame} />
-        ) : id === 'iodine' ? (
+        ) : (
           <IodineCaseOpening
             role={stories.iodine.role}
             restored={phase === 'restored'}
             onToggleEdit={() => setPhase(phase === 'restored' ? 'edited' : 'restored')}
           />
-        ) : (
-          <RequestWaterfall interactive={!initialUrl} />
         )}
         {id === 'iodine' ? (
           <div className="iodine-recording-tools">
@@ -159,15 +132,7 @@ export function StoryPage({
         {id === 'everythingisfine' && <QuakeWalkthrough />}
         <WorkStory item={item} />
         <WorkStoryEnding item={item} compact />
-        <NextCase
-          id={id}
-          href={next}
-          onClick={(event) => {
-            if (id === 'everythingisfine') onNextCase?.(event);
-            if (id === 'ad-slot-details-120-1-api-call') openRelatedWork?.(event);
-            followRelatedStory(event);
-          }}
-        />
+        <NextCase id={id} href={next} onClick={onNextCase} />
         <footer className="creative-case-footer">
           <a href={root + section} onClick={returnClick}>
             <ControlIcon name="arrow" /> Portfolio

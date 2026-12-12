@@ -76,7 +76,9 @@ const RecordLayer = memo(function RecordLayer({
 
 export function MigrationDiagram({ progress }: { progress?: number[] }) {
   const prefix = useId();
-  const [compact, setCompact] = useState(() => window.matchMedia?.(mobileQuery).matches ?? false);
+  const [compact, setCompact] = useState(
+    () => globalThis.matchMedia?.(mobileQuery).matches ?? false,
+  );
   useEffect(() => {
     const query = window.matchMedia?.(mobileQuery);
     const resize = () => setCompact(query.matches);
