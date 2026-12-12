@@ -2,7 +2,8 @@ import { useLayoutEffect } from 'react';
 import { DinnerTable } from '../src/ui/showcase/DinnerTable';
 import { createRoot } from 'react-dom/client';
 import { workId } from '../src/data/workItems';
-import { WORK_INDEX_PROJECTS } from '../src/data/workIndexProjects';
+import { contactEmail } from '../src/data/contact';
+import { projectDestinations, type ProjectDestination } from '../src/data/projectDestinations';
 import { ResumeButton } from '../src/ui/ResumeButton';
 import { ControlIcon } from '../src/ui/ControlIcon';
 import { AboutReel } from '../src/ui/sections/AboutReel';
@@ -18,16 +19,71 @@ import {
 import './index.css';
 import './exhibition.css';
 
-const featured: Record<string, { caseStudy: string; width: number; height: number } | undefined> = {
-  everythingisfine: { caseStudy: '/cases/meanwhile/', width: 1410, height: 600 },
-  iodine: { caseStudy: '/cases/iodine/', width: 1200, height: 510 },
-};
-
-function demoHref(id: string) {
-  if (['wherever', 'owewell', 'worth'].includes(id)) return '/work/dinner/#project-' + id;
-  if (id === 'platform') return undefined;
-  return '/#project-' + id;
+function ProjectEntry({ project }: { project: ProjectDestination }) {
+  const { id, title, description, image, featured, reader, demo, action, external, externalLabel } =
+    project;
+  const label = featured ? 'Case study' : 'Project notes';
+  const [width, height] =
+    id === 'everythingisfine' ? [1410, 600] : id === 'iodine' ? [1200, 510] : [180, 126];
+  return (
+    <article className={'index-project index-project-' + id} data-featured={featured || undefined}>
+      <a
+        className="index-project-cover"
+        href={reader}
+        onClick={followWorkRow}
+        data-work-row={'cover-' + id}
+        tabIndex={-1}
+        aria-label={label + ' for ' + title}
+      >
+        <picture>
+          {id === 'iguess' && (
+            <source media="(max-width: 640px)" srcSet="/projects/iguess-turnstile.webp" />
+          )}
+          <img src={'/projects/' + image} alt="" loading="lazy" width={width} height={height} />
+        </picture>
+      </a>
+      <div className="index-project-copy">
+        <a
+          className="index-project-name"
+          href={reader}
+          data-work-row={id}
+          onClick={followWorkRow}
+          aria-label={title + ' — ' + label}
+        >
+          <h3>
+            {title}
+            <span className="index-case-cue" aria-hidden="true">
+              {featured ? 'Case study' : 'Notes'} <ControlIcon name="arrow" />
+            </span>
+          </h3>
+          <p>{description}</p>
+        </a>
+        <div className="index-project-actions">
+          {demo && action && (
+            <a
+              href={demo}
+              data-work-row={'demo-' + id}
+              onClick={followWorkRow}
+              aria-label={action + ' — ' + title}
+            >
+              {action} <ControlIcon name="arrow" />
+            </a>
+          )}
+          <a
+            href={external}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={externalLabel + ' — ' + title}
+            aria-describedby="external-link-hint"
+          >
+            {externalLabel} <ControlIcon name="arrow" />
+          </a>
+        </div>
+      </div>
+    </article>
+  );
 }
+
 function DinnerExhibit() {
   useWorkIndexReturn();
   useLayoutEffect(() => {
@@ -129,95 +185,28 @@ export function WorkIndex() {
             Projects
           </h2>
           <div className="index-catalog">
-            {WORK_INDEX_PROJECTS.map(({ id, title, description, image, action }) => {
-              const demo = demoHref(id);
-              const feature = featured[id];
-              const reader = feature?.caseStudy ?? '/#work/' + id;
-              const label = feature ? 'Case study' : 'Project notes';
-              const coverDemo = feature ? undefined : demo;
-              const asset = '/projects/' + image;
-              return (
-                <article
-                  className={'index-project index-project-' + id}
-                  data-featured={feature ? true : undefined}
-                  key={id}
-                >
-                  <a
-                    className="index-project-cover"
-                    href={coverDemo ?? reader}
-                    onClick={followWorkRow}
-                    data-work-row={'cover-' + id}
-                    tabIndex={-1}
-                    aria-label={
-                      coverDemo && action ? title + ' — ' + action : label + ' for ' + title
-                    }
-                  >
-                    <picture>
-                      {id === 'iguess' && (
-                        <source
-                          media="(max-width: 640px)"
-                          srcSet="/projects/iguess-turnstile.webp"
-                        />
-                      )}
-                      <img
-                        src={asset}
-                        alt=""
-                        loading="lazy"
-                        width={feature?.width ?? 180}
-                        height={feature?.height ?? 126}
-                      />
-                    </picture>
-                  </a>
-                  <div className="index-project-copy">
-                    <a
-                      className="index-project-name"
-                      href={reader}
-                      data-work-row={id}
-                      onClick={followWorkRow}
-                      aria-label={title + ' — ' + label}
-                    >
-                      <h3>
-                        {title}
-                        {feature && (
-                          <span className="index-case-cue" aria-hidden="true">
-                            {label} →
-                          </span>
-                        )}
-                      </h3>
-                      <p>{description}</p>
-                    </a>
-                    {demo && action && (
-                      <a
-                        className="index-project-action"
-                        href={demo}
-                        data-work-row={'demo-' + id}
-                        onClick={followWorkRow}
-                        aria-label={action + ' — ' + title}
-                      >
-                        {action} <span aria-hidden="true">→</span>
-                      </a>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
+            {projectDestinations.map((project) => (
+              <ProjectEntry key={project.id} project={project} />
+            ))}
           </div>
         </section>
         <section className="index-about" id="about">
           <div>
-            <h2>About</h2>
-            <p>
-              Aiden Jang
-              <br />
-              Software engineer in New York.
+            <h2>Aiden Jang</h2>
+            <p>Software engineer in New York.</p>
+            <p className="index-bio">
+              I made three apps for dinner with friends. One picks a spot, one splits the bill, and
+              one remembers what to order again.
             </p>
           </div>
           <AboutReel />
         </section>
       </main>
       <footer>
-        <a href="/">Back to the Corvette →</a>
-        <a href="mailto:me@aidenjang.com">me@aidenjang.com</a>
+        <a href="/">
+          <ControlIcon name="arrow" /> Portfolio
+        </a>
+        <a href={'mailto:' + contactEmail}>{contactEmail}</a>
       </footer>
     </div>
   );
@@ -226,5 +215,10 @@ const isDinner =
   /^\/work\/dinner(?:\/index\.html|\/)?$/.test(location.pathname) ||
   new URLSearchParams(location.search).get('story') === 'dinner';
 createRoot(document.getElementById('work-root')!).render(
-  isDinner ? <DinnerExhibit /> : <WorkIndex />,
+  <>
+    <span className="sr-only" id="external-link-hint">
+      Opens in a new tab
+    </span>
+    {isDinner ? <DinnerExhibit /> : <WorkIndex />}
+  </>,
 );

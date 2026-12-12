@@ -271,7 +271,7 @@ export function RearFinish() {
             >
               <div className="scroll-film">
                 <div className="film-heading">
-                  <h3 id="finish-study-title">I build tools that make complex work easier.</h3>
+                  <h3 id="finish-study-title">I built this garage for the cars I love.</h3>
                 </div>
                 <div className="scroll-film-range">
                   <span aria-hidden="true">Clay</span>

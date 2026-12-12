@@ -294,10 +294,6 @@ html:root #sec-contact .contact-copy-block > p {
   font-size: 16px;
   max-width: 32ch;
 }
-html:root #sec-contact .contact-social-links {
-  order: 2;
-  margin-top: 34px;
-}
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
   html:root .orbit-actions {
     opacity: 0;

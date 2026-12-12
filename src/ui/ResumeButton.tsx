@@ -1,7 +1,9 @@
+import { resumeHref } from '../data/contact';
+
 export function ResumeButton() {
   return (
     <a
-      href="/Aiden_Jang_Resume.pdf"
+      href={resumeHref}
       aria-label="Résumé (PDF, opens in a new tab)"
       target="_blank"
       rel="noopener noreferrer"

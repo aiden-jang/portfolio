@@ -1,10 +1,10 @@
-import { jumpToWork, workJumps } from './workJumps';
+import { portfolioCommands } from './portfolioCommands';
 import { openRearLouvers } from '../garageExhibits/select';
 import { selectMechanical } from '../garageExhibits/mechanical';
 import { useGarageStudio } from '../garageStudio/state';
 import { usePhotoMode } from './photo/state';
 import { useLineup } from '../lineup/state';
-import { CARS, GARAGE_INDICES, SECTION_IDS, SECTION_LABELS, type SectionId } from '../config';
+import { CARS, GARAGE_INDICES, type SectionId } from '../config';
 import { shareCurrentScene } from '../sceneLink';
 import { canStudyRender, useAppStore } from '../store';
 import { resetShowroomCamera } from '../three/openingPlayback';
@@ -18,16 +18,19 @@ export type Command = {
   keywords: string;
   run: () => void | Promise<void>;
   closeOnRun?: boolean;
+  group?: 'Portfolio' | 'Projects';
+  image?: string;
+  destinations?: Command[];
 };
 
-type Deps = {
+export type CommandOptions = {
   onSection: (id: SectionId) => void;
   setNotice: (text: string) => void;
   sceneUnavailable?: boolean;
 };
 
-export const COMMAND_GROUPS = ['Garage', 'Explore', 'Cars'] as const;
 export function commandGroup(command: Command) {
+  if (command.group) return command.group;
   return command.id.startsWith('sec-')
     ? 'Explore'
     : command.id.startsWith('car-')
@@ -39,9 +42,10 @@ export function buildCommands({
   onSection,
   setNotice,
   sceneUnavailable = useAppStore.getState().sceneUnavailable,
-}: Deps): Command[] {
+}: CommandOptions): Command[] {
   const state = useAppStore.getState();
   const commands: Command[] = [
+    ...portfolioCommands({ onSection, setNotice }),
     {
       id: 'garage-studio',
       label: 'Explore Studio',
@@ -75,20 +79,6 @@ export function buildCommands({
         useAppStore.getState().retryScene();
       },
     },
-    ...SECTION_IDS.map((id) => ({
-      id,
-      label: `Go to ${SECTION_LABELS[id]}`,
-      hint: 'section',
-      keywords: `${SECTION_LABELS[id]} navigate`,
-      run: () => onSection(id),
-    })),
-    ...workJumps.map(({ label, href, keywords }) => ({
-      id: 'sec-work-' + href.slice(1),
-      label,
-      hint: 'project',
-      keywords,
-      run: () => jumpToWork(href),
-    })),
     ...GARAGE_INDICES.map((index, position) => ({
       id: `car-${index}`,
       label: `Show ${CARS[index].name}`,
@@ -220,9 +210,13 @@ export function buildCommands({
       },
     },
   ];
+  const groups =
+    state.sectionIndex === 0 && !sceneUnavailable
+      ? ['Garage', 'Portfolio', 'Projects', 'Explore', 'Cars']
+      : ['Portfolio', 'Projects', 'Explore', 'Garage', 'Cars'];
   return commands
-    .filter(({ id }) => {
-      if (sceneUnavailable) return id.startsWith('sec-') || id === 'retry-scene';
+    .filter(({ id, group }) => {
+      if (sceneUnavailable) return !!group || id.startsWith('sec-') || id === 'retry-scene';
       if (id === 'retry-scene') return false;
       if (id === 'rear-wing')
         return (
@@ -252,15 +246,18 @@ export function buildCommands({
         );
       return id !== 'repaint' || !CARS[state.carIndex].fixedLivery;
     })
-    .sort(
-      (a, b) => COMMAND_GROUPS.indexOf(commandGroup(a)) - COMMAND_GROUPS.indexOf(commandGroup(b)),
-    );
+    .sort((a, b) => groups.indexOf(commandGroup(a)) - groups.indexOf(commandGroup(b)));
 }
 
 export function matchCommands(commands: Command[], query: string): Command[] {
   const needle = query.trim().toLowerCase();
-  return commands.filter((command) =>
-    `${command.label} ${command.keywords}`.toLowerCase().includes(needle),
+  if (!needle) return commands;
+  const terms = needle.split(/\s+/);
+  return commands.flatMap((command) =>
+    [command, ...(command.destinations ?? [])].filter((entry) => {
+      const text = `${entry.label} ${entry.keywords}`.toLowerCase();
+      return terms.every((term) => text.includes(term));
+    }),
   );
 }
 

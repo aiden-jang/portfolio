@@ -38,3 +38,30 @@ test('control search leaves composition keys to the input before running a comma
   await expect(dialog).toHaveCount(0);
   await expect(page.locator('#sec-about')).toBeInViewport();
 });
+
+test('project search distinguishes the reader, demo and live app at phone and desktop widths', async ({
+  page,
+}) => {
+  await page.goto('/#sec-contact');
+  await expect(page.locator('body')).toHaveAttribute('data-contact-view', 'visible');
+  await page.keyboard.press('Control+k');
+  const search = page.getByRole('combobox', { name: 'Search portfolio controls' });
+  const results = page.getByRole('listbox');
+  await expect(search).toHaveAttribute('aria-activedescendant', 'command-work-index');
+  await expect(
+    results.getByRole('group', { name: 'Projects', exact: true }).getByRole('option'),
+  ).toHaveCount(9);
+  await search.fill('bloomnote');
+  await expect(results.getByRole('option')).toHaveCount(3);
+  await expect(results.getByRole('option').first()).toHaveAccessibleName(/bloomnote.*Notes/);
+  await expect(results.getByRole('option').last()).toHaveAccessibleName(/Open bloomnote.*Live app/);
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(await results.evaluate((list) => list.scrollWidth <= list.clientWidth)).toBe(true);
+  }
+  await search.press('ArrowDown');
+  await expect(search).toHaveAttribute('aria-activedescendant', 'command-demo-bloomnote');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/#project-bloomnote$/);
+  await expect(page.locator('#project-bloomnote')).toBeInViewport();
+});

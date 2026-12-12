@@ -22,11 +22,12 @@ export function CommandMenu({ onSection }: { onSection: (id: SectionId) => void 
   const dialogRef = useRef<HTMLElement>(null);
   useDialogFocus(open, dialogRef, inputRef);
   const sceneUnavailable = useAppStore((state) => state.sceneUnavailable);
-  const commands = buildCommands({ onSection, setNotice, sceneUnavailable });
+  const commands = open ? buildCommands({ onSection, setNotice, sceneUnavailable }) : [];
 
   const results = matchCommands(commands, query);
   useEffect(() => {
     setActiveIndex(0);
+    setNotice('');
     const list = document.getElementById('command-results');
     if (list) list.scrollTop = 0;
   }, [query, open]);
@@ -40,10 +41,7 @@ export function CommandMenu({ onSection }: { onSection: (id: SectionId) => void 
   }, [feedback]);
 
   useEffect(() => {
-    if (!open) {
-      setQuery('');
-      setNotice('');
-    }
+    if (!open) setQuery('');
   }, [open]);
 
   const select = async (command: Command) => {
@@ -82,7 +80,7 @@ export function CommandMenu({ onSection }: { onSection: (id: SectionId) => void 
               role="dialog"
               aria-modal="true"
               aria-label="Command menu"
-              className="dialog-panel command-menu-panel w-full max-w-[490px] overflow-hidden rounded-[var(--radius-panel)] border border-[var(--color-line)] bg-[var(--color-panel)] shadow-[0_24px_80px_-22px_rgba(0,0,0,0.9)]"
+              className="dialog-panel command-menu-panel w-full overflow-hidden shadow-[0_24px_80px_-22px_rgba(0,0,0,0.9)]"
             >
               <CommandSearch
                 inputRef={inputRef}

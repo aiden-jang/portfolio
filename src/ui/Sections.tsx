@@ -5,6 +5,7 @@ import './showcase/opening/featured-globe-cut.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { caseStudyLane, isPortfolioProject } from '../data/workBrowsing';
 import { WORK_ITEMS, workId } from '../data/workItems';
+import { PROJECT_NOTES_EVENT } from './workJumps';
 import { runMorph } from './morph';
 import { RearFinish } from './sections/RearFinish';
 import { ExperienceSection } from './sections/Experience';
@@ -68,11 +69,11 @@ export function Sections() {
     };
   }, [restoreReading]);
 
-  const openWork = useCallback((item: WorkDetail, el: HTMLElement) => {
-    const section = el.closest('section')?.id ?? 'sec-work';
+  const openWork = useCallback((item: WorkDetail, el: HTMLElement | null) => {
+    const section = el?.closest('section')?.id ?? 'sec-work';
     readingPosition.current = window.scrollY;
     // WebKit does not focus clicked buttons; capture the trigger before opening the dialog.
-    el.focus({ preventScroll: true });
+    el?.focus({ preventScroll: true });
     originHash.current = window.location.hash.startsWith('#work/')
       ? isPortfolioProject(item)
         ? `#${section}`
@@ -87,6 +88,16 @@ export function Sections() {
     );
     runMorph(() => setActiveWork(item), el, true);
   }, []);
+
+  useEffect(() => {
+    const openFromSearch = (event: Event) => {
+      const reader = (event as CustomEvent<string>).detail;
+      const item = WORK_ITEMS.find((entry) => '/#work/' + workId(entry) === reader);
+      if (item && !activeId.current) openWork(item, null);
+    };
+    window.addEventListener(PROJECT_NOTES_EVENT, openFromSearch);
+    return () => window.removeEventListener(PROJECT_NOTES_EVENT, openFromSearch);
+  }, [openWork]);
 
   const closeWork = useCallback(() => {
     if (window.history.state?.portfolioWork) {

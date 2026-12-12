@@ -164,7 +164,7 @@ for (const [width, height] of [
     await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
     await page.goto('/#sec-about', { waitUntil: 'domcontentloaded' });
     const study = page.getByRole('figure', {
-      name: 'I build tools that make complex work easier.',
+      name: 'I built this garage for the cars I love.',
     });
     const slider = study.getByRole('slider', { name: 'Ferrari finish' });
     await slider.scrollIntoViewIfNeeded();

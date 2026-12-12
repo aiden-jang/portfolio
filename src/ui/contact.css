@@ -102,16 +102,21 @@
 .contact-social-links {
   display: flex;
   justify-content: flex-start;
-  gap: 24px;
+  gap: 25px;
+  margin-top: 10px;
 }
 .contact-social-links a {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   min-height: 44px;
-  color: #b9b9c0;
-  font-size: 13px;
+  color: #d5cabe;
+  font-size: 16px;
   text-decoration: none;
+}
+.contact-social-links a span {
+  color: #cfb499;
+  font-size: 14px;
 }
 .contact-footer {
   position: absolute;
@@ -119,10 +124,9 @@
   bottom: max(24px, env(safe-area-inset-bottom));
   pointer-events: auto;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0 12px;
+  gap: 18px;
 }
 .contact-policy-links {
   display: flex;
@@ -135,12 +139,9 @@
   min-height: 44px;
   padding-inline: 8px;
   color: #b9b9c0;
-  font: 12px/1.5 var(--font-display);
+  font: 13px/1.5 var(--font-display);
   border-radius: var(--radius-control);
-}
-.contact-policy-links a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: none;
 }
 #sec-contact :is(a, button) {
   scroll-margin-block: calc(var(--portfolio-header-height) + 16px) 24px;
@@ -179,8 +180,12 @@
     margin-inline: 0;
     font-size: 15px;
   }
-  :is(.contact-email-actions, .contact-social-links) {
-    justify-content: flex-start;
+  .contact-social-links {
+    gap: 21px;
+    margin-top: 5px;
+  }
+  .contact-social-links a {
+    font-size: 14px;
   }
 }
 

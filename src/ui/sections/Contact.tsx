@@ -1,13 +1,13 @@
 import { useFinishStudy } from '../../three/finishStudy';
 import { copyText } from '../../browserSharing';
 import { F40_INDEX } from '../../config';
+import { contactEmail as EMAIL } from '../../data/contact';
 import { useAppStore } from '../../store';
 import { useShareFeedback } from '../useShareFeedback';
 import { H2, PANEL_BASE, Section } from './shared';
 import { Credits } from './Credits';
 import { ContactPoster } from './ContactPoster';
 
-const EMAIL = 'me@aidenjang.com';
 const SOCIAL_LINKS = [
   { label: 'GitHub', url: 'https://github.com/aiden-jang' },
   { label: 'LinkedIn', url: 'https://linkedin.com/in/aidenjang' },
@@ -27,19 +27,6 @@ export function ContactSection({ sharedBackdrop = false } = {}) {
         </div>
       </div>
       <footer className="contact-footer">
-        <div className="contact-social-links">
-          {SOCIAL_LINKS.map(({ label, url }) => (
-            <a
-              key={url}
-              href={url}
-              target="_blank"
-              aria-describedby="external-link-hint"
-              rel="noopener"
-            >
-              {label} <span aria-hidden="true">↗</span>
-            </a>
-          ))}
-        </div>
         <Credits />
         <nav className="contact-policy-links" aria-label="Legal">
           <a href="https://accounts.aidenjang.com/privacy#legal-cookies-and-analytics">Privacy</a>
@@ -103,6 +90,19 @@ function EmailActions({ headline }: { headline: boolean }) {
           </svg>
         </button>
       </div>
+      <nav className="contact-social-links" aria-label="Social profiles">
+        {SOCIAL_LINKS.map(({ label, url }) => (
+          <a
+            key={url}
+            href={url}
+            target="_blank"
+            aria-describedby="external-link-hint"
+            rel="noopener"
+          >
+            {label} <span aria-hidden="true">↗</span>
+          </a>
+        ))}
+      </nav>
       <p id="contact-copy-status" className="contact-copy-status" role="status">
         {failed
           ? 'You can select the address or open it in your email app.'

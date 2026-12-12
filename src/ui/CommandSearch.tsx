@@ -57,7 +57,7 @@ export function CommandSearch({
             void onSelect(results[activeIndex]);
           }
         }}
-        placeholder="Find a control…"
+        placeholder="Search work, cars and actions"
         autoComplete="off"
         spellCheck={false}
         role="combobox"
@@ -69,7 +69,7 @@ export function CommandSearch({
           results[activeIndex] ? `command-${results[activeIndex].id}` : undefined
         }
         aria-controls="command-results"
-        className="min-w-0 flex-1 bg-transparent font-[var(--font-display)] text-base text-[var(--color-fg)] outline-none placeholder:text-[var(--color-muted)]"
+        className="min-w-0 flex-1 bg-transparent font-[var(--font-display)] outline-none"
       />
       <button
         type="button"
@@ -77,7 +77,7 @@ export function CommandSearch({
         aria-label="Close controls"
         onClick={onClose}
       >
-        Close
+        ×
       </button>
     </div>
   );

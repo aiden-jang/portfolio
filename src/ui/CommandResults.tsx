@@ -1,4 +1,4 @@
-import { COMMAND_GROUPS, commandGroup, type Command } from './commands';
+import { commandGroup, type Command } from './commands';
 
 type Props = {
   results: Command[];
@@ -36,16 +36,18 @@ export function CommandResults({
         </div>
       </>
     );
+  const groups = [...new Set(results.map(commandGroup))];
+  const projectCount = results.filter((item) => item.image).length;
   return (
     <div id="command-results" role="listbox" className="command-results">
-      {COMMAND_GROUPS.map((group) => {
+      {groups.map((group) => {
         const entries = results.flatMap((command, index) =>
           commandGroup(command) === group ? [{ command, index }] : [],
         );
-        return entries.length ? (
+        return (
           <div key={group} role="group" aria-label={group}>
             <p className="command-group-label" aria-hidden="true">
-              {group}
+              {group === 'Projects' && projectCount === 1 ? 'Project' : group}
             </p>
             {entries.map(({ command, index }) => (
               <button
@@ -55,14 +57,21 @@ export function CommandResults({
                 role="option"
                 aria-selected={index === activeIndex}
                 onClick={() => void onSelect(command)}
-                onMouseEnter={() => onActive(index)}
+                onMouseMove={() => onActive(index)}
               >
-                <span>{command.label}</span>
-                <span className="keyboard-hint">{command.hint}</span>
+                <span className="command-entry">
+                  {command.image && (
+                    <img src={command.image} width={40} height={30} alt="" loading="lazy" />
+                  )}
+                  {command.label}
+                </span>
+                <span className={command.group ? 'command-destination' : 'keyboard-hint'}>
+                  {command.hint}
+                </span>
               </button>
             ))}
           </div>
-        ) : null;
+        );
       })}
     </div>
   );

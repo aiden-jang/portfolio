@@ -21,7 +21,7 @@ for (const [width, height] of [
       await page.screenshot({ path: test.info().outputPath(`projects-${width}.png`) });
       await page.evaluate(() => (location.hash = 'f40-study'));
       await expect(
-        page.getByRole('heading', { name: 'I build tools that make complex work easier.' }),
+        page.getByRole('heading', { name: 'I built this garage for the cars I love.' }),
       ).toBeInViewport();
       await page.screenshot({ path: test.info().outputPath(`about-${width}.png`) });
     }
@@ -60,7 +60,18 @@ for (const [width, height] of [
     expect(copy!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
     expect(copy!.y + copy!.height).toBeLessThan(footer!.y);
     await expect(page.getByRole('link', { name: 'me@aidenjang.com' })).toBeInViewport();
-    await expect(page.getByRole('button', { name: 'Copy email address' })).toBeInViewport();
+    const copyEmail = page.getByRole('button', { name: 'Copy email address' });
+    await expect(copyEmail).toBeInViewport();
+    const profiles = page.getByRole('navigation', { name: 'Social profiles' });
+    const github = profiles.getByRole('link', { name: 'GitHub' });
+    const linkedin = profiles.getByRole('link', { name: 'LinkedIn' });
+    await expect(github).toBeInViewport({ ratio: 1 });
+    await expect(linkedin).toBeInViewport({ ratio: 1 });
+    const emailBox = (await page.locator('.contact-email-link').boundingBox())!;
+    const profilesBox = (await profiles.boundingBox())!;
+    expect(profilesBox.x).toBeCloseTo(emailBox.x, 0);
+    expect(profilesBox.y).toBeGreaterThanOrEqual(emailBox.y + emailBox.height);
+    expect(profilesBox.y + profilesBox.height).toBeLessThanOrEqual(copy!.y + copy!.height);
     await expect(
       page.locator('.contact-policy-links').getByRole('link', { name: 'Privacy' }),
     ).toHaveAttribute('href', /\/privacy#legal-cookies-and-analytics$/);
@@ -121,7 +132,12 @@ for (const [width, height] of [
         'rgba(0, 0, 0, 0)',
       );
     await page.screenshot({ path: test.info().outputPath(`contact-footer-${width}.png`) });
-    await page.getByRole('button', { name: 'Copy email address' }).focus();
+    await copyEmail.focus();
+    await page.keyboard.press('Tab');
+    await expect(github).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(linkedin).toBeFocused();
+    await copyEmail.focus();
     await expect(async () => {
       const focused = await page.getByRole('button', { name: 'Copy email address' }).boundingBox();
       const banner = await page.locator('.portfolio-header').boundingBox();

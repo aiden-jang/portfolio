@@ -67,7 +67,7 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
       ).toHaveAttribute('href', destination);
       const titleLink = page.getByRole('link', { name: title + ' — Case study', exact: true });
       await expect(titleLink).toHaveAttribute('href', destination);
-      await expect(titleLink.getByText('Case study →', { exact: true })).toBeVisible();
+      await expect(titleLink.getByText('Case study', { exact: true })).toBeVisible();
     }
     await expect(
       page.getByRole('link', { name: 'Explore globe — meanwhile.', exact: true }),
@@ -79,6 +79,29 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
     await expect(projects).toBeInViewport({ ratio: 1 });
     const cards = page.locator('.index-project');
     await expect(cards.first()).toBeInViewport();
+    const external = cards.locator('a[target="_blank"][rel~="noopener"][href^="https://"]');
+    await expect(external).toHaveCount(9);
+    const heights = await external.evaluateAll((links) =>
+      links.map((link) => link.getBoundingClientRect().height),
+    );
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
+    const app = page.getByRole('link', { name: 'Open app — bloomnote', exact: true });
+    await expect(app).toHaveAttribute('href', 'https://bloomnote.aidenjang.com');
+    await expect(app).toHaveAccessibleDescription('Opens in a new tab');
+    await expect(page.getByRole('link', { name: 'View commits — Iodine' })).toHaveAttribute(
+      'href',
+      'https://github.com/hyunwookshin/iodine/commits/main/?author=aiden-jang',
+    );
+    await expect(page.getByRole('link', { name: 'Project notes for bloomnote' })).toHaveAttribute(
+      'href',
+      '/#work/bloomnote',
+    );
+    const footer = page.getByRole('contentinfo');
+    await expect(footer.getByRole('link', { name: 'Portfolio' })).toHaveAttribute('href', '/');
+    await expect(footer.getByRole('link', { name: 'me@aidenjang.com' })).toHaveAttribute(
+      'href',
+      'mailto:me@aidenjang.com',
+    );
     const covers = cards.locator('.index-project-cover');
     const [globe, iodine, bloomnote] = await covers.evaluateAll((links) =>
       links.slice(0, 3).map((link) => link.getBoundingClientRect().toJSON()),

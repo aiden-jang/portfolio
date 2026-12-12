@@ -98,7 +98,7 @@ html:root .rear-finish[data-contact-entered] #sec-contact .panel {
 }
 html:root .rear-finish #sec-contact .contact-copy-block {
   width: fit-content;
-  overflow: clip;
+  max-width: 100%;
 }
 html:root .rear-finish #sec-contact .contact-email {
   margin: 0;

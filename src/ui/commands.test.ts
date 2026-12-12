@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { CARS, GARAGE_INDICES, SECTION_IDS, SECTION_LABELS } from '../config';
 import { useAppStore } from '../store';
+import { projectDestinations } from '../data/projectDestinations';
+import { contactEmail, resumeHref } from '../data/contact';
 import { buildCommands, matchCommands, modifierKey } from './commands';
 
 const build = () => buildCommands({ onSection: vi.fn(), setNotice: vi.fn() });
@@ -89,4 +91,74 @@ it('omits repainting commands for fixed liveries and restores them for other car
   expect(build().some(({ id }) => id === 'repaint')).toBe(false);
   state.setCarIndex(0);
   expect(build().some(({ id }) => id === 'repaint')).toBe(true);
+});
+
+it('prioritizes the garage in the showroom and portfolio actions when reading', () => {
+  const before = useAppStore.getState();
+  try {
+    useAppStore.setState({ sectionIndex: 0, sceneUnavailable: false, isCarLoading: false });
+    expect(build()[0].id).toBe('garage-studio');
+    useAppStore.setState({ sectionIndex: 2 });
+    const list = build();
+    expect(list.slice(0, 4).map(({ label }) => label)).toEqual([
+      'Work index',
+      'Experience',
+      'Résumé',
+      'Copy email',
+    ]);
+    expect(list.filter(({ image }) => image).map(({ label }) => label)).toEqual(
+      projectDestinations.map(({ title }) => title),
+    );
+    expect(list.some(({ id }) => id === 'share-garage')).toBe(true);
+  } finally {
+    useAppStore.setState(before);
+  }
+});
+
+it('finds each project, its available demo and the correct external destination without 3D', () => {
+  const open = vi.fn();
+  vi.stubGlobal('window', { open });
+  try {
+    const list = buildCommands({ onSection: vi.fn(), setNotice: vi.fn(), sceneUnavailable: true });
+    for (const project of projectDestinations) {
+      const results = matchCommands(list, project.title).filter((c) => c.group === 'Projects');
+      expect(results.map((c) => c.label)).toEqual([
+        project.title,
+        ...(project.action ? [project.action] : []),
+        project.externalLabel === 'Open app' ? 'Open ' + project.title : project.externalLabel,
+      ]);
+      results.at(-1)!.run();
+      expect(open).toHaveBeenLastCalledWith(project.external, '_blank', 'noopener,noreferrer');
+    }
+    expect(matchCommands(list, 'bloomnote notes').map((c) => c.label)).toEqual(['bloomnote']);
+    expect(matchCommands(list, 'demo bloomnote').map((c) => c.label)).toEqual(['Plant a flower']);
+    expect(matchCommands(list, 'iodine commits').map((c) => c.label)).toEqual(['View commits']);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it('opens the résumé and reports email copy success or a usable fallback', async () => {
+  const open = vi.fn();
+  const writeText = vi
+    .fn()
+    .mockResolvedValueOnce(undefined)
+    .mockRejectedValueOnce(new Error('Denied'));
+  const setNotice = vi.fn();
+  vi.stubGlobal('window', { open });
+  vi.stubGlobal('navigator', { clipboard: { writeText } });
+  try {
+    const list = buildCommands({ onSection: vi.fn(), setNotice });
+    matchCommands(list, 'resume')[0].run();
+    expect(open).toHaveBeenCalledWith(resumeHref, '_blank', 'noopener,noreferrer');
+    const copy = matchCommands(list, 'email')[0];
+    expect(copy.closeOnRun).toBe(false);
+    await copy.run();
+    expect(writeText).toHaveBeenCalledWith(contactEmail);
+    expect(setNotice).toHaveBeenLastCalledWith('Email address copied.');
+    await copy.run();
+    expect(setNotice).toHaveBeenLastCalledWith(expect.stringContaining(contactEmail));
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
