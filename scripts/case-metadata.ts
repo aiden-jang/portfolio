@@ -1,4 +1,5 @@
 import { engineeringTitles } from '../src/data/engineeringTitles';
+import { personalSlugs, type PersonalId } from '../src/ui/personalRoutes';
 import { caseSlugs, type StoryId } from '../src/ui/creative/storyRoutes';
 
 const origin = 'https://www.aidenjang.com';
@@ -10,14 +11,59 @@ type Preview = {
   image?: string;
 };
 
-const titles: Record<StoryId, string> = {
+export const pageSlugs = { ...caseSlugs, ...personalSlugs };
+export type CaseId = StoryId | PersonalId;
+
+const titles: Record<CaseId, string> = {
+  bloomnote: 'bloomnote',
+  iguess: 'iguess',
+  mrrp: 'mrrp',
+  wherever: 'wherever',
+  owewell: 'owewell',
+  worth: 'worth',
+  platform: 'Shared sign-in',
   ...engineeringTitles,
   'ad-slot-details-120-1-api-call': 'Ad Slot Details went from about a minute to two seconds.',
   everythingisfine: 'One quake. Two depths.',
   iodine: 'An edit you can take back.',
 };
 
-const previews: Record<StoryId, Preview> = {
+const previews: Record<CaseId, Preview> = {
+  bloomnote: {
+    description:
+      'Pick a note for Sarah and see how bloomnote turns a few words into a garden of illustrated flowers.',
+    alt: 'Write a note. Grow a garden. Three pink, orange and violet flowers at dusk.',
+  },
+  iguess: {
+    description:
+      'Guess the sketch in a sample round of iguess, a real-time drawing game where the AI plays alongside you.',
+    alt: 'Think you can draw? A hand-drawn cat with a heart and a coral cursor.',
+  },
+  mrrp: {
+    description:
+      'Check in with Bean, a pixel cat that two people care for together in one shared room.',
+    alt: 'One cat. Two people. Bean sits under a window in a pixel art living room.',
+  },
+  wherever: {
+    description:
+      'Break a tie between tacos and pizza and see how a group chooses dinner in wherever.',
+    alt: 'Where are we eating? A slice of pepperoni pizza is pulled from the pie.',
+  },
+  owewell: {
+    description:
+      'Split a sample bill in owewell and see how a group expense becomes a balance in whole cents.',
+    alt: 'Dinner for two. Split it evenly. A receipt divides a $48 dinner into two $24 shares.',
+  },
+  worth: {
+    description:
+      'Decide whether to order a dish again and see how worth builds a personal collection of recommendations.',
+    alt: 'A meal to remember. A smiling dumpling and a red heart on a cream plate.',
+  },
+  platform: {
+    description:
+      'Switch between four apps as Alex and see how a single sign-in service checks their shared session.',
+    alt: 'One account. Four apps. The shared app launcher with four colorful icons.',
+  },
   'ad-slot-details-120-1-api-call': {
     shareTitle: 'Ad Slot Details loads in 2s · Aiden Jang',
     description:
@@ -66,12 +112,13 @@ const previews: Record<StoryId, Preview> = {
   },
 };
 
-export function caseMetadata(id: StoryId) {
-  const slug = caseSlugs[id];
+export function caseMetadata(id: CaseId) {
+  const slug = pageSlugs[id];
   const preview = previews[id];
   const title = titles[id] + ' | Aiden Jang';
   const shareTitle =
-    preview.shareTitle ?? (id in engineeringTitles ? titles[id] + ' · Aiden Jang' : title);
+    preview.shareTitle ??
+    (id in engineeringTitles || id in personalSlugs ? titles[id] + ' · Aiden Jang' : title);
   const url = origin + '/cases/' + slug + '/';
   const image = origin + (preview.image ?? '/projects/' + slug + '-share.jpg');
   const attributes: Record<string, string> = {

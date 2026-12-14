@@ -1,3 +1,5 @@
+import { workId } from '../data/workItems';
+import { isPersonalId, personalHref } from './personalRoutes';
 import { copyText, shareLink } from '../browserSharing';
 import { useShareFeedback } from './useShareFeedback';
 import { useRef, useState } from 'react';
@@ -7,6 +9,8 @@ import { usePreviewSelection } from './usePreviewSelection';
 import { ControlIcon } from './ControlIcon';
 
 export function WorkModalLinks({ item }: { item: WorkDetail }) {
+  const id = workId(item);
+  const project = isPersonalId(id) ? personalHref(id) : undefined;
   const preview = PREVIEWS[item.mark ?? ''];
   const [selected] = usePreviewSelection(item.shortName ?? '', preview?.states?.length ?? 1);
   const { result, run } = useShareFeedback(item.title);
@@ -20,7 +24,7 @@ export function WorkModalLinks({ item }: { item: WorkDetail }) {
       shared.searchParams.set('preview', `${item.shortName}:${selected}`);
     }
     shared.hash = window.location.hash;
-    const url = shared.href;
+    const url = project ? new URL(project, location.origin).href : shared.href;
     const next = await run(() =>
       copy
         ? copyText(url)
@@ -81,6 +85,11 @@ export function WorkModalLinks({ item }: { item: WorkDetail }) {
     );
   const secondary = (
     <>
+      {project && (
+        <a href={project}>
+          Full project page <span aria-hidden="true">→</span>
+        </a>
+      )}
       {item.link && (
         <a
           href={item.link.url}

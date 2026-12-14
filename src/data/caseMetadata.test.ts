@@ -2,11 +2,17 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { caseMetadata } from '../../scripts/case-metadata';
 import { evidenceHref, storyIds } from '../ui/creative/storyRoutes';
+import { personalHref, personalIds } from '../ui/personalRoutes';
+
+const destinations = [
+  ...storyIds.map((id) => ({ id, path: evidenceHref(id, undefined, '/') })),
+  ...personalIds.map((id) => ({ id, path: personalHref(id) })),
+];
 
 it('exposes the same canonical case links in the sitemap, Work fallback and client', () => {
   const sitemap = readFileSync('public/sitemap.xml', 'utf8');
   const index = readFileSync('work/index.html', 'utf8');
-  const paths = storyIds.map((id) => evidenceHref(id, undefined, '/'));
+  const paths = destinations.map(({ path }) => path);
   const indexed = [
     ...sitemap.matchAll(/<loc>https:\/\/www\.aidenjang\.com(\/cases\/[^<]+)<\/loc>/g),
   ];
@@ -18,9 +24,9 @@ it('exposes the same canonical case links in the sitemap, Work fallback and clie
 it('gives each case its own locally backed image and matching share metadata', () => {
   const images = new Set<string>();
   const titles = new Set<string>();
-  for (const id of storyIds) {
+  for (const { id, path } of destinations) {
     const { url, attributes } = caseMetadata(id);
-    expect(url).toBe('https://www.aidenjang.com' + evidenceHref(id, undefined, '/'));
+    expect(url).toBe('https://www.aidenjang.com' + path);
     expect(attributes['og:url']).toBe(url);
     expect(attributes['og:type']).toBe('article');
     for (const field of ['title', 'description', 'image', 'image:alt']) {
@@ -33,6 +39,6 @@ it('gives each case its own locally backed image and matching share metadata', (
     images.add(image.href);
     titles.add(attributes['og:title']);
   }
-  expect(images.size).toBe(storyIds.length);
-  expect(titles.size).toBe(storyIds.length);
+  expect(images.size).toBe(destinations.length);
+  expect(titles.size).toBe(destinations.length);
 });

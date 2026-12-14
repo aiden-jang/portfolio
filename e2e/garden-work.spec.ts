@@ -66,10 +66,11 @@ for (const [width, height] of [
         await expect(row.getByRole('definition')).toHaveText(decision);
       }
     });
-    test('closing dinner notes restores the saved Favorite and original demo link', async ({
+    test('returning from dinner notes restores the saved Favorite and original demo link', async ({
       page,
     }) => {
       await page.goto('/work/#projects-heading');
+      await page.getByRole('button', { name: 'Preview wherever', exact: true }).click();
       const origin = page.getByRole('link', { name: 'Choose dinner — wherever', exact: true });
       await expect(origin).toHaveAttribute('href', '/work/dinner/#project-wherever');
       await origin.click();
@@ -82,9 +83,14 @@ for (const [width, height] of [
       await dinner.getByRole('button', { name: 'Split $48' }).click();
       const favorite = dinner.getByRole('button', { name: 'Favorite', exact: true });
       await favorite.click();
-      const notes = dinner.getByRole('button', { name: 'Project notes for worth' });
+      const notes = dinner.getByRole('link', { name: 'Project notes for worth' });
+      await expect(notes).toHaveAttribute('href', '/cases/worth/');
       await notes.click();
-      await page.getByRole('button', { name: 'Close', exact: true }).click();
+      await expect(page).toHaveURL((url) => url.pathname === '/cases/worth/' && !url.search);
+      await page.goBack();
+      await expect(page).toHaveURL(
+        (url) => url.pathname === '/work/dinner/' && url.hash === '#project-worth',
+      );
       await expect(favorite).toHaveAttribute('aria-pressed', 'true');
       await expect(notes).toBeFocused();
       await page.getByRole('link', { name: '← Work index' }).click();
@@ -165,12 +171,13 @@ for (const [width, height] of [
       await page.goBack();
       await expect(row).toBeFocused();
       await expect(row).toHaveAttribute('data-selected', 'true');
-      const signIn = page.getByRole('link', {
-        name: 'Shared sign-in — Project notes',
-        exact: true,
-      });
+      const selection = page.getByRole('button', { name: 'Preview Shared sign-in' });
+      await selection.click();
+      const signIn = page.getByRole('link', { name: 'Project notes for Shared sign-in' });
       await signIn.click();
-      await page.getByRole('button', { name: 'Close', exact: true }).press('Escape');
+      await expect(page).toHaveURL(/\/cases\/shared-sign-in\/$/);
+      await page.locator('.pp-nav a').click();
+      await expect(selection).toHaveAttribute('aria-pressed', 'true');
       await expect(signIn).toBeFocused();
     });
   });

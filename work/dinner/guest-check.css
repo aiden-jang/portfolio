@@ -1,0 +1,210 @@
+.receipt {
+  position: relative;
+  padding: 5cqw 7.5cqw 6cqw;
+  background: linear-gradient(
+    168deg,
+    #fff5dd 0%,
+    #fff1d0 40%,
+    #f6e4c4 51%,
+    #ffefce 55%,
+    #ffeecd 85%,
+    #fae5bd 100%
+  );
+  font:
+    500 3.45cqw/1.35 Mono,
+    monospace;
+  letter-spacing: -0.06em;
+  box-shadow: -2px 11px 30px #1c010052;
+}
+.receipt:before,
+.receipt:after {
+  display: block;
+  position: absolute;
+  content: '';
+  left: 0;
+  right: 0;
+  height: 2.15cqw;
+  background: conic-gradient(from 135deg at 50% 0%, #fff5dd 0 90deg, transparent 90deg) 0 0/4cqw
+    100%;
+  top: -2cqw;
+}
+.receipt:after {
+  top: auto;
+  bottom: -2cqw;
+  transform: rotate(180deg);
+  background-image: conic-gradient(from 135deg at 50% 0%, #fae5bd 0 90deg, transparent 90deg);
+}
+.receipt h2 {
+  font:
+    550 9.4cqw/1.08 Fraunces,
+    serif;
+  letter-spacing: -0.07em;
+  text-align: center;
+  color: var(--burgundy);
+  margin-top: 1.8cqw;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.kicker {
+  text-transform: uppercase;
+  font-size: 2.65cqw;
+  letter-spacing: 0.07em;
+  border-bottom: 0.8cqw double #905f45;
+  padding-bottom: 3cqw;
+  color: #7f3821;
+}
+.receipt .item {
+  margin: 6cqw 0 3cqw;
+}
+.receipt .total {
+  border-block: 1px dashed #a5825a;
+  padding: 3.3cqw 0;
+  font-size: 4cqw;
+  font-weight: 590;
+}
+.receipt .total b {
+  font:
+    600 5.65cqw/1 Mono,
+    monospace;
+}
+.people {
+  margin-top: 6cqw;
+}
+.people > div:last-child {
+  text-align: right;
+}
+.people b {
+  display: block;
+  font:
+    560 6.35cqw/1.35 Mono,
+    monospace;
+  letter-spacing: -0.1em;
+}
+.slider {
+  height: max(13cqw, 44px);
+  position: relative;
+  display: grid;
+  align-items: center;
+}
+.track {
+  height: 1.5cqw;
+  width: 100%;
+  border-radius: 2cqw;
+  background: linear-gradient(to right, #b53520 var(--split), #dfbb91 var(--split));
+}
+.slider input {
+  margin: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: ew-resize;
+  opacity: 0;
+}
+
+.grab {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  left: var(--split);
+  transform: translateX(-50%);
+  font-size: 5cqw;
+  height: 9cqw;
+  width: 9cqw;
+  background: #a12916;
+  color: #fff3cf;
+  border-radius: 50%;
+  box-shadow: 0 0.5cqw 1.25cqw #64231950;
+  transition: scale 0.16s;
+}
+.slider:active .grab {
+  scale: 1.12;
+}
+.receipt .hint {
+  font:
+    510 3.65cqw/1.4 Geist,
+    sans-serif;
+  letter-spacing: -0.021em;
+  text-align: center;
+  color: #814428;
+}
+.receipt .barcode {
+  margin-top: 5cqw;
+  height: 9cqw;
+  border-top: 1px dashed #a5825a;
+  padding-top: 4.2cqw;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3.5cqw;
+  align-items: center;
+}
+.barcode div {
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 0.5cqw,
+    transparent 0.5cqw 0.8cqw,
+    currentColor 0.8cqw 1cqw,
+    transparent 1cqw 1.5cqw,
+    currentColor 1.5cqw 1.8cqw,
+    transparent 1.8cqw 2.3cqw,
+    currentColor 2.3cqw 3.4cqw,
+    transparent 3.4cqw 3.8cqw,
+    currentColor 3.8cqw 4cqw,
+    transparent 4cqw 4.5cqw,
+    currentColor 4.5cqw 5cqw,
+    transparent 5cqw 5.75cqw
+  );
+}
+.barcode span {
+  font-size: 2.45cqw;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+@media (max-width: 760px) and (min-height: 521px), (max-width: 479px) {
+  .meal-stage[data-phase='owewell'] .receipt {
+    font-size: 3.8cqw;
+  }
+  .meal-stage[data-phase='owewell'] .kicker {
+    font-size: 3.15cqw;
+  }
+  .meal-stage[data-phase='owewell'] .hint {
+    font-size: 4cqw;
+  }
+  .meal-stage[data-phase='owewell'] .grab {
+    width: 11cqw;
+    height: 11cqw;
+  }
+  .meal-stage[data-phase='owewell'] .slider {
+    height: max(15cqw, 44px);
+  }
+}
+@media (min-width: 480px) and (max-height: 520px) {
+  .receipt .hint,
+  .receipt .barcode,
+  .kicker,
+  .receipt .item {
+    display: none;
+  }
+  .receipt .people {
+    margin-top: 2cqw;
+  }
+  .receipt .slider {
+    height: 44px;
+  }
+  .receipt,
+  .receipt .total {
+    font-size: 5cqw;
+  }
+  .receipt .stamp {
+    bottom: 10%;
+    left: 30%;
+  }
+  .receipt .grab {
+    height: 13cqw;
+    width: 13cqw;
+  }
+}

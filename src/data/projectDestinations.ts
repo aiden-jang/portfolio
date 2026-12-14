@@ -1,20 +1,24 @@
 import { evidenceHref } from '../ui/creative/storyRoutes';
+import { isPersonalId, personalHref, playableHref } from '../ui/personalRoutes';
 import { WORK_INDEX_PROJECTS } from './workIndexProjects';
 import { WORK_ITEMS, workId } from './workItems';
 
-const dinnerProjects = new Set(['wherever', 'owewell', 'worth']);
+function destinationsFor(id: string) {
+  if (isPersonalId(id))
+    return { featured: false, reader: personalHref(id), demo: playableHref(id) };
+  if (id === 'everythingisfine' || id === 'iodine') {
+    return { featured: true, reader: evidenceHref(id, undefined, '/'), demo: '/#project-' + id };
+  }
+  throw new Error('Missing project page for ' + id);
+}
 
 export const projectDestinations = WORK_INDEX_PROJECTS.map((project) => {
-  const { id, action } = project;
+  const { id } = project;
   const item = WORK_ITEMS.find((entry) => workId(entry) === id);
   if (!item?.link) throw new Error(`Missing project link for ${id}`);
-  const featured = id === 'everythingisfine' || id === 'iodine';
-  const demoPage = dinnerProjects.has(id) ? '/work/dinner/' : '/';
   return {
     ...project,
-    featured,
-    reader: featured ? evidenceHref(id, undefined, '/') : `/#work/${id}`,
-    demo: action ? `${demoPage}#project-${id}` : undefined,
+    ...destinationsFor(id),
     external: item.link.url,
     externalLabel: item.contribution ? 'View commits' : id === 'platform' ? 'Open hub' : 'Open app',
   };

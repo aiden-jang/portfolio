@@ -62,6 +62,6 @@ test('project search distinguishes the reader, demo and live app at phone and de
   await search.press('ArrowDown');
   await expect(search).toHaveAttribute('aria-activedescendant', 'command-demo-bloomnote');
   await search.press('Enter');
-  await expect(page).toHaveURL(/#project-bloomnote$/);
-  await expect(page.locator('#project-bloomnote')).toBeInViewport();
+  await expect(page).toHaveURL(/\/work\/studio\/#project-bloomnote$/);
+  await expect(page.getByRole('group', { name: 'Choose a flower' })).toBeInViewport();
 });

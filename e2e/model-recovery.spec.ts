@@ -46,6 +46,9 @@ for (const [width, height] of [
         scrollBy({ top: el.getBoundingClientRect().top - distance, behavior: 'instant' });
       }, offset);
     const outline = async () => {
+      // Scroll progress can reach 100% before the lazy photograph and its lighting layer are ready.
+      await page.locator('.rear-paint img').evaluate((img: HTMLImageElement) => img.decode());
+      await expect(page.locator('.rear-finish')).toHaveAttribute('data-frames-ready', '');
       const image = PNG.sync.read(await page.screenshot());
       const bounds = [width, height, 0, 0];
       for (let y = Math.floor(height * 0.25); y < height; y += 2) {

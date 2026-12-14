@@ -44,9 +44,16 @@ test('phone reader keeps source and sharing available with independent Escape di
       configurable: true,
     });
   });
-  await page.goto('/work/');
-  const trigger = page.getByRole('link', { name: 'Shared sign-in — Project notes', exact: true });
-  await trigger.click();
+  await page.goto('/#sec-contact');
+  const trigger = page.getByRole('button', { name: 'Search work, cars and actions' });
+  const open = async () => {
+    await trigger.press('Enter');
+    const search = page.getByRole('combobox', { name: 'Search portfolio controls' });
+    await search.fill('Shared sign-in');
+    await expect(search).toHaveAttribute('aria-activedescendant', 'command-project-platform');
+    await search.press('Enter');
+  };
+  await open();
   const dialog = page.getByRole('dialog');
   const more = dialog.getByLabel('Source and sharing', { exact: true });
   const close = dialog.getByRole('button', { name: 'Close', exact: true });
@@ -60,6 +67,10 @@ test('phone reader keeps source and sharing available with independent Escape di
   await more.press('Enter');
   const menu = dialog.locator('.story-secondary-panel');
   await expect(menu.getByRole('link', { name: 'Source code', exact: true })).toBeVisible();
+  await expect(menu.getByRole('link', { name: 'Full project page' })).toHaveAttribute(
+    'href',
+    '/cases/shared-sign-in/',
+  );
   await dialog.getByRole('button', { name: 'Share link', exact: true }).click();
   await expect(dialog.getByRole('button', { name: 'Link copied', exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
@@ -70,10 +81,10 @@ test('phone reader keeps source and sharing available with independent Escape di
   await expect(dialog).toHaveCount(0);
   await expect(trigger).toBeFocused();
 
-  await trigger.press('Enter');
+  await open();
   await expect(close).toBeFocused();
   await close.press('Enter');
   await expect(dialog).toHaveCount(0);
-  await expect(page).toHaveURL(/\/work\/$/);
+  await expect(page).toHaveURL(/#sec-contact$/);
   await expect(trigger).toBeFocused();
 });

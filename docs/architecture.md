@@ -171,12 +171,26 @@ to derive visibility from actual section positions.
 
 ## Projects and dialogs
 
-The featured projects are meanwhile. and Iodine, immediately after the
-showroom. Experience separates them from the supporting collection. Moving a project between these groups
-keeps its screenshot states and existing preview links available. Supporting frames
-share a 2:1 ratio; Platform closes the desktop collection beside its explanation.
-Featured image crops emphasize the globe and editor while inspection shows the
-complete capture. Screenshot view controls share selection with the project reader.
+The Work index leads with meanwhile. and Iodine. `ProjectCovers` pairs each
+personal project with an interactive preview, a link to its standalone page and
+a separate external destination. The selected cover travels in the URL. When
+returning from a project, `workIndexNavigation` restores the original control
+and its position in the viewport.
+
+`src/ui/personalRoutes.ts` maps project IDs to pages under `/cases/` and to
+the relevant demonstration. Vite renders the initial page and its social
+metadata at build time. The personal pages use a separate browser entry so
+opening a shared link does not load the garage. The homepage keeps the
+`#work/` links for quick notes and screenshot inspection. Sharing from those
+notes uses the project’s canonical URL.
+
+In the creative studio, a visitor can choose a flower, write a note, sketch
+on paper and visit Bean. The drawing and the postcard use the same scene
+renderer. The draft stays in the browser tab, and the visitor can download the
+postcard locally. At the dinner table, the visitor chooses a meal, assigns a
+share of the bill and saves a favorite. The demonstration keeps this order
+through a visit to the project notes. These interactions use local examples.
+
 `EngineeringStory` renders the meanwhile. and Accounts flows, failure cases
 and tradeoffs from `projectStories.ts`. These descriptions follow the source
 implementations, and their case studies link to the public repositories.
@@ -186,9 +200,9 @@ closes that control before dismissing the reader.
 `SystemSketch` adds static line illustrations to those same steps. Text carries the
 system behavior; the sketches remain decorative and inherit the reading palette.
 
-Project content lives in `src/data/`. Section components render that data rather
-than owning product descriptions. `Sections` connects case-study selection to
-browser history; `ScrollBody` maintains each story’s reading position. Case-study
+Project records live in `src/data/`. The interactive page copy lives in
+`src/ui/personal/projects.ts`. `Sections` connects the quick notes to browser
+history and `ScrollBody` maintains each story’s reading position. Case-study
 opening and history-driven closing share the native view transition when available.
 Duplicate history events do not restart it, and superseded callbacks cannot restore
 an older story or clear a newer transition’s target.

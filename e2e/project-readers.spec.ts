@@ -245,7 +245,8 @@ for (const [width, height] of [
 
 test('the project footer follows the title links in the Work index', async ({ page }) => {
   await page.goto('/work/#projects-heading');
-  const entry = page.getByRole('link', { name: 'iguess — Project notes', exact: true });
+  await page.getByRole('button', { name: 'Preview iguess', exact: true }).click();
+  const entry = page.getByRole('link', { name: 'Project notes for iguess', exact: true });
   await expect(entry).toBeVisible();
   const titles = page.locator('.index-project-name');
   const names = await titles.evaluateAll((links) =>
@@ -254,7 +255,16 @@ test('the project footer follows the title links in the Work index', async ({ pa
   const index = names.indexOf('iguess');
   expect(index).toBe(3);
   await entry.click();
+  await expect(page).toHaveURL(/\/cases\/iguess\/$/);
+  await expect(page.locator('.pp-next')).toHaveAttribute('href', '/cases/mrrp/');
+  await page.locator('.pp-next').press('Enter');
+  await expect(page).toHaveURL(/\/cases\/mrrp\/$/);
+  await page.locator('.pp-nav a').click();
+  await expect(entry).toBeFocused();
 
+  await page.goto('/#project-iguess');
+  const quickNotes = page.getByRole('button', { name: 'Project notes for iguess', exact: true });
+  await quickNotes.click();
   const previous = page.getByRole('link', {
     name: 'Previous project: ' + names[index - 1],
     exact: true,
@@ -271,5 +281,5 @@ test('the project footer follows the title links in the Work index', async ({ pa
   await previous.click();
   await expect(page).toHaveURL(/#work\/bloomnote$/);
   await page.keyboard.press('Escape');
-  await expect(entry).toBeFocused();
+  await expect(quickNotes).toBeFocused();
 });

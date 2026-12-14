@@ -10,7 +10,9 @@ with an interactive 3D garage. Built with React, TypeScript and Three.js.
 ## Explore
 
 - Orbit the car, browse models, change paint and lighting, and share a setup.
-- Read experience and project case studies in a continuous page.
+- Explore project demos and share individual case studies from the [Work index](https://www.aidenjang.com/work/).
+- Plant a note, draw for Bean and save a postcard in the [creative studio](https://www.aidenjang.com/work/studio/).
+- Pick a place, split a check and save a favorite at the [dinner table](https://www.aidenjang.com/work/dinner/).
 - Explore featured projects and inspect original screenshots without leaving the portfolio.
 - Reach Contact with the car’s front-to-overhead camera arrival.
 

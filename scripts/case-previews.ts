@@ -2,12 +2,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, type Plugin } from 'vite';
-import { caseSlugs, storyIds, storyAtLocation, type StoryId } from '../src/ui/creative/storyRoutes';
-import { caseMetadata } from './case-metadata';
+import { personalAtPath, personalIds } from '../src/ui/personalRoutes';
+import { storyIds, storyAtLocation } from '../src/ui/creative/storyRoutes';
+import { caseMetadata, pageSlugs, type CaseId } from './case-metadata';
 
 type CaseEntry = typeof import('./featured-case-entry').featuredCaseEntry;
 
-function casePage(index: string, id: StoryId, render: CaseEntry) {
+function casePage(index: string, id: CaseId, render: CaseEntry) {
   const { title, url, attributes } = caseMetadata(id);
   return index
     .replace(/<title>[^<]*<\/title>/, () => '<title>' + title + '</title>')
@@ -48,8 +49,16 @@ async function loadFeaturedCaseEntry() {
 }
 
 export function casePreviews(): Plugin {
-  const template = 'case-template.html';
-  const templateId = fileURLToPath(new URL('../' + template, import.meta.url));
+  const pages = [
+    { template: 'case-template.html', entry: '/src/cases.tsx', ids: storyIds },
+    { template: 'personal-template.html', entry: '/src/personal.tsx', ids: personalIds },
+  ];
+  const templates = new Map(
+    pages.map(({ template, entry }) => [
+      fileURLToPath(new URL('../' + template, import.meta.url)),
+      entry,
+    ]),
+  );
   return {
     name: 'case-previews',
     enforce: 'pre',
@@ -58,39 +67,43 @@ export function casePreviews(): Plugin {
       async handler(html, context) {
         if (!context.server) return;
         const { pathname } = new URL(context.originalUrl ?? context.path, 'http://localhost');
-        const id = storyAtLocation({ pathname, search: '' });
+        const personal = personalAtPath(pathname);
+        const id = personal ?? storyAtLocation({ pathname, search: '' });
         if (!id) return;
         const entry = await context.server.ssrLoadModule('/scripts/featured-case-entry.tsx');
         return casePage(
-          html.replace('/src/main.tsx', '/src/cases.tsx'),
+          html.replace('/src/main.tsx', personal ? '/src/personal.tsx' : '/src/cases.tsx'),
           id,
           entry.featuredCaseEntry,
         );
       },
     },
     resolveId(id) {
-      if (id === templateId) return id;
+      if (templates.has(id)) return id;
     },
     load(id) {
-      if (id !== templateId) return;
+      const entry = templates.get(id);
+      if (!entry) return;
       const source = fileURLToPath(new URL('../index.html', import.meta.url));
       this.addWatchFile(source);
-      return readFileSync(source, 'utf8').replace('/src/main.tsx', '/src/cases.tsx');
+      return readFileSync(source, 'utf8').replace('/src/main.tsx', entry);
     },
     generateBundle: {
       order: 'post',
       async handler(_, bundle) {
-        const asset = bundle[template];
-        if (asset?.type !== 'asset') throw new Error('Missing case page template');
-        const index = Buffer.from(asset.source).toString();
-        delete bundle[template];
-        const featuredCaseEntry = await loadFeaturedCaseEntry();
-        for (const id of storyIds) {
-          this.emitFile({
-            type: 'asset',
-            fileName: join('cases', caseSlugs[id], 'index.html'),
-            source: casePage(index, id, featuredCaseEntry),
-          });
+        const render = await loadFeaturedCaseEntry();
+        for (const { template, ids } of pages) {
+          const asset = bundle[template];
+          if (asset?.type !== 'asset') throw new Error('Missing case page template ' + template);
+          const index = Buffer.from(asset.source).toString();
+          delete bundle[template];
+          for (const id of ids) {
+            this.emitFile({
+              type: 'asset',
+              fileName: join('cases', pageSlugs[id], 'index.html'),
+              source: casePage(index, id, render),
+            });
+          }
         }
       },
     },

@@ -34,68 +34,83 @@ for (const viewport of [
   });
 }
 
-test('both lighting labels are centered without shifting the dock controls', async ({ page }) => {
-  await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
-  // Keep the lazy 3D scene pending so this layout check does not depend on GPU rendering.
-  await page.route('**/assets/Scene-*.js', () => {});
-  await page.goto('/?car=10&light=studio', { waitUntil: 'domcontentloaded' });
-  await page.evaluate(async () => {
-    await document.fonts.load('12px Geist');
-  });
-  const lighting = page.getByRole('button', { name: /^Lighting:/ }).filter({ visible: true });
-
-  const measure = () =>
-    lighting.evaluate((button) => {
-      const label = button.querySelector('span')!;
-      const text = document.createRange();
-      text.selectNodeContents(label);
-      const bounds = button.getBoundingClientRect();
-      const dock = button.closest('.car-controls-row')!.getBoundingClientRect();
-      return {
-        width: bounds.width,
-        x: bounds.x,
-        leftInset: button.querySelector('svg')!.getBoundingClientRect().left - bounds.left,
-        rightInset: bounds.right - text.getBoundingClientRect().right,
-        textRight: text.getBoundingClientRect().right,
-        contentRight: bounds.right - parseFloat(getComputedStyle(button).paddingRight),
-        dockRight: dock.right,
-        garageRight: button
-          .closest('.car-controls-row')!
-          .querySelector('.all-controls-trigger')!
-          .getBoundingClientRect().right,
-        available: label.clientWidth,
-        required: label.scrollWidth,
-      };
+for (const [car, setup] of [
+  [1, 'standard'],
+  [10, 'with pop-up headlights'],
+] as const) {
+  test(`both lighting labels are centered without shifting the dock controls (${setup})`, async ({
+    page,
+  }) => {
+    await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
+    // Keep the lazy 3D scene pending so this layout check does not depend on GPU rendering.
+    await page.route('**/assets/Scene-*.js', () => {});
+    await page.goto(`/?car=${car}&light=studio`, { waitUntil: 'domcontentloaded' });
+    await page.evaluate(async () => {
+      await document.fonts.load('12px Geist');
     });
+    const lighting = page.getByRole('button', { name: /^Lighting:/ }).filter({ visible: true });
 
-  for (const [width, height] of [
-    [1440, 900],
-    [768, 1024],
-    [768, 432],
-    [390, 844],
-    [320, 568],
-  ]) {
-    await page.setViewportSize({ width, height });
-    await expect(lighting).toHaveAccessibleName('Lighting: Studio. Switch to After Hours');
-    const studio = await measure();
-    expect(Math.abs(studio.leftInset - studio.rightInset)).toBeLessThanOrEqual(1);
-    expect(studio.required, `Studio label at ${width}×${height}`).toBeLessThanOrEqual(
-      studio.available + 1,
-    );
-    await lighting.click();
-    await expect(lighting).toHaveAccessibleName('Lighting: After Hours. Switch to Studio');
-    const afterHours = await measure();
-    expect(Math.abs(afterHours.leftInset - afterHours.rightInset)).toBeLessThanOrEqual(1);
-    expect(afterHours.required, `After Hours label at ${width}×${height}`).toBeLessThanOrEqual(
-      afterHours.available + 1,
-    );
-    expect(afterHours.textRight).toBeLessThanOrEqual(afterHours.contentRight + 1);
-    expect(afterHours.garageRight).toBeLessThanOrEqual(afterHours.dockRight + 1);
-    expect(afterHours.width).toBeCloseTo(studio.width, 0);
-    expect(afterHours.x).toBeCloseTo(studio.x, 0);
-    await lighting.click();
-  }
-});
+    const measure = () =>
+      lighting.evaluate((button) => {
+        const label = button.querySelector('span')!;
+        const text = document.createRange();
+        text.selectNodeContents(label);
+        const bounds = button.getBoundingClientRect();
+        const icon = button.querySelector('svg')!.getBoundingClientRect();
+        const hasLabel = label.getClientRects().length > 0;
+        const contentRight = hasLabel ? text.getBoundingClientRect().right : icon.right;
+        const dock = button.closest('.car-controls-row')!.getBoundingClientRect();
+        return {
+          width: bounds.width,
+          x: bounds.x,
+          hasLabel,
+          leftInset: icon.left - bounds.left,
+          rightInset: bounds.right - contentRight,
+          contentRight,
+          innerRight: bounds.right - parseFloat(getComputedStyle(button).paddingRight),
+          dockRight: dock.right,
+          garageRight: button
+            .closest('.car-controls-row')!
+            .querySelector('.all-controls-trigger')!
+            .getBoundingClientRect().right,
+          available: label.clientWidth,
+          required: label.scrollWidth,
+        };
+      });
+
+    for (const [width, height] of [
+      [1440, 900],
+      [768, 1024],
+      [768, 432],
+      [390, 844],
+      [320, 568],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await expect(lighting).toHaveAccessibleName('Lighting: Studio. Switch to After Hours');
+      const studio = await measure();
+      // The phone dock switches to an icon when a car needs a separate headlight control.
+      expect(studio.hasLabel).toBe(width >= 768 || car !== 10);
+      expect(studio.contentRight).toBeLessThanOrEqual(studio.innerRight + 1);
+      expect(Math.abs(studio.leftInset - studio.rightInset)).toBeLessThanOrEqual(1);
+      expect(studio.required, `Studio label at ${width}×${height}`).toBeLessThanOrEqual(
+        studio.available + 1,
+      );
+      await lighting.click();
+      await expect(lighting).toHaveAccessibleName('Lighting: After Hours. Switch to Studio');
+      const afterHours = await measure();
+      expect(afterHours.hasLabel).toBe(studio.hasLabel);
+      expect(Math.abs(afterHours.leftInset - afterHours.rightInset)).toBeLessThanOrEqual(1);
+      expect(afterHours.required, `After Hours label at ${width}×${height}`).toBeLessThanOrEqual(
+        afterHours.available + 1,
+      );
+      expect(afterHours.contentRight).toBeLessThanOrEqual(afterHours.innerRight + 1);
+      expect(afterHours.garageRight).toBeLessThanOrEqual(afterHours.dockRight + 1);
+      expect(afterHours.width).toBeCloseTo(studio.width, 0);
+      expect(afterHours.x).toBeCloseTo(studio.x, 0);
+      await lighting.click();
+    }
+  });
+}
 
 for (const width of [1440, 390]) {
   test(`unavailable WebGL offers a static preview and a real retry at ${width}px`, async ({

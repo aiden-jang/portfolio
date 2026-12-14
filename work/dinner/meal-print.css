@@ -1,0 +1,290 @@
+.centerpiece {
+  grid-area: 1/2/4/3;
+  justify-self: center;
+  align-self: center;
+  width: clamp(280px, min(37.1vw, 58vh), 596px);
+  position: relative;
+  left: 3%;
+  container-type: inline-size;
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  isolation: isolate;
+}
+.pile {
+  position: relative;
+  transform: rotate(2.6deg);
+  filter: drop-shadow(0 3px 2px #1103033a) drop-shadow(0 25px 26px #1604056b);
+}
+.print {
+  position: relative;
+  background: linear-gradient(124deg, #fff8e5 29%, #ffedcb 78%, #ffebc5);
+  padding: 3cqw;
+  box-shadow:
+    0 1px 1px #fffbf9 inset,
+    0 2px 2px #24110120,
+    0 0 18px #16060050,
+    0 18px 39px #17040044;
+}
+.backprint {
+  position: absolute;
+  inset: 5% 3% -1% 0;
+  z-index: -1;
+  transform: rotate(-11deg) translate(-0.6%, 1%);
+  background: linear-gradient(120deg, #eed7ac, #dbac78);
+  box-shadow:
+    0 4px 9px #11030060,
+    0 0 0 1px #fee8bb inset;
+}
+.backprint img {
+  height: 93%;
+  filter: brightness(0.72) sepia(0.25);
+}
+.backprint:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(91deg, transparent, #07030370 14%, #1c090550);
+  pointer-events: none;
+}
+.print img,
+.print .missing {
+  width: 100%;
+  object-fit: cover;
+}
+.mainprint {
+  touch-action: pan-y;
+  cursor: grab;
+  transform: translate(var(--dx, 0px), 0) rotate(var(--angle, 0deg));
+  transition: transform 0.42s cubic-bezier(0.19, 1.43, 0.43, 1);
+  transform-origin: center bottom;
+}
+.mainprint.dragging {
+  transition: none;
+  cursor: grabbing;
+}
+.mainprint img,
+.mainprint .missing {
+  aspect-ratio: 1.13;
+  object-position: 55% 46%;
+}
+.print-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5.3cqw 2.5cqw 3.1cqw;
+  letter-spacing: -0.035em;
+}
+.dish {
+  font:
+    520 7.05cqw/0.96 Fraunces,
+    serif;
+  letter-spacing: -0.052em;
+  color: var(--burgundy);
+}
+.dish span {
+  display: block;
+}
+.price {
+  text-align: right;
+  font:
+    530 2.4cqw/1.4 Mono,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.price b {
+  font:
+    520 7.3cqw/1.05 Fraunces,
+    serif;
+  letter-spacing: -0.067em;
+  display: block;
+}
+.seal {
+  position: absolute;
+  top: -8cqw;
+  right: -8.7cqw;
+  display: grid;
+  place-items: center;
+  transform: rotate(9deg);
+  width: 26.5cqw;
+  height: 26.5cqw;
+  filter: drop-shadow(1px 4px 4px #2c0c0b5c);
+  color: #a22a16;
+}
+.seal svg {
+  width: 100%;
+  height: 100%;
+  stroke: none;
+  fill: currentColor;
+  overflow: visible;
+}
+.seal text {
+  font:
+    690 10.5px Geist,
+    system-ui;
+  letter-spacing: 1.8px;
+  text-anchor: middle;
+}
+.seal .dish-art {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+}
+.seal .ink {
+  fill: currentColor;
+  stroke: none;
+}
+.seal .ivory {
+  fill: #ffda8f;
+}
+
+.meal-stage[data-phase='owewell'] .centerpiece {
+  width: clamp(265px, min(32vw, 51vh), 530px);
+}
+.meal-stage[data-phase='owewell'] .pile {
+  transform: rotate(2.5deg);
+}
+.meal-stage[data-phase='owewell'] .mainprint {
+  position: absolute;
+  inset: 7% 15% auto -10%;
+  z-index: -1;
+  transform: rotate(-16deg);
+  cursor: auto;
+  pointer-events: none;
+  filter: brightness(0.85);
+}
+.meal-stage[data-phase='owewell'] .mainprint img {
+  aspect-ratio: 1.02;
+}
+.meal-stage[data-phase='owewell'] .print-label {
+  display: none;
+}
+.price.equal {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.missing {
+  display: grid;
+  place-items: center;
+  background: #72331e;
+  color: #fff4df;
+  font:
+    500 7cqw Fraunces,
+    serif;
+}
+.meal-stage[data-phase='worth'] .pile {
+  transform: rotate(-5deg);
+}
+.meal-stage[data-phase='worth'] .mainprint {
+  cursor: auto;
+  touch-action: auto;
+}
+.book {
+  position: absolute;
+  inset: -3.5% -3% -4% -6.5%;
+  background: linear-gradient(
+    90deg,
+    #37200e,
+    #894124 3%,
+    #59250f 4.1%,
+    #713419 6%,
+    #8d4b2e 24%,
+    #60270f 90%
+  );
+  box-shadow:
+    inset 0 2px 3px #d8a66598,
+    inset -2px -3px 1px #391318,
+    0 4px 0 #d5b88b,
+    1px 8px 0 #efdaa4,
+    0 11px 0 #522818,
+    0 21px 19px #11070c55;
+  transform: rotate(13deg);
+  border-radius: 2cqw 4cqw 4cqw 2cqw;
+  z-index: -1;
+}
+.book:before {
+  position: absolute;
+  inset: 2cqw;
+  content: '';
+  border: 1px dashed #d59964;
+  border-radius: 1cqw 3cqw 3cqw 1cqw;
+}
+.tape {
+  position: absolute;
+  top: -3.7%;
+  width: 35%;
+  height: 9.2%;
+  background:
+    repeating-linear-gradient(90deg, #fff5d311 0px 1px, transparent 1px 4px),
+    linear-gradient(125deg, #fabc73df, #fcd999e8 30%, #f4c488df 70%, #e5aa65dd);
+  transform: rotate(6deg);
+  left: 31%;
+  box-shadow: 0 2px 2px #2b101044;
+}
+.dinner-rating-character {
+  display: block;
+  position: absolute;
+  top: -10cqw;
+  right: -8cqw;
+  color: #482b1d;
+  width: 27cqw;
+  height: 27cqw;
+  transform: rotate(15deg);
+  filter: drop-shadow(1px 4px 4px #351f1277);
+}
+.dinner-rating-character path[fill='#e4d79a'] {
+  fill: #ffe398;
+  stroke: #ffefc5;
+  stroke-width: 5px;
+}
+.dinner-rating-character path[fill='#af895e'] {
+  fill: #ff755d;
+  stroke: none;
+}
+.dinner-rating-character g[fill='#af895e'] {
+  fill: #fc8460;
+  stroke: none;
+}
+.meal-stage[data-phase='worth'] .price {
+  color: #385945;
+}
+.meal-stage[data-phase='worth'] .price b {
+  font-size: 6.5cqw;
+}
+.stamp {
+  position: absolute;
+  bottom: 30%;
+  left: 6%;
+  transform: rotate(-9deg);
+  border: 4px double currentColor;
+  padding: 1.8cqw 3cqw;
+  font:
+    660 5.1cqw/1 Geist,
+    sans-serif;
+  color: #fff2d4;
+  background: #aa2c1bfa;
+  letter-spacing: -0.03em;
+  border-radius: 2cqw;
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  box-shadow:
+    0 0 0 0.65cqw #aa2c1b,
+    0 1cqw 1cqw #26100545;
+}
+.stamp svg {
+  fill: currentColor;
+  width: 0.95em;
+  height: 0.95em;
+}
+.meal-stage[data-phase='owewell'] .stamp {
+  bottom: 8%;
+  left: 32%;
+  padding: 1.1cqw 2cqw;
+}
+.meal-stage[data-phase='owewell'] .stamp svg,
+.meal-stage[data-phase='worth'][data-saved] .primary svg {
+  fill: none;
+  stroke-width: 2.3;
+}

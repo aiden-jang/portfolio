@@ -37,7 +37,13 @@ for (const viewport of [
           await expect
             .poll(() => art.evaluate((el) => (el as HTMLImageElement).naturalWidth))
             .toBeGreaterThan(0);
-          await page.evaluate(() => document.fonts.ready);
+          // WebKit can wait for the gated entry module before resolving document.fonts.ready.
+          const faces = await title.evaluate(async (element) => {
+            const { fontWeight, fontSize, fontFamily } = getComputedStyle(element);
+            const fonts = await document.fonts.load(`${fontWeight} ${fontSize} ${fontFamily}`);
+            return fonts.length;
+          });
+          expect(faces).toBeGreaterThan(0);
           firstTitle = await title.boundingBox();
           firstImage = await art.boundingBox();
           firstSource = await art.evaluate((el) => (el as HTMLImageElement).currentSrc);

@@ -12,7 +12,7 @@ function openExternal(url: string) {
 
 function projectCommand(project: ProjectDestination): Command {
   const { id, title, action, demo, reader, external, externalLabel } = project;
-  const shortcut = workJumps.find((jump) => '/' + jump.href === demo);
+  const shortcut = workJumps.find((jump) => demo?.endsWith(jump.href));
   const destinations: Command[] = [];
   if (action && demo) {
     destinations.push({
@@ -43,7 +43,7 @@ function projectCommand(project: ProjectDestination): Command {
     ),
     image: '/projects/' + project.image,
     destinations,
-    run: () => (reader.startsWith('/#work/') ? openProjectNotes(reader) : location.assign(reader)),
+    run: () => (project.featured ? location.assign(reader) : openProjectNotes('/#work/' + id)),
   };
 }
 

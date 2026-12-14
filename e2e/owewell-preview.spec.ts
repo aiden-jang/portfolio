@@ -59,6 +59,49 @@ test('reduced motion advances each dinner action on the next frame', async ({ pa
   await expect(page.getByText('$24 each', { exact: true })).toBeVisible();
 });
 
+test('tacos and a custom share survive the dinner steps and reset together', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/work/dinner/');
+  await page.getByRole('button', { name: 'Try tacos' }).click();
+  await expect(page.getByRole('img', { name: /Soft tacos/ })).toBeInViewport();
+  await page.getByRole('button', { name: 'Pick this place: Neighborhood Taco House' }).click();
+  const share = page.getByRole('slider', { name: 'Your share in dollars' });
+  await expect(share).toHaveValue('18');
+  await share.press('Home');
+  await expect(share).toHaveAttribute('aria-valuetext', 'You pay $0. Alex owes you $36.');
+  await share.press('End');
+  await expect(share).toHaveAttribute('aria-valuetext', 'You pay $36. Alex owes you $0.');
+  await share.fill('13');
+  await expect(page.getByText('$23.00', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Split $36' }).press('Enter');
+  const favorite = page.getByRole('button', { name: 'Favorite', exact: true });
+  await expect(favorite).toBeFocused();
+  await expect(page.locator('.price b')).toHaveText('$13');
+  await favorite.click();
+  await page.addInitScript(() => {
+    if (location.pathname !== '/cases/worth/') return;
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelector<HTMLAnchorElement>('.pp-play')?.click();
+    });
+  });
+  await Promise.all([
+    page.waitForURL('**/cases/worth/', { waitUntil: 'commit' }),
+    page.getByRole('link', { name: 'Project notes for worth' }).click(),
+  ]);
+  await expect(page).toHaveURL(/\/work\/dinner\/#project-worth$/);
+  await expect(favorite).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('img', { name: /Soft tacos/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Split', exact: true }).click();
+  await expect(share).toHaveValue('13');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(favorite).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await expect(page.getByRole('img', { name: /Pepperoni pizza/ })).toBeInViewport();
+  await page.locator('#project-worth').evaluate((el) => el.scrollIntoView());
+  await expect(page.getByText('$24 each', { exact: true })).toBeVisible();
+  await expect(favorite).toHaveAttribute('aria-pressed', 'false');
+});
+
 for (const [width, height] of [
   [1440, 900],
   [390, 844],

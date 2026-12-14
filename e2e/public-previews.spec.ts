@@ -1,6 +1,7 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { basename, parse } from 'node:path';
+import { personalSlugs } from '../src/ui/personalRoutes';
 import { engineeringCases } from './engineering-cases';
 
 test.use({ javaScriptEnabled: false });
@@ -8,12 +9,13 @@ test.use({ javaScriptEnabled: false });
 const routes = [
   ['/', '/', '/og-corvette-after-hours.png'],
   ['/work/', '/work/', '/projects/work-share-meanwhile-iodine.jpg'],
+  ['/work/studio/', '/work/studio/', '/projects/bloomnote-share.jpg'],
   ['/work/dinner/', '/work/dinner/', '/projects/dinner-share.jpg'],
   ['/work/?story=dinner', '/work/dinner/', '/projects/dinner-share.jpg'],
   ['/cases/request-batching/', '/cases/request-batching/', '/projects/batch-share-49e00aef.png'],
   ['/cases/meanwhile/', '/cases/meanwhile/', '/projects/meanwhile-share.jpg'],
   ['/cases/iodine/', '/cases/iodine/', '/projects/iodine-share.jpg'],
-  ...engineeringCases.map(([, slug]) => {
+  ...[...engineeringCases.map(([, slug]) => slug), ...Object.values(personalSlugs)].map((slug) => {
     const path = '/cases/' + slug + '/';
     return [path, path, '/projects/' + slug + '-share.jpg'];
   }),
@@ -35,9 +37,14 @@ test('shared pages publish their own cards without JavaScript', async ({ page })
       );
     }
     await expect(page.locator('main h1')).toBeVisible();
-    if (engineeringCases.some(([, slug]) => path === '/cases/' + slug + '/')) {
+    const personal = Object.values(personalSlugs).some((slug) => path === '/cases/' + slug + '/');
+    if (personal || engineeringCases.some(([, slug]) => path === '/cases/' + slug + '/')) {
       await expect(page.locator('#demo')).toBeVisible();
-      await expect(page.locator('.creative-case-next a')).toBeVisible();
+      await expect(page.locator(personal ? '.pp-next' : '.creative-case-next a')).toBeVisible();
+      if (personal) {
+        await expect(page.locator('.pp-nav a')).toHaveAttribute('href', /^\/work\/#row-/);
+        await expect(page.locator('#demo button[data-answer]').first()).toBeDisabled();
+      }
       await expect(metadata.locator('meta[property="og:url"]')).toHaveAttribute(
         'content',
         absolute + canonical,

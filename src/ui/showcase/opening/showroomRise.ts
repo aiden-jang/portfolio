@@ -59,7 +59,6 @@ export function createShowroomRise(root: HTMLElement, globe = root) {
     );
     set(globe, 'globe-show', easedProgress(t, 0.15, 0.33));
     set(globe, 'title-scale', portrait ? 1 : lerp(0.71, 1, settle));
-    set(globe, 'title-y', portrait ? (1 - title) * 12 : (1 - title) * 22 - (1 - settle) * 34, 'px');
     set(globe, 'title', title);
     set(globe, 'controls', easedProgress(t, 0.69, 0.86));
     set(globe, 'reports', easedProgress(t, 0.76, 0.93));

@@ -95,18 +95,21 @@ html:root .playable-header .route-nav a[aria-label^='Résumé'] {
 }
 @media (max-width: 359px) {
   html:root .portfolio-chrome .playable-header {
-    padding-inline: 10px;
+    padding-inline: 7px;
   }
   html:root .playable-header .route-nav {
     gap: 6px;
     font-size: 12px;
+  }
+  html:root .playable-header .route-nav a {
+    letter-spacing: -0.012em;
   }
   html:root .playable-header .route-nav a[aria-label^='Résumé'] span[aria-hidden] {
     display: none;
   }
   .search-control {
     margin-left: -5px;
-    margin-right: -6px;
+    margin-right: -3px;
   }
 }
 @media (min-width: 560px) and (max-height: 500px) {

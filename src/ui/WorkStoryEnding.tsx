@@ -1,3 +1,5 @@
+import { workId } from '../data/workItems';
+import { isPersonalId, personalHref } from './personalRoutes';
 import type { WorkDetail } from '../types';
 import { ControlIcon } from './ControlIcon';
 
@@ -8,10 +10,16 @@ export function WorkStoryEnding({
   item: WorkDetail;
   compact?: boolean;
 }) {
+  const id = workId(item);
   const links = [...(item.link ? [item.link] : []), ...(item.links ?? [])];
   if (!links.length) return null;
   return (
     <div className="work-story-ending">
+      {isPersonalId(id) && !compact && (
+        <a href={personalHref(id)}>
+          Full project page <span aria-hidden="true">→</span>
+        </a>
+      )}
       {links.map((link) => (
         <a
           key={link.url}

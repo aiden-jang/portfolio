@@ -1,0 +1,496 @@
+.personal-project {
+  --accent: rgb(var(--tone));
+  user-select: text;
+  display: flow-root;
+  background: #131212;
+  color: #f6f4ee;
+  font: 16px/1.4 var(--font-display);
+  letter-spacing: -0.025em;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  background-image: radial-gradient(
+    ellipse 66% 59% at 75% 40%,
+    rgba(var(--tone), 0.11),
+    transparent 72%
+  );
+}
+.personal-project .pp-shell {
+  width: min(1170px, calc(100% - 9vw));
+  margin: auto;
+}
+.personal-project .pp-nav {
+  border-bottom: 1px solid #ffffff21;
+  background: #121212;
+}
+.personal-project .pp-nav .pp-shell {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  height: 64px;
+  align-items: center;
+  position: relative;
+}
+.personal-project .pp-nav strong {
+  font-size: 18px;
+  color: var(--accent);
+  font-weight: 520;
+}
+.personal-project :is(button, a) {
+  touch-action: manipulation;
+  cursor: pointer;
+  appearance: none;
+  padding: 0;
+  background: none;
+  border: none;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    transform 0.25s;
+}
+.personal-project :is(button, a):focus-visible,
+.personal-project input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.personal-project :is(button, a):active {
+  transform: scale(0.97);
+}
+.personal-project .pp-nav svg {
+  width: 17px;
+  stroke-width: 1.6;
+}
+.personal-project .pp-back {
+  justify-self: start;
+}
+.personal-project .pp-back svg {
+  width: 14px;
+  transform: rotate(180deg);
+}
+.personal-project .pp-share {
+  justify-self: end;
+}
+.personal-project .pp-bubble {
+  position: absolute;
+  right: 0;
+  top: 90%;
+  background: #252424;
+  color: #eee;
+  padding: 14px;
+  box-shadow: 0 14px 38px #0007;
+  border: 1px solid #fff3;
+  z-index: 5;
+  max-width: 100%;
+  font-size: 14px;
+}
+.personal-project .pp-bubble input {
+  display: block;
+  background: #171616;
+  appearance: none;
+  border: none;
+  color: var(--accent);
+  font: 14px var(--font-mono);
+  margin-top: 8px;
+  padding: 10px;
+  width: min(35em, 73vw);
+}
+.personal-project h1,
+.personal-project h2,
+.personal-project p {
+  margin: 0;
+  font-weight: 400;
+}
+.personal-project .pp-heading {
+  padding: 42px 0 40px;
+  display: grid;
+  grid-template-columns: 59% 1fr;
+  gap: 2.4%;
+  align-items: end;
+}
+.personal-project .pp-context {
+  font: 450 13px/1.4 var(--font-mono);
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.personal-project .pp-context i {
+  background: currentColor;
+  opacity: 0.55;
+  width: 27px;
+  height: 1px;
+}
+.personal-project h1 {
+  font-size: clamp(46px, 5.32vw, 72px);
+  line-height: 1;
+  letter-spacing: -0.072em;
+  margin-top: 11px;
+  font-weight: 510;
+}
+.personal-project h1 em {
+  display: block;
+  font:
+    440 1em/1 Fraunces,
+    serif;
+  color: var(--accent);
+  letter-spacing: -0.06em;
+  transform: skew(-12deg);
+  transform-origin: 30% 60%;
+  width: fit-content;
+}
+.personal-project .pp-heading p {
+  color: #c9cdce;
+  font-size: clamp(17px, 1.55vw, 21px);
+  line-height: 1.38;
+  letter-spacing: -0.036em;
+}
+.personal-project .pp-demo {
+  display: grid;
+  grid-template-columns: 41% 1fr;
+  gap: 5%;
+  padding: 38px min(3.3vw, 46px);
+  min-height: 465px;
+  align-items: center;
+  background: linear-gradient(107deg, #1a1919, rgba(var(--tone), 0.128));
+}
+.personal-project .pp-art {
+  position: relative;
+  width: 100%;
+  height: 389px;
+  isolation: isolate;
+  overflow: hidden;
+  box-shadow: 0 16px 32px #08080847;
+  border-radius: 3px;
+  display: grid;
+  place-items: center;
+}
+.personal-project .pp-art svg {
+  display: block;
+}
+.personal-project h2 {
+  font:
+    430 36px/1.12 Fraunces,
+    serif;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+.personal-project .pp-hint {
+  font-size: 15px;
+  color: #c8c4c1;
+  margin-top: 8px;
+}
+.personal-project .pp-choices {
+  margin-top: 24px;
+  border-top: 1px solid #fff3;
+}
+.personal-project .pp-choices button {
+  width: 100%;
+  justify-content: space-between;
+  padding: 0 6px 0 0;
+  border-bottom: 1px solid #fff3;
+  height: 58px;
+  font-size: 18px;
+}
+.personal-project .pp-choices button:after {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid #fff7;
+}
+.personal-project .pp-choices button[aria-pressed='true']:after {
+  border-color: var(--accent);
+  background: radial-gradient(circle, var(--accent) 42%, transparent 45%);
+}
+.personal-project .pp-choices button[aria-pressed='true'],
+.personal-project .pp-result,
+.personal-project .pp-footer a {
+  color: var(--accent);
+}
+.personal-project .pp-result {
+  font-size: 15px;
+  margin-top: 20px;
+  line-height: 1.35;
+}
+.personal-project .pp-pills {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+.personal-project .pp-pills button {
+  border-radius: 60px;
+  height: 48px;
+  border: 1px solid #ffffff52;
+  padding: 0 20px;
+  justify-content: center;
+  font-weight: 470;
+}
+.personal-project .pp-pills button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #151515;
+  border-color: var(--accent);
+}
+.personal-project .pp-notes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8%;
+  border-top: 1px solid #fff2;
+  margin-top: 32px;
+  padding: 32px 0 38px;
+}
+.personal-project .pp-notes h2 {
+  font-size: 32px;
+  color: #cbcbcd;
+  line-height: 1.18;
+}
+.personal-project .pp-notes p {
+  margin-top: 12px;
+  color: #bfbdbd;
+  line-height: 1.56;
+  font-size: 18px;
+  text-wrap: pretty;
+}
+.personal-project .pp-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #fff2;
+}
+@media (hover: hover) {
+  .personal-project :is(button, a):hover {
+    color: var(--accent);
+  }
+  .personal-project .pp-pills button:hover {
+    border-color: var(--accent);
+  }
+  .personal-project .pp-choices button:hover {
+    background: #fff1;
+  }
+}
+@media (max-width: 1060px) {
+  .personal-project .pp-art {
+    height: 330px;
+  }
+  .personal-project .pp-demo {
+    min-height: 390px;
+    padding: 28px;
+    gap: 4%;
+    grid-template-columns: 43% 1fr;
+  }
+  .personal-project h2 {
+    font-size: 31px;
+  }
+  .personal-project .pp-pills button {
+    padding: 0 13px;
+    height: 46px;
+  }
+  .personal-project .pp-choices button {
+    font-size: 16px;
+  }
+  .personal-project .pp-choices {
+    margin-top: 16px;
+  }
+  .personal-project .pp-result {
+    margin-top: 15px;
+  }
+}
+@media (max-width: 760px) {
+  .personal-project .pp-shell {
+    width: calc(100% - 32px);
+    max-width: 525px;
+  }
+  .personal-project .pp-nav .pp-shell {
+    height: 52px;
+  }
+  .personal-project .pp-nav strong {
+    font-size: 16px;
+  }
+  .personal-project .pp-nav :is(a, button) {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .personal-project .pp-heading,
+  .personal-project .pp-demo,
+  .personal-project .pp-notes {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .personal-project .pp-heading {
+    padding: 26px 0 22px;
+    gap: 13px;
+  }
+  .personal-project .pp-context {
+    font-size: 11px;
+    gap: 9px;
+  }
+  .personal-project .pp-context i {
+    width: 22px;
+  }
+  .personal-project h1 {
+    font-size: min(11.55vw, 53px);
+    margin-top: 9px;
+  }
+  .personal-project .pp-heading p {
+    font-size: 16px;
+    line-height: 1.4;
+    max-width: 28em;
+  }
+  .personal-project .pp-demo {
+    padding: 0;
+    background: none;
+    gap: 18px;
+  }
+  .personal-project .pp-art {
+    order: -1;
+    height: min(64vw, 310px);
+  }
+  .personal-project h2 {
+    font-size: 26px;
+  }
+  .personal-project .pp-hint,
+  .personal-project .pp-result {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .personal-project .pp-hint {
+    margin-top: 5px;
+  }
+  .personal-project .pp-pills {
+    gap: 7px;
+    margin-top: 14px;
+  }
+  .personal-project .pp-pills button {
+    padding: 0 16px;
+    font-size: 15px;
+  }
+  .personal-project .pp-choices {
+    margin-top: 12px;
+  }
+  .personal-project .pp-choices button {
+    height: 46px;
+  }
+  .personal-project .pp-result {
+    margin-top: 10px;
+  }
+  .personal-project .pp-notes {
+    gap: 25px;
+    margin-top: 25px;
+    padding: 24px 0;
+  }
+  .personal-project .pp-notes h2 {
+    font-size: 26px;
+  }
+  .personal-project .pp-notes p {
+    font-size: 16px;
+    margin-top: 8px;
+  }
+  .personal-project .pp-footer {
+    font-size: 15px;
+    gap: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .personal-project .pp-pills button {
+    font-size: 14px;
+    padding: 0 10px;
+  }
+  .personal-project .pp-choices button {
+    font-size: 15px;
+  }
+  .personal-project .pp-art {
+    height: 66vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .personal-project *,
+  .personal-project *:before,
+  .personal-project *:after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.personal-project .pp-details {
+  border-block: 1px solid #ffffff24;
+  color: #cbc8c5;
+  line-height: 1.6;
+}
+.pp-details summary {
+  display: list-item;
+  padding-block: 20px;
+  cursor: pointer;
+  color: #f6f4ee;
+  font-weight: 520;
+}
+.pp-details summary::marker {
+  color: var(--accent);
+}
+.pp-details summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.pp-details p {
+  max-width: 70ch;
+  padding-bottom: 18px;
+  text-wrap: pretty;
+}
+.pp-details p:first-of-type {
+  font-size: 14px;
+  color: var(--accent);
+}
+.personal-project :is(.pp-resources, .pp-resources > div) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+.pp-resources {
+  justify-content: space-between;
+  padding: 16px 0;
+}
+.pp-screens {
+  color: #c8c4c1;
+}
+.pp-resources a svg {
+  width: 15px;
+}
+.personal-project .pp-next {
+  border-top: 1px solid #ffffff24;
+  justify-content: space-between;
+  padding: 20px 0 36px;
+}
+.pp-next strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font:
+    450 clamp(24px, 3.35vw, 42px)/1.2 Fraunces,
+    serif;
+  letter-spacing: -0.05em;
+}
+.pp-next span {
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+@media (max-width: 760px) {
+  .pp-resources {
+    font-size: 14px;
+  }
+  .personal-project .pp-resources > div {
+    column-gap: 15px;
+  }
+  .personal-project .pp-next {
+    padding: 18px 0 25px;
+  }
+}

@@ -3,9 +3,20 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { IodineCaseOpening } from '../src/ui/creative/CaseOpening';
 import { stories } from '../src/ui/creative/caseStories';
 import { StoryPage } from '../src/ui/creative/StoryPage';
-import type { StoryId } from '../src/ui/creative/storyRoutes';
+import { PersonalProject } from '../src/ui/personal/PersonalProject';
+import { isPersonalId } from '../src/ui/personalRoutes';
+import type { CaseId } from './case-metadata';
 
-export function featuredCaseEntry(id: StoryId, url: string) {
+function staticControls(page: string) {
+  return page.replace(/<button\b(?![^>]*\sdisabled[\s=>])/g, '<button disabled');
+}
+
+export function featuredCaseEntry(id: CaseId, url: string) {
+  if (isPersonalId(id)) {
+    return staticControls(
+      renderToStaticMarkup(<PersonalProject id={id} initialUrl={new URL(url)} />),
+    );
+  }
   if (id === 'everythingisfine') return quakeCaseEntry();
   const page = renderToStaticMarkup(<StoryPage id={id} initialUrl={new URL(url)} />);
   const restored =
@@ -17,8 +28,7 @@ export function featuredCaseEntry(id: StoryId, url: string) {
         )
       : '';
   // The static document supports native links, disclosures and video until React attaches its controls.
-  const entry = (page + restored)
-    .replace(/<button\b(?![^>]*\sdisabled[\s=>])/g, '<button disabled')
+  const entry = staticControls(page + restored)
     .replace(/<video\b/g, '<video controls')
     .replaceAll('class="screenshot-image is-loading" aria-busy="true"', 'class="screenshot-image"');
   return (

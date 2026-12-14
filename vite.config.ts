@@ -39,6 +39,8 @@ export default defineConfig({
       input: {
         portfolio: resolve(__dirname, 'index.html'),
         cases: resolve(__dirname, 'case-template.html'),
+        personal: resolve(__dirname, 'personal-template.html'),
+        studio: resolve(__dirname, 'work/studio/index.html'),
         work: resolve(__dirname, 'work/index.html'),
         dinner: resolve(__dirname, 'work/dinner/index.html'),
       },

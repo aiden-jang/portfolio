@@ -6,12 +6,13 @@ async function inspectFirstFrame(page: Page, path: string, inspect: () => Promis
   const pending = new Promise<void>((resolve) => {
     startApp = resolve;
   });
-  await page.route('**/assets/portfolio-*.js', async (route) => {
+  const entry = '**/assets/cases-*.js';
+  await page.route(entry, async (route) => {
     await pending;
     await route.continue();
   });
   try {
-    await page.goto(path, { waitUntil: 'commit' });
+    await Promise.all([page.waitForRequest(entry), page.goto(path, { waitUntil: 'commit' })]);
     await inspect();
   } finally {
     startApp();

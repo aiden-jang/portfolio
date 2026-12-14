@@ -1,0 +1,213 @@
+.garden-page #valley,
+.garden-page #lights {
+  inset: 0;
+  position: absolute;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.garden-page #valley {
+  background-size: cover;
+  background-position: 24% center;
+}
+.garden-page #valley:before,
+.garden-page #valley:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.garden-page #valley:before {
+  background:
+    linear-gradient(90deg, #0a111df7 1%, #0d1324d9 25%, #15152744 54%, transparent 84%),
+    linear-gradient(0deg, #0c1922a8, transparent 31%, transparent 74%, #0a162957);
+}
+.garden-page #valley:after {
+  background: radial-gradient(ellipse at 75% 56%, #ffbf6d49, transparent 39%);
+  mix-blend-mode: screen;
+}
+.garden-page #lights {
+  z-index: -1;
+}
+.garden-page #lights i {
+  position: absolute;
+  display: block;
+  background: #fff8cc;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 5px #ffbf71);
+  box-shadow: 0 0 12px 3px #ffb7668a;
+  animation: drift 7s ease-in-out infinite alternate;
+}
+.garden-page .garden {
+  position: absolute;
+  inset: 14% 5vw 15% 40vw;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  z-index: 1;
+}
+.garden-page .flower {
+  --tint: #ede1ff;
+  position: relative;
+  display: block;
+  width: 33%;
+  isolation: isolate;
+  user-select: none;
+  --height: 69%;
+  --incline: -5deg;
+}
+.garden-page .flower:nth-child(2) {
+  --height: 82%;
+  --tint: #ffe080;
+  --incline: 1deg;
+}
+.garden-page .flower:last-child {
+  --height: 65%;
+  --incline: 6deg;
+  --tint: #ffced8;
+}
+.garden-page .flower img {
+  position: absolute;
+  bottom: 10%;
+  left: 50%;
+  height: var(--height);
+  transition:
+    filter 0.45s,
+    transform 0.55s;
+  transform-origin: bottom center;
+  transform: translateX(-50%) rotate(var(--incline)) scale(0.93);
+  filter: saturate(0.84) brightness(0.96) drop-shadow(0 8px 18px #12132e55);
+  -webkit-mask-image: linear-gradient(black 90%, transparent);
+  mask-image: linear-gradient(black 90%, transparent);
+  pointer-events: none;
+}
+.garden-page .flower[aria-pressed='true'] img {
+  filter: saturate(1.18) brightness(1.2)
+    drop-shadow(0 0 12px color-mix(in srgb, var(--tint), transparent 60%));
+  transform: translateX(-50%) rotate(var(--incline)) scale(1.17);
+}
+.garden-page .flower span {
+  font-weight: 560;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ede7e0;
+  text-shadow: 0 2px 8px #101012;
+}
+.garden-page .flower[aria-pressed='true'] span {
+  color: var(--accent);
+}
+.garden-page .flower[aria-pressed='true'] span:before {
+  content: '';
+  width: 9px;
+  height: 14px;
+  border-radius: 100% 0;
+  background: var(--accent);
+  transform: rotate(19deg);
+}
+.garden-page .controls {
+  width: min(26.6vw, 460px);
+}
+.garden-page label {
+  cursor: text;
+}
+.garden-page label svg {
+  width: 15px;
+  height: 15px;
+}
+.garden-page textarea {
+  width: 100%;
+  font: 405 clamp(23px, 2vw, 35px)/1.24 var(--serif);
+  letter-spacing: -0.04em;
+  margin: 12px 0 34px;
+  display: block;
+  border-bottom: 1px solid #ece3d660;
+  height: 3.16em;
+  resize: none;
+  cursor: text;
+  padding: 0 0 14px 0;
+  border-radius: 0;
+  transition: border-color 0.2s;
+  overflow: auto;
+}
+.garden-page textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+}
+@media (hover: hover) {
+  .garden-page .flower[aria-pressed='false']:hover img {
+    filter: brightness(1.19);
+    transform: translateX(-50%) rotate(var(--incline)) scale(1.04);
+  }
+  .garden-page .flower:hover span {
+    color: var(--accent);
+  }
+}
+@keyframes drift {
+  to {
+    transform: translate(-18px, -27px) scale(0.5);
+    opacity: 0.16;
+  }
+}
+@media (max-width: 820px) {
+  .garden-page #valley {
+    background-position: 72% 50%;
+  }
+  .garden-page #valley:before {
+    background: linear-gradient(#0b1421ab, transparent 71%, #0c1722f7 91%);
+  }
+  .garden-page .garden {
+    inset: auto;
+    position: relative;
+    height: clamp(234px, 35svh, 415px);
+    flex: 1 0 234px;
+    margin: 16px -8px 0;
+    max-width: 460px;
+    align-self: center;
+    width: calc(100% + 16px);
+  }
+  .garden-page .flower img {
+    bottom: 18%;
+    max-height: 66vw;
+  }
+  .garden-page .flower {
+    --height: 64%;
+    --incline: -2deg;
+  }
+  .garden-page .flower:nth-child(2) {
+    --height: 74%;
+  }
+  .garden-page .flower:last-child {
+    --height: 58%;
+    --incline: 4deg;
+  }
+  .garden-page .flower span {
+    font-size: 13px;
+    bottom: 3%;
+    gap: 5px;
+  }
+  .garden-page .flower[aria-pressed='true'] span:before {
+    width: 7px;
+    height: 12px;
+  }
+  .garden-page .controls {
+    width: 100%;
+    margin-top: 22px;
+  }
+  .garden-page textarea {
+    font-size: 23px;
+    margin: 8px 0 17px;
+    height: 2.9em;
+  }
+}
+#valley {
+  background-image: url('../../../studio-art/evening-garden.svg');
+}
+@media (min-width: 821px) and (max-aspect-ratio: 1/1) {
+  .garden-page .flower img {
+    max-height: 35vw;
+  }
+}

@@ -1,4 +1,5 @@
 import { useLayoutEffect } from 'react';
+import { ProjectCovers } from './covers/ProjectCovers';
 import { WorkPreview } from './WorkPreview';
 import { createRoot } from 'react-dom/client';
 import { contactEmail } from '../src/data/contact';
@@ -13,50 +14,24 @@ import './base.css';
 import './index.css';
 import './exhibition.css';
 
-function ProjectEntry({ project }: { project: ProjectDestination }) {
-  const { id, title, description, image, featured, reader, demo, action, external, externalLabel } =
-    project;
-  const label = featured ? 'Case study' : 'Project notes';
+function FeaturedEntry({ project }: { project: ProjectDestination }) {
+  const { id, title, description, reader, demo, action, external, externalLabel } = project;
+  if (id !== 'everythingisfine' && id !== 'iodine') return null;
   return (
-    <article className={'index-project index-project-' + id} data-featured={featured || undefined}>
-      {id === 'everythingisfine' || id === 'iodine' ? (
-        <WorkPreview id={id} />
-      ) : (
-        <a
-          className="index-project-cover"
-          href={reader}
-          onClick={followWorkRow}
-          data-work-row={'cover-' + id}
-          tabIndex={-1}
-          aria-label={label + ' for ' + title}
-        >
-          <picture>
-            {id === 'iguess' && (
-              <source media="(max-width: 640px)" srcSet="/projects/iguess-turnstile.webp" />
-            )}
-            {id === 'wherever' && (
-              <source
-                type="image/webp"
-                srcSet="/projects/wherever-cover-192.webp 192w, /projects/wherever-cover-384.webp 384w"
-                sizes="(max-width: 760px) clamp(62px, 20vw, 96px), clamp(110px, 10.3vw, 165px)"
-              />
-            )}
-            <img src={'/projects/' + image} alt="" loading="lazy" width={180} height={126} />
-          </picture>
-        </a>
-      )}
+    <article className={'index-project index-project-' + id} data-featured>
+      <WorkPreview id={id} />
       <div className="index-project-copy">
         <a
           className="index-project-name"
           href={reader}
           data-work-row={id}
           onClick={followWorkRow}
-          aria-label={title + ' — ' + label}
+          aria-label={title + ' — Case study'}
         >
           <h3>
             {title}
             <span className="index-case-cue" aria-hidden="true">
-              {featured ? 'Case study' : 'Notes'} <ControlIcon name="arrow" />
+              Case study <ControlIcon name="arrow" />
             </span>
           </h3>
           <p>{description}</p>
@@ -131,9 +106,10 @@ export function WorkIndex() {
           </h2>
           <div className="index-catalog">
             {projectDestinations.map((project) => (
-              <ProjectEntry key={project.id} project={project} />
+              <FeaturedEntry key={project.id} project={project} />
             ))}
           </div>
+          <ProjectCovers />
         </section>
         <section className="index-about" id="about">
           <div>

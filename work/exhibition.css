@@ -72,34 +72,13 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 clamp(26px, 3.4vw, 58px);
 }
-.index-project {
-  display: grid;
-  grid-template-columns: clamp(110px, 10.3vw, 165px) minmax(0, 1fr);
-  gap: 22px;
-  align-items: start;
-  border-top: 1px solid var(--index-rule);
-  padding: 17px 0 16px;
-}
-.index-project-cover {
-  aspect-ratio: 1.53;
+.index-catalog .index-project-cover {
   display: block;
   overflow: hidden;
   align-self: center;
   background: #1b1c19;
 }
-.index-project-cover picture,
-a.index-project-cover img {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-a.index-project-cover img {
-  object-fit: cover;
-}
-.index-project-mrrp img {
-  image-rendering: pixelated;
-}
-.index-project-name {
+.index-catalog .index-project-name {
   width: fit-content;
   display: flex;
   flex-direction: column;
@@ -151,7 +130,7 @@ a.index-project-cover img {
 .index-project-actions a[target='_blank'] {
   color: #c1beb3;
 }
-.index-project-name svg,
+.index-catalog .index-project-name svg,
 .index-project-actions svg,
 .index-page footer svg {
   width: 14px;
@@ -195,21 +174,7 @@ a.index-project-cover img {
 .index-page .index-project-name:hover {
   text-decoration: none;
 }
-@media (max-width: 900px) {
-  .index-project:not([data-featured]) {
-    grid-column: 1 / -1;
-  }
-}
 @media (max-width: 760px) {
-  .index-project {
-    grid-template-columns: clamp(62px, 20vw, 96px) minmax(0, 1fr);
-    gap: 13px;
-    padding: 13px 0 6px;
-  }
-  .index-project:not([data-featured]) .index-project-cover {
-    aspect-ratio: 1.2;
-    margin-top: 7px;
-  }
   .index-project-name h3 {
     gap: 3px 10px;
     font-size: 21px;
@@ -302,9 +267,6 @@ a.index-project-cover img {
   }
 }
 @media (max-width: 365px) {
-  .index-project {
-    gap: 10px;
-  }
   .index-project-name h3 {
     column-gap: 9px;
   }
@@ -313,14 +275,6 @@ a.index-project-cover img {
   }
   .index-project-actions a {
     font-size: 12px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) and (hover: hover) {
-  a.index-project-cover img {
-    transition: transform 200ms ease-out;
-  }
-  a.index-project-cover:hover img {
-    transform: scale(1.055);
   }
 }
 #experience {

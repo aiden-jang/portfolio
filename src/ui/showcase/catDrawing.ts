@@ -1,5 +1,5 @@
 // A playable cat round for the match to Bean. Coordinates share her sitting pose.
-const outlines = [
+export const outlines = [
   [
     [2, 4],
     [1.7, 2],

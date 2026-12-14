@@ -51,7 +51,7 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
     }
     await browse.click();
     await expect(page).toHaveURL(/\/work\/#projects-heading$/);
-    await expect(page.getByRole('link', { name: 'Shared sign-in — Project notes' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Preview Shared sign-in' })).toBeVisible();
     await expect(page.locator('.index-project')).toHaveCount(9);
     await expect(
       page.locator('#experience a.experience-outcome[href="/cases/request-batching/"]'),
@@ -95,7 +95,7 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
     );
     await expect(page.getByRole('link', { name: 'Project notes for bloomnote' })).toHaveAttribute(
       'href',
-      '/#work/bloomnote',
+      '/cases/bloomnote/',
     );
     const footer = page.getByRole('contentinfo');
     await expect(footer.getByRole('link', { name: 'Portfolio' })).toHaveAttribute('href', '/');
@@ -119,7 +119,10 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
     } else {
       expect(iodine.y).toBeGreaterThan(globe.bottom);
       expect(iodine.height).toBeLessThan(globe.height);
-      if (width === 390) await expect(cards.nth(3)).toBeInViewport({ ratio: 1 });
+      if (width === 390) {
+        await page.locator('.work-covers').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+        await expect(cards.nth(3)).toBeInViewport({ ratio: 1 });
+      }
     }
     expect(
       await projects.evaluate((heading) =>
