@@ -26,6 +26,7 @@ describe('case study browsing', () => {
     expect(lane.map(workId)).toEqual([
       'ad-slot-details-120-1-api-call',
       'sponsorships-audience-extension-blackout-periods',
+      'sales-pricing',
       'liveslides',
       'monolith-django-rest-react-rewrite',
       'publisher-account-migrations',

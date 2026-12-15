@@ -26,9 +26,10 @@ export const stories = {
     title: 'Ad Slot Details loaded in 6 seconds instead of 21.',
     role: 'Opening a large ad slot took about 120 requests. I changed the API to return all linked line items in one response.',
     next: 'monolith-django-rest-react-rewrite',
-    nextLabel: 'The backend rewrite',
+    nextLabel: 'Sponsorship inventory migration',
     nextMetric: '45,000+',
     nextUnit: 'newsletters served',
-    nextDetail: 'Two of us replaced a PHP backend for a platform serving 45,000+ newsletters.',
+    nextDetail:
+      'Trace how I moved sponsorship inventory to the campaign while existing ad exports kept working.',
   },
 } as const;

@@ -36,10 +36,10 @@ const previews = {
   'monolith-django-rest-react-rewrite': {
     label: 'Publisher platform',
     detail: '45,000+ active newsletters',
-    title: 'Replacing a PHP monolith',
+    title: 'Migrating sponsorship inventory',
     summary:
-      'Two engineers rebuilt publisher onboarding in six months. Follow a signup through the replacement.',
-    action: 'Trace a request',
+      'I changed where sponsorship inventory was stored while keeping live campaign targeting and the ad-serving export intact.',
+    action: 'Trace an inventory edit',
     accent: '#a3e9d7',
   },
   'sponsorships-audience-extension-blackout-periods': {
@@ -51,12 +51,21 @@ const previews = {
     action: 'Explore Sponsorships',
     accent: '#ffca91',
   },
-  liveslides: {
-    label: 'LiveSlides',
-    detail: 'GIF generation and preview APIs',
-    title: 'Previewing animated creatives',
+  'sales-pricing': {
+    label: 'Sales Pricing',
+    detail: 'Design through rollout',
+    title: 'Designing pricing for sponsorships',
     summary:
-      'I led the design and built the Django APIs for previewing an animation while the current ad kept serving.',
+      'I wrote the pricing design, scoped the API and UI work for teammates, led the rollout, and provided the export fields Reporting needed.',
+    action: 'Read the case study',
+    accent: '#ffd5aa',
+  },
+  liveslides: {
+    label: 'LiveClicker',
+    detail: 'Vendor integration and upload recovery',
+    title: 'Integrating LiveClicker',
+    summary:
+      'I led the LiveSlides integration, built the Django preview APIs, and made redirected uploads recover within a fixed time budget.',
     action: 'Read the case study',
     accent: '#d0c4f1',
   },
@@ -116,6 +125,7 @@ function appearance(id: EngineeringId) {
 }
 
 function art(id: EngineeringId) {
+  if (id === 'sales-pricing') return '/projects/sales-pricing-share.jpg';
   return '/cases/art/' + (id === 'liveslides' ? 'creative-mapping' : caseSlugs[id]) + '.svg';
 }
 

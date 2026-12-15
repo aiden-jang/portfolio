@@ -1,8 +1,9 @@
 export const engineeringTitles = {
   'sponsorships-audience-extension-blackout-periods': 'Leading Direct Sold Sponsorships',
-  liveslides: 'Building animated creative previews',
+  'sales-pricing': 'Designing pricing for sponsorships',
+  liveslides: 'Integrating LiveClicker into newsletter ads',
   'google-ad-manager-native-integration': 'Native ad targeting',
-  'monolith-django-rest-react-rewrite': 'Replacing a PHP monolith',
+  'monolith-django-rest-react-rewrite': 'Migrating sponsorship inventory',
   'creative-mapping-v2': 'Creative Mapping',
   'publisher-account-migrations': 'Publisher migrations',
   'agentic-ai-playwright-framework': 'Tests that adapt',

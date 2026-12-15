@@ -141,7 +141,7 @@ export function EngineeringPage({
           </div>
           <p>{story.intro}</p>
         </header>
-        {id !== 'liveslides' && (
+        {id !== 'liveslides' && id !== 'sales-pricing' && (
           <div id="demo">
             <Demo id={id} interactive={!initialUrl} />
           </div>

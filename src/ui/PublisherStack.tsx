@@ -148,11 +148,11 @@ export function PublisherStack({ step }: { step: number }) {
           y="92"
           textAnchor="middle"
           fontFamily="Geist"
-          fontSize="72"
+          fontSize="34"
           fontWeight="700"
           fill="#6d4d36"
         >
-          PHP
+          Line item
         </text>
       </g>
       <g className="rewrite-path" stroke="#f8c887" strokeDasharray="2 4">

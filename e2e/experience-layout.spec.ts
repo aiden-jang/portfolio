@@ -104,9 +104,9 @@ for (const width of [2560, 1440, 1024, 768, 390, 375, 320]) {
       await expect(page).toHaveURL(/\/cases\/publisher-platform\/$/);
       const rewrite = page.locator('.creative-case');
       const architecture = rewrite.getByRole('region', {
-        name: 'Publisher onboarding before and after the rewrite',
+        name: 'Sponsorship inventory before and after the migration',
       });
-      await expect(architecture.getByText('PHP monolith', { exact: true })).toBeInViewport();
+      await expect(architecture.getByText('Before migration', { exact: true })).toBeInViewport();
       await expect(architecture.getByText('PostgreSQL', { exact: true })).toBeInViewport();
       const scale = architecture.getByRole('status');
       await expect(scale).toContainText('45,000+ active publisher newsletters');
@@ -137,7 +137,7 @@ for (const width of [2560, 1440, 1024, 768, 390, 375, 320]) {
       'Associate Software Engineer',
     );
     const rows = experience.locator('a.experience-outcome');
-    await expect(rows).toHaveCount(8);
+    await expect(rows).toHaveCount(9);
     await expect(rows.filter({ hasText: 'Up to 35 newsletters' })).toBeVisible();
     await expect(experience.locator('.experience-more')).toHaveCount(0);
     const layout = await experience.evaluate((element) => {
@@ -155,7 +155,7 @@ for (const width of [2560, 1440, 1024, 768, 390, 375, 320]) {
         };
       });
     });
-    expect(layout).toHaveLength(8);
+    expect(layout).toHaveLength(9);
     expect(
       layout.every(
         (row) => row.withinViewport && row.withoutOverflow && row.stacked && row.detailVisible,

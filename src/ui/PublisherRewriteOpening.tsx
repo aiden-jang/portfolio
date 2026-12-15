@@ -7,18 +7,19 @@ import './publisher-rewrite-opening.css';
 const layers = [
   {
     title: 'React + TypeScript',
-    work: 'I built the components and hooks that send the form.',
-    status: 'A publisher submits the signup form.',
+    work: 'The wizard sets shared inventory on the campaign and Targeted Sends per line item.',
+    status: 'The wizard sends the selected inventory to the campaign API.',
   },
   {
     title: 'Django REST',
-    work: 'I wrote the serializers that validate the data.',
-    status: 'The API checks the form data.',
+    work: 'I wired the API to copy campaign inventory onto line items that inherit it.',
+    status: 'The API copies inventory to inheriting line items and keeps explicit overrides.',
   },
   {
     title: 'PostgreSQL',
-    work: 'I designed the models that store publisher data.',
-    status: 'The database saves the validated data.',
+    work: 'I added campaign inventory storage and wrote a backfill with a dry run and rollback.',
+    status:
+      'PostgreSQL stores campaign inventory. The export still reads the existing line-item records.',
   },
 ];
 
@@ -84,34 +85,36 @@ export function PublisherRewriteOpening() {
   return (
     <section
       className="rewrite-flow"
-      aria-label="Publisher onboarding before and after the rewrite"
+      aria-label="Sponsorship inventory before and after the migration"
       data-legacy={legacy}
     >
-      <h4>{legacy ? 'The original backend' : 'From form to database'}</h4>
+      <h4>{legacy ? 'Inventory on the line item' : 'From campaign editor to ad export'}</h4>
       <p className="rewrite-intro">
-        Another engineer and I rebuilt publisher onboarding in six months.
-        {!legacy && <span> My work spanned all three layers.</span>}
+        I moved shared inventory to the campaign. Line items inherited it or kept their existing
+        inventory overrides. Targeted Sends was configured per line item, and the ad export kept
+        reading line-item records.
       </p>
       <div
         className="rewrite-switch"
         role="group"
-        aria-label="Compare onboarding systems"
+        aria-label="Compare inventory storage"
         onKeyDown={chooseWithArrows}
       >
         <button type="button" aria-pressed={legacy} onClick={() => compare(true)}>
-          PHP monolith
+          Before migration
         </button>
         <button type="button" aria-pressed={!legacy} onClick={() => compare(false)}>
-          Replacement
+          After migration
         </button>
       </div>
       <div className="rewrite-diagram">
         <PublisherStack step={step} />
         {legacy ? (
           <div className="rewrite-past">
-            <strong>PHP monolith</strong>
+            <strong>Placeholder line item</strong>
             <span>
-              The original backend handled publisher onboarding while we built its replacement.
+              The wizard created a placeholder line item to store inventory before the user saved
+              the first real one.
             </span>
           </div>
         ) : (
@@ -139,7 +142,7 @@ export function PublisherRewriteOpening() {
         <button className="rewrite-trace" type="button" onClick={trace}>
           <ControlIcon name={playing ? 'pause' : 'play'} />
           {legacy
-            ? 'View replacement'
+            ? 'View new flow'
             : playing
               ? 'Pause trace'
               : finished

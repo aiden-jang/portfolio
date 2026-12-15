@@ -148,11 +148,11 @@ export const CAREER_STORIES: Record<string, { problem: string; decision: string;
   {
     'monolith-django-rest-react-rewrite': {
       problem:
-        'A legacy PHP monolith was carrying a live publisher platform while its replacement was being built.',
+        'A sponsorship campaign needed shared inventory across multiple line items, and the ad-serving export already read inventory from the line items.',
       decision:
-        'I worked across the database, API and interface so the React replacement and the Django REST API shared the same data contract.',
+        'I adapted the React wizard to save campaign inventory, added inheritance to the Django API, and built a PostgreSQL backfill with a dry run and rollback.',
       result:
-        'We moved publisher onboarding from the PHP monolith to Django REST and PostgreSQL, with a rebuilt React interface.',
+        'Shared inventory moved to the campaign while existing line-item targeting and the ad-serving export kept their data.',
     },
     'agentic-ai-playwright-framework': {
       problem:
@@ -177,12 +177,20 @@ export const CAREER_STORIES: Record<string, { problem: string; decision: string;
       result:
         'I expanded targeting from one newsletter to up to 35 and added share-of-voice safeguards for each newsletter. I led the Sales Pricing rollout and exported the fields the Reporting team needed, keeping commercial terms separate from ad delivery.',
     },
-    liveslides: {
-      problem: 'Publishers needed a way to preview an animated creative on a live campaign.',
+    'sales-pricing': {
+      problem: 'Sales needed to record commercial terms for sponsorship campaigns.',
       decision:
-        'I led the feasibility work and technical design for animated newsletter creatives, then built the Django APIs for GIF generation and preview.',
+        'Sales needed to record flat fees, cost per newsletter drop, and CPM. I designed a separate pricing model so commercial terms could be recorded while the existing settings continued to control ad delivery. I broke the design into campaign API changes and React create and edit flows. Teammates built those pieces from the design, and I took the workflow through rollout.',
       result:
-        'The preview leaves the existing ad serving while the publisher checks the animation. The team completed end-to-end testing ahead of the full rollout.',
+        'I worked with the Reporting team to identify the pricing fields they needed and added those fields to the export so they could use them in their reports. The team shipped the create and edit flows in October. I removed the UI rollout flag check after general availability.',
+    },
+    liveslides: {
+      problem:
+        'Publishers needed to preview animated creatives through LiveClicker while their existing ads kept serving. A redirected upload URL could interrupt the preview.',
+      decision:
+        'I built the Django generation and preview APIs and updated the shared client to request a fresh upload URL on redirect. Retries share one time budget.',
+      result:
+        'Tests cover recovery after a redirect and stopping on repeated redirects or timeout. A preview or failed save leaves the active ad serving.',
     },
     'creative-mapping-v2': {
       problem:

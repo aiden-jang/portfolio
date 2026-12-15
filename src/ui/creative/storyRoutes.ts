@@ -4,6 +4,7 @@ export const caseSlugs = {
   'ad-slot-details-120-1-api-call': 'request-batching',
   'monolith-django-rest-react-rewrite': 'publisher-platform',
   'sponsorships-audience-extension-blackout-periods': 'sponsorships',
+  'sales-pricing': 'sales-pricing',
   liveslides: 'liveslides',
   'publisher-account-migrations': 'publisher-migrations',
   'agentic-ai-playwright-framework': 'playwright',

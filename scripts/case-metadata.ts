@@ -85,9 +85,14 @@ const previews: Record<CaseId, Preview> = {
       'How I led multi-newsletter targeting, campaign budgets, creative scheduling, and sales pricing for Direct Sold Sponsorships.',
     alt: 'A sponsorship calendar shows scheduled placements around a blackout day.',
   },
+  'sales-pricing': {
+    description:
+      'How I led Sponsorship Sales Pricing, scoped the API and UI work, and provided the export fields Reporting needed.',
+    alt: 'Sponsorship Sales Pricing flowing from commercial terms to the Reporting export.',
+  },
   liveslides: {
     description:
-      'How I designed and built GIF generation and preview APIs for animated newsletter ads.',
+      'How I integrated LiveClicker into newsletter ads and made redirected image uploads recover safely.',
     alt: 'LiveSlides GIF generation and creative preview, with illustrated video frames.',
   },
   'google-ad-manager-native-integration': {
@@ -97,8 +102,9 @@ const previews: Record<CaseId, Preview> = {
   },
   'monolith-django-rest-react-rewrite': {
     description:
-      'Two engineers rebuilt publisher onboarding in six months. Trace a signup through React, Django REST and PostgreSQL.',
-    alt: 'A signup form, an API and a database form the three layers that replaced the PHP monolith.',
+      'How I moved sponsorship inventory across React, Django REST, and PostgreSQL while keeping live campaign targeting and the ad export intact.',
+    image: '/projects/sponsorship-inventory-share.jpg',
+    alt: 'Sponsorship inventory migration across the campaign editor, API, and database.',
   },
   'creative-mapping-v2': {
     description:

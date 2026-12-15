@@ -37,7 +37,7 @@ function mount(reduced = false) {
   };
 }
 
-it('pauses a signup, resumes at the API and stops after one database write', () => {
+it('pauses an inventory edit and traces it through storage and ad export', () => {
   const { click, current, status } = mount();
   click('Trace request');
   expect(current()).toBe('React + TypeScript');
@@ -52,26 +52,26 @@ it('pauses a signup, resumes at the API and stops after one database write', () 
     vi.advanceTimersByTime(10000);
   });
   expect(current()).toBe('PostgreSQL');
-  expect(status()).toContain('saves');
+  expect(status()).toContain('The export still reads the existing line-item records');
   click('Replay request');
   expect(current()).toBe('React + TypeScript');
 });
 
-it('cancels an in-flight trace when a visitor explores the old backend', () => {
+it('cancels an in-flight trace when a visitor compares the old inventory flow', () => {
   const { click, current, status } = mount();
   click('Trace request');
-  click('PHP monolith');
+  click('Before migration');
   act(() => {
     vi.advanceTimersByTime(10000);
   });
   expect(status()).toContain('45,000+');
-  click('View replacement');
+  click('View new flow');
   expect(current()).toBeUndefined();
   click('Django REST');
-  expect(status()).toContain('checks');
+  expect(status()).toContain('keeps explicit overrides');
 });
 
-it('keeps the signup under manual control with reduced motion', () => {
+it('keeps the inventory trace under manual control with reduced motion', () => {
   const { click, current } = mount(true);
   click('Trace request');
   act(() => {

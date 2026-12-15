@@ -36,18 +36,26 @@ export const engineeringCases = {
   'monolith-django-rest-react-rewrite': {
     label: 'Publisher platform',
     company: 'Zeta Global',
-    area: 'Platform rewrite',
-    headline: ['Rebuilding a', 'live backend.'],
+    area: 'Live data migration',
+    headline: ['Moving sponsorship', 'inventory.'],
     intro:
-      'Two of us moved publisher onboarding off a PHP monolith in six months. The live platform serves 45,000+ active newsletters and records over 20 billion total impressions per month.',
+      'I moved shared sponsorship inventory from line items to the campaign on a live ad platform serving 45,000+ active newsletters and recording over 20 billion total impressions per month.',
     notes: [
       [
-        'One signup, three layers',
-        'I built the React components and TypeScript hooks on the client, the Django REST serializers at the API boundary and the PostgreSQL data models.',
+        'What I owned',
+        'I led the React campaign wizard refactor, wired inventory edits to the campaign API, and built the Django serializer changes and PostgreSQL backfill.',
       ],
       [
-        'Keeping the contract consistent',
-        'Owning both ends of the request let me keep the fields on the form aligned with validation and storage while the original system was still live.',
+        'Keeping existing campaigns intact',
+        'The campaign held the shared inventory. The Django API copied it into line items that inherited it and preserved existing line-item inventory overrides. Targeted Sends was configured on each line item. The ad-serving export kept reading the same line-item records.',
+      ],
+      [
+        'Testing dry run and rollback',
+        'I tested that a dry run left the database unchanged and that rolling back a backfill preserved inventory edits made after the run.',
+      ],
+      [
+        'Platform context',
+        'Another engineer and I had moved the live backend from PHP to Django REST and PostgreSQL in six months. The sponsorship inventory migration came later, when campaigns needed shared inventory across multiple line items.',
       ],
     ],
     tint: '#a3e9d7',
@@ -65,7 +73,7 @@ export const engineeringCases = {
     notes: [
       [
         'The Washington Post inventory change',
-        'The Washington Post needed to control inventory and targeted sends at the line-item level. Its sponsorships were projected to serve millions of impressions a week. I traced the impact on ad exports, built a proof of concept, and used it to scope the change. Before implementation, I planned a dry run, backfill, and rollback so the team could schedule the work and protect existing campaigns.',
+        'The Washington Post asked for more control over inventory and targeted sends. Its sponsorships were projected to serve millions of impressions a week. I traced the impact on ad exports and built a proof of concept. In the shipped design, line items inherited shared inventory from the campaign, existing inventory overrides stayed in place, and Targeted Sends was configured per line item. Before implementation, I scoped the backfill, dry run, and rollback so we could protect existing campaigns.',
       ],
       [
         'Multi-newsletter targeting',
@@ -87,19 +95,53 @@ export const engineeringCases = {
     tint: '#ffca91',
     base: '#131212',
     glow: '#5c351b3d',
+    next: 'sales-pricing',
+  },
+  'sales-pricing': {
+    label: 'Sales Pricing',
+    company: 'Zeta Global',
+    area: 'Sponsorship pricing',
+    headline: ['Designing pricing', 'for sponsorships.'],
+    intro:
+      'I wrote the technical design for Sponsorship Sales Pricing, scoped the create and edit work for teammates, and led the October 2026 rollout.',
+    notes: [
+      [
+        'Separate pricing from delivery',
+        'Sales needed to record flat fees, cost per newsletter drop, and CPM. I designed a separate pricing model so commercial terms could be recorded while the existing settings continued to control ad delivery.',
+      ],
+      [
+        'Scope the work for the team',
+        'I broke the design into campaign API changes and React create and edit flows. Teammates built those pieces from the design, and I took the workflow through rollout.',
+      ],
+      [
+        'Reporting export',
+        'I worked with the Reporting team to identify the pricing fields they needed and added those fields to the export so they could use them in their reports.',
+      ],
+      [
+        'October rollout',
+        'The team shipped the create and edit flows in October. I removed the UI rollout flag check after general availability.',
+      ],
+    ],
+    tint: '#ffd5aa',
+    base: '#1b1512',
+    glow: '#54341c3e',
     next: 'liveslides',
   },
   liveslides: {
-    label: 'LiveSlides',
+    label: 'LiveClicker',
     company: 'Zeta Global',
-    area: 'Creative APIs',
-    headline: ['Previewing', 'animated creatives.'],
+    area: 'Vendor integration',
+    headline: ['Integrating LiveClicker', 'into newsletter ads.'],
     intro:
-      'I led the feasibility work and technical design for animated newsletter creatives, then built the Django APIs for GIF generation and preview.',
+      'I led the technical design for integrating LiveClicker’s LiveSlides feature into our newsletter ad platform and built the Django APIs for GIF generation and preview.',
     notes: [
       [
-        'Design and feasibility',
-        'I evaluated GIF generation, per-slide links, and downstream delivery with LiveClicker, and designed the creative enhancement model.',
+        'From source images to preview',
+        'The Django API uploads source images to LiveClicker and requests an animated preview. I designed the creative enhancement model and evaluated per-slide links and downstream ad delivery.',
+      ],
+      [
+        'Recovering from upload redirects',
+        'An image upload could fail when LiveClicker’s signed URL redirected to a different storage region. I changed the shared client to request a fresh upload URL and retry within a single time budget. I added tests for successful recovery, repeated redirects, and an expired deadline.',
       ],
       [
         'Keep the active ad serving',

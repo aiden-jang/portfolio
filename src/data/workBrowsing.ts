@@ -13,6 +13,7 @@ export function isPortfolioProject(item: WorkDetail): boolean {
 export const batchingStory = 'ad-slot-details-120-1-api-call';
 const supportingIds = [
   'sponsorships-audience-extension-blackout-periods',
+  'sales-pricing',
   'liveslides',
   'monolith-django-rest-react-rewrite',
   'publisher-account-migrations',

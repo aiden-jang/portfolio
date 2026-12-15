@@ -2,16 +2,18 @@ import type { WorkDetail } from '../types';
 
 export const ENGINEERING_WORK: WorkDetail[] = [
   {
-    title: 'Monolith → Django REST + React rewrite',
-    navigationTitle: 'PHP rewrite',
-    displayTitle: 'Replacing a live publisher backend',
+    slug: 'monolith-django-rest-react-rewrite',
+    title: 'Sponsorship inventory migration',
+    navigationTitle: 'Inventory migration',
+    displayTitle: 'Moving sponsorship inventory on a live platform',
     context: 'Zeta Global · 2024–present',
     showByline: true,
     summary:
-      'In six months, another engineer and I replaced the PHP backend for publisher onboarding. I owned the PostgreSQL models, Django serializers, and the React components and TypeScript hooks that used that data.',
+      'I moved sponsorship inventory to the campaign across the React wizard, Django API, and PostgreSQL, keeping line-item inventory available to the ad-serving export.',
     body: [
-      'We moved publisher onboarding from a PHP monolith to Django REST and PostgreSQL while keeping the platform live. The platform serves 45,000+ active newsletters and records over 20 billion total impressions per month.',
-      'I owned PostgreSQL models and Django serializers alongside React and TypeScript components and hooks. Working across the API and interface kept the data contract consistent during the migration.',
+      'The old wizard created a placeholder line item to hold campaign inventory. I refactored the React workflow and its save logic so a campaign could hold inventory and the wizard could create the first real line item on save.',
+      'The API copied campaign inventory to line items that inherited it. Items with their own inventory kept their settings, and existing ad-serving exports continued to read line-item records.',
+      'The backfill dry run uses a transaction and rolls it back. The rollback removes rows inserted by the selected run and skips campaigns edited afterward. I tested that a dry run leaves data unchanged, a second run makes no changes, and rollback preserves later edits.',
     ],
     stack: ['Django', 'Python', 'REST', 'PostgreSQL', 'React', 'TypeScript'],
   },
@@ -56,13 +58,26 @@ export const ENGINEERING_WORK: WorkDetail[] = [
     stack: ['Django', 'REST', 'PostgreSQL', 'React', 'TypeScript'],
   },
   {
-    title: 'LiveSlides',
-    displayTitle: 'Building animated creative previews',
+    title: 'Sales Pricing',
+    displayTitle: 'Designing pricing for sponsorships',
     context: 'Zeta Global',
     summary:
-      'I led the feasibility work and technical design for animated newsletter creatives, then built the Django APIs for GIF generation and preview.',
+      'I wrote the technical design for Sponsorship Sales Pricing, scoped the create and edit work for teammates, and led the October 2026 rollout.',
     body: [
-      'I designed the creative enhancement model and evaluated GIF generation, per-slide click URLs, and downstream delivery with LiveClicker.',
+      'Sales needed to record flat fees, cost per newsletter drop, and CPM. I designed a separate pricing model so commercial terms could be recorded while the existing settings continued to control ad delivery.',
+      'I broke the design into campaign API changes and React create and edit flows. Teammates built those pieces from the design, and I took the workflow through rollout.',
+      'I worked with the Reporting team to identify the pricing fields they needed and added those fields to the export so they could use them in their reports. The team shipped the create and edit flows in October. I removed the UI rollout flag check after general availability.',
+    ],
+    stack: ['React', 'TypeScript', 'Django', 'REST'],
+  },
+  {
+    title: 'LiveSlides',
+    displayTitle: 'Integrating LiveClicker into newsletter ads',
+    context: 'Zeta Global',
+    summary:
+      'I led the technical design for integrating LiveClicker’s LiveSlides feature into our newsletter ad platform and built the Django APIs for GIF generation and preview.',
+    body: [
+      'An image upload could fail when LiveClicker’s signed URL redirected to a different storage region. I changed the shared client to request a fresh upload URL and retry within a single time budget. I added tests for successful recovery, repeated redirects, and an expired deadline.',
       'I implemented the generation and preview APIs so a publisher could generate and inspect a GIF while the existing ad kept serving. A failed save leaves the publisher free to retry.',
       'The team completed end-to-end testing by December 2, 2026, ahead of the full rollout.',
     ],

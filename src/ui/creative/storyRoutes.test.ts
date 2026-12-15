@@ -11,7 +11,7 @@ import {
 describe('engineering case URLs', () => {
   it('resolves each legacy engineering link to its own standalone case', () => {
     const engineering = storyIds.filter((id) => id !== 'iodine' && id !== 'everythingisfine');
-    expect(new Set(engineering.map((id) => caseSlugs[id])).size).toBe(8);
+    expect(new Set(engineering.map((id) => caseSlugs[id])).size).toBe(9);
     for (const id of engineering) {
       expect(legacyCase('#work/' + id)).toBe(id);
       const href = evidenceHref(id, undefined, '/portfolio/cases/iodine/');

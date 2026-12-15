@@ -17,7 +17,8 @@ const routes = [
   ['/cases/iodine/', '/cases/iodine/', '/projects/iodine-share.jpg'],
   ...[...engineeringCases.map(([, slug]) => slug), ...Object.values(personalSlugs)].map((slug) => {
     const path = '/cases/' + slug + '/';
-    return [path, path, '/projects/' + slug + '-share.jpg'];
+    const image = slug === 'publisher-platform' ? 'sponsorship-inventory' : slug;
+    return [path, path, '/projects/' + image + '-share.jpg'];
   }),
 ];
 
@@ -51,8 +52,17 @@ test('shared pages publish their own cards without JavaScript', async ({ page })
     if (personal || engineeringCases.some(([, slug]) => path === '/cases/' + slug + '/')) {
       if (path === '/cases/liveslides/') {
         await expect(
+          page.getByRole('heading', { name: 'Integrating LiveClicker into newsletter ads.' }),
+        ).toBeVisible();
+        await expect(
+          page.getByRole('heading', { name: 'Recovering from upload redirects' }),
+        ).toBeVisible();
+        await expect(
           page.getByRole('heading', { name: 'Keep the active ad serving' }),
         ).toBeVisible();
+      } else if (path === '/cases/sales-pricing/') {
+        await expect(page.getByRole('heading', { name: 'Reporting export' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'October rollout' })).toBeVisible();
       } else {
         await expect(page.locator('#demo')).toBeVisible();
       }
