@@ -64,7 +64,7 @@ it('cancels an in-flight trace when a visitor explores the old backend', () => {
   act(() => {
     vi.advanceTimersByTime(10000);
   });
-  expect(status()).toContain('30,000+');
+  expect(status()).toContain('45,000+');
   click('View replacement');
   expect(current()).toBeUndefined();
   click('Django REST');

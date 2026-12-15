@@ -25,8 +25,9 @@ describe('case study browsing', () => {
     expect(lane.some((item) => item.contribution)).toBe(false);
     expect(lane.map(workId)).toEqual([
       'ad-slot-details-120-1-api-call',
-      'monolith-django-rest-react-rewrite',
       'sponsorships-audience-extension-blackout-periods',
+      'liveslides',
+      'monolith-django-rest-react-rewrite',
       'publisher-account-migrations',
       'agentic-ai-playwright-framework',
       'creative-mapping-v2',

@@ -27,15 +27,15 @@ const previews = {
   [batchingStory]: {
     label: 'Ad Slot Details',
     detail: '120 requests became one',
-    title: 'Two seconds to load',
+    title: '21 seconds to 6',
     summary:
-      'One API call replaced 120 separate requests and cut the wait from a minute to two seconds.',
+      'I batched the requests for linked line items. The page loaded in 6 seconds instead of 21 in a recorded comparison.',
     action: 'Replay the waterfall',
     accent: '#9fe6d4',
   },
   'monolith-django-rest-react-rewrite': {
     label: 'Publisher platform',
-    detail: '30,000+ active newsletters',
+    detail: '45,000+ active newsletters',
     title: 'Replacing a PHP monolith',
     summary:
       'Two engineers rebuilt publisher onboarding in six months. Follow a signup through the replacement.',
@@ -44,12 +44,21 @@ const previews = {
   },
   'sponsorships-audience-extension-blackout-periods': {
     label: 'Sponsorships',
-    detail: '100M+ impressions a week',
-    title: 'Scheduling sponsored ads',
+    detail: 'Up to 35 newsletters',
+    title: 'Leading Direct Sold Sponsorships',
     summary:
-      'A single ad can run in several newsletters. Decide when it appears and when to block it.',
-    action: 'Try the schedule',
+      'I led newsletter targeting, line-item budgets, Creative Scheduling, and Sales Pricing from design through rollout.',
+    action: 'Explore Sponsorships',
     accent: '#ffca91',
+  },
+  liveslides: {
+    label: 'LiveSlides',
+    detail: 'GIF generation and preview APIs',
+    title: 'Previewing animated creatives',
+    summary:
+      'I led the design and built the Django APIs for previewing an animation while the current ad kept serving.',
+    action: 'Read the case study',
+    accent: '#d0c4f1',
   },
   'publisher-account-migrations': {
     label: 'Publisher migrations',
@@ -107,7 +116,7 @@ function appearance(id: EngineeringId) {
 }
 
 function art(id: EngineeringId) {
-  return '/cases/art/' + caseSlugs[id] + '.svg';
+  return '/cases/art/' + (id === 'liveslides' ? 'creative-mapping' : caseSlugs[id]) + '.svg';
 }
 
 export function EngineeringStories({ indexRoles }: { indexRoles?: ReactNode }) {

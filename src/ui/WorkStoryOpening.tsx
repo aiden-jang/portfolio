@@ -117,8 +117,8 @@ function StoryCover({ kind }: { kind: 'iodine' | 'bloomnote' }) {
 function RequestComparison() {
   return (
     <section className="request-comparison" aria-label="Request batching">
-      <h4 className="request-lead" aria-label="Page load went from about 60 seconds to two">
-        <span aria-hidden="true">60s</span>
+      <h4 className="request-lead" aria-label="Recorded page load went from 21 seconds to 6">
+        <span aria-hidden="true">21s</span>
         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path
             d="M4 12h15m-5-5 5 5-5 5"
@@ -128,10 +128,10 @@ function RequestComparison() {
             strokeLinejoin="round"
           />
         </svg>
-        <span aria-hidden="true">2s</span>
+        <span aria-hidden="true">6s</span>
       </h4>
       <p className="request-intro">
-        Page load time after combining linked line items into one response.
+        Measured load time before and after batching the linked line-item requests.
       </p>
       <RequestReplay />
     </section>

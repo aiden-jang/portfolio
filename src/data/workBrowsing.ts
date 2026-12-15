@@ -12,8 +12,9 @@ export function isPortfolioProject(item: WorkDetail): boolean {
 
 export const batchingStory = 'ad-slot-details-120-1-api-call';
 const supportingIds = [
-  'monolith-django-rest-react-rewrite',
   'sponsorships-audience-extension-blackout-periods',
+  'liveslides',
+  'monolith-django-rest-react-rewrite',
   'publisher-account-migrations',
 ];
 const work = WORK_ITEMS.filter((item) => !isPortfolioProject(item));

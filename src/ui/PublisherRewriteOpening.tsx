@@ -156,7 +156,7 @@ export function PublisherRewriteOpening() {
             </>
           ) : (
             <span>
-              The platform serves <strong>30,000+</strong> active publisher newsletters.
+              The platform serves <strong>45,000+</strong> active publisher newsletters.
             </span>
           )}
         </div>

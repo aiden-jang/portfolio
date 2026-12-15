@@ -141,9 +141,11 @@ export function EngineeringPage({
           </div>
           <p>{story.intro}</p>
         </header>
-        <div id="demo">
-          <Demo id={id} interactive={!initialUrl} />
-        </div>
+        {id !== 'liveslides' && (
+          <div id="demo">
+            <Demo id={id} interactive={!initialUrl} />
+          </div>
+        )}
         <div className="case-notes work-story">
           {story.notes.map(([heading, copy]) => (
             <section key={heading}>

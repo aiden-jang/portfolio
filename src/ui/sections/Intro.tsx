@@ -12,23 +12,28 @@ export function IntroSection() {
       >
         <h1>Aiden Jang</h1>
         <p className="intro-role">
-          <span>Software engineer in New York.</span> I build tools for publishers and make apps
-          after hours.
+          <span>Full-stack engineer in New York.</span> I lead projects across React, Django, and ad
+          delivery, and build my own apps after hours.
         </p>
-        <a href="#sec-work" className="intro-work-cue">
-          Featured work
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M12 4v16m-5-5 5 5 5-5" />
-          </svg>
-        </a>
+        <div className="intro-links">
+          <a href="#sec-experience" className="intro-work-cue">
+            Engineering work
+          </a>
+          <a href="#sec-work" className="intro-work-cue">
+            Featured work
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M12 4v16m-5-5 5 5 5-5" />
+            </svg>
+          </a>
+        </div>
       </div>
     </Section>
   );

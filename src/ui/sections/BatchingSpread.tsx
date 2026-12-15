@@ -26,7 +26,6 @@ export function BatchingSpread({ lane }: { lane: RefObject<HTMLDivElement> }) {
   const draw = useCallback((_stage: HTMLElement, progress: number, span: number) => {
     const element = figure.current;
     if (!element) return;
-    // Match the lane's shortened travel while preserving the distance to 2s.
     const collapseProgress = span > 1 ? progress * 0.73 : progress;
     const value = Math.max(0, Math.min(1, (collapseProgress - 0.035) / 0.685));
     element.dataset.pulse = String(value);
@@ -46,8 +45,8 @@ export function BatchingSpread({ lane }: { lane: RefObject<HTMLDivElement> }) {
       <figcaption className="batch-summary">
         <h3 id="experience-lead-title">Ad Slot Details</h3>
         <p>
-          I combined 120 API calls into one, cutting the wait from a minute to{' '}
-          <strong>2 seconds.</strong>
+          I batched requests for linked line items. In a recorded comparison, page load fell from 21
+          seconds to <strong>6 seconds.</strong>
         </p>
       </figcaption>
       <div className="batch-graphic" aria-hidden="true">
@@ -55,8 +54,8 @@ export function BatchingSpread({ lane }: { lane: RefObject<HTMLDivElement> }) {
         <span className="batch-fallback batch-fallback-after">1</span>
         {nearby && <RequestPulse />}
         <div className="batch-end-time">
-          <strong>2s</strong>
-          <span>to open Ad Slot Details</span>
+          <strong>6s</strong>
+          <span>recorded load time</span>
         </div>
       </div>
       <div className="batch-folio">

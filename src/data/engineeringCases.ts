@@ -18,14 +18,14 @@ export const engineeringCases = {
     label: 'Ad Slot Details',
     company: 'Zeta Global',
     area: 'API performance',
-    headline: ['From a minute to', 'two seconds.'],
+    headline: ['From 21 seconds', 'to six.'],
     intro:
       'Opening a large ad slot took about 120 requests. I changed the API to return all linked line items in one response.',
     notes: [
       ['The change', 'I replaced a separate request for each line item with a batched endpoint.'],
       [
         'The result',
-        'One response supplies the data the page needs. Replay the illustration and drag to compare the two approaches.',
+        'The page loaded in 6 seconds instead of 21 in a recorded comparison. The waterfall illustrates the difference between the two request patterns.',
       ],
     ],
     tint: '#9fe6d4',
@@ -38,7 +38,8 @@ export const engineeringCases = {
     company: 'Zeta Global',
     area: 'Platform rewrite',
     headline: ['Rebuilding a', 'live backend.'],
-    intro: 'Two of us moved publisher onboarding from PHP to Django REST and React in six months.',
+    intro:
+      'Two of us moved publisher onboarding off a PHP monolith in six months. The live platform serves 45,000+ active newsletters and records over 20 billion total impressions per month.',
     notes: [
       [
         'One signup, three layers',
@@ -57,23 +58,61 @@ export const engineeringCases = {
   'sponsorships-audience-extension-blackout-periods': {
     label: 'Sponsorships',
     company: 'Zeta Global',
-    area: 'Publisher tools',
-    headline: ['One sponsor,', 'many newsletters.'],
+    area: 'Direct sold advertising',
+    headline: ['Leading Direct', 'Sold Sponsorships.'],
     intro:
-      'I built scheduling tools for a sponsorship platform that serves over 100 million impressions a week.',
+      'I led major parts of Direct Sold Sponsorships from technical design through production.',
     notes: [
       [
-        'A flexible schedule',
-        'One line item can run in multiple newsletters. A newsletter can carry several line items. I designed the data model to support both from launch.',
+        'The Washington Post inventory change',
+        'The Washington Post needed to control inventory and targeted sends at the line-item level. Its sponsorships were projected to serve millions of impressions a week. I traced the impact on ad exports, built a proof of concept, and used it to scope the change. Before implementation, I planned a dry run, backfill, and rollback so the team could schedule the work and protect existing campaigns.',
       ],
       [
-        'A pause without a rewrite',
-        'I built Django REST endpoints and React controls for blackout periods. Publishers can pause selected ads or exchanges for a set time.',
+        'Multi-newsletter targeting',
+        'I expanded targeting from one newsletter to up to 35 and added share-of-voice safeguards for each newsletter.',
+      ],
+      [
+        'Multiple line items',
+        'I led the frontend refactor that let users allocate budgets across multiple line items in a single campaign.',
+      ],
+      [
+        'Creative Scheduling',
+        'I shipped Creative Scheduling across React, Django, and the ad-serving export while preserving saved schedules for older API clients.',
+      ],
+      [
+        'Sales Pricing',
+        'I led the Sales Pricing rollout and exported the fields the Reporting team needed, keeping commercial terms separate from ad delivery.',
       ],
     ],
     tint: '#ffca91',
     base: '#131212',
     glow: '#5c351b3d',
+    next: 'liveslides',
+  },
+  liveslides: {
+    label: 'LiveSlides',
+    company: 'Zeta Global',
+    area: 'Creative APIs',
+    headline: ['Previewing', 'animated creatives.'],
+    intro:
+      'I led the feasibility work and technical design for animated newsletter creatives, then built the Django APIs for GIF generation and preview.',
+    notes: [
+      [
+        'Design and feasibility',
+        'I evaluated GIF generation, per-slide links, and downstream delivery with LiveClicker, and designed the creative enhancement model.',
+      ],
+      [
+        'Keep the active ad serving',
+        'The preview API generates a GIF for the publisher to inspect while the existing ad keeps serving. If the save fails, the publisher can retry.',
+      ],
+      [
+        'Validation',
+        'The team completed development and end-to-end testing by December 2, 2026, ahead of the full rollout.',
+      ],
+    ],
+    tint: '#d0c4f1',
+    base: '#15121a',
+    glow: '#3b27533d',
     next: 'publisher-account-migrations',
   },
   'publisher-account-migrations': {

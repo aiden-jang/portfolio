@@ -151,11 +151,17 @@
   }
 }
 
+.intro-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 20px;
+}
 .intro-work-cue {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin-top: 20px;
   color: var(--color-muted);
   font: 12px/1.5 var(--font-display);
   text-decoration: none;
@@ -173,7 +179,7 @@
   border-radius: 3px;
 }
 @media (max-width: 767px) {
-  .intro-work-cue {
+  .intro-links {
     margin-top: 14px;
   }
 }

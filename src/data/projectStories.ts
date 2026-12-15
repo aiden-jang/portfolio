@@ -167,16 +167,22 @@ export const CAREER_STORIES: Record<string, { problem: string; decision: string;
         'Opening a slot fetched each linked line item separately. Large slots made around 120 API calls before the page was ready.',
       decision:
         'I returned the joined data through one batched endpoint instead of asking the browser to fetch every line item separately.',
-      result:
-        'API calls dropped from 120 to one, and page load time fell from about 60 seconds to two.',
+      result: 'The page loaded in 6 seconds instead of 21 in a recorded comparison.',
     },
     'sponsorships-audience-extension-blackout-periods': {
       problem:
-        'Publisher teams needed scheduling and demand controls that could handle more than one line item or newsletter per sponsorship.',
+        'Publisher teams needed to reach more newsletters and manage budgets and creative schedules within a single sponsorship campaign.',
       decision:
-        'I chose a many-to-many model before launch, then worked with a designer on the interface. A one-to-one model would limit live sponsorships later.',
+        'I led the frontend refactor that let users allocate budgets across multiple line items in a single campaign. I shipped Creative Scheduling across React, Django, and the ad-serving export while preserving saved schedules for older API clients.',
       result:
-        'Shipped the data models, APIs, and interfaces for three products. Sponsorships serves hundreds of millions of impressions a week, including The Washington Post.',
+        'I expanded targeting from one newsletter to up to 35 and added share-of-voice safeguards for each newsletter. I led the Sales Pricing rollout and exported the fields the Reporting team needed, keeping commercial terms separate from ad delivery.',
+    },
+    liveslides: {
+      problem: 'Publishers needed a way to preview an animated creative on a live campaign.',
+      decision:
+        'I led the feasibility work and technical design for animated newsletter creatives, then built the Django APIs for GIF generation and preview.',
+      result:
+        'The preview leaves the existing ad serving while the publisher checks the animation. The team completed end-to-end testing ahead of the full rollout.',
     },
     'creative-mapping-v2': {
       problem:

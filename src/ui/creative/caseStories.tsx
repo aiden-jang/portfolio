@@ -8,7 +8,7 @@ export const stories = {
     nextMetric: '120 → 1',
     nextUnit: 'API requests',
     nextDetail:
-      'How I batched 120 requests into one and cut load time from a minute to two seconds.',
+      'How I batched linked line-item requests and cut load time from 21 seconds to 6 in a recorded comparison.',
   },
   iodine: {
     label: 'iodine',
@@ -23,12 +23,12 @@ export const stories = {
   },
   'ad-slot-details-120-1-api-call': {
     label: 'Ad Slot Details',
-    title: 'Ad Slot Details went from about a minute to two seconds.',
+    title: 'Ad Slot Details loaded in 6 seconds instead of 21.',
     role: 'Opening a large ad slot took about 120 requests. I changed the API to return all linked line items in one response.',
     next: 'monolith-django-rest-react-rewrite',
     nextLabel: 'The backend rewrite',
-    nextMetric: '30,000+',
+    nextMetric: '45,000+',
     nextUnit: 'newsletters served',
-    nextDetail: 'Two of us replaced a PHP backend for a platform serving 30,000+ newsletters.',
+    nextDetail: 'Two of us replaced a PHP backend for a platform serving 45,000+ newsletters.',
   },
 } as const;

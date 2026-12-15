@@ -23,7 +23,7 @@ const titles: Record<CaseId, string> = {
   worth: 'worth',
   platform: 'Shared sign-in',
   ...engineeringTitles,
-  'ad-slot-details-120-1-api-call': 'Ad Slot Details went from about a minute to two seconds.',
+  'ad-slot-details-120-1-api-call': 'Ad Slot Details loaded in 6 seconds instead of 21.',
   everythingisfine: 'One quake. Two depths.',
   iodine: 'An edit you can take back.',
 };
@@ -65,11 +65,11 @@ const previews: Record<CaseId, Preview> = {
     alt: 'One account. Four apps. The shared app launcher with four colorful icons.',
   },
   'ad-slot-details-120-1-api-call': {
-    shareTitle: 'Ad Slot Details loads in 2s · Aiden Jang',
+    shareTitle: 'Ad Slot Details loads in 6s · Aiden Jang',
     description:
-      'How batching 120 API requests into one cut page load time from about 60 seconds to 2.',
-    image: '/projects/batch-share-49e00aef.png',
-    alt: '120 requests merge into one. Page load time fell from about 60 seconds to 2.',
+      'How batching linked line-item requests cut page load from 21 seconds to 6 in a recorded comparison.',
+    image: '/projects/batch-share-21-to-6.png',
+    alt: 'A request batching illustration with a recorded page-load improvement from 21 seconds to 6.',
   },
   everythingisfine: {
     description: 'How meanwhile. matches two agencies’ earthquake reports and keeps both readings.',
@@ -82,8 +82,13 @@ const previews: Record<CaseId, Preview> = {
   },
   'sponsorships-audience-extension-blackout-periods': {
     description:
-      'Schedule one sponsor across multiple newsletters and see how blackout periods affect delivery.',
+      'How I led multi-newsletter targeting, campaign budgets, creative scheduling, and sales pricing for Direct Sold Sponsorships.',
     alt: 'A sponsorship calendar shows scheduled placements around a blackout day.',
+  },
+  liveslides: {
+    description:
+      'How I designed and built GIF generation and preview APIs for animated newsletter ads.',
+    alt: 'LiveSlides GIF generation and creative preview, with illustrated video frames.',
   },
   'google-ad-manager-native-integration': {
     description:

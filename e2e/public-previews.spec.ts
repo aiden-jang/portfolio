@@ -12,7 +12,7 @@ const routes = [
   ['/work/studio/', '/work/studio/', '/projects/bloomnote-share.jpg'],
   ['/work/dinner/', '/work/dinner/', '/projects/dinner-share.jpg'],
   ['/work/?story=dinner', '/work/dinner/', '/projects/dinner-share.jpg'],
-  ['/cases/request-batching/', '/cases/request-batching/', '/projects/batch-share-49e00aef.png'],
+  ['/cases/request-batching/', '/cases/request-batching/', '/projects/batch-share-21-to-6.png'],
   ['/cases/meanwhile/', '/cases/meanwhile/', '/projects/meanwhile-share.jpg'],
   ['/cases/iodine/', '/cases/iodine/', '/projects/iodine-share.jpg'],
   ...[...engineeringCases.map(([, slug]) => slug), ...Object.values(personalSlugs)].map((slug) => {
@@ -37,9 +37,25 @@ test('shared pages publish their own cards without JavaScript', async ({ page })
       );
     }
     await expect(page.locator('main h1')).toBeVisible();
+    if (path === '/') {
+      await expect(
+        page.getByRole('link', { name: 'Engineering work', exact: true }),
+      ).toHaveAttribute('href', '#summary-experience');
+    }
+    if (path === '/cases/sponsorships/') {
+      await expect(
+        page.getByRole('heading', { name: 'The Washington Post inventory change' }),
+      ).toBeVisible();
+    }
     const personal = Object.values(personalSlugs).some((slug) => path === '/cases/' + slug + '/');
     if (personal || engineeringCases.some(([, slug]) => path === '/cases/' + slug + '/')) {
-      await expect(page.locator('#demo')).toBeVisible();
+      if (path === '/cases/liveslides/') {
+        await expect(
+          page.getByRole('heading', { name: 'Keep the active ad serving' }),
+        ).toBeVisible();
+      } else {
+        await expect(page.locator('#demo')).toBeVisible();
+      }
       await expect(page.locator(personal ? '.pp-next' : '.creative-case-next a')).toBeVisible();
       if (personal) {
         await expect(page.locator('.pp-nav a')).toHaveAttribute('href', /^\/work\/#row-/);
