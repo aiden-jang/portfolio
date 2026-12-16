@@ -199,7 +199,7 @@ for (const width of [1440, 390]) {
       const restore = page.getByRole('button', { name: 'Restore default view' });
       await restore.press('Enter');
       await expect(restore).toBeFocused();
-      await dock.getByRole('button', { name: /^Lighting:/ }).focus();
+      await dock.getByRole('button', { name: 'Studio', exact: true }).focus();
       await expect(camera).toBeHidden();
       await homepage.click();
       await expect(camera).toBeHidden();

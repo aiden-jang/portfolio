@@ -67,14 +67,14 @@ softwareSceneTest(
     ]) {
       await page.setViewportSize({ width, height });
       await page
-        .getByRole('button', { name: 'Lighting: Studio. Switch to After Hours', exact: true })
+        .getByRole('button', { name: 'After Hours', exact: true })
         .filter({ visible: true })
         .click();
       await expect(page.locator('body')).toHaveAttribute('data-theme', 'night');
       await expect.poll(() => new URL(page.url()).searchParams.get('light')).toBe('night');
       await expectRacingColors(page);
       await page
-        .getByRole('button', { name: 'Lighting: After Hours. Switch to Studio', exact: true })
+        .getByRole('button', { name: 'Studio', exact: true })
         .filter({ visible: true })
         .click();
       await expect(page.locator('body')).toHaveAttribute('data-theme', 'studio');

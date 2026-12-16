@@ -89,11 +89,13 @@ for (const width of [1440, 390]) {
           behavior: 'instant',
         });
       }, fraction);
-    const email = page.getByRole('heading', {
+    const invitation = page.getByRole('heading', { name: 'Let’s talk.', exact: true });
+    const email = page.getByRole('link', {
       name: 'me@aidenjang.com',
       exact: true,
     });
     await expect(email).toBeHidden();
+    await expect(invitation).toBeHidden();
     const start = await track.getByRole('slider').boundingBox();
     await scrub(0.44);
     await expect.poll(progress).toBeGreaterThan(0.48);
@@ -109,9 +111,10 @@ for (const width of [1440, 390]) {
     ).toBe('none');
     await scrub(0.79);
     await expect.poll(progress).toBe(1);
-    await expect(email.getByRole('link')).toBeInViewport();
+    await expect(email).toBeInViewport();
     await expect(track.getByRole('heading')).toBeHidden();
     await scrub(0.92);
+    await expect(invitation).toBeInViewport();
     const paintedStill = stage.locator('.rear-paint img');
     const paint = await paintedStill.evaluate((el: HTMLImageElement) => el.currentSrc);
     await expect(stage.locator('.rear-paint')).toHaveCSS('opacity', '1');
@@ -119,12 +122,13 @@ for (const width of [1440, 390]) {
     await page.evaluate(() => {
       location.hash = 'sec-contact';
     });
-    await expect(email.getByRole('link')).toBeInViewport();
+    await expect(email).toBeInViewport();
     await expect(stage.locator('.rear-paint')).toHaveCSS('opacity', '1');
     expect(await paintedStill.evaluate((el: HTMLImageElement) => el.currentSrc)).toBe(paint);
     await scrub(0.3);
     await expect.poll(progress).toBeLessThan(0.4);
     await expect(email).toBeHidden();
+    await expect(invitation).toBeHidden();
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.evaluate(() => {
       location.hash = 'f40-study';

@@ -23,7 +23,7 @@ for (const [index, name, action] of [
       await expectCompactControls(page);
       const lastLayout = await controlLayout(page);
       await page
-        .getByRole('button', { name: /^Lighting:/ })
+        .getByRole('button', { name: 'Studio', exact: true })
         .filter({ visible: true })
         .click();
       await expectControlLayout(page, lastLayout);
@@ -72,7 +72,7 @@ test('Supra keeps compact paint controls without a headlight action on phone and
     await expectCompactControls(page);
     const original = await controlLayout(page);
     await page
-      .getByRole('button', { name: /^Lighting:/ })
+      .getByRole('button', { name: 'Studio', exact: true })
       .filter({ visible: true })
       .click();
     await expectControlLayout(page, original);

@@ -158,7 +158,7 @@ export function buildCommands({
       id: 'theme',
       label: 'Cycle showroom lighting',
       hint: 'B',
-      keywords: 'theme background studio dusk night lighting',
+      keywords: 'theme background studio dusk night after hours blue hour lighting',
       run: () => useAppStore.getState().toggleTheme(),
     },
     {

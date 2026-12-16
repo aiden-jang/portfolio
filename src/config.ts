@@ -17,7 +17,7 @@ const DUSK: Theme = {
   exposure: 0.94,
 };
 
-export const THEMES: Record<ThemeName, Theme> = {
+export const THEMES: Record<Exclude<ThemeName, 'blue'>, Theme> = {
   dusk: DUSK,
   studio: {
     ...DUSK,

@@ -108,11 +108,6 @@
   html:root #desktop-dock .car-action-slot {
     width: 80px;
   }
-  html:root #desktop-dock button[aria-label^='Lighting:'] {
-    width: var(--lighting-button-width);
-    display: grid;
-    gap: 6px;
-  }
   html:root #desktop-dock .control-group-label {
     display: inline;
   }
@@ -178,11 +173,6 @@
   }
   html:root #desktop-dock .car-action-slot {
     width: 80px;
-  }
-  html:root #desktop-dock button[aria-label^='Lighting:'] {
-    width: var(--lighting-button-width);
-    display: grid;
-    gap: 6px;
   }
   html:root #desktop-dock .control-group-label {
     display: inline;

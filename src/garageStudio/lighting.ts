@@ -2,7 +2,7 @@ import { F40_INDEX } from '../config';
 import { useAppStore } from '../store';
 import { useGarageStudy, type StudioLighting } from '../garageStudy/state';
 import type { Exhibit } from '../garageExhibits/state';
-import { isOpeningLowLight, isOpeningStudio } from '../lighting';
+import { lowLight, isOpeningLowLight, isOpeningStudio } from '../lighting';
 import type { ThemeName } from '../types';
 import type { useGarageStudio } from './state';
 
@@ -34,7 +34,7 @@ export function isGarageAfterHours(
     studio.active &&
     studio.chapter === 'walk' &&
     (!studio.study || studio.study === 'finished') &&
-    (look ?? theme) === 'night'
+    lowLight(look ?? theme)
   );
 }
 
@@ -68,7 +68,7 @@ export function parseStudioLighting(look: string | null, chapter: StudioView['ch
 export function applyF40HeadlightPreset(look: string | null = null) {
   const { carIndex, themeName } = useAppStore.getState();
   const preset = look ?? themeName;
-  if (carIndex !== F40_INDEX || (preset !== 'studio' && preset !== 'night')) return false;
-  useAppStore.setState({ headlightsRaised: preset === 'night' });
+  if (carIndex !== F40_INDEX || (preset !== 'studio' && !lowLight(preset))) return false;
+  useAppStore.setState({ headlightsRaised: lowLight(preset) });
   return true;
 }

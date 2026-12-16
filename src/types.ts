@@ -11,7 +11,7 @@ type MarkKey =
   | 'everythingisfine'
   | 'iodine';
 
-export type ThemeName = 'studio' | 'dusk' | 'night';
+export type ThemeName = 'studio' | 'dusk' | 'night' | 'blue';
 
 export type Theme = {
   bg: number;

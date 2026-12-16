@@ -16,6 +16,9 @@ import './ui/garden-and-dinner.css';
 import './ui/showroom-opening-and-finale.css';
 import './ui/blue-hour.css';
 import './ui/showroom-controls.css';
+import './ui/atmosphere.css';
+import './ui/creative/feature-spreads.css';
+import './ui/showcase/feature-light.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root element not found');

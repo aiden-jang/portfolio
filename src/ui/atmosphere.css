@@ -1,0 +1,84 @@
+body {
+  --room: #070b12;
+  --haze: #416998;
+  --highlight: #ffd4a9;
+  --silver: #c0c9d3;
+  --hairline: #d7e3f330;
+  --pool:
+    radial-gradient(
+      ellipse 60% 72% at 82% 42%,
+      color-mix(in srgb, var(--haze) 40%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 68% 24% at 104% 62%,
+      color-mix(in srgb, var(--highlight) 6%, transparent),
+      transparent
+    );
+}
+body[data-theme='studio'] {
+  --room: #141618;
+  --haze: #818c94;
+  --highlight: #f3eddb;
+  --silver: #d1d0cb;
+}
+body[data-theme='night'] {
+  --room: #080708;
+  --haze: #69292d;
+  --highlight: #ffb29a;
+  --silver: #cfc4c3;
+}
+body[data-theme] :is(.index-page, .personal-project) {
+  background:
+    var(--pool) top/100% 100svh no-repeat,
+    var(--room);
+}
+body[data-theme] .index-masthead .title-script {
+  color: var(--highlight);
+}
+:is(.personal-project, .index-page, .creative-case, .portfolio-chrome) :focus-visible {
+  outline-color: var(--highlight);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.personal-project, .index-page, .creative-case, .portfolio-chrome) :where(a, button) {
+    transition:
+      color 0.22s,
+      background-color 0.22s,
+      border-color 0.22s,
+      scale 0.15s;
+  }
+  :is(
+      .pp-nav,
+      .index-nav,
+      .creative-case-nav,
+      .quake-links,
+      .undo-heading,
+      .contact-footer,
+      .waterfall-tools
+    )
+    :is(a, button):active {
+    scale: 0.97;
+  }
+  :is(.quake-links, .undo-heading, .feature-next) svg {
+    transition: translate 0.25s;
+  }
+  :is(.quake-links a, .undo-heading a, .feature-next):hover svg {
+    translate: 4px 0;
+  }
+  @keyframes title-arrival {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+    to {
+      opacity: 1;
+      translate: none;
+    }
+  }
+  :is(.creative-case-heading, .pp-heading, .index-masthead) > * {
+    animation: title-arrival 0.6s cubic-bezier(0.22, 0.65, 0.26, 1) backwards;
+  }
+  :is(.creative-case-heading, .pp-heading) > p {
+    animation-delay: 0.1s;
+  }
+}

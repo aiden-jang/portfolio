@@ -6,7 +6,7 @@ export async function controlLayout(page: Page) {
     const targets = [
       bar,
       bar.querySelector('.car-choice')!,
-      bar.querySelector('[aria-label^="Lighting:"]')!,
+      bar.querySelector('.lighting-options')!,
       bar.querySelector('.all-controls-trigger')!,
     ];
     return targets.map((element) => {

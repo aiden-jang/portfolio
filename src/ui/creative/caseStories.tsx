@@ -2,7 +2,7 @@ export const stories = {
   everythingisfine: {
     label: 'meanwhile.',
     title: 'One quake. Two depths.',
-    role: 'I built the event matching that keeps both agencies’ measurements attached to the same quake.',
+    role: 'I matched reports from USGS and EMSC so both depth estimates stay attached to the same earthquake.',
     next: 'ad-slot-details-120-1-api-call',
     nextLabel: 'Ad Slot Details',
     nextMetric: '120 → 1',

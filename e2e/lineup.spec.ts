@@ -122,7 +122,9 @@ for (const width of [1440, 390]) {
       await expect(garage).toBeFocused();
       await expect(page.getByRole('heading', { name: 'Aiden Jang', exact: true })).toBeVisible();
       await expect(
-        page.getByRole('button', { name: /Lighting: After Hours/ }).filter({ visible: true }),
+        page
+          .getByRole('button', { name: 'After Hours', pressed: true, exact: true })
+          .filter({ visible: true }),
       ).toBeVisible();
       expect(new URL(page.url()).search).toBe(initialSetup);
       await page.evaluate(() => (location.hash = 'sec-contact'));

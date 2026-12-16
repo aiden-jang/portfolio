@@ -30,7 +30,7 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Aiden Jang · Full-stack engineer in New York. Yellow Corvette race car in the After Hours showroom."
+      content="Aiden Jang · Full-stack engineer in New York. Yellow Corvette race car in the Blue Hour showroom."
     />
     <meta property="og:site_name" content="Aiden Jang" />
 
@@ -44,7 +44,7 @@
     <meta name="twitter:image" content="https://www.aidenjang.com/og-corvette-after-hours.png" />
     <meta
       name="twitter:image:alt"
-      content="Aiden Jang · Full-stack engineer in New York. Yellow Corvette race car in the After Hours showroom."
+      content="Aiden Jang · Full-stack engineer in New York. Yellow Corvette race car in the Blue Hour showroom."
     />
 
     <!-- Public profile and its author share stable identifiers. -->
@@ -95,7 +95,7 @@
       }
     </script>
   </head>
-  <body data-theme="night">
+  <body data-theme="blue">
     <span id="external-link-hint" hidden>Opens in a new tab</span>
     <div id="root">
       <main>
@@ -212,13 +212,21 @@
         <script>
           {
             const params = new URLSearchParams(location.search);
-            const defaults = { car: '20', light: 'night', paint: 'original' };
-            const defaultScene = Array.from(params).every(
-              ([key, value]) =>
-                key.startsWith('utm_') ||
-                ['ref', 'fbclid', 'gclid', 'msclkid', 'dclid'].includes(key) ||
-                defaults[key] === value,
-            );
+            let light = params.get('light');
+            try {
+              light ??= sessionStorage.getItem('portfolio-light');
+            } catch {
+              // Storage may be disabled.
+            }
+            const defaults = { car: '20', light: 'blue', paint: 'original' };
+            const defaultScene =
+              (!light || light === 'blue') &&
+              Array.from(params).every(
+                ([key, value]) =>
+                  key.startsWith('utm_') ||
+                  ['ref', 'fbclid', 'gclid', 'msclkid', 'dclid'].includes(key) ||
+                  defaults[key] === value,
+              );
             if (
               (location.pathname === '/' || location.pathname === '/index.html') &&
               (!location.hash || location.hash === '#sec-intro') &&

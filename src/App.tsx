@@ -66,6 +66,11 @@ export function App() {
   const theme = useAppStore((state) => state.themeName);
   useEffect(() => {
     document.body.dataset.theme = theme;
+    try {
+      sessionStorage.setItem('portfolio-light', theme);
+    } catch {
+      // The current scene and its share URL still work without storage.
+    }
   }, [theme]);
   useEffect(() => {
     const params = new URLSearchParams(location.search);

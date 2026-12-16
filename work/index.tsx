@@ -1,3 +1,4 @@
+import { readOpeningTheme } from '../src/lighting';
 import { useLayoutEffect } from 'react';
 import { ProjectCovers } from './covers/ProjectCovers';
 import { WorkPreview } from './WorkPreview';
@@ -17,6 +18,7 @@ import './index.css';
 import './exhibition.css';
 import '../src/ui/blue-hour.css';
 import '../src/ui/work-transition.css';
+import '../src/ui/atmosphere.css';
 
 function FeaturedEntry({ project }: { project: ProjectDestination }) {
   const { id, title, description, reader, demo, action, external, externalLabel } = project;
@@ -147,6 +149,8 @@ if (isDinner) {
   // Static hosts may serve the index for older ?story=dinner links.
   void import('./dinner/index');
 } else {
+  document.body.dataset.theme = readOpeningTheme();
+
   createRoot(document.getElementById('work-root')!).render(
     <>
       <span className="sr-only" id="external-link-hint">

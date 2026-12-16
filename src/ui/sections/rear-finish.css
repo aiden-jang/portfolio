@@ -196,14 +196,6 @@ html:root .rear-finish #sec-contact:focus-within :is(.contact-social-links, .con
   }
 }
 
-html:root .rear-finish #sec-contact h2.address-title {
-  position: static;
-  width: auto;
-  height: auto;
-  overflow: visible;
-  clip: auto;
-}
-
 @media (prefers-reduced-motion: reduce), (max-height: 490px) {
   .rear-finish .film-heading,
   html:root .rear-finish #sec-contact .contact-email {

@@ -222,7 +222,7 @@ html:has(.portfolio-chrome) .rear-finish .scroll-film-range {
 }
 
 /* Screen the same light over the opening still and the moving canvas. */
-body[data-theme='night']:not([data-contact-view='visible'], [data-car-view='reading'])
+body[data-theme]:not([data-contact-view='visible'], [data-car-view='reading'])
   .portfolio-chrome:not([inert])::before {
   content: '';
   pointer-events: none;
@@ -235,7 +235,17 @@ body[data-theme='night']:not([data-contact-view='visible'], [data-car-view='read
     radial-gradient(ellipse 46% 12% at 104% 42%, #ffbc8080, transparent),
     radial-gradient(ellipse 76% 23% at 0 38%, #6d9cce4d, transparent),
     linear-gradient(174deg, #080d17 6%, #192c43 33%, #3a4653 39%, #101622 49%, #030507 79%);
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+body[data-theme='blue']:not([data-contact-view='visible'], [data-car-view='reading'])
+  .portfolio-chrome:not([inert])::before {
   opacity: var(--stage-opacity, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-theme] .portfolio-chrome:not([inert])::before {
+    transition: none !important;
+  }
 }
 
 @media (min-width: 960px) and (min-height: 650px) {
@@ -251,5 +261,126 @@ body[data-theme='night']:not([data-contact-view='visible'], [data-car-view='read
 @media (max-width: 599px) and (min-height: 741px) {
   html:root .portfolio-chrome #sec-intro {
     padding: clamp(90px, 12.5svh, 116px) 5.4vw 0;
+  }
+}
+
+.rear-finish-stage:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: linear-gradient(
+    177deg,
+    color-mix(in srgb, var(--haze) 32%, transparent),
+    transparent 73%
+  );
+  opacity: var(--finish-paint, 0);
+}
+html:root .portfolio-chrome .rear-finish #sec-contact {
+  --email-top: max(calc(var(--portfolio-header-height) + 32px), 29svh);
+  padding-inline: 7vw;
+  & .closing-title {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    margin: 0 0 clamp(16px, 3.7svh, 36px);
+    color: #f5f4f0;
+    font: 490 min(8.5vw, 15svh)/1.02 var(--font-display);
+    letter-spacing: -0.075em;
+    opacity: var(--finish-email, 0);
+  }
+  & .closing-title em {
+    font:
+      italic 385 1.03em/1 Fraunces,
+      Georgia,
+      serif;
+    color: var(--highlight);
+    letter-spacing: -0.055em;
+  }
+  & .contact-email-link {
+    font-size: clamp(19px, 1.7vw, 30px);
+    border-bottom: 1px solid currentColor;
+    align-items: center;
+    gap: 0.4em;
+    color: #f6f5f2;
+  }
+  & .contact-footer {
+    inset-inline: 4.6vw;
+    max-width: none;
+    width: auto;
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 2vw, 34px);
+    justify-content: flex-end;
+  }
+  & .contact-social-links {
+    margin: 0 auto 0 0;
+    gap: clamp(12px, 2vw, 34px);
+  }
+  & .contact-footer :is(a, button) {
+    font: 450 clamp(13px, 1.1vw, 17px)/1.25 var(--font-display);
+    color: #ecebe7;
+    padding-inline: 0;
+  }
+  & .contact-footer :is(a, button):hover,
+  & .contact-email-link:hover {
+    color: var(--highlight);
+  }
+  @media (max-width: 899px) and (orientation: portrait) {
+    --email-top: max(calc(var(--portfolio-header-height) + 20px), 17svh);
+    padding-inline: 5vw;
+    & .panel {
+      margin-inline: auto;
+    }
+    & .contact-copy-block {
+      align-items: center;
+    }
+    & .closing-title {
+      font-size: min(17vw, 9svh);
+      margin: 0 0 12px;
+    }
+    & .contact-email-actions {
+      justify-content: center;
+      gap: 5px;
+    }
+    & .contact-email-link {
+      font-size: clamp(17px, 4.9vw, 24px);
+    }
+  }
+  @media (max-width: 520px) {
+    & .contact-footer {
+      inset-inline: 5vw;
+      gap: 10px;
+    }
+    & .contact-footer :is(a, button) {
+      font-size: 12px;
+      white-space: nowrap;
+      gap: 3px;
+    }
+    & .contact-social-links {
+      gap: 11px;
+    }
+  }
+  @media (max-width: 359px) {
+    & .contact-footer {
+      inset-inline: 4vw;
+      gap: 6px;
+    }
+    & .contact-footer :is(a, button) {
+      font-size: 11px;
+      gap: 2px;
+    }
+    & .contact-social-links {
+      gap: 7px;
+    }
+  }
+  @media (max-height: 490px) {
+    --email-top: calc(var(--portfolio-header-height) + 16px);
+    & .closing-title {
+      margin-bottom: 4px;
+    }
   }
 }

@@ -14,7 +14,7 @@ for (const viewport of [
     await expect(dock).toBeVisible();
     await expect(page.locator('.car-choice-status').first()).toHaveText('', { timeout: 60_000 });
     await expect(dock.getByRole('button', { name: /Browse cars\./ })).toBeVisible();
-    await expect(dock.getByRole('button', { name: /Lighting:/ })).toBeVisible();
+    await expect(dock.getByRole('button', { name: 'Studio', exact: true })).toBeVisible();
     await expect(dock.getByRole('button', { name: 'Enter garage', exact: true })).toBeVisible();
     await dock.getByRole('button', { name: /Choose paint/ }).click();
     const paints = page.getByRole('group', { name: 'Paint colors', exact: true });
@@ -38,7 +38,7 @@ for (const [car, setup] of [
   [1, 'standard'],
   [10, 'with pop-up headlights'],
 ] as const) {
-  test(`both lighting labels are centered without shifting the dock controls (${setup})`, async ({
+  test(`three lighting swatches stay centered without shifting the dock controls (${setup})`, async ({
     page,
   }) => {
     await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
@@ -48,36 +48,9 @@ for (const [car, setup] of [
     await page.evaluate(async () => {
       await document.fonts.load('12px Geist');
     });
-    const lighting = page.getByRole('button', { name: /^Lighting:/ }).filter({ visible: true });
-
-    const measure = () =>
-      lighting.evaluate((button) => {
-        const label = button.querySelector('span')!;
-        const text = document.createRange();
-        text.selectNodeContents(label);
-        const bounds = button.getBoundingClientRect();
-        const icon = button.querySelector('svg')!.getBoundingClientRect();
-        const hasLabel = label.getClientRects().length > 0;
-        const contentRight = hasLabel ? text.getBoundingClientRect().right : icon.right;
-        const dock = button.closest('.car-controls-row')!.getBoundingClientRect();
-        return {
-          width: bounds.width,
-          x: bounds.x,
-          hasLabel,
-          leftInset: icon.left - bounds.left,
-          rightInset: bounds.right - contentRight,
-          contentRight,
-          innerRight: bounds.right - parseFloat(getComputedStyle(button).paddingRight),
-          dockRight: dock.right,
-          garageRight: button
-            .closest('.car-controls-row')!
-            .querySelector('.all-controls-trigger')!
-            .getBoundingClientRect().right,
-          available: label.clientWidth,
-          required: label.scrollWidth,
-        };
-      });
-
+    const options = page
+      .getByRole('group', { name: 'Lighting', exact: true })
+      .filter({ visible: true });
     for (const [width, height] of [
       [1440, 900],
       [768, 1024],
@@ -86,28 +59,39 @@ for (const [car, setup] of [
       [320, 568],
     ]) {
       await page.setViewportSize({ width, height });
-      await expect(lighting).toHaveAccessibleName('Lighting: Studio. Switch to After Hours');
-      const studio = await measure();
-      // The phone dock switches to an icon when a car needs a separate headlight control.
-      expect(studio.hasLabel).toBe(width >= 768 || car !== 10);
-      expect(studio.contentRight).toBeLessThanOrEqual(studio.innerRight + 1);
-      expect(Math.abs(studio.leftInset - studio.rightInset)).toBeLessThanOrEqual(1);
-      expect(studio.required, `Studio label at ${width}×${height}`).toBeLessThanOrEqual(
-        studio.available + 1,
-      );
-      await lighting.click();
-      await expect(lighting).toHaveAccessibleName('Lighting: After Hours. Switch to Studio');
-      const afterHours = await measure();
-      expect(afterHours.hasLabel).toBe(studio.hasLabel);
-      expect(Math.abs(afterHours.leftInset - afterHours.rightInset)).toBeLessThanOrEqual(1);
-      expect(afterHours.required, `After Hours label at ${width}×${height}`).toBeLessThanOrEqual(
-        afterHours.available + 1,
-      );
-      expect(afterHours.contentRight).toBeLessThanOrEqual(afterHours.innerRight + 1);
-      expect(afterHours.garageRight).toBeLessThanOrEqual(afterHours.dockRight + 1);
-      expect(afterHours.width).toBeCloseTo(studio.width, 0);
-      expect(afterHours.x).toBeCloseTo(studio.x, 0);
-      await lighting.click();
+      const original = await options.boundingBox();
+      await expect(options.getByRole('button')).toHaveCount(3);
+      for (const [label, value] of [
+        ['After Hours', 'night'],
+        ['Blue Hour', 'blue'],
+        ['Studio', 'studio'],
+      ]) {
+        const swatch = options.getByRole('button', { name: label, exact: true });
+        await swatch.click();
+        await expect(swatch).toHaveAttribute('aria-pressed', 'true');
+        await expect(options.getByRole('button', { pressed: true })).toHaveCount(1);
+        await expect(page.locator('body')).toHaveAttribute('data-theme', value);
+        await expect.poll(() => new URL(page.url()).searchParams.get('light')).toBe(value);
+        expect(await options.boundingBox()).toEqual(original);
+        const geometry = await swatch.evaluate((button) => {
+          const rect = button.getBoundingClientRect();
+          const dock = button.closest('.car-controls-row')!;
+          const garage = dock.querySelector('.all-controls-trigger')!.getBoundingClientRect();
+          const text = button.querySelector('span')!.getBoundingClientRect();
+          return {
+            width: rect.width,
+            height: rect.height,
+            center: Math.abs((text.left + text.right - rect.left - rect.right) / 2),
+            overflow: garage.right - dock.getBoundingClientRect().right,
+            labelFits: text.left >= 0 && text.right <= innerWidth,
+          };
+        });
+        expect(geometry.center).toBeLessThan(1);
+        expect(geometry.width).toBeGreaterThanOrEqual(24);
+        expect(geometry.height).toBeGreaterThanOrEqual(44);
+        expect(geometry.overflow).toBeLessThanOrEqual(1);
+        expect(geometry.labelFits).toBe(true);
+      }
     }
   });
 }
@@ -168,7 +152,7 @@ for (const width of [1440, 390]) {
     expect(new URL(page.url()).searchParams.get('paint')).toBe('#3f464e');
     await expect(
       page
-        .getByRole('button', { name: 'Lighting: After Hours. Switch to Studio', exact: true })
+        .getByRole('button', { name: 'After Hours', pressed: true, exact: true })
         .filter({ visible: true }),
     ).toBeVisible();
   });

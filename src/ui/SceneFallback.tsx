@@ -1,3 +1,4 @@
+import { lowLight, LIGHTING_LABELS } from '../lighting';
 import { useCallback, useState } from 'react';
 import { DEFAULT_CAR_INDEX } from '../config';
 import { useAppStore } from '../store';
@@ -13,6 +14,7 @@ const angles = [
 ];
 
 function CorvettePhoto({ studio }: { studio: boolean }) {
+  const label = useAppStore((state) => LIGHTING_LABELS[state.themeName]);
   const attach = useCallback(
     (photo: HTMLImageElement | null) => {
       if (photo) photo.src = studio ? CORVETTE_POSTER : AFTER_HOURS_POSTER;
@@ -22,12 +24,7 @@ function CorvettePhoto({ studio }: { studio: boolean }) {
   return (
     <picture className="scene-fallback-poster studio-media" data-after-hours={!studio || undefined}>
       {studio ? <StudioPosterSources corvette /> : <AfterHoursPosterSources />}
-      <img
-        ref={attach}
-        width="1440"
-        height="900"
-        alt={`Chevrolet Corvette C8.R · ${studio ? 'Studio' : 'After Hours'}`}
-      />
+      <img ref={attach} width="1440" height="900" alt={`Chevrolet Corvette C8.R · ${label}`} />
     </picture>
   );
 }
@@ -59,7 +56,7 @@ export function SceneFallback() {
   const [galleryAngle, setGalleryAngle] = useState<number | null>(null);
   const intro = useAppStore((state) => state.sectionIndex === 0);
   const corvette = useAppStore((state) => state.carIndex === DEFAULT_CAR_INDEX);
-  const studio = useAppStore((state) => state.themeName !== 'night');
+  const studio = useAppStore((state) => !lowLight(state.themeName));
   const retry = useAppStore((state) => state.retryScene);
 
   const showCorvette = corvette && galleryAngle === null;

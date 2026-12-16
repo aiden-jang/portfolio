@@ -63,11 +63,16 @@ export function IodinePresentation() {
     >
       <div className="undo-sheet" data-study-pin>
         <header className="undo-heading">
+          <span className="feature-number">
+            Featured work <i /> 02
+          </span>
           <h3 id="iodine-proof-heading">
             iodine
             <span className="editor-caret" aria-hidden="true" />
           </h3>
-          <p className="undo-intro">I made AI edits reversible in this open‑source code editor.</p>
+          <p className="undo-intro">
+            I made AI edits <em>reversible</em> in this open‑source code editor.
+          </p>
           <a
             href={href}
             onClick={(event) => {

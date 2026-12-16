@@ -127,7 +127,7 @@ for (const [width, height] of [
       } as typeof get;
     });
     await page.goto('/#sec-work');
-    await expect(page.locator('body')).toHaveAttribute('data-theme', 'night');
+    await expect(page.locator('body')).toHaveAttribute('data-theme', 'blue');
     await page.evaluate(() => document.fonts.ready);
     const inspect = page.getByRole('button', {
       name: 'Compare the Kamchatka reports',

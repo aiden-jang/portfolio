@@ -21,12 +21,14 @@ export function ContactSection({ sharedBackdrop = false } = {}) {
       {!sharedBackdrop && (needsPoster || recorded) && <ContactPoster className="contact-poster" />}
       <div className={PANEL_BASE}>
         <div className="contact-copy-block">
-          {!sharedBackdrop && <h2 className={H2}>Let’s talk.</h2>}
-
-          <EmailActions headline={sharedBackdrop} />
+          <h2 className={sharedBackdrop ? 'closing-title' : H2}>
+            Let’s <em>talk.</em>
+          </h2>
+          <EmailActions sharedBackdrop={sharedBackdrop} />
         </div>
       </div>
       <footer className="contact-footer">
+        {sharedBackdrop && <SocialLinks />}
         <Credits />
         <nav className="contact-policy-links" aria-label="Legal">
           <a href="https://accounts.aidenjang.com/privacy#legal-cookies-and-analytics">Privacy</a>
@@ -36,8 +38,7 @@ export function ContactSection({ sharedBackdrop = false } = {}) {
   );
 }
 
-function EmailActions({ headline }: { headline: boolean }) {
-  const Title = headline ? 'h2' : 'div';
+function EmailActions({ sharedBackdrop }: { sharedBackdrop: boolean }) {
   const { result: copyState, run } = useShareFeedback(EMAIL);
   const copied = copyState === 'copied';
   const failed = copyState === 'failed';
@@ -50,11 +51,11 @@ function EmailActions({ headline }: { headline: boolean }) {
   return (
     <div className="contact-email">
       <div className="contact-email-actions">
-        <Title className="address-title">
+        <div className="address-title">
           <a href={`mailto:${EMAIL}`} className="contact-email-link">
             {EMAIL} <span aria-hidden="true">↗</span>
           </a>
-        </Title>
+        </div>
         <button
           type="button"
           onClick={() => void run(() => copyText(EMAIL))}
@@ -90,19 +91,7 @@ function EmailActions({ headline }: { headline: boolean }) {
           </svg>
         </button>
       </div>
-      <nav className="contact-social-links" aria-label="Social profiles">
-        {SOCIAL_LINKS.map(({ label, url }) => (
-          <a
-            key={url}
-            href={url}
-            target="_blank"
-            aria-describedby="external-link-hint"
-            rel="noopener"
-          >
-            {label} <span aria-hidden="true">↗</span>
-          </a>
-        ))}
-      </nav>
+      {!sharedBackdrop && <SocialLinks />}
       <p id="contact-copy-status" className="contact-copy-status" role="status">
         {failed
           ? 'You can select the address or open it in your email app.'
@@ -111,6 +100,23 @@ function EmailActions({ headline }: { headline: boolean }) {
             : ''}
       </p>
     </div>
+  );
+}
+function SocialLinks() {
+  return (
+    <nav className="contact-social-links" aria-label="Social profiles">
+      {SOCIAL_LINKS.map(({ label, url }) => (
+        <a
+          key={url}
+          href={url}
+          target="_blank"
+          aria-describedby="external-link-hint"
+          rel="noopener"
+        >
+          {label} <span aria-hidden="true">↗</span>
+        </a>
+      ))}
+    </nav>
   );
 }
 import '../contact.css';

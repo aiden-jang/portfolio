@@ -1,3 +1,4 @@
+import { lowLight } from '../lighting';
 import { useEffect, useRef } from 'react';
 import type { Camera } from 'three';
 import { DEFAULT_CAR_INDEX, KEYFRAMES } from '../config';
@@ -114,7 +115,7 @@ export function useOpeningOrbit() {
     let shot: ReturnType<typeof sampleCorvetteLoop> | undefined;
     const unfinished = motion.phase === 'waiting' || motion.phase === 'playing';
     const readyModel = !motion.awaitingSwap && !store.carLoadError && store.refs.carModel;
-    const afterHours = corvette && motion.themeName === 'night';
+    const afterHours = corvette && lowLight(motion.themeName);
 
     if (reduced) {
       motion.phase = 'reduced';

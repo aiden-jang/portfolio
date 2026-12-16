@@ -1,3 +1,4 @@
+import { kamchatkaExample } from '../../data/kamchatkaExample';
 import type { MouseEventHandler, ReactNode } from 'react';
 import { ControlIcon } from '../ControlIcon';
 import { ResumeButton } from '../ResumeButton';
@@ -30,7 +31,20 @@ export function CasePageFrame({ id, fromIndex, backHref, onBack, children }: Pro
             id === 'iodine' ? 'creative-case-heading iodine-case-heading' : 'creative-case-heading'
           }
         >
-          <h1 tabIndex={-1}>{story.title}</h1>
+          {id === 'everythingisfine' && (
+            <small>
+              Kamchatka <i /> {kamchatkaExample.date}
+            </small>
+          )}
+          <h1 tabIndex={-1}>
+            {id === 'everythingisfine' ? (
+              <>
+                One quake. <em>Two depths.</em>
+              </>
+            ) : (
+              story.title
+            )}
+          </h1>
           {id !== 'iodine' && <p>{story.role}</p>}
         </header>
         {children}

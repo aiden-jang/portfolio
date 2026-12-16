@@ -78,6 +78,18 @@ export function EarthquakeFeature({ item, preview }: Props) {
       setComparing(false);
     }
   };
+  const openApp = item.link && (
+    <a
+      className={comparing ? 'earthquake-app' : 'featured-open'}
+      href={item.link.url}
+      target="_blank"
+      aria-describedby="external-link-hint"
+      aria-label="Open meanwhile."
+      rel="noopener"
+    >
+      Open app <span aria-hidden="true">↗</span>
+    </a>
+  );
   return (
     <article
       ref={journey}
@@ -87,19 +99,15 @@ export function EarthquakeFeature({ item, preview }: Props) {
       data-report-agency={agency}
     >
       <div className="earthquake-feature" data-study-pin>
-        <h3>{item.shortName}</h3>
-        {item.link && (
-          <a
-            className="earthquake-app"
-            href={item.link.url}
-            target="_blank"
-            aria-describedby="external-link-hint"
-            aria-label="Open meanwhile."
-            rel="noopener"
-          >
-            Open app <span aria-hidden="true">↗</span>
-          </a>
-        )}
+        <h3>
+          {!comparing && (
+            <span className="feature-number" aria-hidden="true">
+              Featured work <i /> 01
+            </span>
+          )}
+          {item.shortName}
+        </h3>
+        {comparing && openApp}
         <div className="earthquake-orbit-slot">
           <InteractiveGlobe
             image={preview.image}
@@ -145,15 +153,18 @@ export function EarthquakeFeature({ item, preview }: Props) {
                 <ControlIcon name="arrow" /> Back to globe
               </button>
             ) : (
-              <button
-                ref={compareButton}
-                type="button"
-                className="earthquake-compare"
-                aria-label="Compare the Kamchatka reports"
-                onClick={(event) => launchComparison(event.currentTarget)}
-              >
-                Compare reports <ControlIcon name="arrow" />
-              </button>
+              <>
+                {openApp}
+                <button
+                  ref={compareButton}
+                  type="button"
+                  className="earthquake-compare"
+                  aria-label="Compare the Kamchatka reports"
+                  onClick={(event) => launchComparison(event.currentTarget)}
+                >
+                  Compare reports <ControlIcon name="arrow" />
+                </button>
+              </>
             )}
             <a
               href={evidenceHref('everythingisfine', { agency })}
@@ -166,6 +177,12 @@ export function EarthquakeFeature({ item, preview }: Props) {
             </a>
           </div>
         </div>
+        {!comparing && <div className="event-caption">Kamchatka &nbsp; M5.8</div>}
+        {!comparing && (
+          <a className="feature-next" href="#project-iodine">
+            Next &nbsp; iodine <ControlIcon name="arrow" />
+          </a>
+        )}
         <span className="earthquake-record">
           Recorded layers · USGS · NOAA <span>· </span>
           <a

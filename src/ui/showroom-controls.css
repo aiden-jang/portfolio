@@ -18,15 +18,7 @@ html:root :is(#desktop-dock, #mobile-bar) .car-controls-row {
 .car-step:first-child svg {
   rotate: 180deg;
 }
-html:root :is(#desktop-dock, #mobile-bar) button[aria-label^='Lighting:'] {
-  width: 44px;
-  display: flex;
-  color: #f7f6ef;
-}
-html:root :is(#desktop-dock, #mobile-bar) button[aria-label^='Lighting:'] span {
-  display: none;
-}
-:is(#desktop-dock, #mobile-bar) :is(button[aria-label^='Lighting:'], .intro-actions button) svg {
+.car-controls-row .intro-actions button svg {
   width: 22px;
   height: 22px;
 }
@@ -140,5 +132,101 @@ html:root :is(#desktop-dock, #mobile-bar) button[aria-label^='Lighting:'] span {
   }
   #mobile-bar .car-control-buttons:has(.car-paint-slot) .all-controls-trigger svg {
     display: none;
+  }
+}
+.lighting-options {
+  display: flex;
+  align-items: center;
+  isolation: isolate;
+  pointer-events: auto;
+  --lens: 21px;
+  --target: 40px;
+}
+.lighting-options button {
+  border: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--target);
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.lighting-options button:before {
+  content: '';
+  display: block;
+  width: var(--lens);
+  height: var(--lens);
+  border-radius: 50%;
+  background: linear-gradient(166deg, #fff, #a9afb4 45%, #46494b 54%, #131316);
+  box-shadow: 0 0 0 1px #fff4;
+}
+.lighting-options button[data-light='night']:before {
+  background: linear-gradient(155deg, #572023, #b14f3c 34%, #180e15 52%, #07080d);
+}
+.lighting-options button[data-light='blue']:before {
+  background: linear-gradient(170deg, #21304d, #7eace3 36%, #ffcb9e 49%, #172840 55%, #030710);
+}
+.lighting-options button[aria-pressed='true']:before {
+  box-shadow:
+    0 0 0 3px #06080d,
+    0 0 0 4.5px ivory;
+}
+.lighting-options span {
+  position: absolute;
+  bottom: 100%;
+  font: 500 13px/1.3 var(--font-display);
+  color: #fff;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  text-shadow: 0 1px 6px black;
+}
+.lighting-options button:is(:hover, :focus-visible) span {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lighting-options :is(button:before, span) {
+    transition: opacity 0.18s;
+  }
+  .lighting-options button:before {
+    transition:
+      box-shadow 0.2s,
+      scale 0.2s;
+  }
+  .lighting-options button:hover:before {
+    scale: 1.08;
+  }
+}
+@media (max-width: 1023px), (max-height: 500px) {
+  .lighting-options {
+    --lens: 18px;
+    --target: 34px;
+  }
+  .lighting-options span {
+    font-size: 11px;
+  }
+  .car-control-buttons:has(.car-paint-slot, .car-action-slot:not(:empty)) .lighting-options {
+    --lens: 16px;
+    --target: 28px;
+  }
+}
+@media (max-width: 390px), (min-width: 768px) and (max-width: 870px) {
+  .car-control-buttons:has(.car-paint-slot, .car-action-slot:not(:empty)) .lighting-options {
+    --target: 25px;
+    --lens: 14px;
+  }
+  #mobile-bar .car-control-buttons:has(.car-action-slot:not(:empty)) .car-action-slot {
+    width: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .lighting-options button:before {
+    border: 1px solid ButtonText;
+  }
+  .lighting-options [aria-pressed='true']:before {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
   }
 }

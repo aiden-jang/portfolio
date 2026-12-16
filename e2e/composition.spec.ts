@@ -27,9 +27,7 @@ for (const [width, height] of [
     }
     await page.evaluate(() => (location.hash = 'sec-contact'));
     await expect(page.locator('.contact-email-link')).toBeInViewport();
-    await expect(
-      page.getByRole('heading', { name: 'me@aidenjang.com', exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Let’s talk.', exact: true })).toBeVisible();
     await expect(page.locator('body')).toHaveAttribute('data-contact-view', 'visible');
     await expect(async () => {
       const { copy, contact, header, email, copyButton, layoutWidth } = await page.evaluate(() => {
@@ -46,7 +44,7 @@ for (const [width, height] of [
       });
       if (width >= 900) {
         expect(copy.right).toBeLessThan(layoutWidth / 2);
-        expect(copy.top - contact.top).toBeCloseTo(height * 0.2, 0);
+        expect(copy.top - contact.top).toBeCloseTo(height * 0.29, 0);
       } else {
         expect(email.left).toBeGreaterThan(0);
         expect(email.top - header.bottom).toBeGreaterThanOrEqual(25);
@@ -69,9 +67,9 @@ for (const [width, height] of [
     await expect(linkedin).toBeInViewport({ ratio: 1 });
     const emailBox = (await page.locator('.contact-email-link').boundingBox())!;
     const profilesBox = (await profiles.boundingBox())!;
-    expect(profilesBox.x).toBeCloseTo(emailBox.x, 0);
+    expect(profilesBox.x).toBeCloseTo(footer!.x, 0);
     expect(profilesBox.y).toBeGreaterThanOrEqual(emailBox.y + emailBox.height);
-    expect(profilesBox.y + profilesBox.height).toBeLessThanOrEqual(copy!.y + copy!.height);
+    expect(profilesBox.y + profilesBox.height).toBeLessThanOrEqual(footer!.y + footer!.height + 1);
     await expect(
       page.locator('.contact-policy-links').getByRole('link', { name: 'Privacy' }),
     ).toHaveAttribute('href', /\/privacy#legal-cookies-and-analytics$/);

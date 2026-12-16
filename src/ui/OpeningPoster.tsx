@@ -1,3 +1,4 @@
+import { lowLight } from '../lighting';
 import { phoneOpeningFrame } from '../three/phoneOpeningFrame';
 import { AFTER_HOURS_POSTER, AfterHoursPosterSources } from './AfterHoursPosterSources';
 import { useLayoutEffect, useRef, useState } from 'react';
@@ -48,7 +49,7 @@ export function OpeningPoster() {
   const [lighting] = useState(openingPosterLighting);
   const [carIndex] = useState(() => useAppStore.getState().carIndex);
   const corvette = carIndex === DEFAULT_CAR_INDEX;
-  const afterHours = lighting === 'night';
+  const afterHours = lowLight(lighting);
   const poster = afterHours ? AFTER_HOURS_POSTER : corvette ? CORVETTE_POSTER : STUDIO_POSTER;
   const [phase, setPhase] = useState<'loading' | 'fading' | 'done'>('loading');
   const picture = useRef<HTMLPictureElement>(null);
@@ -113,7 +114,7 @@ export function OpeningPoster() {
         state.sceneUnavailable ||
         state.carLoadError ||
         state.carIndex !== carIndex ||
-        state.themeName !== lighting ||
+        (state.themeName !== lighting && !(afterHours && lowLight(state.themeName))) ||
         state.activeBodyColor !== 'original' ||
         state.hasManualView
       )
