@@ -25,9 +25,8 @@ import { useCarZoom } from './useCarZoom';
 import { useOpeningOrbit } from './useOpeningOrbit';
 
 const INTRO_DURATION = 0.78;
-
 const isCleanMode =
-  typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('clean');
+  typeof window !== 'undefined' && new URLSearchParams(location.search).has('clean');
 const CLEAN_AZIMUTH = 0.65;
 
 export function CameraRig({ getScrollT, lineup }: { getScrollT: () => number; lineup?: boolean }) {
@@ -59,23 +58,24 @@ export function CameraRig({ getScrollT, lineup }: { getScrollT: () => number; li
       scrollT = getScrollT();
     const aspect = height > 0 ? width / height : FRAME_BASE_ASPECT;
     interpolateKeyframe(KEYFRAMES, scrollT, kf, width < 768 ? 12 : undefined);
-    updateIntroFov(camera, width, scrollT);
-    if (contactArrival(kf, reduced, isCleanMode ? 1 : scrollT)) return;
-    const swing = isCleanMode ? 0 : openingOrbit(s, camera, dt, reduced, scrollT, width, aspect);
+    const contact = contactArrival(kf, reduced, isCleanMode ? 1 : scrollT);
+    const opening = !contact && !isCleanMode;
+    const swing = opening ? openingOrbit(s, camera, dt, reduced, scrollT, width, aspect) : 0;
+    updateIntroFov(camera, width, scrollT, opening ? motionState.openingCrop : 1);
+    if (contact) return;
     const studioShot = updateCameraView(s, dt, reduced, scrollT, width);
     if (refs.holdOpeningPose || s.isDown || scrollT > 0 || hasManualView) s.introT = 1;
     motionState.progress = reduced ? 1 : s.introT;
     s.scrollActiveTimer = Math.max(0, s.scrollActiveTimer - dt);
     if (swing === null) return;
 
-    const az = isCleanMode
-      ? CLEAN_AZIMUTH
-      : kf.azimuth + swing + s.dragAzimuth + s.idleSpin * (1 - clamp(scrollT, 0, 1));
+    const weight = 1 - clamp(scrollT, 0, 1);
+    const yaw = kf.azimuth + swing + s.dragAzimuth + s.idleSpin * weight;
+    const az = isCleanMode ? CLEAN_AZIMUTH : yaw;
     let dist = kf.distance * framingDistanceMultiplier(aspect);
     const tgtY = kf.targetY;
-
     const el = clamp(
-      kf.elevation + s.dragElevation * (1 - clamp(scrollT, 0, 1)),
+      kf.elevation + s.dragElevation * weight,
       floorElevation(dist, tgtY),
       MAX_ELEVATION,
     );

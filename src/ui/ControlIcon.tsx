@@ -1,4 +1,6 @@
 const paths = {
+  menu: 'M2 8h20M2 16h20',
+  garage: 'M2 21V7l10-4 10 4v14M6 21V10h12v11M6 14h12M6 18h12',
   arrow: 'M4 12h15m-5-5 5 5-5 5',
   keyboard: 'M2 5.5h20v13H2zM6 10h.3m3.5 0h.3m3.5 0h.3m3.5 0h.3M6 14h.3m3.5 0h4.4m3.5 0h.3',
   chevron: 'm9 6 6 6-6 6',

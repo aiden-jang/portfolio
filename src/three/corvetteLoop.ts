@@ -164,6 +164,8 @@ export function sampleCorvetteLoop(elapsed: number, phone: boolean, aspect: numb
       : Math.max(1, 0.46 / aspect)
     : Math.max(1, 1.43 / aspect);
   return {
+    // Match the centered crop of the wide opening poster until the first cut.
+    ...(night && !phone && aspect >= 1.4 && beat === 0 ? { crop: 1.25 } : {}),
     yaw: lens.yaw + view.slide * progress,
     distance: (lens.distance + view.travel * progress) * fit,
     elevation: lens.elevation,

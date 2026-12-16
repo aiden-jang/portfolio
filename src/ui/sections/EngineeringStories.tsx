@@ -214,6 +214,7 @@ export function EngineeringStories({ indexRoles }: { indexRoles?: ReactNode }) {
   );
   const rows = (
     <div className="engineering-stories">
+      {work && <h2 className="index-stories-title">Selected engineering work</h2>}
       {ids.map((id) => (
         <a
           className="experience-outcome"
@@ -242,6 +243,7 @@ export function EngineeringStories({ indexRoles }: { indexRoles?: ReactNode }) {
             <strong>{previews[id].label}</strong>
             <span>{previews[id].detail}</span>
           </span>
+          {work && id === batchingStory && <span className="index-result">{indexTitles[id]}</span>}
           <ControlIcon name="arrow" className="experience-arrow" />
         </a>
       ))}

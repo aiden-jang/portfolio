@@ -4,6 +4,8 @@ import { WorkPreview } from './WorkPreview';
 import { createRoot } from 'react-dom/client';
 import { contactEmail } from '../src/data/contact';
 import { projectDestinations, type ProjectDestination } from '../src/data/projectDestinations';
+import { Monogram } from '../src/ui/Brand';
+import { NavigationLinks } from '../src/ui/NavigationLinks';
 import { ResumeButton } from '../src/ui/ResumeButton';
 import { ControlIcon } from '../src/ui/ControlIcon';
 import { AboutReel } from '../src/ui/sections/AboutReel';
@@ -13,6 +15,7 @@ import { followWorkRow, useWorkIndexReturn } from '../src/ui/workIndexNavigation
 import './base.css';
 import './index.css';
 import './exhibition.css';
+import '../src/ui/blue-hour.css';
 import '../src/ui/work-transition.css';
 
 function FeaturedEntry({ project }: { project: ProjectDestination }) {
@@ -75,18 +78,24 @@ export function WorkIndex() {
     <div className="index-page">
       <header className="index-nav">
         <a href="/" aria-label="AJ / portfolio — Aiden Jang’s home">
-          AJ<span className="index-home-label">&nbsp;/ portfolio</span>
+          <Monogram />
         </a>
+        <span className="brand-location">New York, NY</span>
         <nav aria-label="Portfolio">
-          <a href="#experience">Experience</a>
-          <a href="#projects-heading">Projects</a>
-          <a href="/?garage=studio">Garage</a>
-          <a href="/#sec-contact">Contact</a>
+          <NavigationLinks>
+            <a href="#experience">Experience</a>
+            <a href="#projects-heading">Projects</a>
+            <a href="/?garage=studio">Garage</a>
+            <a href="/#sec-contact">Contact</a>
+          </NavigationLinks>
+          <ResumeButton inline />
         </nav>
       </header>
       <main>
         <header className="index-masthead">
-          <h1>Work index</h1>
+          <h1>
+            Work <span className="title-script">index</span>
+          </h1>
         </header>
         <section id="experience" aria-labelledby="experience-history-title">
           <EngineeringStories

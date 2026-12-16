@@ -100,13 +100,16 @@ for (const [width, height] of [
       page,
     }) => {
       await page.goto('/work/');
+      if (width < 600) await page.getByRole('button', { name: 'Navigation menu' }).click();
       await page.getByRole('link', { name: 'Experience', exact: true }).click();
       await expect(page.getByRole('heading', { name: 'Experience', exact: true })).toBeInViewport();
+      if (width < 600) await page.getByRole('button', { name: 'Navigation menu' }).click();
       await page
         .getByRole('navigation', { name: 'Portfolio' })
         .getByRole('link', { name: 'Projects' })
         .click();
       await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeInViewport();
+      if (width < 600) await page.getByRole('button', { name: 'Navigation menu' }).click();
       await page.getByRole('link', { name: 'Experience', exact: true }).click();
       const experience = page.getByRole('region', { name: 'Experience', exact: true });
       const resume = experience.getByRole('link', { name: /Résumé/ });

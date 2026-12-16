@@ -1,7 +1,26 @@
 import { describe, expect, it } from 'vitest';
+import { PerspectiveCamera } from 'three';
+import { updateIntroFov } from './studioEntrance';
 import { sampleCorvetteLoop } from './corvetteLoop';
 
 describe('After Hours Corvette loop', () => {
+  it('matches the opening poster magnification and returns to the normal lens on cut', () => {
+    const camera = new PerspectiveCamera(32, 1.6);
+    const focalLength = camera.getFocalLength();
+    const opening = sampleCorvetteLoop(0, false, 1.6, true);
+    updateIntroFov(camera, 1440, 0, opening.crop);
+    expect(camera.getFocalLength() / focalLength).toBeCloseTo(1.25);
+    for (const shot of [
+      sampleCorvetteLoop(1.51, false, 1.6, true),
+      sampleCorvetteLoop(0, false, 1.3, true),
+      sampleCorvetteLoop(0, false, 1.6),
+    ]) {
+      updateIntroFov(camera, 1440, 0, shot.crop);
+      expect(camera.getFocalLength()).toBeCloseTo(focalLength);
+    }
+    updateIntroFov(camera, 390, 0, sampleCorvetteLoop(0, true, 390 / 844, true).crop);
+    expect(camera.fov).toBe(34);
+  });
   it.each([
     [false, 1440 / 900],
     [true, 390 / 844],

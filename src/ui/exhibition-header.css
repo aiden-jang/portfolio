@@ -11,7 +11,7 @@ html:root body[data-car-view='reading'] .portfolio-chrome .playable-header {
   border-bottom: 1px solid #ffffff10;
 }
 html:root .playable-header .route-nav {
-  font-size: clamp(13px, 1.04vw, 16px);
+  font-size: clamp(14px, 1.18vw, 17px);
   font-weight: 480;
   gap: clamp(15px, 2.25vw, 34px);
 }
@@ -23,7 +23,7 @@ html:root .playable-header .route-nav a[aria-label^='Résumé'] {
 }
 #home-opening-frame .search-control {
   visibility: hidden;
-  width: 112px;
+  width: 44px;
 }
 .search-control svg,
 .command-menu-search svg {
@@ -31,28 +31,7 @@ html:root .playable-header .route-nav a[aria-label^='Résumé'] {
   height: 19px;
   stroke-width: 1.65;
 }
-@media (max-width: 1023px), (pointer: coarse) {
-  #home-opening-frame .search-control {
-    width: 70px;
-  }
-  .search-control kbd {
-    display: none;
-  }
-}
-@media (max-width: 599px) {
-  #home-opening-frame .search-control {
-    width: 44px;
-  }
-  html:root .portfolio-chrome .playable-header {
-    padding-inline: clamp(12px, 4.5vw, 24px);
-  }
-  html:root .playable-header .route-nav .route-contact-link {
-    display: inline-flex;
-  }
-  html:root .portfolio-chrome .playable-header .garage-brand {
-    padding-left: 5px;
-  }
-}
+
 .search-control {
   display: flex;
   align-items: center;
@@ -63,53 +42,34 @@ html:root .playable-header .route-nav a[aria-label^='Résumé'] {
   cursor: pointer;
   font: inherit;
 }
-.search-control kbd {
-  font: 475 12px/1.1 var(--font-display);
-  color: #bcb9b3;
-  letter-spacing: 0.02em;
-  padding: 4px 5px 3px;
-  border: 1px solid #ffffff38;
-  border-radius: 5px;
-}
 .search-control:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
 @media (max-width: 599px) {
   html:root .playable-header .route-nav {
-    gap: clamp(8px, 3.3vw, 17px);
+    gap: 8px;
   }
-  .search-control {
-    margin-right: -12px;
-    margin-left: -9px;
+  html:root .portfolio-chrome .playable-header {
+    padding-inline: 5.4vw;
   }
-  .search-control span {
+  html:root .playable-header .route-nav .route-contact-link {
+    display: inline-flex;
+  }
+  #home-opening-frame .search-control {
     display: none;
+  }
+  #home-opening-frame .route-nav {
+    font-size: 13px;
   }
 }
 @media (max-width: 380px) {
-  html:root .playable-header .route-nav {
-    gap: clamp(8px, 2.7vw, 11px);
-    font-size: 12.5px;
-  }
-}
-@media (max-width: 359px) {
-  html:root .portfolio-chrome .playable-header {
+  html:root #home-opening-frame .playable-header {
     padding-inline: 7px;
   }
-  html:root .playable-header .route-nav {
+  html:root #home-opening-frame .route-nav {
     gap: 6px;
     font-size: 12px;
-  }
-  html:root .playable-header .route-nav a {
-    letter-spacing: -0.012em;
-  }
-  html:root .playable-header .route-nav a[aria-label^='Résumé'] span[aria-hidden] {
-    display: none;
-  }
-  .search-control {
-    margin-left: -5px;
-    margin-right: -3px;
   }
 }
 @media (min-width: 560px) and (max-height: 500px) {

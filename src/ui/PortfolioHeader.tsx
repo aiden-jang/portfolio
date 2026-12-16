@@ -3,7 +3,7 @@ import { SECTION_IDS, SECTION_LABELS, type SectionId } from '../config';
 import { useAppStore } from '../store';
 import { ControlIcon } from './ControlIcon';
 import { COMMAND_MENU_EVENT } from './useCommandMenuEvents';
-import { modifierKey } from './commands';
+import { NavigationLinks } from './NavigationLinks';
 import { Brand } from './Brand';
 import { ResumeButton } from './ResumeButton';
 import './portfolio-header.css';
@@ -30,10 +30,13 @@ export function PortfolioHeader({ onLink }: { onLink: (id: SectionId) => void })
   return (
     <header className="portfolio-header playable-header">
       <Brand onHome={() => onLink('sec-intro')} />
+      <span className="brand-location">New York, NY</span>
       <nav className="route-nav" aria-label="Portfolio navigation">
-        {sectionLink('sec-experience')}
-        <a href="/work/#projects-heading">Projects</a>
-        {sectionLink('sec-contact')}
+        <NavigationLinks>
+          {sectionLink('sec-experience')}
+          <a href="/work/#projects-heading">Projects</a>
+          {sectionLink('sec-contact')}
+        </NavigationLinks>
         <ResumeButton />
         <button
           type="button"
@@ -47,8 +50,6 @@ export function PortfolioHeader({ onLink }: { onLink: (id: SectionId) => void })
           }}
         >
           <ControlIcon name="search" />
-          <span>Search</span>
-          <kbd>{modifierKey()}K</kbd>
         </button>
       </nav>
     </header>

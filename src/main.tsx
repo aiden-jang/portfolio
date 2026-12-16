@@ -14,6 +14,8 @@ import './ui/showcase/work-sequence.css';
 import './ui/observatory-and-engineering.css';
 import './ui/garden-and-dinner.css';
 import './ui/showroom-opening-and-finale.css';
+import './ui/blue-hour.css';
+import './ui/showroom-controls.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root element not found');

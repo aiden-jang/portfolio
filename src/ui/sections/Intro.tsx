@@ -1,5 +1,6 @@
 import { useAppStore } from '../../store';
 import { isFerrariCameraFocused } from '../../three/cameraViews';
+import { ControlIcon } from '../ControlIcon';
 import { Section } from './shared';
 
 export function IntroSection() {
@@ -10,14 +11,16 @@ export function IntroSection() {
         className="panel garage-intro pointer-events-auto"
         data-camera-focus={cameraFocus || undefined}
       >
-        <h1>Aiden Jang</h1>
+        <h1>
+          Aiden <span className="title-script">Jang</span>
+        </h1>
         <p className="intro-role">
           <span>Full-stack engineer in New York.</span> I build ad platforms at Zeta Global and my
           own apps after hours.
         </p>
         <div className="intro-links">
           <a href="#sec-experience" className="intro-work-cue">
-            Engineering work
+            Engineering work <ControlIcon name="arrow" />
           </a>
           <a href="#sec-work" aria-label="Projects — Featured work" className="intro-work-cue">
             Projects

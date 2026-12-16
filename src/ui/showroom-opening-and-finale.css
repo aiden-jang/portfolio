@@ -1,15 +1,17 @@
 #sec-intro .garage-intro h1 {
-  font-size: clamp(60px, 10.9vw, 158px);
-  font-weight: 485;
-  letter-spacing: -0.078em;
+  font-size: clamp(60px, min(12.42vw, 21svh), 179px);
+  font-weight: 430;
+  color: #f7f6ef;
+  word-spacing: 0.05em;
+  letter-spacing: -0.082em;
   line-height: 0.98;
 }
 #sec-intro .garage-intro .intro-role {
   line-height: 1.38;
   font-weight: 400;
-  font-size: clamp(16px, 1.32vw, 19px);
+  font-size: clamp(16px, 1.39vw, 20px);
   letter-spacing: -0.023em;
-  color: #bbbfc2;
+  color: #d4dce4;
   text-wrap: pretty;
   max-width: 34ch;
   margin: 20px 0 0;
@@ -33,19 +35,19 @@
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  font: 500 clamp(14px, 1.12vw, 16px)/1 var(--font-display);
+  font: 500 clamp(14px, 1.18vw, 17px)/1 var(--font-display);
   letter-spacing: -0.02em;
-  color: #d2d1ca;
+  color: #f7f6ef;
   text-decoration: none;
 }
 #sec-intro .intro-work-cue:first-child {
-  color: #171717;
-  background: #f1ede4;
-  border-radius: 25px;
-  padding: 0 clamp(14px, 1.4vw, 20px);
+  background: linear-gradient(currentColor, currentColor) left bottom 6px / 100% 1px no-repeat;
 }
-#sec-intro .intro-work-cue:first-child:hover {
-  background: #fff;
+#sec-intro .intro-work-cue:hover {
+  color: #ffdaa9;
+}
+#sec-intro .intro-work-cue:last-child svg {
+  rotate: -135deg;
 }
 #sec-intro .intro-work-cue:last-child:hover {
   color: white;
@@ -64,8 +66,8 @@
 @media (min-width: 960px) and (min-height: 501px) {
   #sec-intro .garage-intro {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) max(268px, 33%);
-    grid-template-rows: auto auto;
+    grid-template-columns: minmax(0, 1fr) clamp(270px, 25vw, 356px);
+    grid-template-rows: auto 1fr;
     align-items: start;
     column-gap: 2vw;
     pointer-events: none;
@@ -82,7 +84,8 @@
   }
   #sec-intro .intro-links {
     grid-area: 2/2;
-    align-self: end;
+    align-self: start;
+    margin-top: 8px;
   }
 }
 @media (max-width: 599px) {
@@ -94,11 +97,12 @@
     gap: 0;
   }
   #sec-intro .garage-intro h1 {
-    font-size: min(17vw, 80px);
+    font-size: min(18.7vw, 88px);
     letter-spacing: -0.075em;
   }
   #sec-intro .garage-intro .intro-role {
     margin-top: 15px;
+    font-size: 17px;
     max-width: 33ch;
   }
   #sec-intro .intro-links {
@@ -214,5 +218,38 @@ html:has(.portfolio-chrome) .rear-finish .scroll-film-range {
   }
   html:has(.portfolio-chrome) .rear-finish .scroll-film-range {
     width: min(100%, 520px);
+  }
+}
+
+/* Screen the same light over the opening still and the moving canvas. */
+body[data-theme='night']:not([data-contact-view='visible'], [data-car-view='reading'])
+  .portfolio-chrome:not([inert])::before {
+  content: '';
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(ellipse 45% 21% at 50% 56%, #0003 20%, #000 95%);
+  background:
+    radial-gradient(ellipse 46% 12% at 104% 42%, #ffbc8080, transparent),
+    radial-gradient(ellipse 76% 23% at 0 38%, #6d9cce4d, transparent),
+    linear-gradient(174deg, #080d17 6%, #192c43 33%, #3a4653 39%, #101622 49%, #030507 79%);
+  opacity: var(--stage-opacity, 1);
+}
+
+@media (min-width: 960px) and (min-height: 650px) {
+  html:root .portfolio-chrome #sec-intro {
+    padding-top: clamp(96px, 12.5svh, 132px);
+  }
+}
+@media (min-width: 768px) and (min-aspect-ratio: 7/5) {
+  .studio-media[data-after-hours] img {
+    scale: 1.25;
+  }
+}
+@media (max-width: 599px) and (min-height: 741px) {
+  html:root .portfolio-chrome #sec-intro {
+    padding: clamp(90px, 12.5svh, 116px) 5.4vw 0;
   }
 }

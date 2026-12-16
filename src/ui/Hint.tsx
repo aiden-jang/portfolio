@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ControlIcon } from './ControlIcon';
 import { useAppStore } from '../store';
 import { OpeningLoopControl } from './OpeningLoopControl';
 import { COMMAND_MENU_EVENT } from './useCommandMenuEvents';
@@ -18,6 +19,7 @@ export function AllControlsButton() {
         else useGarageStudio.getState().open();
       }}
     >
+      {!unavailable && <ControlIcon name="garage" />}
       {unavailable ? 'Open commands' : 'Enter garage'}
     </button>
   );

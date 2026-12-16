@@ -1,3 +1,4 @@
+import { ControlIcon } from './ControlIcon';
 import { CARS } from '../config';
 import { useAppStore } from '../store';
 import { CarPicker } from './CarPicker';
@@ -29,11 +30,12 @@ function IntroActions() {
       <button
         type="button"
         aria-label="Photo mode"
+        title="Photo mode"
         className="scene-control-button"
         disabled={loading || failed}
         onClick={(event) => openPhoto(event.currentTarget)}
       >
-        Photo
+        <ControlIcon name="camera" />
       </button>
       <AllControlsButton />
     </div>
@@ -95,17 +97,19 @@ export function CarControls() {
         >
           <div className="car-controls-row">
             <CarPicker />
-            <CarActionSlot />
-            {!fixedLivery && (
-              <div className="car-paint-slot">
-                <div className="desktop-paint-swatches">
-                  <ColorSwatches bordered={false} />
+            <div className="car-control-buttons">
+              <CarActionSlot />
+              {!fixedLivery && (
+                <div className="car-paint-slot">
+                  <div className="desktop-paint-swatches">
+                    <ColorSwatches bordered={false} />
+                  </div>
+                  <PaintPicker />
                 </div>
-                <PaintPicker />
-              </div>
-            )}
-            <ThemeToggle />
-            <IntroActions />
+              )}
+              <ThemeToggle />
+              <IntroActions />
+            </div>
           </div>
         </div>
       )}

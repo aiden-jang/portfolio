@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { CARS, DEFAULT_CAR_INDEX } from '../config';
 import { useAppStore } from '../store';
+import { ControlIcon } from './ControlIcon';
 import { CarBrowser } from './CarBrowser';
 import './car-picker.css';
 
@@ -28,23 +29,21 @@ export function CarPicker({ mobile = false }: { mobile?: boolean }) {
         aria-disabled={loading}
         onClick={() => step(-1)}
       >
-        ‹
+        <ControlIcon name="arrow" />
       </button>
       <button
         ref={trigger}
         type="button"
         className="car-browse-trigger"
+        title="Browse cars"
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-busy={loading}
         aria-label={`Browse cars. ${car.name}, ${car.code}`}
         onClick={() => setOpen(true)}
       >
-        <span>{mobile && index === DEFAULT_CAR_INDEX ? 'Corvette' : car.name}</span>
-        <small>
-          {!mobile && <>{car.code} · </>}
-          {loading ? 'Loading…' : 'Browse cars'}
-        </small>
+        <span>{index === DEFAULT_CAR_INDEX ? 'Corvette C8.R' : car.name}</span>
+        <small>{loading ? 'Loading…' : index === DEFAULT_CAR_INDEX ? 'Chevrolet' : car.code}</small>
       </button>
       <button
         type="button"
@@ -53,7 +52,7 @@ export function CarPicker({ mobile = false }: { mobile?: boolean }) {
         aria-disabled={loading}
         onClick={() => step(1)}
       >
-        ›
+        <ControlIcon name="arrow" />
       </button>
       <span className="car-choice-status" role="status">
         {loading ? `Loading ${car.name}…` : ''}

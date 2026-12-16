@@ -221,6 +221,7 @@ export function useOpeningOrbit() {
     ) {
       shot = motion.lastShot;
     }
+    motionState.openingCrop = shot?.crop ?? 1;
     if (shot) {
       rig.introT = 1;
       const pose = orbitPosition(shot.yaw, shot.elevation, shot.distance, shot.targetY);

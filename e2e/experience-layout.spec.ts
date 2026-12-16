@@ -121,6 +121,7 @@ for (const width of [2560, 1440, 1024, 768, 390, 375, 320]) {
     }
     await page.goBack();
     await expect(lead).toBeFocused();
+    if (width < 600) await page.getByRole('button', { name: 'Navigation menu' }).click();
     await page.getByRole('link', { name: 'Experience', exact: true }).click();
     await expect(page).toHaveURL(/#sec-experience$/);
     const experience = section;

@@ -100,7 +100,10 @@
 #desktop-dock .car-action-slot {
   width: 80px;
 }
-#desktop-dock .car-controls-row > button {
+#desktop-dock .car-control-buttons {
+  display: contents;
+}
+#desktop-dock .car-control-buttons > button {
   height: 44px;
   white-space: nowrap;
 }
