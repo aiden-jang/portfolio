@@ -364,3 +364,20 @@
     color: var(--silver);
   }
 }
+
+@media (max-width: 410px) and (max-height: 720px) {
+  .creative-case[data-case='ad-slot-details-120-1-api-call'][data-opening] {
+    & .creative-case-heading {
+      padding: 16px 0 0;
+    }
+    & .creative-case-heading small {
+      margin-bottom: 12px;
+    }
+    & .creative-case-heading p {
+      margin-top: 12px;
+    }
+    & .creative-case-content > #demo {
+      padding-top: 14px;
+    }
+  }
+}

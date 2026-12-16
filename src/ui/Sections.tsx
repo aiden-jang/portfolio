@@ -20,6 +20,7 @@ export function Sections() {
   const [activeWork, setActiveWork] = useState<WorkDetail | null>(null);
   const originHash = useRef('#sec-work');
   const lastCard = useRef<HTMLElement | null>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
   const activeId = useRef<string | null>(null);
   const readingPosition = useRef(0);
   const restoreFrame = useRef(0);
@@ -28,7 +29,7 @@ export function Sections() {
     restoreFrame.current = requestAnimationFrame(() => {
       if (activeId.current) return;
       window.scrollTo({ top: readingPosition.current, behavior: 'instant' });
-      lastCard.current?.focus({ preventScroll: true });
+      returnFocus.current?.focus({ preventScroll: true });
     });
   }, []);
 
@@ -86,6 +87,9 @@ export function Sections() {
         : '#sec-experience'
       : window.location.hash || (isPortfolioProject(item) ? `#${section}` : '#sec-experience');
     lastCard.current = el;
+    // Search restores its trigger before opening the reader. It isn't a card to animate.
+    returnFocus.current =
+      el ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     activeId.current = workId(item);
     window.history.pushState(
       { ...nextWorkState(), portfolioWork: true },

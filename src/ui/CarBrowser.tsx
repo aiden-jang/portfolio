@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CARS, GARAGE_INDICES } from '../config';
 import { useAppStore } from '../store';
@@ -12,6 +12,7 @@ const catalogueOrder = [...GARAGE_INDICES, ...archiveCars];
 type Props = {
   onClose: () => void;
   returnFocus: HTMLElement | null;
+  onPreview?: (id: number) => void;
   onChoose?: (id: number) => void;
   matched?: boolean;
   still?: string;
@@ -22,6 +23,7 @@ export function CarBrowser({
   onClose: finishClose,
   returnFocus,
   onChoose,
+  onPreview,
   matched,
   still,
   stillAlt,
@@ -65,12 +67,15 @@ export function CarBrowser({
       controller.abort();
     };
   }, [matched, index]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     dialog.current?.showModal();
     options.current[catalogueOrder.indexOf(index)]?.focus({ preventScroll: true });
     options.current[catalogueOrder.indexOf(index)]?.scrollIntoView({
       block: 'nearest',
     });
+  }, [index]);
+  // Restore focus after the modal leaves the top layer and its siblings are interactive.
+  useEffect(() => {
     return () => {
       const target =
         returnFocus?.isConnected && returnFocus.getClientRects().length
@@ -80,7 +85,7 @@ export function CarBrowser({
             );
       target?.focus({ preventScroll: true });
     };
-  }, [index, returnFocus]);
+  }, [returnFocus]);
   function carTile(carIndex: number) {
     const car = CARS[carIndex];
     const position = catalogueOrder.indexOf(carIndex);
@@ -95,6 +100,8 @@ export function CarBrowser({
           aria-label={`${index === carIndex && error ? 'Retry' : 'Show'} ${car.name}, ${car.code}`}
           aria-pressed={index === carIndex}
           aria-disabled={locked}
+          onFocus={() => onPreview?.(carIndex)}
+          onPointerEnter={() => onPreview?.(carIndex)}
           onClick={() => {
             if (locked) return;
             if (carIndex !== index) (onChoose ?? choose)(carIndex);

@@ -25,7 +25,6 @@ export function StudioCarPicker({
   useEffect(() => {
     const { isCarLoading, carLoadError } = useAppStore.getState();
     if (!matched || isCarLoading || carLoadError) return;
-    const warmFrame = requestAnimationFrame(() => f40PickerWarmup.dispatchEvent(new Event('open')));
     let current = true;
     let url = '';
     if (!useThumbnail) {
@@ -40,7 +39,6 @@ export function StudioCarPicker({
     }
     return () => {
       current = false;
-      cancelAnimationFrame(warmFrame);
       if (selection.current !== F40_INDEX) f40PickerWarmup.dispatchEvent(new Event('cancel'));
       if (url) URL.revokeObjectURL(url);
     };
@@ -51,6 +49,9 @@ export function StudioCarPicker({
       matched={matched}
       still={useThumbnail ? `/cars/${car.file.replace('.glb', '.jpg')}` : still}
       stillAlt={useThumbnail ? car.name : undefined}
+      onPreview={(id) => {
+        if (matched && id === F40_INDEX) f40PickerWarmup.dispatchEvent(new Event('open'));
+      }}
       onChoose={(car) => {
         selection.current = car;
       }}

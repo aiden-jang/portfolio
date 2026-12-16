@@ -2,6 +2,7 @@
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { expect, it, vi } from 'vitest';
+import { openProjectNotes } from './workJumps';
 import { Sections } from './Sections';
 import { runMorph } from './morph';
 import { WORK_ITEMS } from '../data/workItems';
@@ -55,6 +56,38 @@ it('morphs a history close once even when popstate and hashchange report the sam
     await act(() => root.unmount());
     host.remove();
     history.replaceState(null, '', originalUrl);
+    vi.clearAllMocks();
+  }
+});
+
+it('restores the search trigger after history moves focus back to the section', async () => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  const originalUrl = location.href;
+  history.replaceState(null, '', '#sec-contact');
+  const trigger = document.createElement('button');
+  const host = document.createElement('div');
+  document.body.append(trigger, host);
+  const root = createRoot(host);
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  try {
+    await act(() => root.render(createElement(Sections)));
+    trigger.focus();
+    await act(() => openProjectNotes('/#work/platform'));
+    expect(host.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(vi.mocked(runMorph).mock.lastCall?.[1]).toBeNull();
+    history.replaceState(null, '', '#sec-contact');
+    await act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    host.querySelector('button')!.focus();
+    await new Promise(requestAnimationFrame);
+    expect(document.activeElement).toBe(trigger);
+  } finally {
+    await act(() => root.unmount());
+    trigger.remove();
+    host.remove();
+    history.replaceState(null, '', originalUrl);
+    vi.restoreAllMocks();
     vi.clearAllMocks();
   }
 });

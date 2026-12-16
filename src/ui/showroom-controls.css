@@ -1,7 +1,9 @@
 html:root :is(#desktop-dock, #mobile-bar) .car-controls-row {
   border: 0;
   background: transparent;
-  padding: 0;
+  /* Catch near-misses above the buttons without moving the controls or starting an orbit. */
+  padding: 4px 0 0;
+  margin-top: -4px;
 }
 #mobile-bar .car-controls-row .car-step,
 #desktop-dock .car-controls-row .car-step {
@@ -48,10 +50,6 @@ html:root :is(#desktop-dock, #mobile-bar) .car-controls-row {
   }
   html:root #desktop-dock .car-controls-row {
     width: 100%;
-    pointer-events: none;
-  }
-  #desktop-dock .car-controls-row > * {
-    pointer-events: auto;
   }
   #desktop-dock .car-control-buttons {
     display: flex;
@@ -228,5 +226,20 @@ html:root :is(#desktop-dock, #mobile-bar) .car-controls-row {
   .lighting-options [aria-pressed='true']:before {
     outline: 2px solid Highlight;
     outline-offset: 2px;
+  }
+}
+
+@media (max-width: 339px) {
+  #mobile-bar .car-control-buttons:not(:has(.car-paint-slot)) .lighting-options {
+    --target: 28px;
+  }
+  #mobile-bar .car-control-buttons:has(.car-paint-slot):has(.car-action-slot:not(:empty)) {
+    gap: 0;
+    & .lighting-options {
+      --target: 24px;
+    }
+    & .intro-actions {
+      gap: 0;
+    }
   }
 }

@@ -35,7 +35,13 @@ export function useGarageF40Warmup(loader: GLTFLoader) {
     function start() {
       const app = useAppStore.getState();
       const garage = useGarageStudio.getState();
-      if (pending.current || !garage.active || app.carIndex === F40_INDEX || app.isCarLoading)
+      if (
+        pending.current ||
+        !garage.active ||
+        app.carIndex === F40_INDEX ||
+        app.isCarLoading ||
+        app.carLoadError
+      )
         return;
 
       const controller = new AbortController();

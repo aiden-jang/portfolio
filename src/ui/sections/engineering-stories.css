@@ -253,3 +253,9 @@
     font-size: 17px;
   }
 }
+
+@media (max-width: 410px) and (max-height: 699px) {
+  .experience-followup .engineering-stories .experience-outcome {
+    min-height: 77px;
+  }
+}

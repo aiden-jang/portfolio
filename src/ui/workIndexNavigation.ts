@@ -139,9 +139,8 @@ export function useWorkIndexReturn() {
     const onShow = (event: PageTransitionEvent) => {
       if (event.persisted) restore();
     };
-    const navigation = performance.getEntriesByType('navigation')[0] as
-      PerformanceNavigationTiming | undefined;
-    if (navigation?.type === 'back_forward' || location.hash.startsWith('#row-'))
+    // The saved row belongs to this history entry even when navigation timing is unavailable.
+    if (history.state?.workIndexPlace || location.hash.startsWith('#row-'))
       void document.fonts.ready.then(restore);
     window.addEventListener('pageshow', onShow);
     return () => {

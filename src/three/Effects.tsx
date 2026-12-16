@@ -18,7 +18,7 @@ import { memo, useLayoutEffect, useRef } from 'react';
 import { HalfFloatType, NoToneMapping } from 'three';
 import type { EventDispatcher } from 'three';
 import { useLineup } from '../lineup/state';
-import { DEFAULT_CAR_INDEX, THEMES } from '../config';
+import { THEMES } from '../config';
 import { SCENE_ACTIVITY_EVENT } from './useSceneActivity';
 import { smoothTowards } from '../math';
 import { useAppStore } from '../store';
@@ -112,19 +112,21 @@ export const Effects = memo(function Effects() {
   useFrame((state, dt) => {
     const graph = pipeline.current;
     if (!graph) return;
-    const { isCarLoading, carLoadError, carIndex, refs } = useAppStore.getState();
+    const { isCarLoading, carLoadError, refs } = useAppStore.getState();
     const pair = useLineup.getState();
     const studio = useGarageStudio.getState();
-    // The arrival poster or held frame already covers this render. Leave the GPU free for uploads.
-    if (
-      studioActive &&
-      ((pair.active && pair.status === 'loading' && hasHeldStudioFrame()) ||
-        (!studio.firstFrameShown &&
-          studio.chapter === 'walk' &&
-          isCarLoading &&
-          carIndex === DEFAULT_CAR_INDEX))
-    )
+    // Avoid drawing the empty room and its reflection behind an opaque loading image.
+    if (studioActive) {
+      if (pair.active && pair.status === 'loading' && hasHeldStudioFrame()) return;
+      if (!pair.active && !studio.firstFrameShown && isCarLoading) return;
+    } else if (
+      refs.onOpeningFrame &&
+      isCarLoading &&
+      scrollY === 0 &&
+      document.body.hasAttribute('data-opening-poster')
+    ) {
       return;
+    }
     const target = THEMES.studio;
     const k = Math.min(1, dt * TRANSITION_RATE);
     currentStrength.current = smoothTowards(currentStrength.current, target.bloomStrength, k);
