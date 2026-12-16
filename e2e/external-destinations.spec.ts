@@ -30,7 +30,7 @@ test('external destinations describe the new tab on the page and in dialogs', as
 
   await page
     .locator('#sec-intro')
-    .getByRole('link', { name: 'Featured work', exact: true })
+    .getByRole('link', { name: 'Projects — Featured work', exact: true })
     .click();
   await page.getByRole('button', { name: 'Project notes for bloomnote', exact: true }).click();
   const story = page.getByRole('dialog');

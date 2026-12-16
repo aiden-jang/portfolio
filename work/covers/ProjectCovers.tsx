@@ -16,6 +16,26 @@ function Stage({ project }: { project: Cover }) {
   const { id, title, theme, action, demo, reader } = project;
   const [active, setActive] = useState(false);
   const [choice, setChoice] = useState(1);
+  const stage = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const host = stage.current;
+    if (!host || typeof IntersectionObserver === 'undefined') return;
+    let visible = false;
+    function update() {
+      host?.toggleAttribute('data-paused', !visible || document.hidden);
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    });
+    update();
+    observer.observe(host);
+    document.addEventListener('visibilitychange', update);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', update);
+    };
+  }, []);
   function play(option?: number) {
     if (id === 'wherever') {
       setChoice(option ?? 1 - choice);
@@ -27,6 +47,7 @@ function Stage({ project }: { project: Cover }) {
   }
   return (
     <section
+      ref={stage}
       className="cover-stage"
       id="cover-stage"
       data-id={id}

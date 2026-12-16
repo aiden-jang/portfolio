@@ -153,9 +153,6 @@
     max-width: 29ch;
     margin-top: 8px;
   }
-  html:root .intro-work-cue {
-    display: none;
-  }
   html:root #desktop-dock {
     display: flex;
     bottom: max(12px, env(safe-area-inset-bottom));

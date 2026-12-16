@@ -18,8 +18,6 @@ import { CarLoadNotice } from './ui/CarLoadNotice';
 import { SceneBoundary } from './ui/SceneBoundary';
 import { Sections } from './ui/Sections';
 import { useAppStore } from './store';
-import { RenderStudy } from './ui/RenderStudy';
-import { Lineup } from './lineup/Lineup';
 import { useLineup } from './lineup/state';
 import { useGarageStudio, startFromLink } from './garageStudio/state';
 import { OpeningPoster } from './ui/OpeningPoster';
@@ -39,6 +37,10 @@ import './ui/cinematic-presentation.css';
 import './ui/featured-work.css';
 import './ui/featured-story.css';
 
+const Lineup = lazy(() => import('./lineup/Lineup').then((m) => ({ default: m.Lineup })));
+const RenderStudy = lazy(() =>
+  import('./ui/RenderStudy').then((m) => ({ default: m.RenderStudy })),
+);
 const GarageStudio = lazy(() =>
   import('./garageStudio/GarageStudio').then((m) => ({ default: m.GarageStudio })),
 );
@@ -132,13 +134,11 @@ export function App() {
             <CommandMenu onSection={scrollToSection} />
           </div>
           <PhotoMode />
-          {!garageStudio && <RenderStudy />}
-          {lineup && !garageStudio && <Lineup />}
-          {garageStudio && (
-            <Suspense fallback={null}>
-              <GarageStudio />
-            </Suspense>
-          )}
+          <Suspense fallback={null}>
+            {renderStudy && !garageStudio && <RenderStudy />}
+            {lineup && !garageStudio && <Lineup />}
+            {garageStudio && <GarageStudio />}
+          </Suspense>
         </>
       )}
       <Analytics beforeSend={publicAnalyticsUrl} />

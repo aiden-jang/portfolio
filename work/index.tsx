@@ -13,6 +13,7 @@ import { followWorkRow, useWorkIndexReturn } from '../src/ui/workIndexNavigation
 import './base.css';
 import './index.css';
 import './exhibition.css';
+import '../src/ui/work-transition.css';
 
 function FeaturedEntry({ project }: { project: ProjectDestination }) {
   const { id, title, description, reader, demo, action, external, externalLabel } = project;
@@ -28,13 +29,11 @@ function FeaturedEntry({ project }: { project: ProjectDestination }) {
           onClick={followWorkRow}
           aria-label={title + ' — Case study'}
         >
-          <h3>
-            {title}
-            <span className="index-case-cue" aria-hidden="true">
-              Case study <ControlIcon name="arrow" />
-            </span>
-          </h3>
+          <h3>{title}</h3>
           <p>{description}</p>
+          <span className="index-case-cue" aria-hidden="true">
+            Case study <ControlIcon name="arrow" />
+          </span>
         </a>
         <div className="index-project-actions">
           {demo && action && (

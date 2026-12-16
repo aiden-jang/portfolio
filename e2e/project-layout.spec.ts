@@ -110,14 +110,18 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
     for (const [index, cover] of [globe, iodine].entries()) {
       const title = await cards.nth(index).getByRole('heading').boundingBox();
       expect(cover.width).toBeGreaterThan(bloomnote.width * 2);
-      expect(title!.x).toBeCloseTo(cover.x, 0);
-      expect(title!.y).toBeGreaterThanOrEqual(cover.bottom);
+      if (width > 760) {
+        expect(title!.x).toBeGreaterThan(cover.right);
+        expect(title!.y).toBeGreaterThanOrEqual(cover.y);
+        expect(title!.y + title!.height).toBeLessThan(cover.bottom);
+      } else {
+        expect(title!.x).toBeCloseTo(cover.x, 0);
+        expect(title!.y).toBeGreaterThanOrEqual(cover.bottom);
+      }
     }
-    if (width > 640) {
-      expect(iodine.y).toBeCloseTo(globe.y, 0);
-      expect(iodine.x).toBeGreaterThan(globe.right);
-    } else {
-      expect(iodine.y).toBeGreaterThan(globe.bottom);
+    expect(iodine.x).toBeCloseTo(globe.x, 0);
+    expect(iodine.y).toBeGreaterThan(globe.bottom);
+    if (width <= 640) {
       expect(iodine.height).toBeLessThan(globe.height);
       if (width === 390) {
         await page.locator('.work-covers').evaluate((el) => el.scrollIntoView({ block: 'start' }));

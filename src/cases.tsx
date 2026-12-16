@@ -6,6 +6,7 @@ import { storyAtLocation } from './ui/creative/storyRoutes';
 import './ui/reading-presentation.css';
 import './ui/showcase/iodine-timed.css';
 import './ui/featured-proof.css';
+import './ui/work-transition.css';
 
 const root = document.getElementById('root');
 const story = storyAtLocation(location);

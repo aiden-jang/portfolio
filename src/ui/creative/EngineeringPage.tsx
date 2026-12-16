@@ -1,4 +1,11 @@
-import { useEffect, useState, type CSSProperties, type MouseEventHandler } from 'react';
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useState,
+  type CSSProperties,
+  type MouseEventHandler,
+} from 'react';
 import { copyText } from '../../browserSharing';
 import { engineeringCases } from '../../data/engineeringCases';
 import { engineeringTitles } from '../../data/engineeringTitles';
@@ -23,10 +30,47 @@ type Props = {
   onNextCase?: MouseEventHandler<HTMLAnchorElement>;
 };
 
-const casesWithoutDemo = new Set<EngineeringId>(['liveslides', 'sales-pricing', 'cerberus']);
+function loadExample(load: () => Promise<{ default: () => React.JSX.Element }>) {
+  return lazy(() =>
+    load().catch(() => ({
+      default: () => <p role="status">The example couldn’t load. Reload the page to try again.</p>,
+    })),
+  );
+}
+
+const examples = {
+  cerberus: { title: 'Export history', Component: loadExample(() => import('./ExportHistory')) },
+  liveslides: {
+    title: 'Upload recovery',
+    Component: loadExample(() => import('./UploadRecovery')),
+  },
+  'sales-pricing': {
+    title: 'Sponsorship pricing',
+    Component: loadExample(() => import('./SponsorshipPrice')),
+  },
+};
 
 function Demo({ id, interactive }: { id: EngineeringId; interactive: boolean }) {
   switch (id) {
+    case 'cerberus':
+    case 'liveslides':
+    case 'sales-pricing': {
+      if (!interactive) return null;
+      const { title, Component } = examples[id];
+      return (
+        <section className="case-example" aria-label={title}>
+          <div className="cap">
+            {title}
+            <span>Illustrative example</span>
+          </div>
+          <div className="play">
+            <Suspense fallback={<p role="status">Loading example…</p>}>
+              <Component />
+            </Suspense>
+          </div>
+        </section>
+      );
+    }
     case batchingStory:
       return <RequestWaterfall interactive={interactive} />;
     case 'publisher-account-migrations':
@@ -143,11 +187,10 @@ export function EngineeringPage({
           </div>
           <p>{story.intro}</p>
         </header>
-        {!casesWithoutDemo.has(id) && (
-          <div id="demo">
-            <Demo id={id} interactive={!initialUrl} />
-          </div>
-        )}
+
+        <div id="demo">
+          <Demo id={id} interactive={!initialUrl} />
+        </div>
         <div className="case-notes work-story">
           {story.notes.map(([heading, copy]) => (
             <section key={heading}>

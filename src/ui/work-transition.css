@@ -1,0 +1,37 @@
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+    types: work-story;
+  }
+  @keyframes reveal-work-story {
+    from {
+      clip-path: inset(45% 5% 45% var(--story-left, 47%) round 6px);
+      opacity: 0.24;
+    }
+    to {
+      clip-path: inset(0 round 0);
+      opacity: 1;
+    }
+  }
+  html:active-view-transition-type(work-story)::view-transition-group(root) {
+    animation-duration: 370ms;
+  }
+  html:active-view-transition-type(work-story)::view-transition-old(root),
+  html:active-view-transition-type(work-story)::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  html:active-view-transition-type(work-story):has(#root)::view-transition-new(root),
+  html:active-view-transition-type(work-story):has(#work-root)::view-transition-old(root) {
+    animation: reveal-work-story 370ms cubic-bezier(0.24, 0.7, 0.2, 1) both;
+  }
+  html:active-view-transition-type(work-story):has(#work-root)::view-transition-old(root) {
+    animation-direction: reverse;
+    z-index: 1;
+  }
+  @media (max-width: 1100px) {
+    html:active-view-transition-type(work-story) {
+      --story-left: 5%;
+    }
+  }
+}

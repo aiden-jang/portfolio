@@ -34,11 +34,6 @@
 #sec-about .about-framing-notes {
   padding-block: 14px 20px;
 }
-#sec-intro .intro-work-cue {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-}
 #project-bloomnote {
   scroll-margin-top: var(--portfolio-header-height);
 }

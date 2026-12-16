@@ -1,17 +1,10 @@
-import {
-  useContext,
-  useRef,
-  useState,
-  type CSSProperties,
-  type MouseEvent,
-  type ReactNode,
-} from 'react';
+import { useContext, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { batchingStory, experience } from '../../data/workBrowsing';
 import { workId } from '../../data/workItems';
 import { ControlIcon } from '../ControlIcon';
 import { OpenEvidence } from '../creative/evidenceNavigation';
 import { caseSlugs, evidenceHref, type EngineeringId } from '../creative/storyRoutes';
-import { followWorkRow, openWorkRow, plainClick } from '../workIndexNavigation';
+import { followWorkRow } from '../workIndexNavigation';
 import './engineering-stories.css';
 
 type Preview = {
@@ -53,29 +46,29 @@ const previews = {
   },
   'sales-pricing': {
     label: 'Sales Pricing',
-    detail: 'Design through rollout',
+    detail: 'Pricing separate from delivery',
     title: 'Designing pricing for sponsorships',
     summary:
       'I wrote the pricing design, scoped the API and UI work for teammates, led the rollout, and provided the export fields Reporting needed.',
-    action: 'Read the case study',
+    action: 'Compare prices',
     accent: '#ffd5aa',
   },
   liveslides: {
     label: 'LiveClicker',
-    detail: 'Vendor integration and upload recovery',
+    detail: 'Recovering a redirected upload',
     title: 'Integrating LiveClicker',
     summary:
       'I led the LiveSlides integration, built the Django preview APIs, and made redirected uploads recover within a fixed time budget.',
-    action: 'Read the case study',
+    action: 'Replay the redirect',
     accent: '#d0c4f1',
   },
   cerberus: {
     label: 'Cerberus',
-    detail: 'XML and ad-serving diagnostics',
+    detail: 'Tracing a missing ad',
     title: 'Tracing XML changes and ad serving',
     summary:
       'I built an internal tool that traces entity changes across XML exports, reuses snapshots, and shows the evidence behind SSP test decisions.',
-    action: 'Read the case study',
+    action: 'Trace the change',
     accent: '#b8e4ef',
   },
   'publisher-account-migrations': {
@@ -114,6 +107,19 @@ const previews = {
   },
 } satisfies Record<EngineeringId, Preview>;
 
+const indexTitles: Record<EngineeringId, string> = {
+  [batchingStory]: '~60s → 2s',
+  'monolith-django-rest-react-rewrite': 'Moving live inventory',
+  'sponsorships-audience-extension-blackout-periods': '35 newsletters',
+  'sales-pricing': 'Same delivery, new price',
+  liveslides: 'Retry an upload',
+  cerberus: 'The missing ad',
+  'publisher-account-migrations': '13 migrations',
+  'agentic-ai-playwright-framework': 'Repairing a failed test',
+  'creative-mapping-v2': 'Mapping ad slots',
+  'google-ad-manager-native-integration': 'Location targeting',
+};
+
 function isEngineeringId(id: string): id is EngineeringId {
   return Object.hasOwn(previews, id);
 }
@@ -134,24 +140,28 @@ function appearance(id: EngineeringId) {
 }
 
 function art(id: EngineeringId) {
-  if (id === 'sales-pricing' || id === 'cerberus') return '/projects/' + id + '-share.jpg';
-  return '/cases/art/' + (id === 'liveslides' ? 'creative-mapping' : caseSlugs[id]) + '.svg';
+  if (id === 'sales-pricing' || id === 'cerberus' || id === 'liveslides')
+    return '/projects/' + id + '-share.jpg';
+  return '/cases/art/' + caseSlugs[id] + '.svg';
 }
 
 export function EngineeringStories({ indexRoles }: { indexRoles?: ReactNode }) {
   const work = indexRoles !== undefined;
   const ids = work ? workOrder : homeOrder;
-  const [active, select] = useState(ids[0]);
-  const selectedRow = useRef<HTMLAnchorElement>(null);
+  const [active, select] = useState(() => {
+    const place = work && typeof history !== 'undefined' && history.state?.workIndexPlace;
+    return place?.preview && isEngineeringId(place.row) ? (place.row as EngineeringId) : ids[0];
+  });
   const openEvidence = useContext(OpenEvidence);
   const selected = previews[active];
 
   function openPreview(event: MouseEvent<HTMLAnchorElement>) {
-    if (!work) return openEvidence?.(event, active);
-    // Remember the story row, which also exists when returning on a narrow screen.
-    if (!plainClick(event) || !selectedRow.current) return;
-    event.preventDefault();
-    openWorkRow(selectedRow.current, event.currentTarget.href);
+    if (work) followWorkRow(event);
+    else openEvidence?.(event, active);
+  }
+
+  function step(delta: number) {
+    select((current) => ids[(ids.indexOf(current) + delta + ids.length) % ids.length]);
   }
 
   const poster = (
@@ -159,14 +169,37 @@ export function EngineeringStories({ indexRoles }: { indexRoles?: ReactNode }) {
       className="engineering-preview"
       href={evidenceHref(active, undefined, '/')}
       data-preview={active}
+      data-work-preview={
+        work ? (active === batchingStory ? 'request-batching' : active) : undefined
+      }
       aria-label={selected.action + ' — ' + selected.label}
       style={appearance(active)}
-      tabIndex={-1}
+      tabIndex={work ? undefined : -1}
       onClick={openPreview}
     >
-      <span className="engineering-art">
-        <img key={active} alt="" src={art(active)} loading="lazy" width={600} height={480} />
-      </span>
+      {work && (
+        <span className="preview-copy" aria-live="polite" aria-atomic="true">
+          <span>{selected.label}</span>
+          <b key={active}>{indexTitles[active]}</b>
+          <small>{selected.action} ↗</small>
+        </span>
+      )}
+      {work && active === batchingStory ? (
+        <span className="preview-wave" aria-hidden="true">
+          {Array.from({ length: 38 }, (_, i) => (
+            <i
+              key={i}
+              style={{
+                height: (i > 30 ? 12 : Math.round(12 + ((i * 43) % 81) * (1 - i / 42))) + '%',
+              }}
+            />
+          ))}
+        </span>
+      ) : (
+        <span className="engineering-art">
+          <img key={active} alt="" src={art(active)} loading="lazy" width={600} height={480} />
+        </span>
+      )}
       {!work && (
         <div className="engineering-caption">
           <small>{employers.get(active)}</small>
@@ -185,7 +218,6 @@ export function EngineeringStories({ indexRoles }: { indexRoles?: ReactNode }) {
         <a
           className="experience-outcome"
           key={id}
-          ref={id === active ? selectedRow : undefined}
           data-work-row={work && id === batchingStory ? 'request-batching' : id}
           data-selected={id === active || undefined}
           href={evidenceHref(id, undefined, '/')}
@@ -196,14 +228,16 @@ export function EngineeringStories({ indexRoles }: { indexRoles?: ReactNode }) {
           }}
           onClick={work ? followWorkRow : (event) => openEvidence?.(event, id)}
         >
-          <img
-            className="experience-figure"
-            src={art(id)}
-            alt=""
-            width={600}
-            height={480}
-            loading="lazy"
-          />
+          {!work && (
+            <img
+              className="experience-figure"
+              src={art(id)}
+              alt=""
+              width={600}
+              height={480}
+              loading="lazy"
+            />
+          )}
           <span className="experience-story">
             <strong>{previews[id].label}</strong>
             <span>{previews[id].detail}</span>
@@ -218,7 +252,17 @@ export function EngineeringStories({ indexRoles }: { indexRoles?: ReactNode }) {
       <div className="index-history">
         <div className="index-roles">
           {indexRoles}
-          {poster}
+          <div className="index-preview-stage">
+            {poster}
+            <div className="preview-steps">
+              <button type="button" aria-label="Previous preview" onClick={() => step(-1)}>
+                ←
+              </button>
+              <button type="button" aria-label="Next preview" onClick={() => step(1)}>
+                →
+              </button>
+            </div>
+          </div>
         </div>
         {rows}
       </div>

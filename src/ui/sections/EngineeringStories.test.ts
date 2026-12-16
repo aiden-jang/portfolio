@@ -77,3 +77,30 @@ it('keeps the preview still during a touch scroll and follows mouse hover', () =
   point('mouse');
   expect(preview().href).toBe(second.href);
 });
+
+it('cycles through every work preview without following a link or losing focus', () => {
+  const rows = render(true);
+  const back = host.querySelector<HTMLButtonElement>('button[aria-label="Previous preview"]')!;
+  const next = host.querySelector<HTMLButtonElement>('button[aria-label="Next preview"]')!;
+  expect(next).toBeTruthy();
+  act(() => back.click());
+  expect(preview().href).toBe(rows.at(-1)!.href);
+  next.focus();
+  for (const row of rows) {
+    act(() => next.click());
+    expect(preview().href).toBe(row.href);
+    expect(document.activeElement).toBe(next);
+  }
+});
+
+it('restores the chosen preview on a fresh Work render after returning from a case', () => {
+  const saved = history.state;
+  try {
+    history.replaceState({ workIndexPlace: { row: 'cerberus', top: 96, preview: true } }, '');
+    render(true);
+    expect(preview().getAttribute('href')).toBe('/cases/cerberus/');
+    expect(preview().getAttribute('data-work-preview')).toBe('cerberus');
+  } finally {
+    history.replaceState(saved, '');
+  }
+});

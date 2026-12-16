@@ -12,15 +12,15 @@ export function IntroSection() {
       >
         <h1>Aiden Jang</h1>
         <p className="intro-role">
-          <span>Full-stack engineer in New York.</span> I lead projects across React, Django, and ad
-          delivery, and build my own apps after hours.
+          <span>Full-stack engineer in New York.</span> I build ad platforms at Zeta Global and my
+          own apps after hours.
         </p>
         <div className="intro-links">
           <a href="#sec-experience" className="intro-work-cue">
             Engineering work
           </a>
-          <a href="#sec-work" className="intro-work-cue">
-            Featured work
+          <a href="#sec-work" aria-label="Projects — Featured work" className="intro-work-cue">
+            Projects
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"

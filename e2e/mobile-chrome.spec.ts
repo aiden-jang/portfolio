@@ -86,7 +86,7 @@ test('the F40 dock leaves room for the camera and Featured work in both orientat
 }) => {
   await page.route('**/assets/Scene-*.js', () => {});
   await page.goto('/?car=0', { waitUntil: 'domcontentloaded' });
-  const cue = page.locator('#sec-intro .intro-work-cue');
+  const cue = page.locator('#sec-intro .intro-links');
   await expect(cue).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   for (const [width, height] of [

@@ -5,6 +5,7 @@ import { receiveDinner } from './ui/dinnerVisit';
 import { PersonalProject } from './ui/personal/PersonalProject';
 import { personalAtPath } from './ui/personalRoutes';
 import { acceptWorkOrigin } from './ui/workIndexNavigation';
+import './ui/work-transition.css';
 
 const root = document.getElementById('root');
 const id = personalAtPath(location.pathname);

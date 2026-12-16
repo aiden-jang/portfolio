@@ -1,6 +1,6 @@
 import { useLayoutEffect, type MouseEvent } from 'react';
 
-type ReadingPlace = { row: string; top: number };
+type ReadingPlace = { row: string; top: number; preview?: boolean };
 type WorkOrigin = { row: string; depth: number };
 const pendingWork = 'portfolio:index-entry';
 
@@ -37,10 +37,14 @@ function visit(href: string, origin: WorkOrigin) {
   location.assign(url.href);
 }
 
-export function openWorkRow(row: HTMLElement, href: string) {
-  const id = row.dataset.workRow;
+function openWorkRow(row: HTMLElement, href: string) {
+  const id = row.dataset.workRow ?? row.dataset.workPreview;
   if (!id) return;
-  const place: ReadingPlace = { row: id, top: row.getBoundingClientRect().top };
+  const place: ReadingPlace = {
+    row: id,
+    top: row.getBoundingClientRect().top,
+    preview: !!row.dataset.workPreview,
+  };
   history.replaceState({ ...history.state, workIndexPlace: place }, '');
   visit(href, { row: id, depth: 1 });
 }
@@ -109,19 +113,24 @@ export function useWorkIndexReturn() {
         place.row === 'migration-proof'
           ? 'monolith-django-rest-react-rewrite'
           : place.row.replace(/^notes-/, '');
-      const row = document.querySelector<HTMLElement>(
-        '[data-work-row="' + CSS.escape(rowId) + '"]',
-      );
+      const key = CSS.escape(rowId);
+      const preview =
+        place.preview && document.querySelector<HTMLElement>('[data-work-preview="' + key + '"]');
+      const row = document.querySelector<HTMLElement>('[data-work-row="' + key + '"]');
       if (!row) return;
       const details = row.closest('details');
       if (details) details.open = true;
       const align = () => {
         if (!active) return;
         window.scrollBy({
-          top: row.getBoundingClientRect().top - place.top,
+          top: (preview || row).getBoundingClientRect().top - place.top,
           behavior: 'instant',
         });
-        row.focus({ preventScroll: true });
+        // A phone preview can link to a row several screens below it.
+        const bounds = row.getBoundingClientRect();
+        const target =
+          preview && (bounds.top < 0 || bounds.bottom > window.innerHeight) ? preview : row;
+        target.focus({ preventScroll: true });
       };
       align();
       cancelAnimationFrame(frame);

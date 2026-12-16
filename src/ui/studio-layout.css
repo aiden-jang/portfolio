@@ -46,15 +46,6 @@ html:root .garage-intro .intro-role {
 html:root .garage-intro .intro-role + p {
   display: none;
 }
-html:root .intro-work-cue {
-  position: static;
-  display: inline-flex;
-  margin-top: 20px;
-  z-index: 30;
-  font-size: 14px;
-  color: var(--color-fg);
-  opacity: 1;
-}
 html:root #desktop-dock {
   bottom: 30px;
 }
@@ -185,12 +176,6 @@ html:root :is(a, button, summary):focus-visible {
     margin-top: 18px;
     font-size: 14px;
   }
-  html:root .intro-work-cue {
-    position: static;
-    display: inline-flex;
-    margin-top: 20px;
-    font-size: 13px;
-  }
   html:root .portfolio-mobile-header > a {
     border: 0;
     background: transparent;
@@ -295,9 +280,6 @@ html:root :is(a, button, summary):focus-visible {
     font-size: 12px;
     margin-top: 12px;
     max-width: 24ch;
-  }
-  html:root .intro-work-cue {
-    display: none;
   }
   html:root #desktop-dock {
     bottom: max(12px, env(safe-area-inset-bottom));

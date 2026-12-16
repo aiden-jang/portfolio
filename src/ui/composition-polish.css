@@ -37,9 +37,6 @@ html:root .opening-poster.studio-media img {
     margin-top: 10px;
     max-width: 34ch;
   }
-  html:root .intro-work-cue {
-    margin-top: 13px;
-  }
   html:root .orbit-invitation {
     top: min(66svh, calc(100svh - 141px));
   }

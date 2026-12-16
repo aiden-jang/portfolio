@@ -118,20 +118,28 @@ for (const [width, height] of [
       const first = rows.filter({ hasText: 'Publisher platform' });
       await expect(first).toContainText('45,000+ active newsletters');
       const story = (await first.locator('.experience-story').boundingBox())!;
-      const metric = (await first.locator('.experience-figure').boundingBox())!;
-      const timeline = (await experience.locator('.experience-history').boundingBox())!;
-      expect(metric.x + metric.width).toBeLessThan(story.x);
-      expect(metric.y + metric.height).toBeGreaterThan(story.y);
-      if (width < 700) expect(timeline.y + timeline.height).toBeLessThan(metric.y);
-      else expect(timeline.x + timeline.width).toBeLessThan(metric.x);
-      const row = experience.locator('a.experience-outcome[href="/cases/native-ads/"]');
       const preview = experience.locator('.engineering-preview');
+      await expect(preview).toBeVisible();
+      const panel = (await preview.boundingBox())!;
+      const timeline = (await experience.locator('.experience-history').boundingBox())!;
+      expect(timeline.y + timeline.height).toBeLessThan(panel.y);
+      const row = experience.locator('a.experience-outcome[href="/cases/native-ads/"]');
       if (width > 1100) {
+        expect(panel.x + panel.width).toBeLessThan(story.x);
         await first.focus();
         await expect(preview).toHaveAttribute('href', '/cases/publisher-platform/');
         await row.hover();
         await expect(preview).toHaveAttribute('href', '/cases/native-ads/');
-      } else await expect(preview).toBeHidden();
+      } else {
+        expect(panel.y + panel.height).toBeLessThan(story.y);
+        await experience.getByRole('button', { name: 'Previous preview' }).tap();
+        await expect(preview).toHaveAttribute(
+          'href',
+          (await rows.last().getAttribute('href')) as string,
+        );
+        await experience.getByRole('button', { name: 'Next preview' }).tap();
+        await expect(preview).toHaveAttribute('href', '/cases/request-batching/');
+      }
       await row.evaluate((el) => el.scrollIntoView({ block: 'center' }));
       const position = (await row.boundingBox())!.y;
       await row.click();

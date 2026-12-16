@@ -1,0 +1,323 @@
+.case-example {
+  --tone: var(--case-tone);
+  font-family: var(--font-display);
+  margin: 4px 0 34px;
+  position: relative;
+  background:
+    linear-gradient(113deg, color-mix(in srgb, var(--tone) 7%, transparent), transparent 74%), #0003;
+  border-block: 1px solid color-mix(in srgb, var(--tone) 32%, transparent);
+  padding: 26px 35px 32px;
+  letter-spacing: -0.025em;
+}
+.case-example .cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--tone);
+  font: 500 16px/1.4 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.case-example .cap span {
+  font-size: 14px;
+  color: #c1c3c5;
+}
+.case-example .play {
+  display: grid;
+  grid-template-columns: 55% 1fr;
+  align-items: center;
+  gap: 5%;
+  min-height: 263px;
+  margin: 18px 0 0;
+}
+.case-example .viz {
+  min-width: 0;
+}
+.case-example .readout strong {
+  font: 490 42px/1.05 var(--font-display);
+  letter-spacing: -0.055em;
+  display: block;
+  text-wrap: balance;
+}
+.case-example .readout p {
+  font: 410 18px/1.45 var(--font-display);
+  letter-spacing: -0.02em;
+  color: #d4d5d7;
+  margin: 13px 0 0;
+  max-width: 34ch;
+}
+.case-example .bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 25px;
+}
+.case-example button {
+  padding: 10px 17px;
+  font: 520 16px/1.2 var(--font-display);
+  min-height: 44px;
+  color: var(--tone);
+  border: 1px solid #ffffff3b;
+  border-radius: 30px;
+  letter-spacing: -0.018em;
+}
+.case-example button[aria-pressed='true'],
+.case-example button.solid {
+  background: var(--tone);
+  color: #171a1d;
+  border-color: var(--tone);
+}
+.case-example button:hover {
+  border-color: var(--tone);
+}
+.case-example .xml {
+  display: block;
+  white-space: pre;
+  font:
+    450 21px/1.8 var(--font-mono, monospace),
+    ui-monospace,
+    monospace;
+  background: #07161e;
+  box-shadow: 0 15px 38px #0002;
+  border-left: 2px solid var(--tone);
+  color: #83abbd;
+  letter-spacing: -0.03em;
+  padding: 15px 26px;
+}
+.case-example .xml span {
+  display: block;
+  color: #c4e7f5;
+}
+.case-example .xml b {
+  background: #bbebff23;
+  color: #fff;
+  font-weight: 510;
+  padding: 1px 5px;
+}
+.case-example .time {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+.case-example .time:before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  inset-inline: 10%;
+  height: 1px;
+  background: #6892a7;
+}
+.case-example .time button {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  background: transparent;
+  color: #9aafbd;
+  border: 0;
+  border-radius: 0;
+  font-size: 15px;
+  width: 20%;
+  padding: 7px 0;
+}
+.case-example .time button:before {
+  content: '';
+  position: relative;
+  width: 11px;
+  height: 11px;
+  background: #406476;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #122630;
+}
+.case-example .time button[aria-pressed='true'] {
+  color: #fff;
+}
+.case-example .time button[aria-pressed='true']:before {
+  background: #d6f6ff;
+  box-shadow:
+    0 0 0 5px #82d2ee54,
+    0 0 22px #7ddcfd;
+}
+.case-example .route {
+  width: 100%;
+  margin: 0;
+  display: block;
+}
+.case-example .fare {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  margin: 4px 0 8px;
+}
+.case-example .fare output {
+  font: 460 81px/1 var(--font-display);
+  letter-spacing: -0.075em;
+  color: var(--tone);
+  font-variant-numeric: tabular-nums;
+}
+.case-example .fare span {
+  font: 430 18px/1.4 var(--font-display);
+  color: #dccdbd;
+}
+.case-example .schedule {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 24px 0 15px;
+}
+.case-example .schedule li {
+  background: #f8cc8c14;
+  color: var(--tone);
+  padding: 12px;
+  font: 470 16px/1.3 var(--font-display);
+  border-top: 2px solid currentColor;
+}
+.case-example .schedule b {
+  display: block;
+  color: #f6f3ef;
+  font-weight: 500;
+  font-size: 20px;
+  margin-top: 4px;
+}
+.case-example .legend {
+  font: 420 16px/1.4 var(--font-display);
+  color: #e3d7c8;
+}
+@media (min-width: 851px) and (max-width: 1040px) {
+  .case-example .schedule li {
+    font-size: 14px;
+    padding: 7px;
+  }
+  .case-example .schedule b {
+    font-size: 16px;
+  }
+  .case-example .xml {
+    font-size: 17px;
+    padding-inline: 12px;
+  }
+  .case-example .fare output {
+    font-size: 62px;
+  }
+}
+@media (max-width: 850px) {
+  .engineering-case:has(.case-example) .creative-case-heading {
+    padding: 21px 0;
+  }
+  .engineering-case:has(.case-example) .creative-case-heading h1 {
+    font-size: 37px;
+  }
+  .engineering-case:has(.case-example) .creative-case-heading p {
+    font-size: 15px;
+  }
+  .case-example {
+    margin: 0 -8px 12px;
+    padding: 15px 12px 20px;
+  }
+  .case-example .cap {
+    font-size: 15px;
+  }
+  .case-example .cap span {
+    font-size: 12px;
+  }
+  .case-example .play {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+    align-items: stretch;
+    margin-top: 16px;
+  }
+  .case-example .xml {
+    font-size: clamp(12px, 3.85vw, 15px);
+    padding: 11px 12px;
+  }
+  .case-example .time {
+    margin-top: 7px;
+  }
+  .case-example .time button {
+    font-size: 13px;
+  }
+  .case-example .readout strong {
+    font-size: 27px;
+  }
+  .case-example .readout p {
+    font-size: 15px;
+    margin-top: 8px;
+    line-height: 1.36;
+  }
+  .case-example .fare output {
+    font-size: 55px;
+  }
+  .case-example .fare span {
+    font-size: 15px;
+  }
+  .case-example .schedule {
+    margin: 16px 0 9px;
+    gap: 5px;
+  }
+  .case-example .schedule li {
+    font-size: 13px;
+    padding: 7px;
+  }
+  .case-example .schedule b {
+    font-size: 15px;
+  }
+  .case-example .legend {
+    font-size: 14px;
+  }
+  .case-example .bar {
+    margin-top: 15px;
+    gap: 7px;
+  }
+  .case-example button {
+    font-size: 14px;
+    padding: 10px 14px;
+  }
+  .case-example .route {
+    margin: -6px 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .case-example .route .trace {
+    stroke-dasharray: 550;
+    animation: upload-trace 0.62s ease-out both;
+  }
+  @keyframes upload-trace {
+    from {
+      stroke-dashoffset: 550;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+.case-example .schedule {
+  list-style: none;
+  padding: 0;
+}
+.case-example .readout {
+  min-width: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .case-example .readout strong {
+    animation: example-reveal 0.25s ease-out;
+  }
+  @keyframes example-reveal {
+    from {
+      opacity: 0.16;
+      transform: translateY(6px);
+    }
+  }
+}
+@media (max-width: 360px) {
+  .case-example .cap {
+    font-size: 13px;
+  }
+  .case-example .bar button {
+    padding: 9px 11px;
+  }
+  .case-example .fare output {
+    font-size: 46px;
+  }
+  .case-example .schedule li {
+    padding: 5px;
+  }
+}
