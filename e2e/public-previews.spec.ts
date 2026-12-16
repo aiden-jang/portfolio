@@ -12,7 +12,7 @@ const routes = [
   ['/work/studio/', '/work/studio/', '/projects/bloomnote-share.jpg'],
   ['/work/dinner/', '/work/dinner/', '/projects/dinner-share.jpg'],
   ['/work/?story=dinner', '/work/dinner/', '/projects/dinner-share.jpg'],
-  ['/cases/request-batching/', '/cases/request-batching/', '/projects/batch-share-21-to-6.png'],
+  ['/cases/request-batching/', '/cases/request-batching/', '/projects/batch-share-49e00aef.png'],
   ['/cases/meanwhile/', '/cases/meanwhile/', '/projects/meanwhile-share.jpg'],
   ['/cases/iodine/', '/cases/iodine/', '/projects/iodine-share.jpg'],
   ...[...engineeringCases.map(([, slug]) => slug), ...Object.values(personalSlugs)].map((slug) => {

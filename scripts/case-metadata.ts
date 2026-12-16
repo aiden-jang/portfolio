@@ -23,7 +23,7 @@ const titles: Record<CaseId, string> = {
   worth: 'worth',
   platform: 'Shared sign-in',
   ...engineeringTitles,
-  'ad-slot-details-120-1-api-call': 'Ad Slot Details loaded in 6 seconds instead of 21.',
+  'ad-slot-details-120-1-api-call': 'Ad Slot Details loaded in 2 seconds, down from about 60.',
   everythingisfine: 'One quake. Two depths.',
   iodine: 'An edit you can take back.',
 };
@@ -65,11 +65,11 @@ const previews: Record<CaseId, Preview> = {
     alt: 'One account. Four apps. The shared app launcher with four colorful icons.',
   },
   'ad-slot-details-120-1-api-call': {
-    shareTitle: 'Ad Slot Details loads in 6s · Aiden Jang',
+    shareTitle: 'Ad Slot Details loads in 2s · Aiden Jang',
     description:
-      'How batching linked line-item requests cut page load from 21 seconds to 6 in a recorded comparison.',
-    image: '/projects/batch-share-21-to-6.png',
-    alt: 'A request batching illustration with a recorded page-load improvement from 21 seconds to 6.',
+      'How batching linked line-item requests cut page load from about 60 seconds to 2 seconds.',
+    image: '/projects/batch-share-49e00aef.png',
+    alt: '120 requests merge into one. Page load time fell from about 60 seconds to 2.',
   },
   everythingisfine: {
     description: 'How meanwhile. matches two agencies’ earthquake reports and keeps both readings.',

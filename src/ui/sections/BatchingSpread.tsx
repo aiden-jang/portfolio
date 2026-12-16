@@ -45,8 +45,8 @@ export function BatchingSpread({ lane }: { lane: RefObject<HTMLDivElement> }) {
       <figcaption className="batch-summary">
         <h3 id="experience-lead-title">Ad Slot Details</h3>
         <p>
-          I batched requests for linked line items. In a recorded comparison, page load fell from 21
-          seconds to <strong>6 seconds.</strong>
+          I batched linked line-item requests, cutting page load time from about 60 seconds to{' '}
+          <strong>2 seconds.</strong>
         </p>
       </figcaption>
       <div className="batch-graphic" aria-hidden="true">
@@ -54,8 +54,8 @@ export function BatchingSpread({ lane }: { lane: RefObject<HTMLDivElement> }) {
         <span className="batch-fallback batch-fallback-after">1</span>
         {nearby && <RequestPulse />}
         <div className="batch-end-time">
-          <strong>6s</strong>
-          <span>recorded load time</span>
+          <strong>2s</strong>
+          <span>to open Ad Slot Details</span>
         </div>
       </div>
       <div className="batch-folio">

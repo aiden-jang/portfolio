@@ -27,9 +27,9 @@ const previews = {
   [batchingStory]: {
     label: 'Ad Slot Details',
     detail: '120 requests became one',
-    title: '21 seconds to 6',
+    title: 'About 60 seconds to 2',
     summary:
-      'I batched the requests for linked line items. The page loaded in 6 seconds instead of 21 in a recorded comparison.',
+      'I batched linked line-item requests, cutting page load time from about 60 seconds to 2 seconds.',
     action: 'Replay the waterfall',
     accent: '#9fe6d4',
   },

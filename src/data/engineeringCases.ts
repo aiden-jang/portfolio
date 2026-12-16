@@ -18,14 +18,14 @@ export const engineeringCases = {
     label: 'Ad Slot Details',
     company: 'Zeta Global',
     area: 'API performance',
-    headline: ['From 21 seconds', 'to six.'],
+    headline: ['From about a minute', 'to 2 seconds.'],
     intro:
       'Opening a large ad slot took about 120 requests. I changed the API to return all linked line items in one response.',
     notes: [
       ['The change', 'I replaced a separate request for each line item with a batched endpoint.'],
       [
         'The result',
-        'The page loaded in 6 seconds instead of 21 in a recorded comparison. The waterfall illustrates the difference between the two request patterns.',
+        'A large ad slot loaded in 2 seconds after batching, down from about 60 seconds. The waterfall illustrates how the two request patterns differ.',
       ],
     ],
     tint: '#9fe6d4',

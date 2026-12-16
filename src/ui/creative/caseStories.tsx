@@ -8,7 +8,7 @@ export const stories = {
     nextMetric: '120 → 1',
     nextUnit: 'API requests',
     nextDetail:
-      'How I batched linked line-item requests and cut load time from 21 seconds to 6 in a recorded comparison.',
+      'How I batched linked line-item requests and cut load time from about 60 seconds to 2 seconds.',
   },
   iodine: {
     label: 'iodine',
@@ -23,7 +23,7 @@ export const stories = {
   },
   'ad-slot-details-120-1-api-call': {
     label: 'Ad Slot Details',
-    title: 'Ad Slot Details loaded in 6 seconds instead of 21.',
+    title: 'Ad Slot Details loaded in 2 seconds, down from about 60.',
     role: 'Opening a large ad slot took about 120 requests. I changed the API to return all linked line items in one response.',
     next: 'monolith-django-rest-react-rewrite',
     nextLabel: 'Sponsorship inventory migration',

@@ -35,7 +35,7 @@ export const ENGINEERING_WORK: WorkDetail[] = [
     navigationTitle: '120 → 1',
     context: 'Zeta Global',
     summary:
-      'I batched repeated API calls for Ad Slot Details. In a recorded comparison, page load fell from 21 seconds to 6.',
+      'I batched linked line-item requests, cutting Ad Slot Details load time from about 60 seconds to 2 seconds.',
     body: [
       'The page fetched each linked line item separately. I replaced those requests with one batched endpoint returning the joined data the interface needs.',
       'The change removed repeated round-trips on a page used daily by ad operations and clients.',

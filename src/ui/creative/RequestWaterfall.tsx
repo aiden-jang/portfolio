@@ -104,7 +104,7 @@ export function RequestWaterfall({ interactive = true }: { interactive?: boolean
       <div className="waterfall-chart">
         <header>
           <h2>
-            Request waterfall <span>Illustrative timing</span>
+            Request waterfall <span>Illustrative traces</span>
           </h2>
           {interactive && (
             <div className="waterfall-tools">
