@@ -74,6 +74,28 @@ for (const width of [1440, 390]) {
       const homepage = page.getByRole('button', { name: 'Aiden Jang, back to the top' });
       const selectIntro = () => homepage.click();
       await expect(playing).toBeVisible({ timeout: 60_000 });
+      if (width === 390) {
+        // Track software-renderer timing separately from physical device performance.
+        const timing = await page.evaluate(async () => {
+          const next = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
+          const start = await next();
+          let last = start;
+          const intervals: number[] = [];
+          do {
+            const now = await next();
+            intervals.push(now - last);
+            last = now;
+          } while (last - start < 2000);
+          intervals.sort((a, b) => a - b);
+          return {
+            sampleMs: Math.round(last - start),
+            frames: intervals.length,
+            medianMs: Math.round(intervals[Math.floor(intervals.length / 2)]),
+            p95Ms: Math.round(intervals[Math.ceil(intervals.length * 0.95) - 1]),
+          };
+        });
+        console.log('Phone opening frame intervals', browserName, JSON.stringify(timing));
+      }
       expect(
         await page
           .locator('#sec-work')
