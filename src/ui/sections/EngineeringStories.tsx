@@ -69,6 +69,15 @@ const previews = {
     action: 'Read the case study',
     accent: '#d0c4f1',
   },
+  cerberus: {
+    label: 'Cerberus',
+    detail: 'XML and ad-serving diagnostics',
+    title: 'Tracing XML changes and ad serving',
+    summary:
+      'I built an internal tool that traces entity changes across XML exports, reuses snapshots, and shows the evidence behind SSP test decisions.',
+    action: 'Read the case study',
+    accent: '#b8e4ef',
+  },
   'publisher-account-migrations': {
     label: 'Publisher migrations',
     detail: '13 account migrations',
@@ -125,7 +134,7 @@ function appearance(id: EngineeringId) {
 }
 
 function art(id: EngineeringId) {
-  if (id === 'sales-pricing') return '/projects/sales-pricing-share.jpg';
+  if (id === 'sales-pricing' || id === 'cerberus') return '/projects/' + id + '-share.jpg';
   return '/cases/art/' + (id === 'liveslides' ? 'creative-mapping' : caseSlugs[id]) + '.svg';
 }
 

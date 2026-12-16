@@ -155,6 +155,36 @@ export const engineeringCases = {
     tint: '#d0c4f1',
     base: '#15121a',
     glow: '#3b27533d',
+    next: 'cerberus',
+  },
+  cerberus: {
+    label: 'Cerberus',
+    company: 'Zeta Global',
+    area: 'Engineering tooling',
+    headline: ['Tracing XML changes', 'and ad serving.'],
+    intro:
+      'I built Cerberus in React and Node.js to bring XML exports and ad-serving debug output into one place. Engineers can follow a campaign from its exported settings to the result of an ad-serving test.',
+    notes: [
+      [
+        'Trace what changed',
+        'Cerberus lets me inspect an entity and its related definitions in SSP and DSP exports from Stage or Production. I can compare the start and end of a time range or step through the exports to see changes that were later reverted.',
+      ],
+      [
+        'Reuse snapshots across scans',
+        'I built the history scanner to extract the requested entity and its related definitions from compressed exports. It saves compact snapshots keyed by export version, entity, and parent context, so overlapping searches can skip decompressing exports they have already scanned.',
+      ],
+      [
+        'Debug the serving decision',
+        'I added SSP test requests that show the selected creative or a no-ad result, along with the targeting and auction details reported by the ad server. Cerberus links those details to the raw response so I can check the evidence behind the result.',
+      ],
+      [
+        'LiveSlides in practice',
+        'I used Cerberus to capture debug output while checking whether LiveSlides GIFs kept their animation through ad delivery.',
+      ],
+    ],
+    tint: '#b8e4ef',
+    base: '#0c1820',
+    glow: '#21475547',
     next: 'publisher-account-migrations',
   },
   'publisher-account-migrations': {

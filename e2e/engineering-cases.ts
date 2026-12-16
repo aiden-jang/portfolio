@@ -4,6 +4,7 @@ export const engineeringCases = [
   ['sponsorships-audience-extension-blackout-periods', 'sponsorships'],
   ['sales-pricing', 'sales-pricing'],
   ['liveslides', 'liveslides'],
+  ['cerberus', 'cerberus'],
   ['publisher-account-migrations', 'publisher-migrations'],
   ['agentic-ai-playwright-framework', 'playwright'],
   ['creative-mapping-v2', 'creative-mapping'],

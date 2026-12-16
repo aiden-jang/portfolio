@@ -192,6 +192,14 @@ export const CAREER_STORIES: Record<string, { problem: string; decision: string;
       result:
         'Tests cover recovery after a redirect and stopping on repeated redirects or timeout. A preview or failed save leaves the active ad serving.',
     },
+    cerberus: {
+      problem:
+        'Investigating delivery meant finding the right XML exports, comparing entity definitions, and reading separate ad-serving debug output.',
+      decision:
+        'I built an investigation workspace that follows related entities across exports and reuses compact snapshots keyed by entity, parent context, and export version.',
+      result:
+        'Cerberus shows export changes and SSP test decisions in one tool. I used it to capture debug output during the LiveSlides delivery investigation.',
+    },
     'creative-mapping-v2': {
       problem:
         'Publisher ops needed to configure which creatives could target which placements in the ad-serving pipeline.',

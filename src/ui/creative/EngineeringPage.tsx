@@ -23,6 +23,8 @@ type Props = {
   onNextCase?: MouseEventHandler<HTMLAnchorElement>;
 };
 
+const casesWithoutDemo = new Set<EngineeringId>(['liveslides', 'sales-pricing', 'cerberus']);
+
 function Demo({ id, interactive }: { id: EngineeringId; interactive: boolean }) {
   switch (id) {
     case batchingStory:
@@ -141,7 +143,7 @@ export function EngineeringPage({
           </div>
           <p>{story.intro}</p>
         </header>
-        {id !== 'liveslides' && id !== 'sales-pricing' && (
+        {!casesWithoutDemo.has(id) && (
           <div id="demo">
             <Demo id={id} interactive={!initialUrl} />
           </div>

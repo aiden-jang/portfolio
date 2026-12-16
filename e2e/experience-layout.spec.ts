@@ -137,7 +137,7 @@ for (const width of [2560, 1440, 1024, 768, 390, 375, 320]) {
       'Associate Software Engineer',
     );
     const rows = experience.locator('a.experience-outcome');
-    await expect(rows).toHaveCount(9);
+    await expect(rows).toHaveCount(10);
     await expect(rows.filter({ hasText: 'Up to 35 newsletters' })).toBeVisible();
     await expect(experience.locator('.experience-more')).toHaveCount(0);
     const layout = await experience.evaluate((element) => {
@@ -155,7 +155,7 @@ for (const width of [2560, 1440, 1024, 768, 390, 375, 320]) {
         };
       });
     });
-    expect(layout).toHaveLength(9);
+    expect(layout).toHaveLength(10);
     expect(
       layout.every(
         (row) => row.withinViewport && row.withoutOverflow && row.stacked && row.detailVisible,

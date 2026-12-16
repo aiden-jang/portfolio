@@ -28,6 +28,7 @@ describe('case study browsing', () => {
       'sponsorships-audience-extension-blackout-periods',
       'sales-pricing',
       'liveslides',
+      'cerberus',
       'monolith-django-rest-react-rewrite',
       'publisher-account-migrations',
       'agentic-ai-playwright-framework',

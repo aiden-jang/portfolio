@@ -63,6 +63,11 @@ test('shared pages publish their own cards without JavaScript', async ({ page })
       } else if (path === '/cases/sales-pricing/') {
         await expect(page.getByRole('heading', { name: 'Reporting export' })).toBeVisible();
         await expect(page.getByRole('heading', { name: 'October rollout' })).toBeVisible();
+      } else if (path === '/cases/cerberus/') {
+        await expect(
+          page.getByRole('heading', { name: 'Reuse snapshots across scans' }),
+        ).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'LiveSlides in practice' })).toBeVisible();
       } else {
         await expect(page.locator('#demo')).toBeVisible();
       }

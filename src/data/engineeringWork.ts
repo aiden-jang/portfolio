@@ -84,6 +84,19 @@ export const ENGINEERING_WORK: WorkDetail[] = [
     stack: ['Django', 'Python', 'REST'],
   },
   {
+    title: 'Cerberus',
+    displayTitle: 'Tracing XML changes and ad serving',
+    context: 'Zeta Global',
+    summary:
+      'I built an internal tool to trace changes across SSP and DSP XML exports and debug SSP ad serving in Stage and Production.',
+    body: [
+      'For a line item, the history scanner follows its creatives, assets, and targeted sections in each export. Reusing cached snapshots avoids rescanning shared exports for the same entity and parent context.',
+      'The history view flags unreadable exports as gaps. Engineers can save checks for exact field values and run them against newer exports.',
+      'Ad-serving results show the returned IDs and decision evidence from the debug response. The XML export recorded at the start of a run is a reference for inspection.',
+    ],
+    stack: ['React', 'TypeScript', 'Node.js', 'AWS S3', 'XML'],
+  },
+  {
     title: 'Creative Mapping v2',
     navigationTitle: 'Creative mapping',
     context: 'LiveIntent · 2023–2024',

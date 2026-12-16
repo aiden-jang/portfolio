@@ -95,6 +95,11 @@ const previews: Record<CaseId, Preview> = {
       'How I integrated LiveClicker into newsletter ads and made redirected image uploads recover safely.',
     alt: 'LiveSlides GIF generation and creative preview, with illustrated video frames.',
   },
+  cerberus: {
+    description:
+      'How I built Cerberus to trace XML export changes, reuse investigation snapshots, and debug ad serving.',
+    alt: 'A Cerberus illustration connects XML exports, entity history, and an ad-serving test.',
+  },
   'google-ad-manager-native-integration': {
     description:
       'See how location targeting in Google Ad Manager changes what readers in New York and New Jersey see.',

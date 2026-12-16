@@ -114,7 +114,7 @@ for (const [width, height] of [
       await expect(resume).toHaveAttribute('href', '/Aiden_Jang_Resume.pdf');
       await expect(resume).toHaveAttribute('target', '_blank');
       const rows = experience.locator('a.experience-outcome');
-      await expect(rows).toHaveCount(9);
+      await expect(rows).toHaveCount(10);
       const first = rows.filter({ hasText: 'Publisher platform' });
       await expect(first).toContainText('45,000+ active newsletters');
       const story = (await first.locator('.experience-story').boundingBox())!;
@@ -143,6 +143,7 @@ for (const [width, height] of [
         'sponsorships',
         'sales-pricing',
         'liveslides',
+        'cerberus',
         'publisher-migrations',
       ]) {
         const next = page.locator('.creative-case-next a');
