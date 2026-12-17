@@ -2,7 +2,32 @@
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { expect, it, vi } from 'vitest';
-import { useWorkIndexReturn } from './workIndexNavigation';
+import { followWorkRow, useWorkIndexReturn } from './workIndexNavigation';
+
+it('keeps the selected Work URL when opening a project demo', () => {
+  const previous = { state: history.state, url: location.href };
+  const row = document.createElement('a');
+  row.href = '/work/studio/#project-bloomnote';
+  row.dataset.workRow = 'demo-bloomnote';
+  history.replaceState(null, '', '/work/#project-bloomnote');
+  const original = document.URL;
+  const assign = vi.fn();
+  try {
+    vi.stubGlobal('location', { href: original, assign });
+    followWorkRow({
+      currentTarget: row,
+      button: 0,
+      preventDefault: vi.fn(),
+    } as unknown as Parameters<typeof followWorkRow>[0]);
+    expect(assign).toHaveBeenCalledOnce();
+    expect(history.state.workIndexPlace.row).toBe('demo-bloomnote');
+    expect(document.URL).toBe(original);
+  } finally {
+    vi.unstubAllGlobals();
+    sessionStorage.removeItem('portfolio:index-entry');
+    history.replaceState(previous.state, '', previous.url);
+  }
+});
 
 function DinnerLink() {
   useWorkIndexReturn();

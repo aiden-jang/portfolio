@@ -45,9 +45,7 @@ function openWorkRow(row: HTMLElement, href: string) {
     top: row.getBoundingClientRect().top,
     preview: !!row.dataset.workPreview,
   };
-  // Keep the selected demo addressable even if WebKit restores the entry state late.
-  const anchor = id.startsWith('demo-') ? '#row-' + id : undefined;
-  history.replaceState({ ...history.state, workIndexPlace: place }, '', anchor);
+  history.replaceState({ ...history.state, workIndexPlace: place }, '');
   row.focus({ preventScroll: true });
   visit(href, { row: id, depth: 1 });
 }
