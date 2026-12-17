@@ -69,7 +69,13 @@ for (const width of [390, 1440]) {
         .filter({ visible: true });
       await expect(open).toBeFocused();
       await open.click();
+      const navigation = page.waitForRequest(
+        (request) =>
+          request.isNavigationRequest() &&
+          new URL(request.url()).searchParams.get('garage') === 'studio',
+      );
       await notice.getByRole('button', { name: 'Retry Garage' }).click();
+      await navigation;
       const studio = page.getByRole('dialog', { name: 'Garage Studio', exact: true });
       await expect(studio).toBeVisible({ timeout: 60_000 });
       await expect(page).toHaveURL(

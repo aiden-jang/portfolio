@@ -43,6 +43,13 @@ it('keeps the page mounted and the Garage escapable across a stalled and failed 
     expect(host.querySelector('main')).toBe(page);
     expect(host.querySelector('[role=alert]')?.textContent).toMatch(/garage/i);
     expect(host.querySelector('button')).toBe(document.activeElement);
+    const replace = vi.fn();
+    vi.stubGlobal('location', { href: location.origin + '/?light=blue#sec-intro', replace });
+    host.querySelectorAll('button')[1].click();
+    expect(replace).toHaveBeenCalledOnce();
+    const retry = new URL(replace.mock.calls[0][0]);
+    expect(retry.searchParams.get('garage')).toBe('studio');
+    expect(retry.hash).toBe('');
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(close).toHaveBeenCalledOnce();
     await act(() => root.unmount());

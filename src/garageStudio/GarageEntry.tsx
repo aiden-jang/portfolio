@@ -21,8 +21,7 @@ function retryGarage() {
     url.searchParams.set('light', themeName);
     url.searchParams.set('paint', activeBodyColor);
   }
-  history.replaceState(history.state, '', url);
-  location.reload();
+  location.replace(url.href);
 }
 
 function GarageNotice({ failed = false }: { failed?: boolean }) {
