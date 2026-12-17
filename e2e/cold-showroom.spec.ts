@@ -45,7 +45,17 @@ for (const width of [390, 1440]) {
       await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
       let release!: () => void;
       const delay = new Promise<void>((resolve) => (release = resolve));
-      const bundle = /\/GarageStudio-[\w-]+\.js$/;
+      const bundle = /\/GarageStudio-[\w-]+\.js(?:\?.*)?$/;
+      const diagnostics: string[] = [];
+      page.on('pageerror', (error) => diagnostics.push(error.message));
+      page.on('response', (response) => {
+        if (bundle.test(response.url()) || response.request().isNavigationRequest())
+          diagnostics.push(response.status() + ' ' + response.url());
+      });
+      page.on('console', (message) => {
+        if (message.type() === 'warning' || message.type() === 'error')
+          diagnostics.push(message.text().slice(0, 200));
+      });
       await page.route(bundle, async (route) => {
         await delay;
         await route.fulfill({ status: 404, contentType: 'text/javascript', body: '' });
@@ -62,6 +72,11 @@ for (const width of [390, 1440]) {
       await expect(notice.getByRole('alert')).toContainText('Garage');
       await expect(notice.getByRole('button', { name: 'Back to portfolio' })).toBeFocused();
       await page.unroute(bundle);
+      // On desktop, keep the original asset unavailable even in the new document.
+      if (width === 1440)
+        await page.route(/\/GarageStudio-[\w-]+\.js$/, (route) =>
+          route.fulfill({ status: 404, contentType: 'text/javascript', body: '' }),
+        );
       await page.keyboard.press('Escape');
       await expect(notice).toHaveCount(0);
       const open = page
@@ -77,7 +92,19 @@ for (const width of [390, 1440]) {
       await notice.getByRole('button', { name: 'Retry Garage' }).click();
       await navigation;
       const studio = page.getByRole('dialog', { name: 'Garage Studio', exact: true });
-      await expect(studio).toBeVisible({ timeout: 60_000 });
+      try {
+        await expect(studio).toBeVisible({ timeout: 60_000 });
+      } catch (error) {
+        console.error(
+          diagnostics,
+          page.url(),
+          await page
+            .locator('body')
+            .innerText({ timeout: 2000 })
+            .then((text) => text.slice(0, 300)),
+        );
+        throw error;
+      }
       await expect(page).toHaveURL(
         (url) => url.searchParams.get('car') === '0' && url.searchParams.get('light') === 'blue',
       );

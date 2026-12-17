@@ -4,8 +4,35 @@ import { useGarageStudio } from './state';
 
 let controls: Promise<typeof import('./GarageStudio') | null> | undefined;
 
+async function downloadControls(): Promise<typeof import('./GarageStudio')> {
+  try {
+    const module = await import('./GarageStudio');
+    if (!module.GarageStudio) throw new Error('Garage controls missing');
+    return module;
+  } catch (error) {
+    // A browser can reuse a failed module response even after navigation.
+    // Retry only the built entry in this bundle's directory, once its CSS is ready.
+    const directory = import.meta.url.slice(0, import.meta.url.lastIndexOf('/') + 1);
+    const links = Array.from(document.head.querySelectorAll<HTMLLinkElement>('link'));
+    const entry = links.find(
+      (link) =>
+        link.rel === 'modulepreload' &&
+        link.href.startsWith(directory) &&
+        /^GarageStudio-[\w-]+\.js$/.test(link.href.slice(directory.length)),
+    );
+    if (
+      !entry ||
+      !links.some((link) => link.sheet && /\/GarageStudio-[\w-]+\.css$/.test(link.href))
+    )
+      throw error;
+    const fresh = new URL(entry.href);
+    fresh.searchParams.set('retry', String(Date.now()));
+    return import(/* @vite-ignore */ fresh.href);
+  }
+}
+
 export function loadGarage() {
-  return (controls ??= import('./GarageStudio').catch((error) => {
+  return (controls ??= downloadControls().catch((error) => {
     console.warn('Garage controls unavailable:', error);
     return null;
   }));
