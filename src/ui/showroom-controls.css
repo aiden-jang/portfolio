@@ -229,17 +229,92 @@ html:root :is(#desktop-dock, #mobile-bar) .car-controls-row {
   }
 }
 
-@media (max-width: 339px) {
-  #mobile-bar .car-control-buttons:not(:has(.car-paint-slot)) .lighting-options {
-    --target: 28px;
-  }
-  #mobile-bar .car-control-buttons:has(.car-paint-slot):has(.car-action-slot:not(:empty)) {
+@media (max-width: 559px) and (orientation: portrait) {
+  #mobile-bar .car-control-buttons {
+    --garage-width: 94px;
+    --garage-font: 13px;
     gap: 0;
-    & .lighting-options {
-      --target: 24px;
-    }
+  }
+  #mobile-bar .car-control-buttons:not(:has(.car-paint-slot)) .intro-actions {
+    gap: 8px;
+  }
+  #mobile-bar .car-control-buttons:has(.car-paint-slot, .car-action-slot:not(:empty)) {
     & .intro-actions {
       gap: 0;
+    }
+    & .all-controls-trigger {
+      width: var(--garage-width);
+      font-size: var(--garage-font);
+      padding: 0;
+    }
+    & .all-controls-trigger svg {
+      display: none;
+    }
+  }
+  #mobile-bar .car-control-buttons .car-action-slot {
+    width: 44px;
+  }
+  #mobile-bar .car-action-slot > button {
+    display: flex;
+    padding: 0;
+  }
+  #mobile-bar .car-action-slot svg {
+    width: 22px;
+    height: 22px;
+  }
+  #mobile-bar .car-action-slot span {
+    display: none;
+  }
+  /* Share any shortfall across the three swatches while keeping the other buttons fixed. */
+  #mobile-bar .lighting-options {
+    --lens: 18px;
+    --target: 44px;
+    min-width: 0;
+  }
+  #mobile-bar .lighting-options button {
+    min-width: 0;
+  }
+  #mobile-bar .lighting-options button::before {
+    box-shadow: 0 0 0 1px #fff4;
+  }
+  #mobile-bar .lighting-options button::after {
+    content: '';
+    position: absolute;
+    width: calc(var(--lens) + 9px);
+    aspect-ratio: 1;
+    border: 1.5px solid ivory;
+    border-radius: 50%;
+    opacity: 0;
+    transform: scale(0.83);
+  }
+  #mobile-bar .lighting-options button[aria-pressed='true']::after {
+    opacity: 1;
+    transform: scale(1);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #mobile-bar .lighting-options button::after {
+      transition:
+        transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 130ms ease-out;
+    }
+  }
+  @media (max-width: 369px) {
+    #mobile-bar .car-controls-row {
+      width: calc(100vw - 16px);
+    }
+    #mobile-bar .car-control-buttons {
+      --garage-width: 82px;
+      --garage-font: 12px;
+    }
+    #mobile-bar .car-control-buttons .intro-actions .all-controls-trigger {
+      font-size: 13px;
+      padding-inline: 7px;
+      gap: 4px;
+    }
+    #mobile-bar
+      .car-control-buttons:has(.car-paint-slot):has(.car-action-slot:not(:empty))
+      .lighting-options {
+      --lens: 16px;
     }
   }
 }

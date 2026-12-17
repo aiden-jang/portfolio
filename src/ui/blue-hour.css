@@ -69,6 +69,17 @@
   .navigation-links a + a {
     border-top: 1px solid #ffffff20;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .navigation-toggle[aria-expanded='true'] + .navigation-links {
+      animation: nav-arrival 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+}
+@keyframes nav-arrival {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
 }
 
 #sec-intro .title-script {

@@ -25,6 +25,7 @@ test('phone navigation reaches Experience and the complete project index', async
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await menu.tap();
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await expect(nav.locator('.navigation-links')).toHaveCSS('animation-name', 'none');
   await nav.getByRole('link', { name: 'Experience', exact: true }).tap();
   await expect(page.getByRole('heading', { name: 'Experience', exact: true })).toBeInViewport();
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
@@ -85,6 +86,38 @@ test('phone controls have a touch close action and omit keyboard instructions', 
     page.getByText('Arrow keys to browse · Enter to choose', { exact: true }),
   ).toBeHidden();
   await page.getByRole('button', { name: 'Close car browser', exact: true }).click();
+});
+
+test('portrait lighting targets share the available space without crowding other actions', async ({
+  page,
+}) => {
+  await page.route('**/assets/Scene-*.js', () => {});
+  for (const path of ['/', '/?car=0']) {
+    await page.goto(path, { waitUntil: 'domcontentloaded' });
+    const dock = page.locator('#mobile-bar .car-control-buttons');
+    await expect(dock.locator('[data-light]')).toHaveCount(3);
+    await expect(dock.getByRole('button', { name: 'Pop-up headlights' })).toHaveCount(
+      path === '/' ? 0 : 1,
+    );
+    for (const width of [320, 375, 390, 430]) {
+      await page.setViewportSize({ width, height: width === 320 ? 568 : 844 });
+      const targets = await dock.locator('button').evaluateAll((buttons) =>
+        buttons.map((button) => {
+          const { left, right, width, height } = button.getBoundingClientRect();
+          return { left, right, width, height, lighting: button.hasAttribute('data-light') };
+        }),
+      );
+      let edge = 0;
+      for (const target of targets) {
+        expect(target.left).toBeGreaterThanOrEqual(edge);
+        expect(target.height).toBeGreaterThanOrEqual(44);
+        const compact = target.lighting && path !== '/' && width < 390;
+        expect(target.width).toBeGreaterThanOrEqual(compact ? 30 : 44);
+        edge = target.right;
+      }
+      expect(edge).toBeLessThanOrEqual(width);
+    }
+  }
 });
 
 test('the F40 dock leaves room for the camera and Featured work in both orientations', async ({
