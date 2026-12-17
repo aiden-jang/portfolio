@@ -94,6 +94,7 @@ for (const [width, height] of [
       await expect(favorite).toHaveAttribute('aria-pressed', 'true');
       await expect(notes).toBeFocused();
       await page.getByRole('link', { name: '← Work index' }).click();
+      await expect(page).toHaveURL(/\/work\/#project-wherever$/);
       await expect(origin).toBeFocused();
     });
     test('Work index and browser history restore the selected engineering row', async ({
