@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { softwareSceneTest } from './softwareSceneTest';
 import {
   clickStudioAdvanced,
   openStudioAdvanced,
@@ -96,32 +97,40 @@ for (const width of [1440, 390]) {
       await expect(button('Turned')).toHaveAttribute('aria-pressed', 'true');
     });
 
-    test('restores the Corvette wear shot and returns to the original Garage', async ({ page }) => {
-      const { studio, button, ready, open } = await openStudio(page);
-      await open('Corvette race wear');
-      await button('Wheel close-up').click();
-      await button('Clean').click();
-      await clickStudioAdvanced(studio, 'Share shot');
-      const link = await studio.getByRole('textbox', { name: 'Exact shot link' }).inputValue();
-      await page.goto(link);
-      await ready();
-      await expect(button('Wheel close-up')).toHaveAttribute('aria-pressed', 'true');
-      await expect(button('Clean')).toHaveAttribute('aria-pressed', 'true');
-      await selectStudioExhibit(studio, 'Free orbit');
-      await ready();
-      const advanced = await openStudioAdvanced(studio);
-      await expect(advanced.getByRole('button', { name: 'Long lens' })).toBeVisible();
-      await advanced.getByRole('button', { name: phone ? 'Close More' : 'Close Advanced' }).click();
-      await button('Choose car').click();
-      const cars = page.getByRole('dialog', { name: 'Pick your ride.' });
-      await expect(cars.locator('.car-option')).toHaveCount(12);
-      await page.keyboard.press('Escape');
-      await button('Back to portfolio').click();
-      await expect(studio).toHaveCount(0);
-      await expect(
-        page.getByRole('button', { name: /^Browse cars\. Ferrari F40/ }).filter({ visible: true }),
-      ).toBeVisible();
-    });
+    const wearTest = phone ? test : softwareSceneTest;
+    wearTest(
+      'restores the Corvette wear shot and returns to the original Garage',
+      async ({ page }) => {
+        const { studio, button, ready, open } = await openStudio(page);
+        await open('Corvette race wear');
+        await button('Wheel close-up').click();
+        await button('Clean').click();
+        await clickStudioAdvanced(studio, 'Share shot');
+        const link = await studio.getByRole('textbox', { name: 'Exact shot link' }).inputValue();
+        await page.goto(link);
+        await ready();
+        await expect(button('Wheel close-up')).toHaveAttribute('aria-pressed', 'true');
+        await expect(button('Clean')).toHaveAttribute('aria-pressed', 'true');
+        await selectStudioExhibit(studio, 'Free orbit');
+        await ready();
+        const advanced = await openStudioAdvanced(studio);
+        await expect(advanced.getByRole('button', { name: 'Long lens' })).toBeVisible();
+        await advanced
+          .getByRole('button', { name: phone ? 'Close More' : 'Close Advanced' })
+          .click();
+        await button('Choose car').click();
+        const cars = page.getByRole('dialog', { name: 'Pick your ride.' });
+        await expect(cars.locator('.car-option')).toHaveCount(12);
+        await page.keyboard.press('Escape');
+        await button('Back to portfolio').click();
+        await expect(studio).toHaveCount(0);
+        await expect(
+          page
+            .getByRole('button', { name: /^Browse cars\. Ferrari F40/ })
+            .filter({ visible: true }),
+        ).toBeVisible();
+      },
+    );
 
     test('opens the photographed F40 shot and shares the adjusted angle', async ({ page }) => {
       await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));

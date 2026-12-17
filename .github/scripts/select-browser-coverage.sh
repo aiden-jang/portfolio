@@ -2,6 +2,7 @@
 set -euo pipefail
 
 shared_paths=(
+  .github/scripts/select-browser-coverage.sh
   src/App.tsx src/main.tsx src/index.css src/config.ts src/store.ts src/types.ts src/math.ts src/hooks
   ':(glob)src/**/*.css' index.html package.json package-lock.json vite.config.ts tsconfig.json
 )
@@ -39,7 +40,9 @@ base=${BASE_SHA:-}
 if [[ $base =~ ^[0-9a-f]{40}$ && $base != 0000000000000000000000000000000000000000 ]]; then
   # A missing comparison leaves every detailed group enabled.
   if git cat-file -e "$base^{commit}" 2>/dev/null || git fetch --quiet --no-tags --depth=1 origin "$base"; then
-    skip_if_unchanged garage "${garage_paths[@]}"
+    skip_if_unchanged garage "${garage_paths[@]}" \
+      e2e/studio-exhibits.spec.ts e2e/studio-mechanics.spec.ts e2e/garage-studio.spec.ts \
+      e2e/cold-showroom.spec.ts e2e/softwareSceneTest.ts e2e/studioControls.ts
     skip_if_unchanged intro "${intro_paths[@]}"
     skip_if_unchanged portfolio "${portfolio_paths[@]}"
   fi
