@@ -2,7 +2,23 @@ import { prefersReducedMotion } from '../hooks/reducedMotion';
 import { useAppStore } from '../store';
 import { useGarageStudio } from './state';
 
+let controls: Promise<typeof import('./GarageStudio') | null> | undefined;
+
+export function loadGarage() {
+  return (controls ??= import('./GarageStudio').catch((error) => {
+    console.warn('Garage controls unavailable:', error);
+    return null;
+  }));
+}
+
+export function focusGarageTrigger() {
+  Array.from(document.querySelectorAll<HTMLButtonElement>('.all-controls-trigger'))
+    .find((button) => button.getClientRects().length)
+    ?.focus({ preventScroll: true });
+}
+
 export function enterGarage(trigger: HTMLButtonElement) {
+  void loadGarage();
   const { open } = useGarageStudio.getState();
   if (useAppStore.getState().themeName !== 'blue' || prefersReducedMotion() || !trigger.animate) {
     open();

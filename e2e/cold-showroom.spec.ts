@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { softwareSceneTest } from './softwareSceneTest';
 
 test('a late showroom import waits for a return to the Corvette', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
@@ -35,3 +36,47 @@ test('a late showroom import waits for a return to the Corvette', async ({ page 
     resume();
   }
 });
+
+for (const width of [390, 1440]) {
+  softwareSceneTest(
+    `Garage survives a missing controls bundle and retries the requested car at ${width}px`,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
+      let release!: () => void;
+      const delay = new Promise<void>((resolve) => (release = resolve));
+      const bundle = /\/GarageStudio-[\w-]+\.js$/;
+      await page.route(bundle, async (route) => {
+        await delay;
+        await route.fulfill({ status: 404, contentType: 'text/javascript', body: '' });
+      });
+      const requested = page.waitForRequest(bundle);
+      try {
+        await page.goto('/?garage=studio&car=0&light=blue', { waitUntil: 'domcontentloaded' });
+        await requested;
+        await expect(page.getByText('Loading Garage…', { exact: true })).toBeVisible();
+      } finally {
+        release();
+      }
+      const notice = page.getByRole('dialog', { name: 'Garage', exact: true });
+      await expect(notice.getByRole('alert')).toContainText('Garage');
+      await expect(notice.getByRole('button', { name: 'Back to portfolio' })).toBeFocused();
+      await page.unroute(bundle);
+      await page.keyboard.press('Escape');
+      await expect(notice).toHaveCount(0);
+      const open = page
+        .getByRole('button', { name: 'Enter garage', exact: true })
+        .filter({ visible: true });
+      await expect(open).toBeFocused();
+      await open.click();
+      await notice.getByRole('button', { name: 'Retry Garage' }).click();
+      const studio = page.getByRole('dialog', { name: 'Garage Studio', exact: true });
+      await expect(studio).toBeVisible({ timeout: 60_000 });
+      await expect(page).toHaveURL(
+        (url) => url.searchParams.get('car') === '0' && url.searchParams.get('light') === 'blue',
+      );
+      await studio.getByRole('button', { name: 'Back to portfolio' }).click();
+      await expect(open).toBeFocused();
+    },
+  );
+}
