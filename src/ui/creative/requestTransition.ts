@@ -23,10 +23,16 @@ function fill(
   ctx.fill();
 }
 
+const traceInk = [
+  [102, 147, 189],
+  [173, 207, 238],
+  [222, 236, 249],
+];
+
 function paint(ctx: CanvasRenderingContext2D, from: Box, to: Box, time: number) {
-  const lift = from.width < 440 ? 45 : 95;
+  const lift = from.width < 440 ? 24 : 58;
   requestTiles.forEach((tile, index) => {
-    const t = step((time - 0.04 - (0.25 * index) / (requestTiles.length - 1)) / 0.68);
+    const t = step((time - 0.04 - (0.16 * index) / (requestTiles.length - 1)) / 0.68);
     const row = waterfallRows[index];
     const wave = Math.sin(t * Math.PI) * lift * Math.sin(0.019 * index + 1);
     const points = tile.map((v, k) => {
@@ -58,13 +64,9 @@ function paint(ctx: CanvasRenderingContext2D, from: Box, to: Box, time: number) 
           [124 + 70 * tone, 194 + 32 * tone, 170 + 28 * tone],
           [247, 248, 221],
         ];
-    const flame = [
-      [191, 100, 42],
-      [255, 173, 99],
-      [255, 234, 200],
-    ];
+
     colors.forEach((color, j) => {
-      const channels = color.map((v, k) => Math.round(lerp(v, flame[j][k], t)));
+      const channels = color.map((v, k) => Math.round(lerp(v, traceInk[j][k], t)));
       gradient.addColorStop([0, 0.63, 1][j], 'rgb(' + channels.join(',') + ')');
     });
     fill(ctx, points, gradient);
@@ -109,24 +111,25 @@ export function animateRequests(from: DOMRect) {
     window.removeEventListener('resize', clear);
     window.removeEventListener('scroll', onScroll);
     document.removeEventListener('visibilitychange', clear);
+    document.removeEventListener('pointerdown', clear, true);
+    document.removeEventListener('keydown', clear, true);
   };
   const onScroll = () => {
     if (scrollY > 1) clear();
   };
   function tick(now: number) {
-    const t = (now - start) / 960;
+    const t = (now - start) / 755;
     if (t >= 1) return clear();
     ctx!.clearRect(0, 0, innerWidth, innerHeight);
-    ctx!.globalAlpha = 1 - step((t - 0.4) / 0.57);
-    ctx!.fillStyle = '#101416';
-    ctx!.fillRect(0, 0, innerWidth, innerHeight);
-    ctx!.globalAlpha = 1 - step((t - 0.83) / 0.17);
+    ctx!.globalAlpha = 1 - step((t - 0.725) / 0.185);
     paint(ctx!, from, to, t);
     raf = requestAnimationFrame(tick);
   }
   window.addEventListener('resize', clear);
   window.addEventListener('scroll', onScroll);
   document.addEventListener('visibilitychange', clear);
+  document.addEventListener('pointerdown', clear, true);
+  document.addEventListener('keydown', clear, true);
   tick(start);
   return clear;
 }

@@ -70,3 +70,37 @@
     border-top: 1px solid #ffffff20;
   }
 }
+
+#sec-intro .title-script {
+  color: #ffd7b1;
+  transform: skew(-10deg);
+  font-weight: 365;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body[data-theme='blue'] #sec-intro .title-script {
+    animation: signature-light 680ms ease-in-out;
+  }
+  body[data-theme='blue']:not([data-contact-view='visible'], [data-car-view='reading'])
+    .portfolio-chrome:not([inert])::before {
+    animation: opening-light 680ms ease-in-out;
+  }
+}
+@keyframes signature-light {
+  from {
+    color: #fff6ef;
+    transform: skew(-6deg);
+  }
+}
+@keyframes opening-light {
+  from {
+    opacity: calc(0.67 * var(--stage-opacity, 1));
+  }
+}
+
+.garage-entry-light {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+  background: linear-gradient(177deg, #060e19, #2d4057 41%, #060a10 55%);
+}

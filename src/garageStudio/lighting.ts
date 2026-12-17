@@ -38,6 +38,12 @@ export function isGarageAfterHours(
   );
 }
 
+export function useBlueHour() {
+  const theme = useAppStore((state) => state.themeName);
+  const look = useGarageStudy((state) => state.look);
+  return theme === 'blue' && lowLight(look ?? theme);
+}
+
 export function isAfterHoursScene(
   app: Parameters<typeof isOpeningLowLight>[0],
   studio: StudioView,
@@ -54,8 +60,8 @@ export function saveStudioLighting(
   studio: StudioView,
   look: StudioLighting | null,
 ) {
-  params.set('light', 'studio');
   const preset = isGarageAfterHours(theme, studio, look) ? 'night' : look;
+  params.set('light', theme === 'blue' && preset === 'night' ? 'blue' : 'studio');
   if (preset) params.set('studioLook', preset);
   else params.delete('studioLook');
 }

@@ -18,6 +18,16 @@ type Props = {
   onExit: () => void;
 };
 
+function carName(car: string) {
+  const split = car.startsWith('Red Bull ') ? 'Red Bull'.length : car.indexOf(' ');
+  if (split === -1) return car;
+  return (
+    <>
+      {car.slice(0, split)} <span>{car.slice(split + 1)}</span>
+    </>
+  );
+}
+
 export function StudioHeading({
   title,
   views,
@@ -40,10 +50,10 @@ export function StudioHeading({
         <StudioShortcuts />
       </header>
       <div className="garage-studio-title">
-        <h2 className="studio-original-title">{leadWithCar ? car : title}</h2>
+        <h2 className="studio-original-title">{leadWithCar ? carName(car) : title}</h2>
         {!views && !leadWithCar && <p className="studio-original-title">{car}</p>}
         <h2 className="studio-compact-title">
-          {leadWithCar ? car.replaceAll('-', '\u2011') : title}
+          {leadWithCar ? carName(car.replaceAll('-', '\u2011')) : title}
         </h2>
         {!views && !leadWithCar && <p className="studio-compact-title">{car}</p>}
         {views && !leadWithCar && (

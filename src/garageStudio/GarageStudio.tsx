@@ -1,3 +1,4 @@
+import { useBlueHour } from './lighting';
 import { StudioTour } from './StudioTourPanel';
 import { restoreStudioFocus, useStudioToolFocus } from './restoreStudioFocus';
 import { useMatchedCar } from './matchedSwap';
@@ -178,6 +179,7 @@ export function GarageStudio() {
       aria-label="Garage Studio"
       aria-modal="true"
       role="dialog"
+      data-blue-hour={(useBlueHour() && viewer && !pair) || undefined}
       data-live-scene
       data-chapter={chapter}
       data-exhibit={exhibit}

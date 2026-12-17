@@ -156,3 +156,27 @@ body .request-transfer {
     padding: 0 18px;
   }
 }
+
+/* The incoming chart takes over as the last tiles reach their rows. */
+@media (prefers-reduced-motion: no-preference) {
+  body:has(> .request-transfer) .batch-case-opening {
+    & .waterfall-chart header {
+      animation: request-arrival 302ms ease-in-out 242ms backwards;
+    }
+    & .waterfall-trace {
+      animation: request-arrival 140ms ease-in-out 547ms backwards;
+    }
+    & .waterfall-plot dl div + div,
+    & .waterfall-cursor {
+      animation: request-arrival 227ms ease-in-out 513ms backwards;
+    }
+    & .waterfall-laser {
+      animation: request-arrival 166ms ease-in-out 589ms backwards;
+    }
+  }
+}
+@keyframes request-arrival {
+  from {
+    opacity: 0;
+  }
+}

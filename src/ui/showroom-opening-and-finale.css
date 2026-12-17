@@ -1,25 +1,25 @@
 #sec-intro .garage-intro h1 {
-  font-size: clamp(60px, min(12.42vw, 21svh), 179px);
-  font-weight: 430;
+  font-size: clamp(60px, min(12vw, 20svh), 174px);
+  font-weight: 445;
   color: #f7f6ef;
   word-spacing: 0.05em;
-  letter-spacing: -0.082em;
+  letter-spacing: -0.068em;
   line-height: 0.98;
 }
 #sec-intro .garage-intro .intro-role {
-  line-height: 1.38;
+  line-height: 1.41;
   font-weight: 400;
   font-size: clamp(16px, 1.39vw, 20px);
   letter-spacing: -0.023em;
-  color: #d4dce4;
+  color: #ced9e5;
   text-wrap: pretty;
   max-width: 34ch;
   margin: 20px 0 0;
 }
 #sec-intro .intro-role span {
   display: block;
-  color: #f0ede7;
-  font-weight: 560;
+  color: #fff9ef;
+  font-weight: 500;
   margin-bottom: 5px;
 }
 #sec-intro .intro-links {
@@ -41,7 +41,8 @@
   text-decoration: none;
 }
 #sec-intro .intro-work-cue:first-child {
-  background: linear-gradient(currentColor, currentColor) left bottom 6px / 100% 1px no-repeat;
+  background: linear-gradient(var(--highlight), var(--highlight)) left bottom 6px / 100% 1px
+    no-repeat;
 }
 #sec-intro .intro-work-cue:hover {
   color: #ffdaa9;
@@ -59,6 +60,7 @@
   outline-offset: 5px;
 }
 #sec-intro .intro-work-cue svg {
+  color: var(--highlight);
   width: 16px;
   height: 16px;
   stroke-width: 1.65;
@@ -97,11 +99,11 @@
     gap: 0;
   }
   #sec-intro .garage-intro h1 {
-    font-size: min(18.7vw, 88px);
-    letter-spacing: -0.075em;
+    font-size: min(18.25vw, 88px);
+    letter-spacing: -0.068em;
   }
   #sec-intro .garage-intro .intro-role {
-    margin-top: 15px;
+    margin-top: 20px;
     font-size: 17px;
     max-width: 33ch;
   }
@@ -232,9 +234,9 @@ body[data-theme]:not([data-contact-view='visible'], [data-car-view='reading'])
   mix-blend-mode: screen;
   mask-image: radial-gradient(ellipse 45% 21% at 50% 56%, #0003 20%, #000 95%);
   background:
-    radial-gradient(ellipse 46% 12% at 104% 42%, #ffbc8080, transparent),
-    radial-gradient(ellipse 76% 23% at 0 38%, #6d9cce4d, transparent),
-    linear-gradient(174deg, #080d17 6%, #192c43 33%, #3a4653 39%, #101622 49%, #030507 79%);
+    radial-gradient(ellipse 38% 10% at 98% 43%, #ffc68da1, transparent),
+    radial-gradient(ellipse 73% 20% at 2% 40%, #6a9ad264, transparent),
+    linear-gradient(177deg, #090f1c 7%, #1a3151 30%, #475d74 40%, #111e31 48%, #020307 78%);
   opacity: 0;
   transition: opacity 600ms ease;
 }

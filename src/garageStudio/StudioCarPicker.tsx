@@ -18,6 +18,7 @@ export function StudioCarPicker({
   onClose: () => void;
   returnFocus: HTMLButtonElement | null;
 }) {
+  const warmup = useRef<number | undefined>(undefined);
   const selection = useRef<number | null>(null);
   const [still, setStill] = useState('');
   const useThumbnail = matched && usesDesktopPicker();
@@ -25,6 +26,8 @@ export function StudioCarPicker({
   useEffect(() => {
     const { isCarLoading, carLoadError } = useAppStore.getState();
     if (!matched || isCarLoading || carLoadError) return;
+    // Give quick dismissals time to finish before starting a model download.
+    warmup.current = window.setTimeout(() => f40PickerWarmup.dispatchEvent(new Event('open')), 750);
     let current = true;
     let url = '';
     if (!useThumbnail) {
@@ -38,6 +41,7 @@ export function StudioCarPicker({
       );
     }
     return () => {
+      window.clearTimeout(warmup.current);
       current = false;
       if (selection.current !== F40_INDEX) f40PickerWarmup.dispatchEvent(new Event('cancel'));
       if (url) URL.revokeObjectURL(url);
@@ -50,7 +54,10 @@ export function StudioCarPicker({
       still={useThumbnail ? `/cars/${car.file.replace('.glb', '.jpg')}` : still}
       stillAlt={useThumbnail ? car.name : undefined}
       onPreview={(id) => {
-        if (matched && id === F40_INDEX) f40PickerWarmup.dispatchEvent(new Event('open'));
+        if (matched && id === F40_INDEX) {
+          window.clearTimeout(warmup.current);
+          f40PickerWarmup.dispatchEvent(new Event('open'));
+        }
       }}
       onChoose={(car) => {
         selection.current = car;

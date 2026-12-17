@@ -3,7 +3,7 @@ import { ControlIcon } from './ControlIcon';
 import { useAppStore } from '../store';
 import { OpeningLoopControl } from './OpeningLoopControl';
 import { COMMAND_MENU_EVENT } from './useCommandMenuEvents';
-import { useGarageStudio } from '../garageStudio/state';
+import { enterGarage } from '../garageStudio/enterGarage';
 import './all-controls.css';
 
 export function AllControlsButton() {
@@ -16,7 +16,7 @@ export function AllControlsButton() {
         event.currentTarget.focus({ preventScroll: true });
         if (useAppStore.getState().sceneUnavailable)
           window.dispatchEvent(new Event(COMMAND_MENU_EVENT));
-        else useGarageStudio.getState().open();
+        else enterGarage(event.currentTarget);
       }}
     >
       {!unavailable && <ControlIcon name="garage" />}
