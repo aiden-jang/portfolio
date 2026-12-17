@@ -1,4 +1,5 @@
 import { lastScrollInput, prepareSectionArrival, projectArrivalAnchors } from './scrollArrival';
+import { rememberDestination, restoreDestination } from './portfolioReturn';
 import { handleNavigationKey } from './navigationKeyboard';
 import { useCallback, useEffect, useRef } from 'react';
 import { GLOBE_CUT_VIEWPORT_FRACTION, SECTION_IDS, type SectionId } from '../config';
@@ -188,52 +189,23 @@ export function useNavigation(sceneOnly = false) {
       currentSection.current = index;
       setSectionIndex(index);
     };
-    const rememberCase = (event: MouseEvent) => {
-      if (
-        event.defaultPrevented ||
-        event.button ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey
-      )
-        return;
-      const link = event.target instanceof Element ? event.target.closest('a') : null;
-      if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
-      const url = new URL(link.href, location.href);
-      if (url.origin !== location.origin || !storyAtLocation(url)) return;
-      history.replaceState(
-        {
-          ...history.state,
-          portfolioCaseReturn: { y: scrollY, href: link.href },
-        },
-        '',
-      );
-    };
     const navigation = performance.getEntriesByType('navigation')[0] as
       PerformanceNavigationTiming | undefined;
-    const bookmark =
-      navigation?.type === 'back_forward'
-        ? (history.state?.portfolioCaseReturn as { y: number; href: string } | undefined)
-        : undefined;
-    const restoreCaseReturn = () => {
-      if (!bookmark || !Number.isFinite(bookmark.y)) return false;
-      window.scrollTo({ top: bookmark.y, behavior: 'instant' });
-      const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('main a'));
-      const destination = new URL(bookmark.href, location.href);
-      const sameCase = (link: HTMLAnchorElement) =>
-        link.pathname === destination.pathname &&
-        new URL(link.href).searchParams.get('story') === destination.searchParams.get('story');
-      const trigger = links.find((link) => link.href === bookmark.href) ?? links.find(sameCase);
-      trigger?.focus({ preventScroll: true });
-      return true;
+    const returning = navigation?.type === 'back_forward';
+    let returnFrame = 0;
+    const onShow = (event: PageTransitionEvent) => {
+      if (!event.persisted && !returning) return;
+      cancelAnimationFrame(returnFrame);
+      returnFrame = requestAnimationFrame(() => {
+        if (restoreDestination()) onScroll();
+      });
     };
     let active = true;
     const initialHash = location.hash;
     const initialInput = lastScrollInput();
     let initialLanding: number | undefined;
     const linkFrame = requestAnimationFrame(() => {
-      if (!restoreCaseReturn()) {
+      if (!returning || !restoreDestination()) {
         restoreSectionLink();
         const anchor = sectionAnchor(initialHash);
         if (SECTION_IDS.includes(anchor as SectionId) || projectArrivalAnchors.includes(anchor)) {
@@ -244,7 +216,8 @@ export function useNavigation(sceneOnly = false) {
     });
     void document.fonts?.ready.then(() => {
       if (active) {
-        restoreCaseReturn();
+        if (returning && location.hash === initialHash && lastScrollInput() === initialInput)
+          restoreDestination();
         onScroll();
       }
     });
@@ -269,7 +242,8 @@ export function useNavigation(sceneOnly = false) {
       const section = document.getElementById(id);
       if (section) layoutObserver.observe(section);
     }
-    document.addEventListener('click', rememberCase);
+    document.addEventListener('click', rememberDestination);
+    window.addEventListener('pageshow', onShow);
     window.addEventListener('hashchange', restoreSectionLink);
     window.addEventListener('wheel', onWheel, { passive: true });
     window.addEventListener('touchstart', onTouchStart, { passive: true });
@@ -282,7 +256,9 @@ export function useNavigation(sceneOnly = false) {
       cancelAnimationFrame(scrollFrame);
       cancelSmoothScroll();
       layoutObserver.disconnect();
-      document.removeEventListener('click', rememberCase);
+      cancelAnimationFrame(returnFrame);
+      document.removeEventListener('click', rememberDestination);
+      window.removeEventListener('pageshow', onShow);
       window.removeEventListener('hashchange', restoreSectionLink);
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('touchstart', onTouchStart);

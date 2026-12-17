@@ -94,7 +94,18 @@ test('the F40 dock leaves room for the camera and Featured work in both orientat
   await page.goto('/?car=0', { waitUntil: 'domcontentloaded' });
   const cue = page.locator('#sec-intro .intro-links');
   await expect(cue).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
+  // WebKit waits for the held scene module before resolving fonts.ready.
+  await cue.evaluate(async (links) => {
+    const elements = document.querySelectorAll(
+      '#sec-intro h1, #sec-intro .title-script, #sec-intro p, .opening-loop-control, .all-controls-trigger',
+    );
+    await Promise.all(
+      [links.firstElementChild!, ...elements].map((element) => {
+        const { fontWeight, fontSize, fontFamily } = getComputedStyle(element);
+        return document.fonts.load(`${fontWeight} ${fontSize} ${fontFamily}`);
+      }),
+    );
+  });
   for (const [width, height] of [
     [320, 568],
     [390, 844],

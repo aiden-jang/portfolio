@@ -287,10 +287,14 @@ for (const [width, height] of [
     const evidence = page.getByRole('region', { name: 'Recorded Iodine edit recovery' });
     const undo = evidence.getByRole('button', { name: 'Undo edit', exact: true });
     await expect(undo).toBeInViewport({ ratio: 1, timeout: 4000 });
+    expect((await undo.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     const code = evidence.locator('.recovery-source');
-    await expect(code).toContainText('.trim()');
+    const change = code.locator('.recovery-line mark');
+    await expect(change).toHaveText('.trim()');
+    await expect(change).toBeVisible();
     await undo.click();
     await expect(evidence.locator('.recovery')).toHaveAttribute('data-restored', 'true');
+    await expect(change).toBeHidden();
     await expect(evidence.getByText('Original line restored', { exact: true })).toBeVisible();
     await expect(page).toHaveURL(/\/cases\/iodine\/\?edit=restored$/);
     const recording = page.locator('.iodine-case-screenshot');
@@ -308,7 +312,7 @@ for (const [width, height] of [
     await page.goto(saved!);
     await expect(evidence.getByText('Edit undone', { exact: true })).toBeVisible();
     await evidence.getByRole('button', { name: 'Reset edit', exact: true }).click();
-    await expect(code).toContainText('.trim()');
+    await expect(change).toBeVisible();
 
     await page.goto('/cases/meanwhile/?agency=EMSC');
     const comparison = page.getByRole('region', { name: 'Kamchatka depth comparison' });

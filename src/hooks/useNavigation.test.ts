@@ -85,3 +85,30 @@ it('refreshes controls when font layout settles after the first frame', async ()
   await act(async () => finishFonts());
   expect(document.body.dataset.carControls).toBe('visible');
 });
+
+it('recovers the visible project after the index returns a cached page at the wrong offset', async () => {
+  const project = document.createElement('article');
+  project.id = 'project-bloomnote';
+  let top = 84;
+  vi.spyOn(project, 'getBoundingClientRect').mockImplementation(
+    () => ({ top, bottom: top + 840 }) as DOMRect,
+  );
+  const link = document.createElement('a');
+  link.href = '/work/#projects-heading';
+  document.body.append(project, link);
+  const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  const saved = history.state;
+  try {
+    await act(() => frames.splice(0).forEach((frame) => frame(performance.now())));
+    history.replaceState({ paint: 'original' }, '', '#project-bloomnote');
+    window.addEventListener('click', (event) => event.preventDefault(), { once: true });
+    link.click();
+    expect(history.state.paint).toBe('original');
+    top = 1950;
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+    await act(() => frames.splice(0).forEach((frame) => frame(performance.now())));
+    expect(scroll).toHaveBeenCalledWith({ top: 1866, behavior: 'instant' });
+  } finally {
+    history.replaceState(saved, '', '/');
+  }
+});

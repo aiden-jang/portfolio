@@ -45,7 +45,10 @@ function openWorkRow(row: HTMLElement, href: string) {
     top: row.getBoundingClientRect().top,
     preview: !!row.dataset.workPreview,
   };
-  history.replaceState({ ...history.state, workIndexPlace: place }, '');
+  // Keep the selected demo addressable even if WebKit restores the entry state late.
+  const anchor = id.startsWith('demo-') ? '#row-' + id : undefined;
+  history.replaceState({ ...history.state, workIndexPlace: place }, '', anchor);
+  row.focus({ preventScroll: true });
   visit(href, { row: id, depth: 1 });
 }
 
@@ -136,17 +139,20 @@ export function useWorkIndexReturn() {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(align);
     }
-    const onShow = (event: PageTransitionEvent) => {
-      if (event.persisted) restore();
-    };
-    // The saved row belongs to this history entry even when navigation timing is unavailable.
-    if (history.state?.workIndexPlace || location.hash.startsWith('#row-'))
+    // History state may become available only after the initial React commit.
+    const onReturn = () => {
+      if (!history.state?.workIndexPlace && !location.hash.startsWith('#row-')) return;
+      restore();
       void document.fonts.ready.then(restore);
-    window.addEventListener('pageshow', onShow);
+    };
+    onReturn();
+    window.addEventListener('pageshow', onReturn);
+    window.addEventListener('popstate', onReturn);
     return () => {
       active = false;
       cancelAnimationFrame(frame);
-      window.removeEventListener('pageshow', onShow);
+      window.removeEventListener('pageshow', onReturn);
+      window.removeEventListener('popstate', onReturn);
     };
   }, []);
 }
