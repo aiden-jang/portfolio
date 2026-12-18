@@ -23,9 +23,6 @@
 .studio-route .room-world {
   transform-origin: 0 0;
 }
-.studio-route[data-mode='flight'] .room-world {
-  will-change: transform;
-}
 .studio-route .native-room {
   /* Keep the pixel buffer intact when a long note changes the visible aperture. */
   bottom: auto;
@@ -323,14 +320,21 @@ html:root #sec-more-work .studio-route .studio-room-name h3 {
     height: calc(var(--paper-w) * 4);
     opacity: var(--ray-alpha);
     transform: translate(calc(-50% + var(--ray-x)), -50%) skewX(-29deg);
+    /* Matching the tile position and gradient center keeps each speck in place at any zoom. */
     background:
-      radial-gradient(circle at 43% 34%, #fff7bd 0.6px, transparent 1.2px),
-      radial-gradient(circle at 68% 57%, #fff9d2c9 0.6px, transparent 1.2px),
-      radial-gradient(circle at 52% 52%, #fff2acdd 0.8px, transparent 1.2px),
-      radial-gradient(circle at 26% 66%, #ffedb0c2 0.7px, transparent 1.1px),
-      radial-gradient(circle at 39% 47%, #fff3bb 0.6px, transparent 1px),
-      radial-gradient(circle at 79% 39%, #fff0ac 0.8px, transparent 1.3px),
-      radial-gradient(circle at 59% 43%, #fff3cf9e 0.5px, transparent 1px),
+      radial-gradient(circle at 43% 34%, #fff7bd 0.6px, transparent 1.2px) 43% 34% / 8px 8px
+        no-repeat,
+      radial-gradient(circle at 68% 57%, #fff9d2c9 0.6px, transparent 1.2px) 68% 57% / 8px 8px
+        no-repeat,
+      radial-gradient(circle at 52% 52%, #fff2acdd 0.8px, transparent 1.2px) 52% 52% / 8px 8px
+        no-repeat,
+      radial-gradient(circle at 26% 66%, #ffedb0c2 0.7px, transparent 1.1px) 26% 66% / 8px 8px
+        no-repeat,
+      radial-gradient(circle at 39% 47%, #fff3bb 0.6px, transparent 1px) 39% 47% / 8px 8px no-repeat,
+      radial-gradient(circle at 79% 39%, #fff0ac 0.8px, transparent 1.3px) 79% 39% / 8px 8px
+        no-repeat,
+      radial-gradient(circle at 59% 43%, #fff3cf9e 0.5px, transparent 1px) 59% 43% / 8px 8px
+        no-repeat,
       radial-gradient(ellipse 36% 14% at 45% 39%, #ffdb9170, transparent),
       linear-gradient(
         90deg,

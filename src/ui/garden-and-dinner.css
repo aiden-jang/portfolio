@@ -93,7 +93,7 @@ html:has(.portfolio-chrome) {
 
   /* Keep the light in the room's own coordinates so it follows the framed print through the pullback. */
   & #project-mrrp .room-unit[data-light='evening'] .native-room::after {
-    background: none;
+    content: none;
   }
   & #project-mrrp .room-unit[data-light='evening'] .room-objects::before {
     content: '';
