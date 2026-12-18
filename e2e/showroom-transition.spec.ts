@@ -34,13 +34,21 @@ for (const [width, height] of [
       const contact = page.locator('#sec-contact');
       const root = page.locator('html');
       const work = page.locator('#sec-work');
-      const workTop = await work.evaluate((el) => scrollY + el.getBoundingClientRect().top);
+      // Measure after the opening has loaded, since the poster and car can finish at different heights.
+      const placeWork = async (fraction: number) => {
+        const target = height * fraction;
+        await work.evaluate((section, y) => {
+          scrollBy({ top: section.getBoundingClientRect().top - y, behavior: 'instant' });
+        }, target);
+        const top = await work.evaluate((el) => el.getBoundingClientRect().top);
+        expect(Math.abs(top - target)).toBeLessThanOrEqual(1);
+      };
 
       // This pass checks an already-rendered car underneath the cut.
       await expect(page.locator('.car-choice-status').first()).toHaveText('', { timeout: 90_000 });
       await expect(dock).toBeVisible();
       await expect(dock).toHaveCSS('opacity', '1');
-      await scrollTo(page, workTop - height * 0.755);
+      await placeWork(0.755);
       await expect(root).toHaveAttribute('data-showroom-handoff', '');
       await expect(root).not.toHaveAttribute('data-before-globe-cut');
       await expect
@@ -81,7 +89,7 @@ for (const [width, height] of [
       const rising = await scale();
       expect(rising.transform).toBeCloseTo(1.34, 2);
       expect(rising.ratio).toBeCloseTo(1.34, 2);
-      await scrollTo(page, workTop - height * 0.68);
+      await placeWork(0.68);
       await expect.poll(async () => (await scale()).transform).toBeLessThan(1.34);
       const settling = await scale();
       expect(settling.transform).toBeGreaterThan(1);
@@ -106,7 +114,7 @@ for (const [width, height] of [
       await expect(page.getByRole('link', { name: /me@aidenjang.com/ })).toBeInViewport();
 
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      await scrollTo(page, workTop - height * 0.755);
+      await placeWork(0.755);
       await expect(root).not.toHaveAttribute('data-showroom-handoff');
       await expect(root).not.toHaveAttribute('data-opening-rise');
       await expect(stage).toHaveCSS('translate', 'none');

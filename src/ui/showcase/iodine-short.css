@@ -1,4 +1,9 @@
 @media (max-width: 767px) and (max-height: 699px) {
+  /* Don't anchor the page to a line that moves during the automatic undo. */
+  #project-iodine {
+    overflow-anchor: none;
+  }
+
   html:root #sec-more-work {
     --projects-bar-height: 60px;
   }
