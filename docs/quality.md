@@ -135,6 +135,19 @@ When reviewing loading or GPU changes, use a throttled local preview and inspect
 resource cleanup and shader diagnostics. Local timing does not replace physical-phone
 or field measurements.
 
+## Deployment and search updates
+
+Run `npm run verify` and `npm run test:browser` before publishing. Check GitHub
+Actions and the Vercel production deployment separately. Once Vercel finishes,
+open the [homepage](https://www.aidenjang.com/), a shared case study and a shared
+garage setup in a fresh tab. Confirm that icons, screenshots and models load.
+
+When changing [search metadata](architecture.md#initial-html-and-search-metadata),
+check the canonical URLs and preserve `data-nosnippet` on employer details in
+About, Experience and case studies. Check both the initial HTML and the rendered
+page. After deployment, use URL Inspection in Google Search Console to test the
+live homepage and request indexing.
+
 ## Review artifacts
 
 Keep generated screenshot sets, videos, traces and run reports in ignored

@@ -250,8 +250,12 @@ The HTML head owns canonical, social and structured profile metadata. Employer
 information is omitted from the structured profile and excluded from snippets with
 `data-nosnippet` in initial and rendered content. `WorkModal` temporarily changes
 the page title and description while a story is open and restores them on cleanup.
-Case studies use URL fragments rather than separate server routes; the sitemap
-lists the canonical homepage.
+
+At build time, `scripts/case-previews.ts` generates a static page for each case
+study at `/cases/<slug>/`. [The sitemap](../public/sitemap.xml) lists these pages,
+the homepage, the Work index, the creative studio and the dinner table. Keep
+[robots.txt](../public/robots.txt), the sitemap and canonical URLs consistent
+with `https://www.aidenjang.com/`.
 
 `public/` assets are copied to `dist/` by Vite. Vercel serves the built static site;
 GitHub Actions runs verification and does not deploy. `vercel.json` sets immutable

@@ -1,7 +1,8 @@
 # Repository conventions
 
 `AGENTS.md` and `CLAUDE.md` link to this file so repository guidance has one source.
-Development setup and commit conventions are in [CONTRIBUTING.md](CONTRIBUTING.md).
+See [Run locally](README.md#run-locally) for setup. Write single-line Conventional
+Commits without a scope or app name, such as `fix: restore focus after closing screenshots`.
 
 ## Verification
 
