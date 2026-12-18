@@ -12,7 +12,13 @@ it('scrubs from the car and back without leaving a transform on the globe or the
   expect(root.dataset.openingRise).toBe('car');
   const middle = root.style.cssText;
   expect(Number(root.style.getPropertyValue('--rise-light'))).toBe(1);
-  expect(Number(root.style.getPropertyValue('--rise-globe-scale'))).toBeGreaterThan(1.5);
+  expect(Number(root.style.getPropertyValue('--rise-globe-scale'))).toBeCloseTo(1.34);
+  expect(Number(root.style.getPropertyValue('--rise-title'))).toBeGreaterThan(0.99);
+  expect(Number(root.style.getPropertyValue('--rise-car-scale'))).toBeCloseTo(1.17);
+  expect(parseFloat(root.style.getPropertyValue('--rise-car-x'))).toBeCloseTo(-2.85, 1);
+  expect(parseFloat(root.style.getPropertyValue('--rise-car-y'))).toBeCloseTo(28.2, 0);
+  draw(0.55);
+  expect(Number(root.style.getPropertyValue('--rise-globe-scale'))).toBeLessThan(1.34);
   draw(0.72);
   expect(root.dataset.openingRise).toBe('globe');
   draw(0.87);

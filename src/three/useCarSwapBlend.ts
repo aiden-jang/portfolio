@@ -78,8 +78,8 @@ export function useCarSwapBlend() {
       blend.current?.canvas.remove();
       canvas.parentElement.append(still.canvas);
       const motion = still.canvas.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 96,
-        easing: 'cubic-bezier(.22,.61,.36,1)',
+        duration: 260,
+        easing: 'cubic-bezier(.37,0,.25,1)',
       });
       const completed = { canvas: still.canvas, motion };
       blend.current = completed;

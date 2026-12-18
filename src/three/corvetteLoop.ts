@@ -100,7 +100,7 @@ const afterHoursViews: Shot[] = [
     distance: 8.3,
     targetY: 0.64,
     duration: 1.5,
-    slide: 0.1,
+    slide: 0.136,
     travel: -0.22,
     shiftX: -0.42,
     mobile: { yaw: -2.62, distance: 14.7, shiftX: -0.23, shiftY: -0.1 },
@@ -145,10 +145,17 @@ const afterHoursViews: Shot[] = [
 const totalDuration = (shots: Shot[]) => shots.reduce((total, view) => total + view.duration, 0);
 const cycle = totalDuration(views);
 const nightCycle = totalDuration(afterHoursViews);
+const nightPlaybackRate = 0.69;
 
-export function sampleCorvetteLoop(elapsed: number, phone: boolean, aspect: number, night = false) {
+export function sampleCorvetteLoop(
+  elapsed: number,
+  phone: boolean,
+  aspect: number,
+  night = false,
+  height = Infinity,
+) {
   const shots = night ? afterHoursViews : views;
-  let time = elapsed % (night ? nightCycle : cycle);
+  let time = night ? (elapsed * nightPlaybackRate) % nightCycle : elapsed % cycle;
   let beat = 0;
   while (time >= shots[beat].duration && beat < shots.length - 1) {
     time -= shots[beat].duration;
@@ -156,13 +163,14 @@ export function sampleCorvetteLoop(elapsed: number, phone: boolean, aspect: numb
   }
   const view = shots[beat];
   const lens = phone && view.mobile ? { ...view, ...view.mobile } : view;
-  const progress = time / (view.motionDuration ?? view.duration);
-  const fitsShortWide = night && phone && aspect >= 0.5 && beat === 0;
-  const fit = phone
-    ? fitsShortWide
-      ? 0.91
-      : Math.max(1, 0.46 / aspect)
-    : Math.max(1, 1.43 / aspect);
+  // Ease over the full shot even when its lens travels beyond the original Studio move.
+  const phase = time / view.duration;
+  const easing = night ? 0.36 + 0.64 * phase * (3 - 2 * phase) : 1;
+  const progress = (time / (view.motionDuration ?? view.duration)) * easing;
+  const compact = night && phone && height <= 660;
+  const compactOffset = beat === 0 ? 0.27 : view.wheel ? 0.13 : 0.2;
+  let fit = Math.max(1, (phone ? 0.46 : 1.43) / aspect);
+  if (night && phone && aspect >= 0.5 && beat === 0) fit = compact ? 0.99 : 0.91;
   return {
     // Match the centered crop of the wide opening poster until the first cut.
     ...(night && !phone && aspect >= 1.4 && beat === 0 ? { crop: 1.25 } : {}),
@@ -171,7 +179,7 @@ export function sampleCorvetteLoop(elapsed: number, phone: boolean, aspect: numb
     elevation: lens.elevation,
     targetY: lens.targetY,
     shiftX: (lens.shiftX ?? 0) + (lens.driftX ?? 0) * progress,
-    shiftY: lens.shiftY ?? 0,
+    shiftY: (lens.shiftY ?? 0) + (compact ? compactOffset : 0),
     wheel: Boolean(view.wheel),
   };
 }

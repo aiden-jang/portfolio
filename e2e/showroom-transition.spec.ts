@@ -73,7 +73,7 @@ for (const [width, height] of [
       });
       await expect(root).not.toHaveAttribute('data-showroom-handoff');
       await expect(root).not.toHaveAttribute('data-opening-rise');
-      expect(rising!.width).toBeGreaterThan((await frame.boundingBox())!.width * 1.4);
+      expect(rising!.width / (await frame.boundingBox())!.width).toBeCloseTo(1.34, 2);
       await expect(dock).toBeHidden();
       await scrollTo(page, 0);
       await expect(dock).toBeVisible();

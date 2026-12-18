@@ -40,16 +40,16 @@ export function createShowroomRise(root: HTMLElement, globe = root) {
     const lift = easedProgress(t, 0.18, 0.61);
     const settle = easedProgress(t, 0.41, 0.81);
     const light = easedProgress(t, 0.13, 0.32) * (1 - easedProgress(t, 0.55, 0.81));
-    const title = easedProgress(t, 0.264, 0.425);
-    set(root, 'car-scale', 1 + travel * (portrait ? 0.58 : 0.7));
-    set(root, 'car-x', -12.5 * travel, 'vw');
-    set(root, 'car-y', 71 * travel ** 2.6, 'svh');
+    const title = easedProgress(t, 0.235, 0.415);
+    set(root, 'car-scale', 1 + travel * (portrait ? 0.22 : 0.3));
+    set(root, 'car-x', -5 * travel, 'vw');
+    set(root, 'car-y', 71 * travel ** 1.65, 'svh');
     set(root, 'car-shade', 1 - easedProgress(t, 0.245, 0.6) * 0.6);
     set(root, 'glint', light);
     set(root, 'beam-x', lerp(50, 75, easedProgress(t, 0.08, 0.43)), '%');
     set(globe, 'light', light);
     set(globe, 'sun', lerp(-26, -3.4, easedProgress(t, 0.17, 0.7)), 'deg');
-    set(globe, 'globe-scale', lerp(portrait ? 1.73 : 1.67, 1, settle));
+    set(globe, 'globe-scale', lerp(1.34, 1, settle));
     set(globe, 'globe-x', (portrait ? 7.7 : 2.7) * (1 - settle), 'vw');
     set(
       globe,

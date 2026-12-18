@@ -104,6 +104,7 @@ export function useOpeningOrbit() {
       }
     }
     const phone = width < 768;
+    const height = width / aspect;
     const arc = ((phone ? 20 : 26) * Math.PI) / 180;
     const corvette = motion.carIndex === DEFAULT_CAR_INDEX;
     const playback = useOpeningPlayback.getState().playback;
@@ -130,7 +131,7 @@ export function useOpeningOrbit() {
         !store.hasManualView &&
         !photo
       ) {
-        shot = sampleCorvetteLoop(0, phone, aspect, true);
+        shot = sampleCorvetteLoop(0, phone, aspect, true, height);
       }
     } else if (store.isContactVisible || store.cameraResetVersion !== motion.cameraResetVersion) {
       if (unfinished) motion.phase = 'interrupted';
@@ -161,7 +162,7 @@ export function useOpeningOrbit() {
       }
       const elapsed = motion.elapsed - HOLD_SECONDS;
       if (afterHours) {
-        shot = sampleCorvetteLoop(Math.max(0, elapsed), phone, aspect, true);
+        shot = sampleCorvetteLoop(Math.max(0, elapsed), phone, aspect, true, height);
         motion.offset = shot.yaw - KEYFRAMES[0].azimuth;
       } else if (corvette && elapsed >= 0) {
         shot = sampleCorvetteLoop(elapsed, phone, aspect);
