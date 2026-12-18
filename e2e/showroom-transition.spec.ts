@@ -34,14 +34,23 @@ for (const [width, height] of [
       const contact = page.locator('#sec-contact');
       const root = page.locator('html');
       const work = page.locator('#sec-work');
-      // Measure after the opening has loaded, since the poster and car can finish at different heights.
+      // WebKit can shift the section as the opening clears. Sample only after
+      // the requested position holds through two consecutive painted frames.
       const placeWork = async (fraction: number) => {
-        const target = height * fraction;
-        await work.evaluate((section, y) => {
-          scrollBy({ top: section.getBoundingClientRect().top - y, behavior: 'instant' });
-        }, target);
-        const top = await work.evaluate((el) => el.getBoundingClientRect().top);
-        expect(Math.abs(top - target)).toBeLessThanOrEqual(1);
+        await expect
+          .poll(() =>
+            work.evaluate(async (section, target) => {
+              const offset = () => section.getBoundingClientRect().top - target;
+              const frame = () => new Promise<void>((done) => requestAnimationFrame(() => done()));
+              const delta = offset();
+              if (Math.abs(delta) > 1) scrollBy({ top: delta, behavior: 'instant' });
+              await frame();
+              const first = Math.abs(offset());
+              await frame();
+              return Math.max(first, Math.abs(offset()));
+            }, height * fraction),
+          )
+          .toBeLessThanOrEqual(1);
       };
 
       // This pass checks an already-rendered car underneath the cut.
