@@ -8,7 +8,7 @@ type WorkIndexProject = {
 
 export const WORK_INDEX_PROJECTS: WorkIndexProject[] = [
   {
-    id: 'everythingisfine',
+    id: 'meanwhile',
     title: 'meanwhile.',
     description: 'Explore a recorded earthquake off Kamchatka and compare agency readings.',
     image: 'meanwhile-work-cover.webp',

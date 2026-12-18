@@ -1,7 +1,5 @@
 import { useEffect, type RefObject } from 'react';
 
-export const shortPhoneQuery = '(max-width: 767px) and (max-height: 699px)';
-
 type Scene = {
   stage: HTMLElement;
   visibleArea?: RefObject<HTMLElement>;
@@ -118,7 +116,7 @@ function onHashChange() {
 }
 
 export const projectArrivalAnchors = [
-  'project-everythingisfine',
+  'project-meanwhile',
   'project-iodine',
   'project-bloomnote',
   'project-iguess',

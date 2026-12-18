@@ -40,7 +40,7 @@ type StoryProps = {
 
 export function StoryPage(props: StoryProps) {
   const { id } = props;
-  if (id !== 'iodine' && id !== 'everythingisfine') return <EngineeringPage {...props} id={id} />;
+  if (id !== 'iodine' && id !== 'meanwhile') return <EngineeringPage {...props} id={id} />;
   return <ProjectCase {...props} id={id} />;
 }
 
@@ -50,7 +50,7 @@ function ProjectCase({
   returnToPortfolio,
   onNextCase,
   initialUrl,
-}: StoryProps & { id: 'iodine' | 'everythingisfine' }) {
+}: StoryProps & { id: 'iodine' | 'meanwhile' }) {
   const item = WORK_ITEMS.find((candidate) => workId(candidate) === id)!;
   const story = stories[id];
   const { pathname, origin, search } = initialUrl ?? location;
@@ -66,7 +66,7 @@ function ProjectCase({
   const [share, setShare] = useState<'idle' | 'copied' | 'failed'>('idle');
   const evidenceState = {
     edit: id === 'iodine' ? phase : undefined,
-    agency: id === 'everythingisfine' ? agency : undefined,
+    agency: id === 'meanwhile' ? agency : undefined,
   };
   const shareUrl = new URL(evidenceHref(id, evidenceState, pathname), origin).href;
   const browserUrl = root === pathname ? storyHref(id, evidenceState, pathname) : shareUrl;
@@ -78,7 +78,7 @@ function ProjectCase({
     setShare('idle');
   }, [browserUrl, shareUrl]);
   const next = evidenceHref(story.next, undefined, pathname);
-  const section = id === 'iodine' ? '#project-iodine' : '#project-everythingisfine';
+  const section = id === 'iodine' ? '#project-iodine' : '#project-meanwhile';
   const returnClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
     if (!returnToPortfolio || !plainClick(event)) return;
     event.preventDefault();
@@ -108,7 +108,7 @@ function ProjectCase({
         backHref={fromIndex ? workIndex : root + section}
         onBack={fromIndex ? followWorkIndex : returnClick}
       >
-        {id === 'everythingisfine' ? (
+        {id === 'meanwhile' ? (
           <QuakeCaseOpening agency={agency} onSelect={setAgency} frame={frame} />
         ) : (
           <IodineCaseOpening
@@ -129,7 +129,7 @@ function ProjectCase({
           shareControl
         )}
         {id === 'iodine' && <ScopedApprovals />}
-        {id === 'everythingisfine' && <QuakeWalkthrough />}
+        {id === 'meanwhile' && <QuakeWalkthrough />}
         <WorkStory item={item} />
         <WorkStoryEnding item={item} compact />
         <NextCase id={id} href={next} onClick={onNextCase} />

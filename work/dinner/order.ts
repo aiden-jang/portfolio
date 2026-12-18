@@ -18,7 +18,7 @@ export const dishes = {
   },
 } as const;
 
-export type Dish = keyof typeof dishes;
+type Dish = keyof typeof dishes;
 export type Order = { dish: Dish; share: number; favorite: boolean };
 export function newOrder(dish: Dish = 'pizza'): Order {
   return { dish, share: dishes[dish].cost / 2, favorite: false };

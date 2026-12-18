@@ -12,7 +12,7 @@ const guideInks = [2, 2, 0, 0, 1, 1, 1, 1, 2, 2, 2].map((index) => inks[index].c
 export const paperColor = '#221f24';
 export type XY = [number, number];
 export type Stroke = { ink: number; points: XY[] };
-export const drawingStorageKey = 'aiden-portfolio-portrait-v1';
+const drawingStorageKey = 'aiden-portfolio-portrait-v1';
 
 export function restore(): Stroke[] {
   try {

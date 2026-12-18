@@ -19,7 +19,7 @@
   color: var(--highlight);
 }
 .creative-case[data-opening]:is(
-    [data-case='everythingisfine'],
+    [data-case='meanwhile'],
     [data-case='ad-slot-details-120-1-api-call']
   ) {
   --case-width: min(1450px, 86vw);
@@ -118,7 +118,7 @@
     }
   }
 }
-.creative-case[data-case='everythingisfine'][data-opening] {
+.creative-case[data-case='meanwhile'][data-opening] {
   & .quake-opening {
     display: block;
     position: relative;

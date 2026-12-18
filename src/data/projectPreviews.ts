@@ -6,8 +6,8 @@ export type ProductPreview = {
   states?: PreviewState[];
 };
 export const PREVIEWS: Record<string, ProductPreview> = {
-  everythingisfine: {
-    image: '/projects/everythingisfine.jpg',
+  meanwhile: {
+    image: '/projects/meanwhile.jpg',
     description: 'Explore earthquakes, storms, volcanoes and more on one interactive globe.',
     caption: 'Live globe: storm radar, aurora forecasts and reported events explored together.',
   },

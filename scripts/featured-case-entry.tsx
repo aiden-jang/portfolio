@@ -17,7 +17,7 @@ export function featuredCaseEntry(id: CaseId, url: string) {
       renderToStaticMarkup(<PersonalProject id={id} initialUrl={new URL(url)} />),
     );
   }
-  if (id === 'everythingisfine') return quakeCaseEntry();
+  if (id === 'meanwhile') return quakeCaseEntry();
   const page = renderToStaticMarkup(<StoryPage id={id} initialUrl={new URL(url)} />);
   const restored =
     id === 'iodine'

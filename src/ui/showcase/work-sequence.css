@@ -50,14 +50,6 @@ html:root .portfolio-chrome #batching-study .batch-owner {
 }
 
 /* Give the file, the changed line and the Undo action one reading axis. */
-html:root .portfolio-chrome #sec-more-work #project-iodine .project-scene-body {
-  min-height: calc(100svh - var(--portfolio-header-height));
-  display: flex;
-  justify-content: center;
-  align-items: stretch;
-  gap: clamp(24px, 6svh, 66px);
-  background: #171b1a;
-}
 html:root
   .portfolio-chrome
   #sec-work
@@ -335,9 +327,6 @@ html:root #project-wherever .table-shot {
     rotate(calc((1 - var(--land)) * -18deg + var(--release) * 8deg));
 }
 @media (max-width: 767px) {
-  html:root .portfolio-chrome #sec-more-work #project-iodine .project-scene-body {
-    gap: clamp(25px, 7svh, 56px);
-  }
   .table-print {
     inset: 12% 4% 26% 4%;
     transform-origin: 20% 14%;

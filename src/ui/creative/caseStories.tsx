@@ -1,6 +1,6 @@
 import { requestBatch } from '../../data/requestBatch';
 export const stories = {
-  everythingisfine: {
+  meanwhile: {
     label: 'meanwhile.',
     title: 'One quake. Two depths.',
     role: 'I matched reports from USGS and EMSC so both depth estimates stay attached to the same earthquake.',

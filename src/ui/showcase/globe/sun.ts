@@ -2,7 +2,7 @@
 
 const DEG = Math.PI / 180;
 
-export interface Subsolar {
+interface Subsolar {
   /** Longitude where the sun is directly overhead, in degrees east. */
   lon: number;
   /** Latitude where the sun is directly overhead: the solar declination. */

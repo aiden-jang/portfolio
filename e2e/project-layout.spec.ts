@@ -72,7 +72,7 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
     }
     await expect(
       page.getByRole('link', { name: 'Explore globe — meanwhile.', exact: true }),
-    ).toHaveAttribute('href', '/#project-everythingisfine');
+    ).toHaveAttribute('href', '/#project-meanwhile');
     const undo = page.getByRole('link', { name: 'Undo an edit — Iodine', exact: true });
     await expect(undo).toHaveAttribute('href', '/#project-iodine');
     expect((await undo.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -148,7 +148,7 @@ test('Work previews respond to hover, keyboard focus and Escape without changing
   page,
 }) => {
   await page.goto('/work/#projects-heading');
-  const quake = page.locator('.index-project-everythingisfine').getByRole('button');
+  const quake = page.locator('.index-project-meanwhile').getByRole('button');
   await quake.hover();
   await expect(quake).toContainText('54.7 km deep · USGS');
   await page.mouse.move(0, 0);
@@ -169,7 +169,7 @@ test.describe('Work previews on a phone', () => {
   test('tapping each cover toggles it in place and loads a small pizza cover', async ({ page }) => {
     await page.goto('/work/#projects-heading');
     for (const [project, action, reset] of [
-      ['everythingisfine', 'Locate quake', 'Reset view'],
+      ['meanwhile', 'Locate quake', 'Reset view'],
       ['iodine', 'Undo change', 'Replay edit'],
     ]) {
       const cover = page.locator('.index-project-' + project).getByRole('button');

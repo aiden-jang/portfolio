@@ -1,8 +1,5 @@
 # Project interactions
 
-The showcase keeps approved screenshots available beside small, self-contained interactions.
-The entire car garage remains separate from the project globe.
-
 ## Globe
 
 The featured still marks an August 2026 Kamchatka earthquake from real USGS and EMSC
@@ -38,8 +35,7 @@ recede as the globe focuses on Kamchatka and reveals both recorded depths beside
 The day–night boundary, stars and aurora use the same recorded sky time,
 17 November 2026 at 23:00 UTC. The aurora is a 2° grid sampled from a saved NOAA
 SWPC OVATION forecast. The stationary stars are projections of the Yale Bright
-Star Catalogue from the table bundled with the meanwhile. observatory. The opening WebP files capture the embedded satellite scene at the
-desktop, phone, and short-phone opening frames.
+Star Catalogue from the table bundled with the meanwhile. observatory.
 
 The geography asset from meanwhile. includes the Natural Earth land mesh,
 coastlines, tectonic boundaries and graticule. The layout of its compressed
@@ -59,28 +55,15 @@ Using Undo edit takes control of the demo. The case study includes the screen re
 source frame, scroll position, and focus on Back. Reduced motion shows the result
 immediately and keeps the recording on demand.
 
-The mrrp scene uses Bean’s native room canvas. Visitors can pet Bean, drag the toy
-mouse, and invite her into the box. The room also responds to keyboard input. On
-supported viewports, the finished iguess drawing becomes Bean and jumps as the
-room opens beneath her. A direct link to Bean’s room lands in the room. Reduced
-motion presents the two scenes in reading order.
-
-The canvas loads near the viewport and unmounts when it leaves. Reduced motion uses
-still reactions. The room is silent and uses local examples. To rebuild the checked-in
+The studio uses the mrrp renderer for Bean’s room. To rebuild the checked-in
 renderer, run `node scripts/vendor-mrrp.mjs /path/to/mrrp` with a clean checkout of
 [the pinned revision](https://github.com/aiden-jang/mrrp/tree/23fb567d2a430db8eda47ff4011abccd8030ae5a).
 The script applies the [room patch](../scripts/patches/mrrp-room.patch) to a temporary copy.
 The original [MIT license](../public/projects/mrrp-license.txt) ships with the renderer.
 
-The iguess scene draws a cat round and holds the answer before restarting.
-Visitors can take over the drawing while it is playing. The worth preview moves Goose Island IPA ahead of
-Brooklyn Kura Sake Junmai and holds the verdict. These demos pause offscreen and
-in hidden tabs. Reduced motion shows their finished states.
-
-The dinner scene keeps the same pizza in view as Alex and Maya’s wherever vote
-becomes a match and the $48 owewell receipt arrives. It runs once and holds the
-bill on return. The saved owewell link goes straight to the receipt. Reduced
-motion shows the match and receipt together.
+`Duet` connects the iguess drawing to Bean’s room. `DinnerTable` links the
+restaurant choice, bill split and rating. The standalone studio and dinner demos
+have their own entry points under `work/`.
 
 Engineering work links to individual cases. Pointer and keyboard selection update
 the preview. On narrow or touch screens, the adjacent button opens a summary
@@ -94,23 +77,15 @@ The case lets the reader switch between the individual requests and the batch.
 It illustrates request counts without simulating elapsed time.
 
 The bloomnote garden reveals its three blooms once, then holds the view from the
-[approved recipient capture](../public/projects/bloomnote-garden.jpg). Selecting a flower
+[recipient capture](../public/projects/bloomnote-garden.jpg). Selecting a flower
 shows its meaning. The screenshot viewer includes the garden and the full note.
 The platform gallery shows the account hub and signed-in worth archive from the same
 local test session, with the test email masked.
 
-## Showroom study
+## F40 artwork
 
-The [desktop](../public/showroom/finish-study/desktop.mp4) and
-[mobile](../public/showroom/finish-study/mobile.mp4) studies use the portfolio’s
-Studio renderer and the Ferrari F40 by
+The rear-wing sequence in `wing-art/` uses the Ferrari F40 by
 [vecarz](https://sketchfab.com/3d-models/ee082e412b0a4b2090e8492117841e95),
 licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-The closing sequence holds the F40 rear wing in place through the clay-to-paint
-finish. Visitors can drag the slider or choose Clay or Paint directly. Reduced
-motion uses stills. Contact keeps the painted frame behind the email address.
-The Garage notes open on demand and use the existing Corvette poster and F40
-frames to explain the two levels of model detail and the finish sequence.
-The About reel pairs local project captures
-with a tighter mobile view for Iodine. It loops while in view,
-pauses while held and plays on request when reduced motion is enabled.
+The portfolio renders the car from a fixed angle with varying paint and lighting.
+See [model licenses](model-licenses.md) for source credits and adaptations.

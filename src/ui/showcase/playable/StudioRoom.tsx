@@ -24,7 +24,7 @@ function roomTime(hour: number) {
 function variable(el: HTMLElement, name: string, val: string) {
   if (el.style.getPropertyValue(name) !== val) el.style.setProperty(name, val);
 }
-export type RoomParts = {
+type RoomParts = {
   world: React.RefObject<HTMLDivElement>;
   print: React.RefObject<HTMLCanvasElement>;
   landing: React.MutableRefObject<number | null>;

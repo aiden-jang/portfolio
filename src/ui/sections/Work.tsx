@@ -3,7 +3,6 @@ import { useGardenVisit } from '../showcase/playable/useGardenVisit';
 import { BloomPreview } from '../showcase/BloomPreview';
 import { Duet } from '../showcase/Duet';
 
-import { SceneAppLink } from '../showcase/ProjectScene';
 import { EarthquakeFeature } from '../showcase/EarthquakeFeature';
 import { IodinePresentation } from '../showcase/IodinePresentation';
 import '../project-gallery.css';
@@ -20,7 +19,7 @@ import './editorial-cut.css';
 
 type Props = { onOpen: (item: WorkDetail, el: HTMLElement) => void };
 const projects = visibleProjects('all');
-const meanwhile = projects.find((item) => item.mark === 'everythingisfine')!;
+const meanwhile = projects.find((item) => item.mark === 'meanwhile')!;
 const collection = projects.filter((item) => !FEATURED_PROJECTS.includes(workId(item)));
 const editorialOrder = ['bloomnote', 'mrrp', 'worth', 'wherever', 'owewell', 'iguess'];
 const orderedCollection = editorialOrder
@@ -34,7 +33,7 @@ export function WorkSection() {
       <div className="garage-work pointer-events-auto">
         <h2 className="sr-only">Featured work</h2>
         <div className="work-exhibit">
-          <EarthquakeFeature item={meanwhile} preview={PREVIEWS.everythingisfine} />
+          <EarthquakeFeature item={meanwhile} preview={PREVIEWS.meanwhile} />
         </div>
       </div>
     </Section>
@@ -60,9 +59,15 @@ function StudioLinks({ item, onOpen }: Props & { item: WorkDetail }) {
         Project notes <span aria-hidden="true">→</span>
       </button>
       {item.link && (
-        <SceneAppLink href={item.link.url} name={name}>
-          {item === mrrp ? name : 'Open app'}
-        </SceneAppLink>
+        <a
+          href={item.link.url}
+          aria-label={`Open app: ${name}`}
+          aria-describedby="external-link-hint"
+          target="_blank"
+          rel="noopener"
+        >
+          {item === mrrp ? name : 'Open app'} <span aria-hidden="true">↗</span>
+        </a>
       )}
     </div>
   );

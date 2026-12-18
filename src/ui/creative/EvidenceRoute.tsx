@@ -16,7 +16,7 @@ import { batchingStory } from './evidenceNavigation';
 import './iodine-route.css';
 
 function featuredSource(id: StoryId | null) {
-  return id === 'iodine' || id === 'everythingisfine' || id === batchingStory;
+  return id === 'iodine' || id === 'meanwhile' || id === batchingStory;
 }
 
 export function EvidenceRoute({
@@ -48,7 +48,7 @@ export function EvidenceRoute({
     const forward = history.state?.previousStory === prior;
     stopTransfer.current?.();
     const poster =
-      forward && prior === 'everythingisfine' && value === batchingStory
+      forward && prior === 'meanwhile' && value === batchingStory
         ? document.querySelector('.request-preview-art')?.getBoundingClientRect()
         : undefined;
     const transfer =

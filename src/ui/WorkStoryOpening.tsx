@@ -17,7 +17,7 @@ import { EarthquakeMatch } from './showcase/EarthquakeEvidence';
 import { IodineContribution } from './showcase/IodineContribution';
 
 export function WorkStoryOpening({ item }: { item: WorkDetail }) {
-  if (item.mark === 'everythingisfine') {
+  if (item.mark === 'meanwhile') {
     return (
       <section className="featured-story-opening" aria-label="Earthquake matching">
         <h4>

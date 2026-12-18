@@ -1,27 +1,5 @@
 export const dinnerPhoto = '/projects/scenes/wherever-pizza.jpg';
 
-export function DinnerRating({ onUnavailable }: { onUnavailable: () => void }) {
-  return (
-    <span className="dinner-rating">
-      <span className="dinner-rating-media">
-        <img
-          className="dinner-rating-photo"
-          src={dinnerPhoto}
-          alt=""
-          loading="lazy"
-          onError={onUnavailable}
-        />
-      </span>
-      <span className="dinner-rating-note">
-        <span className="dinner-rating-name">Neighborhood Pizza Kitchen</span>
-        <WorthCharacter />
-        <span className="dinner-rating-verdict">Favorite.</span>
-        <span className="dinner-rating-status">Sample rating</span>
-      </span>
-    </span>
-  );
-}
-
 export function WorthCharacter() {
   return (
     <svg className="dinner-rating-character" viewBox="0 0 120 110" fill="none" aria-hidden="true">

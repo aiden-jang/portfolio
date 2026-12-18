@@ -1,5 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/projects/everythingisfine.jpg",
+      "destination": "/projects/meanwhile.jpg",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/work/",

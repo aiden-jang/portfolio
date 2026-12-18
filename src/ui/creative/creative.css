@@ -151,7 +151,7 @@ html:root .earthquake-feature .orbit-event {
   color: #efede8;
   background: #111114;
 }
-.creative-case[data-case='everythingisfine'] {
+.creative-case[data-case='meanwhile'] {
   background: #11191e;
 }
 .creative-case-nav {
@@ -300,7 +300,7 @@ html:root .earthquake-feature .orbit-event {
   gap: 7px;
   color: var(--opening-accent);
 }
-.creative-case[data-case='everythingisfine'] .case-metric {
+.creative-case[data-case='meanwhile'] .case-metric {
   color: #b0e0d0;
 }
 .case-metric strong {

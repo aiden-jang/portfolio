@@ -133,7 +133,7 @@ export function EngineeringPage({
   const title = id === batchingStory ? stories[id].title : engineeringTitles[id];
   const back = previous?.href ?? (fromIndex ? workIndex : root + '#sec-experience');
   const backLabel = previous
-    ? previous.id === 'everythingisfine'
+    ? previous.id === 'meanwhile'
       ? 'Meanwhile'
       : previous.id === 'iodine'
         ? 'Iodine'

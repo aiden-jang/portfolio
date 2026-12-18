@@ -1,6 +1,6 @@
 import { SECTION_IDS } from '../config';
 
-export type SectionBounds = { id: string; top: number; bottom: number };
+type SectionBounds = { id: string; top: number; bottom: number };
 
 function sectionAt(y: number, sections: SectionBounds[]): string | undefined {
   return sections.find((item) => item.top <= y && item.bottom > y)?.id;

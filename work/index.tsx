@@ -1,3 +1,4 @@
+import { supportLegacyProjectLinks } from '../src/ui/legacyProjectLink';
 import { readOpeningTheme } from '../src/lighting';
 import { useLayoutEffect } from 'react';
 import { ProjectCovers } from './covers/ProjectCovers';
@@ -22,7 +23,7 @@ import '../src/ui/atmosphere.css';
 
 function FeaturedEntry({ project }: { project: ProjectDestination }) {
   const { id, title, description, reader, demo, action, external, externalLabel } = project;
-  if (id !== 'everythingisfine' && id !== 'iodine') return null;
+  if (id !== 'meanwhile' && id !== 'iodine') return null;
   return (
     <article className={'index-project index-project-' + id} data-featured>
       <WorkPreview id={id} />
@@ -66,7 +67,7 @@ function FeaturedEntry({ project }: { project: ProjectDestination }) {
   );
 }
 
-export function WorkIndex() {
+function WorkIndex() {
   useWorkIndexReturn();
   useLayoutEffect(() => {
     const target = location.hash.slice(1);
@@ -149,6 +150,7 @@ if (isDinner) {
   // Static hosts may serve the index for older ?story=dinner links.
   void import('./dinner/index');
 } else {
+  supportLegacyProjectLinks();
   document.body.dataset.theme = readOpeningTheme();
 
   createRoot(document.getElementById('work-root')!).render(

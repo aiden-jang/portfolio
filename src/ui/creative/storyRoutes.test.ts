@@ -10,7 +10,7 @@ import {
 
 describe('engineering case URLs', () => {
   it('resolves each legacy engineering link to its own standalone case', () => {
-    const engineering = storyIds.filter((id) => id !== 'iodine' && id !== 'everythingisfine');
+    const engineering = storyIds.filter((id) => id !== 'iodine' && id !== 'meanwhile');
     expect(new Set(engineering.map((id) => caseSlugs[id])).size).toBe(10);
     for (const id of engineering) {
       expect(legacyCase('#work/' + id)).toBe(id);
@@ -27,7 +27,7 @@ describe('engineering case URLs', () => {
   it('keeps project links and unrecognized hashes out of engineering redirects', () => {
     for (const hash of [
       '#work/iodine',
-      '#work/everythingisfine',
+      '#work/meanwhile',
       '#work/mrrp',
       '#work/constructor',
       '#work/creative-mapping-v2/foo',
@@ -44,7 +44,7 @@ describe('engineering case URLs', () => {
     expect(evidenceHref('iodine', { edit: 'restored' }, '/cases/playwright/')).toBe(
       '/cases/iodine/?edit=restored',
     );
-    expect(evidenceHref('everythingisfine', { agency: 'USGS' }, '/cases/native-ads/')).toBe(
+    expect(evidenceHref('meanwhile', { agency: 'USGS' }, '/cases/native-ads/')).toBe(
       '/cases/meanwhile/?agency=USGS',
     );
   });

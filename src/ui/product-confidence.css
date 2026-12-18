@@ -24,13 +24,6 @@ html:root .portfolio-chrome .garage-project-featured .project-evidence {
   margin-top: 24px;
   max-width: 41ch;
 }
-
-html:root .portfolio-chrome .project-preview:hover img {
-  filter: brightness(1.035);
-}
-html:root .portfolio-chrome .project-preview img {
-  transition: filter 180ms ease-out;
-}
 @media (min-width: 768px) and (max-width: 1199px) {
   html:root .portfolio-chrome .garage-project-featured h3 {
     font-size: 32px;
@@ -89,10 +82,5 @@ html:root .portfolio-chrome .project-preview img {
     grid-row: 5;
     margin-top: 10px;
     font-size: 13px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  html:root .portfolio-chrome .project-preview img {
-    transition: none;
   }
 }

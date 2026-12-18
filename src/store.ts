@@ -74,7 +74,7 @@ type AppState = {
   cycleBodyColor: () => void;
 };
 
-export type RenderFinish = 'studio' | 'clay';
+type RenderFinish = 'studio' | 'clay';
 
 export function canStudyRender(state: AppState): boolean {
   return (

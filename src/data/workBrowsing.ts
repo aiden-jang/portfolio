@@ -2,8 +2,8 @@ import { WORK_ITEMS, workId } from './workItems';
 import type { WorkDetail } from '../types';
 import { WORK_INDEX_PROJECTS } from './workIndexProjects';
 
-export type ProjectFilter = 'all' | 'realtime' | 'ai' | 'social' | 'systems';
-export const FEATURED_PROJECTS = ['everythingisfine', 'iodine'];
+type ProjectFilter = 'all' | 'realtime' | 'ai' | 'social' | 'systems';
+export const FEATURED_PROJECTS = ['meanwhile', 'iodine'];
 const PROJECT_ORDER = WORK_INDEX_PROJECTS.map((project) => project.id);
 
 export function isPortfolioProject(item: WorkDetail): boolean {

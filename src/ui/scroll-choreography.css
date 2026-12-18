@@ -12,9 +12,6 @@
 :root #project-iodine .recovery[data-restored='true'] .recovery-line {
   box-shadow: inset 2px 0 #89c5a2;
 }
-#project-wherever[data-scene-arrival][data-dinner-state='match'] .dinner-ticket-paper {
-  box-shadow: -12px 0 40px #21170f38;
-}
 :root .experience-content > h2 {
   margin-block-end: clamp(16px, 2.6vw, 32px);
 }
@@ -56,16 +53,6 @@
     position: relative;
     inset: auto;
     clip-path: none;
-  }
-  html:root #project-wherever .project-scene-body {
-    position: relative;
-    top: auto;
-  }
-  html:root #project-wherever .dinner-sequence {
-    height: auto;
-    padding: 92px var(--portfolio-gutter) 32px;
-    gap: 26px;
-    min-height: 0;
   }
   html:root #project-wherever .dinner-exit-shade {
     display: none;

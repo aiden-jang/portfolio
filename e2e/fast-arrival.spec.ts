@@ -38,7 +38,7 @@ for (const viewport of [
       }, progress);
 
     const globe = page.locator('.orbit-feature');
-    const readings = page.locator('#project-everythingisfine').getByRole('complementary', {
+    const readings = page.locator('#project-meanwhile').getByRole('complementary', {
       name: 'Recorded Kamchatka depth readings',
     });
     const title = page.getByRole('heading', { name: 'meanwhile.', exact: true });
@@ -59,7 +59,7 @@ for (const viewport of [
       return Math.abs(element.getBoundingClientRect().top - first);
     });
     expect(rebound).toBeLessThan(1.5);
-    await travelTo('#project-everythingisfine', 0.58);
+    await travelTo('#project-meanwhile', 0.58);
     await expect(globe.getByRole('button', { name: 'Pause rotation' })).toBeAttached();
     await expect(readings).toHaveCSS('opacity', '1');
 

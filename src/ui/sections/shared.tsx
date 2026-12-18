@@ -3,9 +3,7 @@ import type { ReactNode } from 'react';
 export const PANEL_BASE = 'panel pointer-events-auto max-w-[420px]';
 export const H2 =
   'mt-3 mb-4 text-[clamp(2rem,4vw,2.75rem)] leading-[1.1] font-medium tracking-[-0.04em]';
-export const P_LI =
-  'text-[clamp(1rem,1.3vw,1.0625rem)] leading-[1.65] text-[rgba(244,240,255,0.78)]';
-export type SectionSide = 'left' | 'right' | 'center';
+type SectionSide = 'left' | 'right' | 'center';
 
 export function Section({
   id,

@@ -8,7 +8,7 @@ type MarkKey =
   | 'bloomnote'
   | 'auth'
   | 'mrrp'
-  | 'everythingisfine'
+  | 'meanwhile'
   | 'iodine';
 
 export type ThemeName = 'studio' | 'dusk' | 'night' | 'blue';

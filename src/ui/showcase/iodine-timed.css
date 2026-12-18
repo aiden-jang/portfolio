@@ -2,24 +2,6 @@ html:root .work-exhibit #project-iodine {
   width: 100%;
 }
 
-html:root #sec-more-work #project-iodine .project-scene-body {
-  display: grid;
-  grid-template: auto 1fr / minmax(0, 1fr);
-  width: 100vw;
-  min-height: calc(100svh - var(--portfolio-header-height));
-  margin-inline: calc(50% - 50vw);
-  gap: clamp(18px, 4svh, 42px);
-  padding: clamp(22px, 4svh, 40px) var(--portfolio-gutter) clamp(28px, 5svh, 52px);
-  border: 0;
-  border-radius: 0;
-  background: radial-gradient(ellipse at 38% 24%, #243031, #14191b 68%, #111115);
-}
-
-html:root #sec-more-work #project-iodine .project-scene-heading {
-  margin: 0;
-  padding: 0;
-}
-
 .iodine-scene-content {
   display: grid;
   align-self: center;

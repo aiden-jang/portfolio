@@ -21,7 +21,7 @@ export function WorkStory({ item }: { item: WorkDetail }) {
     preview &&
     !['auth', 'iguess', 'wherever', 'owewell'].includes(item.mark ?? '') &&
     (item.mark !== 'bloomnote' || view?.image !== preview.image);
-  const featured = item.mark === 'everythingisfine' || item.mark === 'iodine';
+  const featured = item.mark === 'meanwhile' || item.mark === 'iodine';
   const Heading = featured ? 'h2' : 'h4';
   const overview = (
     <div className="work-story-overview">

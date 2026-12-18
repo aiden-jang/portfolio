@@ -65,12 +65,6 @@ html:root .garage-project .preview-thumbnail {
   overflow: hidden;
   background: transparent;
 }
-html:root .garage-project .project-preview img {
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-  border: 0;
-}
 html:root .garage-project-featured figcaption {
   font: 12px/1.6 var(--font-display);
   margin: 12px 0 0;

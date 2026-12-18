@@ -24,11 +24,11 @@
 html:root .portfolio-chrome #sec-work:has(.quake-journey-run) {
   background: var(--room);
 }
-#project-everythingisfine .earthquake-feature {
+#project-meanwhile .earthquake-feature {
   --amber: var(--highlight);
   background: var(--pool), var(--room);
 }
-#project-everythingisfine .quake-summary strong,
+#project-meanwhile .quake-summary strong,
 #project-iodine .undo-intro em {
   font:
     italic 385 1.03em/0.98 Fraunces,
@@ -37,21 +37,21 @@ html:root .portfolio-chrome #sec-work:has(.quake-journey-run) {
   letter-spacing: -0.055em;
   color: var(--highlight);
 }
-#project-everythingisfine .featured-open,
+#project-meanwhile .featured-open,
 #project-iodine .undo-heading a {
   color: #f4f4f1;
   border-bottom: 1px solid currentColor;
 }
-#project-everythingisfine .quake-links > *:hover,
+#project-meanwhile .quake-links > *:hover,
 #project-iodine .undo-heading a:hover {
   color: var(--highlight);
 }
-#project-everythingisfine .quake-links {
+#project-meanwhile .quake-links {
   flex-wrap: wrap;
   gap: 0 clamp(16px, 2vw, 32px);
 }
 @media (min-width: 961px) and (min-height: 650px) {
-  #project-everythingisfine:not([data-report-open]) {
+  #project-meanwhile:not([data-report-open]) {
     --inset: 7vw;
     & .earthquake-feature > h3 {
       top: auto;
@@ -125,7 +125,7 @@ html:root .portfolio-chrome #sec-work:has(.quake-journey-run) {
   }
 }
 @media (max-width: 600px) and (min-height: 700px) {
-  #project-everythingisfine:not([data-report-open]) {
+  #project-meanwhile:not([data-report-open]) {
     & .earthquake-feature > h3 {
       top: 3%;
       text-align: left;
@@ -171,13 +171,13 @@ html:root .portfolio-chrome #sec-work:has(.quake-journey-run) {
   }
 }
 @media (max-height: 649px), (max-width: 600px) and (max-height: 699px), (601px <= width <= 960px) {
-  #project-everythingisfine .feature-number {
+  #project-meanwhile .feature-number {
     display: none;
   }
-  #project-everythingisfine .quake-links {
+  #project-meanwhile .quake-links {
     gap: 0 10px;
   }
-  #project-everythingisfine .quake-links > * {
+  #project-meanwhile .quake-links > * {
     font-size: clamp(12px, 1.3vw, 15px);
   }
 }

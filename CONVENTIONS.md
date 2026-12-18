@@ -4,6 +4,13 @@
 See [Run locally](README.md#run-locally) for setup. Write single-line Conventional
 Commits without a scope or app name, such as `fix: restore focus after closing screenshots`.
 
+## Portfolio content
+
+Feature meanwhile. and Iodine first. Credit Aiden’s open-source contributions to
+Iodine accurately. Use current project screenshots with private details removed.
+Keep the résumé, contact links and work accessible if 3D loading fails. Preserve
+keyboard access, reduced motion, model credits and shared URLs.
+
 ## Verification
 
 Run `npm run verify` and `npm run test:browser` before reporting a change complete.

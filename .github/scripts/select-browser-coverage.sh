@@ -18,13 +18,13 @@ garage_paths=(
 
 intro_paths=(
   "${garage_paths[@]}"
-  src/ui/Brand.tsx src/ui/Nav.tsx src/ui/PortfolioHeader.tsx src/ui/OpeningPoster.tsx
+  src/ui/Brand.tsx src/ui/NavigationLinks.tsx src/ui/PortfolioHeader.tsx src/ui/OpeningPoster.tsx
   src/ui/OpeningLoopControl.tsx src/ui/ScrollBody.tsx
 )
 
 portfolio_paths=(
   "${intro_paths[@]}"
-  src/ui src/data cases public/projects
+  src/ui src/data scripts/case-metadata.ts scripts/case-previews.ts public/projects
 )
 
 skipped=()

@@ -1,3 +1,4 @@
+import { supportLegacyProjectLinks } from './ui/legacyProjectLink';
 import { readOpeningTheme } from './lighting';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -11,6 +12,7 @@ import './ui/work-transition.css';
 import './ui/atmosphere.css';
 import './ui/creative/feature-spreads.css';
 
+supportLegacyProjectLinks();
 const root = document.getElementById('root');
 const story = storyAtLocation(location);
 if (!root || !story) throw new Error('Missing case study');

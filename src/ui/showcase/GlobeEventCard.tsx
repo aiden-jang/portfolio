@@ -84,8 +84,8 @@ export function GlobeEventCard({
             ))}
           </div>
           <a
-            href={evidenceHref('everythingisfine', { agency: evidence.agency })}
-            onClick={(event) => evidence.openEvidence?.(event, 'everythingisfine')}
+            href={evidenceHref('meanwhile', { agency: evidence.agency })}
+            onClick={(event) => evidence.openEvidence?.(event, 'meanwhile')}
           >
             Read case study <span aria-hidden="true">→</span>
           </a>

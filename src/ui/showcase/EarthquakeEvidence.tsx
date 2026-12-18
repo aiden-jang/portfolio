@@ -24,7 +24,7 @@ export function EarthquakeGlobeStill() {
   );
 }
 
-export function EarthquakeReadings({ merge = false }: { merge?: boolean }) {
+function EarthquakeReadings({ merge = false }: { merge?: boolean }) {
   return (
     <div className={merge ? 'earthquake-merge' : undefined}>
       <dl className="earthquake-readings">

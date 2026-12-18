@@ -65,7 +65,7 @@ export const PROJECT_STORIES: Record<string, ProjectStory> = {
         'Central verification adds a network dependency. In return, apps share one session contract and never need direct access to the identity database.',
     },
   },
-  everythingisfine: {
+  meanwhile: {
     evidence:
       'I matched earthquake reports from USGS polling and EMSC WebSockets while preserving both agencies’ readings.',
     built: 'An interactive globe that brings natural-event feeds into one explorable view.',

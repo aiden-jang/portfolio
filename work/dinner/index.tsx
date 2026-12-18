@@ -22,7 +22,7 @@ import './meal-print.css';
 import './guest-check.css';
 import './layout.css';
 
-export function DinnerExhibit() {
+function DinnerExhibit() {
   const { app, stage, action, go } = useDinnerRoute();
   useWorkIndexReturn();
   const [order, setOrder] = useState(initialOrder);

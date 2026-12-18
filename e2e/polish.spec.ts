@@ -11,7 +11,7 @@ for (const width of [1440, 390]) {
     await trigger.click();
     const viewer = page.getByRole('dialog', { name: 'meanwhile. screenshot', exact: true });
     const image = viewer.getByRole('img');
-    await expect(image).toHaveAttribute('src', '/projects/everythingisfine.jpg');
+    await expect(image).toHaveAttribute('src', '/projects/meanwhile.jpg');
     const fitted = (await image.boundingBox())!.width;
     await viewer.getByRole('button', { name: 'Zoom in', exact: true }).click();
     await expect.poll(async () => (await image.boundingBox())!.width).toBeGreaterThan(fitted * 1.4);

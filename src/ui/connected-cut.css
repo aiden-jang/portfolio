@@ -30,17 +30,10 @@ html:root .portfolio-chrome #sec-work .project-featured-group {
   }
 }
 
-html:root .portfolio-chrome #sec-more-work #project-iodine .project-scene-heading h3,
 html:root #sec-experience .experience-batch-copy h2 {
   color: #eeeee9;
   font: 450 var(--proof-title)/0.99 var(--font-display);
   letter-spacing: -0.04em;
-}
-html:root .portfolio-chrome #sec-more-work #project-iodine .project-scene-body {
-  padding-block: var(--proof-inset) clamp(30px, 5svh, 52px);
-  background:
-    radial-gradient(ellipse at 66% 66%, #18241f, transparent 70%),
-    linear-gradient(var(--color-bg), #131915);
 }
 html:root .portfolio-chrome #sec-more-work #project-iodine .recovery {
   width: min(100%, 1068px);
@@ -53,37 +46,6 @@ html:root #sec-experience .experience-content .batch-lane::before {
 }
 html:root #sec-experience .experience-batch-copy .experience-measure {
   margin-block-start: clamp(14px, 3.2svh, 30px);
-}
-
-html:root .portfolio-chrome #sec-more-work .gallery-companions {
-  gap: clamp(28px, 5vw, 74px);
-  padding-block: clamp(24px, 6svh, 64px);
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.86fr);
-}
-html:root
-  .portfolio-chrome
-  #sec-more-work
-  .gallery-companions
-  :is(#project-worth, #project-platform) {
-  grid-template-columns: minmax(0, 1fr);
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  align-content: start;
-  gap: 14px;
-  background: none;
-}
-html:root .portfolio-chrome #sec-more-work .gallery-companions .project-card-media {
-  width: 100%;
-  max-width: none;
-  order: 1;
-}
-html:root .portfolio-chrome #sec-more-work .gallery-companions .garage-project-copy {
-  order: 2;
-  white-space: normal;
-}
-html:root .portfolio-chrome #sec-more-work .gallery-companions #project-worth .preview-thumbnail {
-  aspect-ratio: 1.89;
 }
 #project-platform .platform-viewport {
   width: 100%;
@@ -99,20 +61,6 @@ html:root .portfolio-chrome #sec-more-work #project-platform .platform-cover {
   height: auto;
   transform: translate(-19.5%, -23.6%);
 }
-html:root .portfolio-chrome #sec-more-work #project-worth .worth-ranking {
-  min-height: 100%;
-  aspect-ratio: auto;
-  gap: 8px 12px;
-  padding: clamp(12px, 2.25vw, 28px);
-}
-html:root .portfolio-chrome #sec-more-work #project-worth .worth-ranking-row {
-  font: 530 clamp(13px, 1.14vw, 17px)/1.16 var(--font-display);
-  min-height: 38px;
-  text-wrap: pretty;
-}
-html:root .portfolio-chrome #project-iguess .iguess-replay {
-  position: relative;
-}
 .connect-draw-cue {
   position: absolute;
   z-index: 1;
@@ -127,15 +75,6 @@ html:root .portfolio-chrome #project-iguess .iguess-replay {
 }
 .connect-draw-cue span:last-child {
   display: none;
-}
-html:root #project-mrrp .bean-room:not([data-bean-used]) .bean-target[data-object='bean'] span {
-  left: 69%;
-  top: 50%;
-  opacity: 1;
-  background: #391f18eb;
-  border: 0;
-  box-shadow: 0 3px 12px #25151058;
-  color: #fff3df;
 }
 .bloom-result-actions {
   display: flex;
@@ -191,9 +130,6 @@ html:root .portfolio-chrome #sec-about {
   html:root {
     --proof-title: clamp(34px, 9.6vw, 50px);
   }
-  html:root .portfolio-chrome #sec-more-work .gallery-companions {
-    grid-template-columns: minmax(0, 1fr);
-  }
   html:root .portfolio-chrome #sec-more-work #project-worth .preview-thumbnail {
     aspect-ratio: 1.58;
   }
@@ -208,63 +144,11 @@ html:root .portfolio-chrome #sec-about {
     display: inline;
   }
 }
-@media (max-height: 699px) and (max-width: 767px) {
-  html:root .portfolio-chrome #project-wherever .dinner-sequence {
-    padding-bottom: 59px;
-  }
-}
-@media (prefers-reduced-motion: reduce), (max-height: 609px) {
-  html:root .portfolio-chrome #project-wherever .dinner-sequence {
-    padding-bottom: 59px;
-  }
-}
-
-html:root .portfolio-chrome #sec-more-work #project-worth .worth-ranking-list {
-  height: clamp(84px, 8.2vw, 112px);
-  gap: 4px;
-}
-html:root .portfolio-chrome #sec-more-work #project-worth .worth-ranking-list > span {
-  grid-column: 1;
-  transform: none;
-}
-#project-worth .worth-ranking:not([data-ranked]) .worth-ranking-sake,
-#project-worth .worth-ranking[data-ranked] .worth-ranking-ipa {
-  grid-row: 1;
-}
-#project-worth .worth-ranking:not([data-ranked]) .worth-ranking-ipa,
-#project-worth .worth-ranking[data-ranked] .worth-ranking-sake {
-  grid-row: 2;
-}
-
-@media (min-width: 980px) {
-  html:root .portfolio-chrome #sec-more-work #project-iodine .project-scene-body {
-    min-height: 61svh;
-    align-items: center;
-  }
-}
 
 /* Use the earlier Iodine player and keep the headings on the shared reading line. */
-html:root .portfolio-chrome #sec-more-work #project-iodine .project-scene-body {
-  min-height: auto;
-  align-items: stretch;
-  background: linear-gradient(#151919, #131915);
-}
 html:root .portfolio-chrome #sec-work .work-exhibit {
   margin-block: 0;
 }
 html:root .portfolio-chrome #sec-more-work #project-iodine .iodine-scene-content .recovery {
   width: 100%;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  #project-wherever .dinner-ticket-photo {
-    translate: var(--dinner-flick, 0px) 0;
-    transition: translate 210ms ease-out;
-    touch-action: pan-y pinch-zoom;
-    cursor: grab;
-  }
-  #project-wherever .dinner-ticket[data-flicking] .dinner-ticket-photo {
-    transition: none;
-    cursor: grabbing;
-  }
 }

@@ -6,7 +6,7 @@ import { WORK_ITEMS, workId } from './workItems';
 function destinationsFor(id: string) {
   if (isPersonalId(id))
     return { featured: false, reader: personalHref(id), demo: playableHref(id) };
-  if (id === 'everythingisfine' || id === 'iodine') {
+  if (id === 'meanwhile' || id === 'iodine') {
     return { featured: true, reader: evidenceHref(id, undefined, '/'), demo: '/#project-' + id };
   }
   throw new Error('Missing project page for ' + id);

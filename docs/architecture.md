@@ -10,40 +10,14 @@ while unavailable garage actions leave the controls and command search.
 `SceneHealth` also reports a lost rendering context through that boundary.
 Retry remounts the scene and retains the selected model, paint and lighting.
 
-`useNavigation` owns scroll tracking, section jumps and event registration.
-`scrollNavigation` owns the cancellable scroll animation. `navigationKeyboard`
-routes keyboard actions and preserves native input and reading behavior.
-Direct car keys cover positions 1–9; later cars show a Select action in the command
-menu and remain reachable through search, the picker and previous/next controls.
-`sectionProgress` maps actual section positions to camera progress. Section IDs
-and labels share one definition in `config.ts`, used by navigation, dots and commands.
-Section resize observation refreshes scene and control visibility when initial
-layout or content sizing settles without a scroll event, including WebKit reloads.
-The first frame and font readiness also refresh position-only layout changes,
-which do not necessarily trigger a section resize.
-Phones use the persistent header menu for section navigation; the progress-dot rail
-is desktop-only. Model-loading feedback sits below the shared header height, clear
-of Menu and Résumé. Keyboard hints appear only in wide layouts with a fine primary
-pointer; shortcuts still work with an attached keyboard. Garage controls has a visible
-Close button on every screen, and sharing feedback stays visible on touch screens.
+`useNavigation` tracks section positions, keyboard navigation and scroll targets.
+`PortfolioHeader` and `NavigationLinks` use the shared section definitions in
+`config.ts`. Garage controls and pointer gestures are limited to the opening scene.
 
-Scene visibility, section selection and control visibility have different rules.
-The Contact car becomes visible when its section enters the viewport and keeps
-its automatic arrival animation. Controls and orbit hints require a complete
-Intro viewport. Contact rejects car gestures while leaving its copy and links
-interactive. Scene visibility and gesture eligibility use separate predicates.
-CSS visibility updates on scroll without waiting for the active navigation
-section to change.
-
-Contact makes the email address its main link, with an adjacent copy action and
-secondary social links. Model credits open from the section footer. `ui/contact.css`
-owns this layout and its feedback spacing. Copy sits to the left of the fixed car
-on desktop, and above it on phones. The phone section leaves room for both the
-contact actions and the car before the credits. The arrival and reversal use the
-same progress.
-The camera projection follows Contact's document position while neighboring
-sections share the viewport, then clears its offset outside Contact. This keeps
-the previous reading surface from cutting through the car during a transition.
+`RearFinish` drives the F40 sequence and renders Contact. The slider, keyboard
+controls and Garage notes share the frames in `wing-art/` through
+`rear-finish-art.ts`. The closing view keeps the email, copy action, social links
+and model credits accessible independently of WebGL.
 
 `CarControls` gives paint, lighting and optional interactions stable sizes while
 they are in use. Unsupported interactions collapse, and fixed-livery cars use a
@@ -71,7 +45,7 @@ Selecting a car command reveals the showroom.
 `three/Scene.tsx` composes the canvas, models, lighting, floor and effects.
 Effects have their own lazy-loading boundary inside the canvas, so their download
 does not block mounting the scene or starting the model request. Rendering pauses
-in reading sections and resumes for the visible Contact car.
+in reading sections.
 `CameraRig` combines section poses, pointer offsets and intro motion. `carFraming`
 caches visible model bounds and fits a resized manual view without changing its
 angle. The cinematic camera loops once the selected car is ready. Dragging
@@ -84,11 +58,7 @@ alongside keyboard navigation. Film grain is static.
 car briefly boosts its existing lamps without camera shake or a floor-glow pulse;
 empty intro space does not trigger it. Cars without road lamps omit this response.
 The command menu provides the same light response without requiring a pointer.
-`useContactArrival` holds the front-facing opening pose, then advances the arrival
-near the end of the Contact scroll. Scrolling back toward About reverses the same
-progress instead of resetting the camera while Contact is still visible. Changing
-direction partway through continues from the current pose. Reduced motion bypasses
-the arrival and departure animation.
+
 The composer and reflection target disable floating-point multisampling because it
 produces blank targets in the tested WebKit engine. SMAA smooths the final scene
 instead, including the reflection; DOM text is unaffected.
@@ -103,7 +73,7 @@ The Ferrari's Studio shots include a rear three-quarter and a front-wheel
 close-up in Garage and Photo mode. The close-up pivots around the loaded
 wheel and widens back to the full car on a long drag. Walkaround offers Studio and
 After Hours. Blackout is available in Studio exhibits, and older Dusk links still
-open. Contact uses the original floor and its fixed camera.
+open.
 The floor glow loads a lossless texture instead of creating another canvas.
 Regenerate it with `npm run generate:glow`; the generator verifies that encoding
 preserves every RGBA value from the original gradient.
@@ -182,7 +152,8 @@ the relevant demonstration. Vite renders the initial page and its social
 metadata at build time. The personal pages use a separate browser entry so
 opening a shared link does not load the garage. The homepage keeps the
 `#work/` links for quick notes and screenshot inspection. Sharing from those
-notes uses the project’s canonical URL.
+notes uses the project’s canonical URL. `legacyProjectLink.ts` upgrades saved
+Meanwhile anchors and query parameters before navigation runs.
 
 In the creative studio, a visitor can choose a flower, write a note, sketch
 on paper and visit Bean. The drawing and the postcard use the same scene
@@ -214,30 +185,10 @@ its parent’s lock and returns focus to its trigger when closed.
 
 ## Styles
 
-`index.css` owns theme tokens, fonts, base accessibility styles and shared motion.
-Component imports own their layouts and responsive rules; avoid adding a later
-stylesheet to override an earlier styling pass. Paths below are relative to `src/`.
-
-| Owner                                                                            | Responsibility                                              |
-| -------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `ui/sections/intro.css`, `ui/sections/about.css`, `ui/sections/experience.css`   | Section copy, layout and responsive composition             |
-| `ui/contact.css`                                                                 | Centered Contact composition, email feedback and footer     |
-| `ui/portfolio-header.css`                                                        | Shared header, mobile menu and résumé actions               |
-| `ui/project-gallery.css`                                                         | Project groups, preview framing and screenshot actions      |
-| `ui/project-preview.css`                                                         | Screenshot states and sharing                               |
-| `ui/car-controls.css`, `ui/car-picker.css`, `ui/all-controls.css`                | Stable car dock, native picker and secondary actions        |
-| `ui/car-load-notice.css`, `ui/loading-bar.css`                                   | Model loading and failure feedback                          |
-| `ui/work-modal.css`, `ui/work-story.css`, `ui/scroll-body.css`                   | Case-study shell, content, screenshots and reading controls |
-| `ui/engineering-story.css`                                                       | Case-study system flows, failure cases and tradeoffs        |
-| `ui/screenshot-viewer.css`, `ui/screenshot-image.css`, `ui/sections/credits.css` | Image inspection, image fallbacks and attribution           |
-| `ui/reading-flow.css`                                                            | Scene and control visibility over reading sections          |
-| `ui/dialog-motion.css`                                                           | Shared dialog entrance and native backdrop motion           |
-
-Section and project anchors clear the fixed header using `--portfolio-header-height`. Case
-studies use the shared entrance only when no native morph is running. Images fade
-in after loading; header and menu transitions remain local. Reduced motion removes
-animation durations and stagger delays, including native backdrops. Pointer-follow
-controls react to preference changes without requiring a reload.
+`src/index.css` defines the shared tokens, fonts and focus styles. The homepage,
+case studies, Work index and standalone demos load their own styles from their
+entry modules. Keep component styles with the components that import them.
+Use `--portfolio-header-height` for section offsets and preserve reduced motion.
 
 ## Initial HTML and search metadata
 
@@ -248,8 +199,7 @@ the page is not server-rendered or hydrated.
 
 The HTML head owns canonical, social and structured profile metadata. Employer
 information is omitted from the structured profile and excluded from snippets with
-`data-nosnippet` in initial and rendered content. `WorkModal` temporarily changes
-the page title and description while a story is open and restores them on cleanup.
+`data-nosnippet` in initial and rendered content.
 
 At build time, `scripts/case-previews.ts` generates a static page for each case
 study at `/cases/<slug>/`. [The sitemap](../public/sitemap.xml) lists these pages,
@@ -264,14 +214,7 @@ caching for fingerprinted `/assets/` files. Analytics and Speed Insights mount i
 
 ## Validation
 
-`npm run verify` covers source, content, unit tests and the production build.
-`npm run test:browser` adds Chromium/WebKit interaction, rendering and accessibility
-regressions against a fresh production preview. CI runs both;
-[Quality checks](quality.md) describes setup and coverage. Repository checks enforce file ceilings,
-comment constraints and a test floor. Tests cover math, state transitions, data
-invariants and selected DOM behaviors. Layout, focus, browser history and scene
-behavior also need browser checks; a green unit suite does not establish visual
-fidelity or physical-device compatibility.
+[Quality checks](quality.md) covers automated checks, browser tests and deployment.
 
 ## Adding a car
 

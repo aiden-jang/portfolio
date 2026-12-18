@@ -25,7 +25,7 @@ const titles: Record<CaseId, string> = {
   platform: 'Shared sign-in',
   ...engineeringTitles,
   'ad-slot-details-120-1-api-call': requestBatch.title,
-  everythingisfine: 'One quake. Two depths.',
+  meanwhile: 'One quake. Two depths.',
   iodine: 'An edit you can take back.',
 };
 
@@ -71,7 +71,7 @@ const previews: Record<CaseId, Preview> = {
     image: '/projects/batch-requests.png',
     alt: '120 individual requests become one batched request.',
   },
-  everythingisfine: {
+  meanwhile: {
     description: 'How meanwhile. matches two agencies’ earthquake reports and keeps both readings.',
     alt: 'One quake. Two depths. A globe marks the Kamchatka event studied by USGS and EMSC.',
   },

@@ -1,5 +1,5 @@
 export const caseSlugs = {
-  everythingisfine: 'meanwhile',
+  meanwhile: 'meanwhile',
   iodine: 'iodine',
   'ad-slot-details-120-1-api-call': 'request-batching',
   'monolith-django-rest-react-rewrite': 'publisher-platform',
@@ -14,8 +14,8 @@ export const caseSlugs = {
 } as const;
 
 export type StoryId = keyof typeof caseSlugs;
-export type FeaturedStory = 'everythingisfine' | 'iodine' | 'ad-slot-details-120-1-api-call';
-export type EngineeringId = Exclude<StoryId, 'everythingisfine' | 'iodine'>;
+export type FeaturedStory = 'meanwhile' | 'iodine' | 'ad-slot-details-120-1-api-call';
+export type EngineeringId = Exclude<StoryId, 'meanwhile' | 'iodine'>;
 export const storyIds = Object.keys(caseSlugs) as StoryId[];
 
 export function isStoryId(id: string): id is StoryId {
@@ -24,7 +24,7 @@ export function isStoryId(id: string): id is StoryId {
 
 export function legacyCase(hash: string) {
   const id = /^#work\/([\w-]+)$/.exec(hash)?.[1];
-  return id && isStoryId(id) && id !== 'everythingisfine' && id !== 'iodine' ? id : undefined;
+  return id && isStoryId(id) && id !== 'meanwhile' && id !== 'iodine' ? id : undefined;
 }
 
 export function storyHref(

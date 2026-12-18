@@ -5,7 +5,7 @@ import { useGarageExhibit, type Exhibit } from './state';
 
 export const wingViews = ['F40 deck', 'RB16B wing', 'Race pairing'] as const;
 export const clarityViews = ['F40 slats', 'RWB spokes', 'Corvette lettering'] as const;
-export type MechanicalExhibit = 'wings' | 'lamps' | 'clarity';
+type MechanicalExhibit = 'wings' | 'lamps' | 'clarity';
 export function isMechanical(exhibit: Exhibit): exhibit is MechanicalExhibit {
   return exhibit === 'wings' || exhibit === 'lamps' || exhibit === 'clarity';
 }

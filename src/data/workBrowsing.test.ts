@@ -37,7 +37,7 @@ describe('case study browsing', () => {
     ]);
   });
   it('browses project notes in Work index order and preserves the featured case study link', () => {
-    expect(FEATURED_PROJECTS).toEqual(['everythingisfine', 'iodine']);
+    expect(FEATURED_PROJECTS).toEqual(['meanwhile', 'iodine']);
     const projects = visibleProjects('all');
     expect(projects[0]?.shortName).toBe('meanwhile.');
     expect(projects.map(workId)).toEqual([

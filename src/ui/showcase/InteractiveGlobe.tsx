@@ -275,7 +275,7 @@ export function InteractiveGlobe({
           caption={caption}
           returnFocus={inspect.current}
           onClose={() => setViewer(false)}
-          viewLink={previewLink(location.href, 'everythingisfine', 0)}
+          viewLink={previewLink(location.href, 'meanwhile', 0)}
         />
       )}
     </>

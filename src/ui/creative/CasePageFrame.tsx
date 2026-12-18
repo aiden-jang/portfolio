@@ -32,13 +32,13 @@ export function CasePageFrame({ id, fromIndex, backHref, onBack, children }: Pro
             id === 'iodine' ? 'creative-case-heading iodine-case-heading' : 'creative-case-heading'
           }
         >
-          {id === 'everythingisfine' && (
+          {id === 'meanwhile' && (
             <small>
               Kamchatka <i /> {kamchatkaExample.date}
             </small>
           )}
           <h1 tabIndex={-1}>
-            {id === 'everythingisfine' ? (
+            {id === 'meanwhile' ? (
               <>
                 One quake. <em>Two depths.</em>
               </>

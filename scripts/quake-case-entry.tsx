@@ -7,10 +7,10 @@ import { QuakeWalkthrough } from '../src/ui/creative/QuakeWalkthrough';
 
 export function quakeCaseEntry() {
   const page = renderToStaticMarkup(
-    <CasePageFrame id="everythingisfine" fromIndex backHref="/work/">
+    <CasePageFrame id="meanwhile" fromIndex backHref="/work/">
       <QuakeCaseOpening agency="USGS" />
       <QuakeWalkthrough />
-      <NextCase id="everythingisfine" href="/cases/request-batching/" />
+      <NextCase id="meanwhile" href="/cases/request-batching/" />
       <footer className="creative-case-footer">
         <a href="/work/">Work index</a>
         <a href="/">Portfolio home</a>
@@ -29,7 +29,7 @@ export function quakeCaseEntry() {
       if (typeof row === 'string' && /^[\\w-]+$/.test(row)) {
         back.href = '/work/#row-' + encodeURIComponent(row);
       } else {
-        back.href = '/#project-everythingisfine';
+        back.href = '/#project-meanwhile';
         back.lastChild.textContent = ' Portfolio';
       }
       if (params.get('agency') !== 'EMSC') return;

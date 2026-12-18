@@ -22,7 +22,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function render(id: 'everythingisfine' | 'iodine') {
+function render(id: 'meanwhile' | 'iodine') {
   act(() => root.render(createElement(WorkPreview, { id })));
   return host.querySelector('button')!;
 }
@@ -38,7 +38,7 @@ function advance() {
 }
 
 it('previews the recorded quake on hover and cancels a passing pointer', () => {
-  const button = render('everythingisfine');
+  const button = render('meanwhile');
   point(button, 'pointerover', 'mouse');
   point(button, 'pointerout', 'mouse');
   advance();

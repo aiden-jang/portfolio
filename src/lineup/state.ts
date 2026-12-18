@@ -5,7 +5,7 @@ import { clamp } from '../math';
 type View = 'opening' | 'side' | 'orbit';
 type Status = 'loading' | 'ready' | 'failed';
 
-export type LineupOrbit = {
+type LineupOrbit = {
   azimuth: number;
   shownAzimuth: number;
   pitch: number;

@@ -275,7 +275,7 @@ html:root .flow-stations > button[aria-pressed='true']::after {
     margin-top: 4px;
   }
 }
-html:root #project-everythingisfine .orbit-actions button:focus-visible {
+html:root #project-meanwhile .orbit-actions button:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
 }

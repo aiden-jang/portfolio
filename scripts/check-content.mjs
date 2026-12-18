@@ -57,7 +57,7 @@ else {
     issues.push('sitemap and canonical URL disagree');
   if (!robots.includes(`Sitemap: ${new URL('sitemap.xml', canonical).href}`))
     issues.push('robots.txt points to a different sitemap');
-  for (const match of html.matchAll(/https:\/\/[^"\s]+\/(?:og-image\.png|icon-\d+\.png)/g)) {
+  for (const match of html.matchAll(/https:\/\/[^"\s]+\/(?:og-[\w-]+\.png|icon-\d+\.png)/g)) {
     requireFile(join(root, 'public', new URL(match[0]).pathname), join(root, 'index.html'));
   }
 }

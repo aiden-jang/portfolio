@@ -1,6 +1,6 @@
 import { writeFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
-import { chromium } from 'playwright';
+import { chromium } from '@playwright/test';
 
 // Run against the repository's local Vite dev server after changing the low-light fixtures.
 const origin = new URL(process.argv[2] ?? 'http://127.0.0.1:5173');

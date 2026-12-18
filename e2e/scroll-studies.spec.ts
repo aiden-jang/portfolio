@@ -40,7 +40,7 @@ for (const width of [1440, 390]) {
     if (await exploreGlobe.isVisible()) await exploreGlobe.click();
     await expect(retryGlobe).toBeVisible();
 
-    const quake = page.locator('#project-everythingisfine');
+    const quake = page.locator('#project-meanwhile');
     const verdict = quake.getByRole('complementary', {
       name: 'Recorded Kamchatka depth readings',
     });

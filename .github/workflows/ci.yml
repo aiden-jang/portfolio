@@ -45,8 +45,6 @@ jobs:
       # Dependency audit, types, lint, formatting, repository checks, tests, then the
       # build. The same command locally, so CI is never the first place a check runs.
       - run: npm run verify
-        env:
-          PORTFOLIO_CI_PICOMATCH_EXCEPTION: '1'
       - run: >-
           npm run test:browser -- --project "${{ matrix.project }}" --fully-parallel
           --shard "${{ matrix.shard }}" --reporter=list,github

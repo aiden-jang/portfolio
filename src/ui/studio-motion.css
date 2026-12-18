@@ -17,12 +17,6 @@ html:root .project-gallery h3 button {
 html:root .preview-thumbnail {
   transition: box-shadow 180ms ease-out;
 }
-html:root .project-preview img {
-  transition: filter 180ms ease-out;
-}
-html:root .project-preview:hover img {
-  filter: brightness(1.065);
-}
 html:root .project-gallery h3 svg {
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }

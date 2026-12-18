@@ -1,12 +1,4 @@
 /* The recording and working buffer share the editor surface. */
-html:root #sec-more-work #project-iodine .project-scene-body {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: clamp(12px, 2vh, 22px);
-  padding-block: clamp(18px, 3vh, 34px);
-  background: #151919;
-}
 #project-iodine .iodine-scene-content {
   display: block;
   align-self: stretch;
@@ -106,22 +98,6 @@ html:root #project-iodine .iodine-scene-content .recovery-line {
 html:root #project-mrrp.room-shot .bean-window {
   height: 100%;
 }
-html:root #project-mrrp.room-shot .bean-room-controls {
-  bottom: max(12px, env(safe-area-inset-bottom));
-  right: var(--portfolio-gutter);
-  left: var(--portfolio-gutter);
-  justify-content: flex-end;
-  align-items: center;
-  gap: 12px;
-  pointer-events: none;
-}
-#project-mrrp.room-shot .bean-room-controls button {
-  pointer-events: auto;
-  border: 0;
-  border-radius: 0;
-  padding-inline: 9px;
-  background: #302722df;
-}
 .bean-cue {
   margin-right: auto;
   color: #fff8ec;
@@ -130,31 +106,6 @@ html:root #project-mrrp.room-shot .bean-room-controls {
 }
 #project-mrrp.room-shot .bean-window::after {
   background: linear-gradient(0deg, #251c1bc9, transparent 15%, transparent 87%, #251c1b70);
-}
-
-html:root #sec-more-work .gallery-companions {
-  display: grid;
-  gap: 0;
-}
-html:root #sec-more-work .gallery-companions .garage-project-compact {
-  display: grid;
-  grid-template-columns: minmax(160px, 0.42fr) minmax(0, 1fr);
-  gap: clamp(18px, 4vw, 64px);
-  align-items: center;
-  padding-block: clamp(18px, 3.4svh, 36px);
-  border-top: 1px solid #373938;
-}
-html:root #sec-more-work .gallery-companions .project-card-media {
-  width: 100%;
-  max-width: 340px;
-  order: 0;
-}
-html:root #sec-more-work .gallery-companions .garage-project-copy {
-  width: 100%;
-  order: 1;
-}
-html:root #sec-more-work .gallery-companions .garage-project-copy p {
-  max-width: 45ch;
 }
 #sec-about .about-reel-story {
   align-items: center;
@@ -193,23 +144,9 @@ html:root #sec-more-work .gallery-companions .garage-project-copy p {
   #batching-study .request-pulse {
     height: clamp(170px, 30svh, 280px);
   }
-  html:root #project-mrrp.room-shot .bean-room-controls {
-    gap: 4px;
-  }
-  #project-mrrp.room-shot .bean-room-controls button {
-    font-size: 12px;
-    padding-inline: 7px;
-  }
   .bean-cue {
     max-width: 13ch;
     font-size: 12px;
-  }
-  html:root #sec-more-work .gallery-companions .garage-project-compact {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-  html:root #sec-more-work .gallery-companions .project-card-media {
-    max-width: 100%;
   }
 }
 

@@ -1,3 +1,4 @@
+import { supportLegacyProjectLinks } from './ui/legacyProjectLink';
 import { acceptWorkOrigin } from './ui/workIndexNavigation';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -20,6 +21,7 @@ import './ui/atmosphere.css';
 import './ui/creative/feature-spreads.css';
 import './ui/showcase/feature-light.css';
 
+supportLegacyProjectLinks();
 const root = document.getElementById('root');
 if (!root) throw new Error('#root element not found');
 

@@ -3,62 +3,16 @@
   gap: 0;
   margin-bottom: clamp(44px, 7vw, 96px);
 }
-.project-scenes > .project-scene {
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  --scene-inset: var(--portfolio-header-height);
-  --scene-run: clamp(280px, 57svh, 600px);
-}
-.project-scenes .project-scene-body {
-  padding: clamp(24px, 5svh, 55px) var(--portfolio-gutter);
-}
-.project-scenes .project-scene-heading {
-  margin-bottom: clamp(15px, 3svh, 30px);
-}
-html:root .portfolio-chrome .project-scenes .project-scene h3 {
-  font-size: clamp(37px, 5vw, 77px);
-  letter-spacing: -0.055em;
-}
 .project-gallery-heading {
   color: #b9b9b6;
   font-size: clamp(21px, 2.4vw, 36px);
   margin-bottom: 0;
-}
-#project-iguess .iguess-replay {
-  background: none;
-  color: #eee8d7;
-  overflow: visible;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr);
-  align-items: center;
-  min-height: min(55svh, 530px);
 }
 #project-iguess canvas {
   grid-area: 1/2;
   width: 100%;
   max-height: 52svh;
   object-fit: contain;
-}
-#project-iguess .iguess-replay-controls {
-  grid-area: 1/1;
-  border: 0;
-  padding: 0 4vw 0 0;
-  display: block;
-}
-.iguess-replay-controls small {
-  display: block;
-  font: 480 clamp(13px, 1.1vw, 17px)/1.3 var(--font-display);
-  margin-bottom: 14px;
-}
-.iguess-replay-controls small {
-  color: #b3aca0;
-}
-#project-iguess .iguess-replay-result {
-  font:
-    400 clamp(49px, 5.8vw, 90px)/0.99 Fraunces,
-    Georgia,
-    serif;
-  letter-spacing: -0.045em;
-  text-wrap: balance;
 }
 #project-wherever {
   background: #191b17;
@@ -68,21 +22,6 @@ html:root .portfolio-chrome .project-scenes .project-scene h3 {
   font-weight: 350;
   color: #a99b86;
   font-style: normal;
-}
-.gallery-companions .garage-project-copy {
-  order: -1;
-  padding: 0 0 10px;
-}
-.gallery-companions .project-card-media {
-  margin-top: auto;
-}
-#sec-more-work .gallery-companions {
-  gap: clamp(26px, 3.2vw, 50px);
-}
-#sec-more-work #project-iodine .project-scene-body {
-  border: 0;
-  background: transparent;
-  padding-inline: 0;
 }
 .finish-cue,
 .finish-cue-manual {
@@ -94,11 +33,6 @@ html:root .portfolio-chrome .project-scenes .project-scene h3 {
 .finish-cue-manual {
   opacity: 1;
   display: none;
-}
-@media (max-width: 700px) {
-  .project-scenes .project-scene-body {
-    padding-block: 22px;
-  }
 }
 @media (prefers-reduced-motion: reduce), (max-height: 490px) {
   .finish-cue {
@@ -151,16 +85,6 @@ html:root .portfolio-chrome .duet .cut-id h3 {
   overflow: hidden;
   background: radial-gradient(ellipse at 75% 55%, #25231f, #121216 60%);
 }
-.duet #project-iguess .iguess-replay {
-  display: grid;
-  align-items: center;
-  min-height: auto;
-  margin: 0;
-  padding: 0 var(--portfolio-gutter);
-  grid-template-columns: 1fr 1.05fr;
-  position: relative;
-  gap: 0;
-}
 .duet #project-iguess canvas {
   grid-area: 1/2;
   display: block;
@@ -168,41 +92,6 @@ html:root .portfolio-chrome .duet .cut-id h3 {
   height: auto;
   max-height: none;
   aspect-ratio: 960/605;
-}
-.duet #project-iguess .iguess-replay-controls {
-  position: relative;
-  align-self: center;
-  padding: 0;
-}
-.duet #project-iguess .iguess-replay-controls small {
-  font-size: 14px;
-  color: #cec6b8;
-  margin-bottom: 26px;
-}
-.duet #project-iguess .iguess-replay-result {
-  font: 450 clamp(60px, 7.9vw, 125px)/0.96 var(--font-display);
-  letter-spacing: -0.08em;
-}
-.duet #project-iguess .iguess-replay-result em {
-  font:
-    400 clamp(27px, 3vw, 44px)/1.15 Fraunces,
-    Georgia,
-    serif;
-  display: block;
-  margin-top: 12px;
-  letter-spacing: -0.04em;
-  color: #d1b899;
-}
-.duet #project-iguess .iguess-replay-controls s {
-  position: absolute;
-  margin-top: 12px;
-  color: #cdbba7;
-  font:
-    400 clamp(20px, 2.8vw, 38px) Fraunces,
-    Georgia,
-    serif;
-  text-decoration-color: #e69b75;
-  text-decoration-thickness: 2px;
 }
 #project-mrrp.room-shot {
   height: var(--desk-height);
@@ -214,12 +103,6 @@ html:root .portfolio-chrome .duet .cut-id h3 {
 #project-mrrp.room-shot .cut-id {
   color: #fff9ed;
   text-shadow: 0 1px 8px #100e13;
-}
-#project-mrrp.room-shot .bean-room {
-  display: block;
-  width: 100%;
-  height: 100%;
-  margin: 0;
 }
 #project-mrrp.room-shot .bean-window {
   width: 100%;
@@ -234,43 +117,6 @@ html:root .portfolio-chrome .duet .cut-id h3 {
   inset: 0;
   pointer-events: none;
   background: linear-gradient(180deg, #15101e85, transparent 23%, transparent 77%, #18121c78);
-}
-#project-mrrp.room-shot .bean-room-canvas canvas {
-  object-fit: cover;
-  image-rendering: pixelated;
-}
-#project-mrrp.room-shot .bean-room-controls {
-  position: absolute;
-  bottom: max(3.6svh, env(safe-area-inset-bottom));
-  left: var(--portfolio-gutter);
-  right: var(--portfolio-gutter);
-  margin: 0;
-  justify-content: center;
-  gap: 6px clamp(6px, 1.5vw, 20px);
-}
-#project-mrrp.room-shot .bean-room-controls button {
-  background: #302625dd;
-  border: 1px solid #eac49d60;
-  padding-inline: clamp(8px, 2vw, 14px);
-  border-radius: 4px;
-  color: var(--bean-cream);
-}
-
-#project-mrrp.room-shot .bean-room-controls button:is(:hover, [aria-pressed='true']) {
-  background: #60463c;
-}
-#project-wherever .project-scene-body {
-  padding: 0;
-  overflow: hidden;
-}
-#project-wherever .project-scene-heading {
-  position: absolute;
-  inset: clamp(16px, 4svh, 40px) var(--portfolio-gutter) auto;
-  z-index: 2;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  color: #fff9ed;
 }
 html:root .portfolio-chrome .project-scenes #project-wherever h3 {
   font-size: clamp(25px, 2.8vw, 46px);
@@ -342,30 +188,10 @@ html:root .portfolio-chrome .project-scenes #project-wherever h3 {
   }
 }
 @media (max-width: 700px) {
-  .duet #project-iguess .iguess-replay {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    padding-top: 20px;
-  }
   .duet #project-iguess canvas {
     width: 100%;
     height: auto;
     align-self: center;
-  }
-  .duet #project-iguess .iguess-replay-controls {
-    width: 100%;
-    min-height: 128px;
-  }
-  .duet #project-iguess .iguess-replay-result {
-    font-size: clamp(47px, 13vw, 82px);
-  }
-  .duet #project-iguess .iguess-replay-controls small {
-    margin-bottom: 12px;
-  }
-  #project-wherever .project-scene-heading {
-    gap: 8px;
   }
   .paper strong {
     font-size: 45px;
@@ -390,15 +216,6 @@ html:root .portfolio-chrome .project-scenes #project-wherever h3 {
 .duet .room-shot {
   isolation: isolate;
 }
-html:root #project-mrrp.room-shot .bean-room-canvas canvas {
-  position: absolute;
-  inset: auto;
-  left: var(--camera-x, 0);
-  top: var(--camera-y, 0);
-  width: var(--camera-w, 100%) !important;
-  height: var(--camera-h, 100%) !important;
-  object-fit: fill;
-}
 #project-wherever h3 a {
   display: inline-block;
   min-height: 44px;
@@ -410,14 +227,6 @@ html:root #project-mrrp.room-shot .bean-room-canvas canvas {
 }
 #project-iodine {
   --scene-run: min(45svh, 360px);
-}
-html:root #sec-more-work #project-iodine .project-scene-body {
-  padding: clamp(12px, 2.8svh, 25px) 0 clamp(16px, 3svh, 34px);
-  background: var(--color-bg);
-  border: 0;
-}
-#project-iodine .project-scene-heading {
-  margin-bottom: clamp(14px, 3svh, 24px);
 }
 #project-iodine .recovery {
   --editor-edge: clamp(15px, 3vw, 38px);
@@ -525,27 +334,6 @@ html:root #sec-more-work #project-iodine .project-scene-body {
 html:root #sec-experience {
   padding-bottom: 0;
 }
-.gallery-companions .garage-project-compact {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: clamp(15px, 2.5vw, 36px);
-  align-items: center;
-  padding: 18px 0;
-  border-top: 1px solid var(--color-line);
-}
-#sec-more-work .gallery-companions {
-  grid-template-columns: 1fr;
-  gap: 0;
-}
-.gallery-companions .project-card-media {
-  margin: 0;
-  width: 100%;
-  max-width: 450px;
-  justify-self: end;
-}
-.gallery-companions .garage-project-copy {
-  padding: 0;
-}
 #sec-about .about-framing-study {
   position: relative;
   margin-bottom: 0;
@@ -583,15 +371,6 @@ html:root #sec-contact {
   }
   #project-iodine .recovery-source .recovery-line {
     font-size: clamp(16px, 4.3vw, 25px);
-  }
-  .gallery-companions .garage-project-compact {
-    display: flex;
-    align-items: stretch;
-    padding-block: 15px;
-    gap: 8px;
-  }
-  .gallery-companions .project-card-media {
-    max-width: none;
   }
   .batch-lane .experience-lead {
     padding-top: 12px;
@@ -634,34 +413,9 @@ html:root #sec-contact {
 }
 
 @media (width < 768px) and (height <= 780px) {
-  .duet #project-iguess .iguess-replay {
-    gap: 14px;
-    align-items: center;
-    padding: 58px var(--portfolio-gutter) 18px;
-  }
   .duet #project-iguess canvas {
     width: min(100%, 410px);
     max-height: 41svh;
     object-fit: contain;
-  }
-  .duet #project-iguess .iguess-replay-controls {
-    display: grid;
-    align-content: start;
-    min-height: 100px;
-    text-align: center;
-  }
-  .duet #project-iguess .iguess-replay-controls small {
-    margin-bottom: 8px;
-  }
-  .duet #project-iguess .iguess-replay-result {
-    font-size: clamp(38px, 11vw, 64px);
-  }
-  .duet #project-iguess .iguess-replay-result em {
-    margin-top: 6px;
-    font-size: clamp(20px, 6vw, 28px);
-  }
-  .duet #project-iguess .iguess-replay-controls s {
-    position: static;
-    margin-top: 4px;
   }
 }

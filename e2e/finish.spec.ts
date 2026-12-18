@@ -162,13 +162,12 @@ for (const width of [1440, 390]) {
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/#sec-work');
-    const project = page.locator('#project-everythingisfine');
+    const project = page.locator('#project-meanwhile');
     const thumbnail = project.locator('.preview-thumbnail');
     await expect(thumbnail.locator('img')).toHaveAttribute('aria-busy', 'false');
     const originalFrame = (await thumbnail.boundingBox())!;
-    await page.route(
-      /\/projects\/(everythingisfine\.jpg|atlas-globe-(desktop|phone)\.webp)$/,
-      (route) => route.fulfill({ status: 404, body: 'Not found' }),
+    await page.route(/\/projects\/(meanwhile\.jpg|atlas-globe-(desktop|phone)\.webp)$/, (route) =>
+      route.fulfill({ status: 404, body: 'Not found' }),
     );
     await page.reload();
     await project.scrollIntoViewIfNeeded();
@@ -190,7 +189,7 @@ test('reader keeps the current identity and named next project after scrolling',
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#sec-work');
-  const project = page.locator('#project-everythingisfine');
+  const project = page.locator('#project-meanwhile');
   await project
     .getByRole('button', { name: 'Inspect screenshot: meanwhile.', exact: true })
     .click();
@@ -199,13 +198,12 @@ test('reader keeps the current identity and named next project after scrolling',
     name: 'meanwhile. product interface, full screenshot',
   });
   await expect(image).toBeInViewport({ ratio: 0.99 });
-  await expect(image).toHaveAttribute('src', '/projects/everythingisfine.jpg');
+  await expect(image).toHaveAttribute('src', '/projects/meanwhile.jpg');
   await page.keyboard.press('Escape');
-  const legacy = await page.evaluate(() => {
+  await page.evaluate(() => {
     location.hash = 'work/everythingisfine';
-    return location.hash;
   });
-  expect(legacy).toBe('#work/everythingisfine');
+  await expect(page).toHaveURL(/#work\/meanwhile$/);
   const title = page.locator('#work-modal-title');
   const top = (await title.boundingBox())!.y;
   await page.locator('.story-scroll-area').evaluate((element) => {
@@ -223,7 +221,7 @@ test('reader keeps the current identity and named next project after scrolling',
   await previous.click();
   await expect(page).toHaveURL(/#work\/platform$/);
   await page.keyboard.press('ArrowRight');
-  await expect(page).toHaveURL(/#work\/everythingisfine$/);
+  await expect(page).toHaveURL(/#work\/meanwhile$/);
   const next = page.getByRole('link', { name: 'Next project: Iodine', exact: true });
   await expect(next).toHaveText('Iodine');
   await next.click();

@@ -76,7 +76,7 @@
   font: 600 13px/1 var(--font-mono);
 }
 @media (max-width: 767px) {
-  html:root #project-everythingisfine .earthquake-still {
+  html:root #project-meanwhile .earthquake-still {
     aspect-ratio: 2.2;
   }
   .earth-depth {

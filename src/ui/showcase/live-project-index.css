@@ -37,26 +37,6 @@ html:root .quake-opening-globe .case-carried-globe img {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .bean-room .bean-window::before {
-    position: absolute;
-    inset: 4% 25% 5% -21%;
-    content: '';
-    pointer-events: none;
-    background: linear-gradient(
-      125deg,
-      transparent 14%,
-      #ffe1a432 42%,
-      #f7b86818 53%,
-      transparent 71%
-    );
-    mix-blend-mode: screen;
-    mask-image: radial-gradient(ellipse at 63% 64%, #000, transparent 74%);
-    animation: room-window-light 10s ease-in-out 1.5s infinite alternate;
-    animation-play-state: paused;
-  }
-  .bean-room[data-idle-visible] .bean-window::before {
-    animation-play-state: running;
-  }
   .bloom-garden-study[data-study-progress='1.000'] .bloom-garden-plot .bloom-garden-plant img {
     transform-origin: 50% 95%;
     animation: garden-idle-sway 5.6s ease-in-out infinite;

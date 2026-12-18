@@ -74,7 +74,7 @@ export function EarthquakeFeature({ item, preview }: Props) {
     if (history.state?.quakeComparison) history.back();
     else {
       returnScroll.current = window.scrollY;
-      history.replaceState(history.state, '', '#project-everythingisfine');
+      history.replaceState(history.state, '', '#project-meanwhile');
       setComparing(false);
     }
   };
@@ -93,7 +93,7 @@ export function EarthquakeFeature({ item, preview }: Props) {
   return (
     <article
       ref={journey}
-      id="project-everythingisfine"
+      id="project-meanwhile"
       className="quake-journey-run"
       data-report-open={comparing || undefined}
       data-report-agency={agency}
@@ -167,10 +167,10 @@ export function EarthquakeFeature({ item, preview }: Props) {
               </>
             )}
             <a
-              href={evidenceHref('everythingisfine', { agency })}
+              href={evidenceHref('meanwhile', { agency })}
               aria-label={comparing ? undefined : 'How I matched the reports'}
               onClick={(event) =>
-                openEvidence?.(event, 'everythingisfine', () => globeFrame.current?.capture())
+                openEvidence?.(event, 'meanwhile', () => globeFrame.current?.capture())
               }
             >
               {comparing ? 'Case study' : 'How I matched them'} <ControlIcon name="arrow" />

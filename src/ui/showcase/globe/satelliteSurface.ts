@@ -32,7 +32,7 @@ export async function loadSatellite(signal: AbortSignal) {
   return { terrain, lights };
 }
 
-export type SatelliteTextures = { terrain: Texture; lights: Texture };
+type SatelliteTextures = { terrain: Texture; lights: Texture };
 
 export function paintSatellite(
   material: MeshBasicMaterial,

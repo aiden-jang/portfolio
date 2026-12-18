@@ -52,7 +52,7 @@ function projectCommand(project: ProjectDestination): Command {
 const projects = projectDestinations.map(projectCommand);
 const stories = WORK_ITEMS.flatMap((item): Command[] => {
   const id = workId(item);
-  if (!isStoryId(id) || id === 'iodine' || id === 'everythingisfine') return [];
+  if (!isStoryId(id) || id === 'iodine' || id === 'meanwhile') return [];
   const story = engineeringCases[id];
   const stack = item.stack?.join(' · ');
   return [

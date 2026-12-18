@@ -17,7 +17,7 @@ for (const [width, height] of [
     await page.screenshot({ path: test.info().outputPath(`intro-${width}.png`) });
     if (width !== 320) {
       await page.locator('#sec-intro').getByRole('link', { name: 'Featured work' }).click();
-      await expect(page.locator('#project-everythingisfine h3')).toBeInViewport();
+      await expect(page.locator('#project-meanwhile h3')).toBeInViewport();
       await page.screenshot({ path: test.info().outputPath(`projects-${width}.png`) });
       await page.evaluate(() => (location.hash = 'f40-study'));
       await expect(

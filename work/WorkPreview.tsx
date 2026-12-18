@@ -74,13 +74,13 @@ function EditPreview({ active }: { active: boolean }) {
 }
 
 type PreviewState = 'idle' | 'hover' | 'focus' | 'pinned';
-export function WorkPreview({ id }: { id: 'everythingisfine' | 'iodine' }) {
+export function WorkPreview({ id }: { id: 'meanwhile' | 'iodine' }) {
   const [state, setState] = useState<PreviewState>('idle');
   const timer = useRef<number>();
   const clearHover = () => window.clearTimeout(timer.current);
   useEffect(() => clearHover, []);
   const active = state !== 'idle';
-  const globe = id === 'everythingisfine';
+  const globe = id === 'meanwhile';
   const action = globe
     ? active
       ? 'Reset view'

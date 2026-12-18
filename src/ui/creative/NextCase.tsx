@@ -15,7 +15,7 @@ export function NextCase({
   onClick?: MouseEventHandler<HTMLAnchorElement>;
 }) {
   const story = stories[id];
-  const batching = id === 'everythingisfine';
+  const batching = id === 'meanwhile';
   const preview = batching ? 'request-preview' : 'engineering-handoff';
   return (
     <aside className={'creative-case-next ' + preview} data-next={story.next}>

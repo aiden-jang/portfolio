@@ -34,8 +34,7 @@ production build. See [Quality checks](docs/quality.md) for browser setup,
 ## Project notes
 
 - [Architecture](docs/architecture.md) and [repository conventions](CONVENTIONS.md)
-- [Visitor walkthrough](docs/visitor-review.md) and [analytics and URL privacy](docs/analytics.md)
-- [Garage model shortlist](docs/todo.md)
+- [Project interactions](docs/project-interactions.md) and [analytics and URL privacy](docs/analytics.md)
 
 ## Licenses and credits
 

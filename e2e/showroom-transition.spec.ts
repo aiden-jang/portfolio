@@ -66,12 +66,12 @@ for (const [width, height] of [
             Boolean(
               document
                 .elementFromPoint(innerWidth / 2, innerHeight * 0.65)
-                ?.closest('#project-everythingisfine'),
+                ?.closest('#project-meanwhile'),
             ),
           ),
         )
         .toBe(true);
-      const globe = page.locator('#project-everythingisfine');
+      const globe = page.locator('#project-meanwhile');
       const title = globe.getByRole('heading', { name: 'meanwhile.', exact: true });
       await expect(title).toBeInViewport();
       const headerEdge = await page.getByRole('banner').first().boundingBox();

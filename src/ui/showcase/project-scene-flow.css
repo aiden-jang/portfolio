@@ -14,8 +14,7 @@
     --scene-run: 59svh;
   }
 }
-html:root .duet .cut-id,
-html:root #project-wherever .project-scene-heading {
+html:root .duet .cut-id {
   top: clamp(16px, 3.4svh, 31px);
   min-height: 44px;
 }
@@ -42,26 +41,9 @@ html:root .portfolio-chrome .project-scenes #project-wherever h3 {
   color: #c4b5a5;
   font-size: 0.72em;
 }
-#project-wherever:not([data-dinner-state]) .dinner-ticket-match,
-#project-wherever[data-dinner-before-match] .dinner-ticket-match,
-#project-wherever[data-dinner-after-vote] .dinner-ticket-vote {
-  visibility: hidden;
-}
 #project-wherever:not([data-dinner-state='match']) .dinner-split {
   visibility: hidden;
 }
-.dinner-ticket-decisions button {
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: 4px;
-  background: #28372b;
-  color: #f7f4e7;
-  font: 550 13px/1 var(--font-display);
-}
-.dinner-ticket-actions > span:first-child {
-  min-height: 44px;
-}
-.dinner-ticket-actions button:focus-visible,
 .dinner-split:focus-visible {
   outline: 2px solid #263a2a;
   outline-offset: 3px;

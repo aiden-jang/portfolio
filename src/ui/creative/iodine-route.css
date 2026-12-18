@@ -151,10 +151,6 @@
     view-transition-name: iodine-case-heading;
   }
 
-  #project-iodine .project-scene-heading {
-    view-transition-name: iodine-portfolio-heading;
-  }
-
   ::view-transition-new(iodine-case-heading),
   ::view-transition-new(iodine-portfolio-heading) {
     animation: iodine-heading-in 260ms ease-out 135ms both;

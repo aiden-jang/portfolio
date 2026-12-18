@@ -179,7 +179,7 @@ for (const width of [1440, 390]) {
       await page.keyboard.press('Escape');
 
       await page.locator('#sec-intro').getByRole('link', { name: 'Featured work' }).click();
-      await expect(page.locator('#project-everythingisfine h3')).toBeInViewport();
+      await expect(page.locator('#project-meanwhile h3')).toBeInViewport();
       const carBefore = new URL(page.url()).searchParams.get('car');
       if (width !== 390) {
         await page.mouse.wheel(150, 0);
