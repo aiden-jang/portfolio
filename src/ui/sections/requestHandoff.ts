@@ -26,6 +26,7 @@ export function connectRequestHandoff(canvas: HTMLCanvasElement) {
     layer.remove();
     layer.width = 0;
     delete work.dataset.ringExit;
+    work.removeAttribute('data-globe-covered');
     delete section.dataset.ringEntry;
     for (const key of ['hold', 'sky', 'copy', 'art', 'controls'])
       work.style.removeProperty('--ring-' + key);
@@ -100,7 +101,9 @@ export function connectRequestHandoff(canvas: HTMLCanvasElement) {
       section.dataset.ringEntry = '';
     }
     work.style.setProperty('--ring-hold', start - top + 'px');
-    work.style.setProperty('--ring-sky', String(1 - ease(t, 0.34, 0.58)));
+    const sky = 1 - ease(t, 0.34, 0.58);
+    work.style.setProperty('--ring-sky', String(sky));
+    work.toggleAttribute('data-globe-covered', sky === 0);
     work.style.setProperty('--ring-copy', String(1 - ease(t, 0.06, 0.25)));
     work.style.setProperty('--ring-controls', t < 0.25 ? 'visible' : 'hidden');
     work.style.setProperty(

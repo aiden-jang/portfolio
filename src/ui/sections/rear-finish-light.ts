@@ -36,6 +36,7 @@ const shots = {
 };
 export type FinishFormat = keyof typeof shots;
 type Stops = [number, string][];
+export const lightSettled = 0.849;
 type Frame = (index: number) => HTMLImageElement | undefined;
 
 export function lightFinish(
@@ -192,7 +193,7 @@ export function lightFinish(
       [0.91, '#0303076b'],
       [1, '#02030692'],
     ],
-    ease(time, 0.571, 0.849),
+    ease(time, 0.571, lightSettled),
     true,
   );
   for (const [lx, ly] of lamps) {

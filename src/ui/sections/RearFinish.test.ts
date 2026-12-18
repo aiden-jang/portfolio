@@ -2,11 +2,13 @@
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, expect, it, vi } from 'vitest';
+import { createFinishArt, framePath } from './rear-finish-art';
 import { RearFinish } from './RearFinish';
 
-let cleanup: () => void;
+let cleanup: (() => void) | undefined;
 afterEach(() => {
   cleanup?.();
+  cleanup = undefined;
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -110,4 +112,38 @@ it('defers the middle frames, preserves scrub values, and hands focus back on re
   move({ top: distance * 0.3 });
   vi.advanceTimersByTime(20);
   expect(document.activeElement).toBe(slider);
+});
+
+it('decodes one frame ahead and only repaints for the current pair', async () => {
+  const pending = new Map<string, () => void>();
+  vi.stubGlobal(
+    'Image',
+    class {
+      src = '';
+      decode() {
+        return new Promise<void>((resolve) => pending.set(this.src, resolve));
+      }
+    },
+  );
+  const stage = document.createElement('div');
+  stage.innerHTML =
+    '<canvas></canvas><div class="rear-clay"><img></div><div class="rear-paint"><img></div>';
+  const redraw = vi.fn();
+  const art = createFinishArt(stage, redraw);
+  const path = (n: number) => framePath('desktop', n);
+  art.draw('desktop', 0.3, 0.21);
+  expect([...pending.keys()]).toEqual([path(2), path(3), path(4)]);
+  art.draw('desktop', 0.5, 0.71);
+  pending.get(path(2))!();
+  await Promise.resolve();
+  expect(redraw).not.toHaveBeenCalled();
+  pending.get(path(8))!();
+  await Promise.resolve();
+  expect(redraw).toHaveBeenCalledOnce();
+  art.draw('desktop', 0.45, 0.56);
+  expect(pending.has(path(5))).toBe(true);
+  art.dispose();
+  pending.get(path(5))!();
+  await Promise.resolve();
+  expect(redraw).toHaveBeenCalledOnce();
 });

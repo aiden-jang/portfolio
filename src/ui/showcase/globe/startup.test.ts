@@ -3,6 +3,7 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { InteractiveGlobe } from '../InteractiveGlobe';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { useGlobeVisibility } from './useGlobeVisibility';
 import { loadGlobeAssets } from './loadAssets';
 import { loadRecordedWeather } from './recordedWeatherAssets';
 import { loadSatellite } from './satelliteSurface';
@@ -159,4 +160,60 @@ it('releases late maps without drawing into a disposed scene', async () => {
   globe.dispose();
   await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
   expect(scene.enhance).not.toHaveBeenCalled();
+});
+
+it('parks the globe while clipped or faded out even when its box still intersects', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  let intersect!: () => void;
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(report: (entries: { intersectionRatio: number }[]) => void) {
+        intersect = () => report([{ intersectionRatio: 1 }]);
+      }
+      observe() {
+        intersect();
+      }
+      disconnect() {}
+      takeRecords() {
+        return [];
+      }
+    },
+  );
+  const work = document.createElement('section');
+  work.id = 'sec-work';
+  const figure = document.createElement('figure');
+  work.append(figure);
+  document.body.append(work);
+  const host = document.createElement('div');
+  const root = createRoot(host);
+  const handle = { current: { sync: vi.fn() } };
+  const ref = { current: figure };
+  function Probe() {
+    const { onScreen } = useGlobeVisibility(ref, handle, true);
+    return onScreen ? 'running' : 'parked';
+  }
+  const html = document.documentElement;
+  try {
+    html.setAttribute('data-before-globe-cut', '');
+    await act(() => root.render(createElement(Probe)));
+    expect(host.textContent).toBe('parked');
+    await act(async () => {
+      html.removeAttribute('data-before-globe-cut');
+    });
+    expect(host.textContent).toBe('running');
+    await act(async () => {
+      work.setAttribute('data-globe-covered', '');
+      intersect();
+    });
+    expect(host.textContent).toBe('parked');
+    await act(async () => {
+      work.removeAttribute('data-globe-covered');
+    });
+    expect(host.textContent).toBe('running');
+  } finally {
+    await act(() => root.unmount());
+    html.removeAttribute('data-before-globe-cut');
+    work.remove();
+  }
 });

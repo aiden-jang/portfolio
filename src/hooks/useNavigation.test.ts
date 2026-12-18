@@ -14,8 +14,9 @@ let finishFonts: () => void;
 let fontDescriptor: PropertyDescriptor | undefined;
 let previous: ReturnType<typeof useAppStore.getState>;
 
+let cameraProgress: () => number;
 function Probe() {
-  useNavigation();
+  cameraProgress = useNavigation().getScrollT;
   return null;
 }
 
@@ -111,4 +112,22 @@ it('recovers the visible project after the index returns a cached page at the wr
   } finally {
     history.replaceState(saved, '', '/');
   }
+});
+
+it('lets the camera track scroll between navigation measurements without reading layout again', async () => {
+  await act(() => frames.splice(0).forEach((frame) => frame(performance.now())));
+  const measure = vi.mocked(Element.prototype.getBoundingClientRect);
+  measure.mockClear();
+  vi.stubGlobal('scrollY', 458);
+  offset = -450;
+  expect(cameraProgress()).toBeCloseTo(0.5 / (SECTION_IDS.length - 1));
+  vi.stubGlobal('scrollY', 908);
+  offset = -900;
+  expect(cameraProgress()).toBeCloseTo(1 / (SECTION_IDS.length - 1));
+  expect(measure).not.toHaveBeenCalled();
+  offset = -450;
+  await act(() => {
+    window.dispatchEvent(new Event('resize'));
+  });
+  expect(cameraProgress()).toBeCloseTo(0.5 / (SECTION_IDS.length - 1));
 });

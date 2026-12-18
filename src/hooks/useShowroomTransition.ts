@@ -71,8 +71,10 @@ export function useShowroomTransition() {
     let highlighted = !!location.hash && location.hash !== '#sec-intro';
     let lastScroll = scrollY;
     let pulsingPoster: HTMLElement | null = null;
+    let openingEnd = Infinity;
     let lastScrim = -1;
     let lastDock = -1;
+    refs.floorReflection = 1;
     root.style.setProperty('--stage-opacity', '1');
     const clearPulse = () => {
       pulsingPoster?.removeAttribute(PULSE);
@@ -94,12 +96,11 @@ export function useShowroomTransition() {
       lastScroll = scrollY;
       if (progress < 0.05) visitedIntro = true;
 
-      const contactTop = contact.getBoundingClientRect().top;
-      const contactProgress = (h - contactTop) / h;
-      const inContact = contactProgress > 0;
       const workTop = work.getBoundingClientRect().top;
-      const handingOff = !reduced && !inContact && workTop > 1 && workTop < h;
-      refs.floorReflection = 1;
+      // Paint the final state even on a jump, then sleep until a return or a layout change.
+      openingEnd = workTop <= -2 * h ? scrollY + workTop + 2 * h : Infinity;
+      const handingOff =
+        !reduced && workTop > 1 && workTop < h && contact.getBoundingClientRect().top >= h;
       root.toggleAttribute('data-showroom-handoff', handingOff);
       const beforeCut = !reduced && workTop > h * GLOBE_CUT_VIEWPORT_FRACTION;
       root.toggleAttribute('data-before-globe-cut', beforeCut);
@@ -149,7 +150,7 @@ export function useShowroomTransition() {
       }
       if (headerScrim !== lastScrim) {
         lastScrim = headerScrim;
-        root.style.setProperty('--header-scrim', String(headerScrim));
+        header?.style.setProperty('--header-scrim', String(headerScrim));
       }
 
       const poster =
@@ -195,7 +196,10 @@ export function useShowroomTransition() {
         work.scrollIntoView({ block: 'start', behavior: 'instant' });
       }
     };
-    addEventListener('scroll', schedule, { passive: true });
+    const onScroll = () => {
+      if (scrollY <= openingEnd) schedule();
+    };
+    addEventListener('scroll', onScroll, { passive: true });
     addEventListener('resize', schedule);
     media.addEventListener('change', schedule);
     work.addEventListener('load', schedule, true);
@@ -205,7 +209,7 @@ export function useShowroomTransition() {
     paint(performance.now());
     return () => {
       cancelAnimationFrame(frame);
-      removeEventListener('scroll', schedule);
+      removeEventListener('scroll', onScroll);
       removeEventListener('resize', schedule);
       rise(0, false);
       root.removeAttribute('data-intro-cleared');
@@ -224,7 +228,8 @@ export function useShowroomTransition() {
       root.removeAttribute('data-featured-globe-cut');
       root.removeAttribute('data-before-globe-cut');
       root.removeAttribute('data-past-globe-cut');
-      for (const name of ['--header-scrim', '--stage-opacity', '--garage-controls-opacity']) {
+      header?.style.removeProperty('--header-scrim');
+      for (const name of ['--stage-opacity', '--garage-controls-opacity']) {
         root.style.removeProperty(name);
       }
     };

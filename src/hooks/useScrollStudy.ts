@@ -135,7 +135,16 @@ export function useScrollStudy(
     const size = new ResizeObserver(measure);
     size.observe(stage);
     size.observe(pinned);
-    window.addEventListener('scroll', schedule, { passive: true });
+    const visibility = new IntersectionObserver(
+      (entries) => {
+        if (entries[entries.length - 1].isIntersecting)
+          window.addEventListener('scroll', schedule, { passive: true });
+        else window.removeEventListener('scroll', schedule);
+        schedule();
+      },
+      { rootMargin: '200px 0px' },
+    );
+    visibility.observe(stage);
     window.addEventListener('resize', measure);
     preference.addEventListener('change', measure);
     measure();
@@ -146,6 +155,7 @@ export function useScrollStudy(
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', measure);
       preference.removeEventListener('change', measure);
+      visibility.disconnect();
       size.disconnect();
     };
   }, [ref, enabled, draw, settle, follow, reverseBuffer]);

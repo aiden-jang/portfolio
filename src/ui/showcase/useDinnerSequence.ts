@@ -40,6 +40,7 @@ export function useDinnerSequence(
     const journal = section.querySelector<HTMLElement>('#project-worth');
     if (!bill || !journal) return;
     const entranceMarker = section.querySelector<HTMLElement>('.supper-entrance');
+    const fromStudio = entranceMarker && section.previousElementSibling?.matches('.studio-route');
     const lampTail = section.querySelector<HTMLElement>('.worth-lamp-tail');
     const finale = section.closest('main')?.querySelector<HTMLElement>('.rear-finish');
     let previousLamp = -1;
@@ -70,8 +71,16 @@ export function useDinnerSequence(
       const entrance = entranceMarker?.offsetHeight ?? 0;
       const tail = lampTail?.offsetHeight ?? 0;
       const run = Math.max(1, bounds.height - pin.clientHeight - entrance - tail);
-      if (tail && finale) {
-        const distance = finale.getBoundingClientRect().top;
+      const distance = tail && finale ? finale.getBoundingClientRect().top : undefined;
+      if (fromStudio) {
+        const open = !entrance || bounds.top <= inset - entrance;
+        const phase = open ? 'open' : 'waiting';
+        if (section.dataset.cut !== phase) {
+          pin.inert = !open;
+          section.dataset.cut = phase;
+        }
+      }
+      if (distance !== undefined && finale) {
         const lamp = motion.matches
           ? Number(distance <= tail * 0.7)
           : 1 - ramp(distance, tail * 0.12, tail);
@@ -156,6 +165,7 @@ export function useDinnerSequence(
     };
     const size = new ResizeObserver(resize);
     size.observe(pin);
+    if (entranceMarker) size.observe(entranceMarker);
     size.observe(section);
     size.observe(document.body);
     apply.current = (action, keyboard) => {
@@ -197,6 +207,10 @@ export function useDinnerSequence(
       window.removeEventListener('scroll', queue);
       window.removeEventListener('resize', resize);
       window.removeEventListener('pageshow', queue);
+      if (fromStudio) {
+        pin.inert = false;
+        delete section.dataset.cut;
+      }
       pin.style.removeProperty('--worth-lamp');
       finale?.removeAttribute('data-before-worth-cut');
       motion.removeEventListener('change', queue);

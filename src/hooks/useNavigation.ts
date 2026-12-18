@@ -46,13 +46,12 @@ export function useNavigation(sceneOnly = false) {
     useAppStore.getState().prevCar();
   }, []);
 
-  const getScrollT = useCallback((): number => {
-    if (sceneOnly) return 0;
-    return sectionProgress(
-      window.scrollY,
-      pageSectionBounds().map(({ top }) => top + window.scrollY),
-    );
-  }, [sceneOnly]);
+  // The camera can run faster than scroll events. Reuse navigation's document coordinates.
+  const sectionStarts = useRef<number[]>([]);
+  const getScrollT = useCallback(
+    () => (sceneOnly ? 0 : sectionProgress(window.scrollY, sectionStarts.current)),
+    [sceneOnly],
+  );
 
   const goToSection = useCallback(
     (idx: number): void => {
@@ -131,6 +130,8 @@ export function useNavigation(sceneOnly = false) {
       cancelAnimationFrame(scrollFrame);
       scrollFrame = 0;
       const bounds = pageSectionBounds();
+      const y = window.scrollY;
+      sectionStarts.current = bounds.map(({ top }) => top + y);
       const html = document.documentElement;
       if (html.hasAttribute('data-work-deep-link')) {
         const work = bounds.find(({ id }) => id === 'sec-work');
@@ -266,7 +267,7 @@ export function useNavigation(sceneOnly = false) {
       window.removeEventListener('scroll', scheduleScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, [sceneOnly, getScrollT, goToSection, setSectionIndex, cycleCarThrottled, prevCarThrottled]);
+  }, [sceneOnly, goToSection, setSectionIndex, cycleCarThrottled, prevCarThrottled]);
 
   return {
     goToSection,

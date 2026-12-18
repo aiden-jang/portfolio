@@ -11,6 +11,7 @@ export function waitForGlobeRest(stage: HTMLElement, signal: AbortSignal) {
       if (motion.matches || bottom <= (header?.offsetHeight ?? 0) + 1 || top > innerHeight * 1.35) {
         return 'leave';
       }
+      if (stage.hasAttribute('data-globe-covered')) return 'leave';
       if (document.hidden) return 'wait';
       return top <= innerHeight * GLOBE_CUT_VIEWPORT_FRACTION ? 'ready' : 'wait';
     };

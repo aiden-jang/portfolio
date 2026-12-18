@@ -3,7 +3,6 @@ import { dinnerPhoto, WorthCharacter } from './DinnerRating';
 import { DinnerProgress, PickPrompt } from './DinnerProgress';
 import { useDinnerSequence } from './useDinnerSequence';
 import './dinner-table.css';
-import { useDinnerCut } from './useDinnerCut';
 import './supper-cut.css';
 import './worth-clay-cut.css';
 import './dinner-progress.css';
@@ -57,7 +56,6 @@ export function DinnerTable({
   const title = useRef<HTMLHeadingElement>(null);
   const drag = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
   const ignoreClick = useRef(false);
-  useDinnerCut(track, stage);
   const { moment, paid, act } = useDinnerSequence(track, stage, rememberVisit);
   const [announcement, announce] = useState('');
   const [missingPhoto, setMissingPhoto] = useState(false);

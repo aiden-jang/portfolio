@@ -12,9 +12,14 @@ export function useGlobeVisibility(
     if (!element) return;
     const header = document.querySelector<HTMLElement>('.portfolio-header');
     const root = document.documentElement;
+    const work = journey ? element.closest('#sec-work') : null;
     const update = (intersects: boolean) => {
-      visible.current = intersects;
-      setOnScreen(intersects && !document.hidden);
+      // IntersectionObserver still reports a fully transparent globe during the handoff.
+      visible.current =
+        intersects &&
+        !(journey && root.hasAttribute('data-before-globe-cut')) &&
+        !work?.hasAttribute('data-globe-covered');
+      setOnScreen(visible.current && !document.hidden);
       handle.current?.sync();
     };
     const observer = new IntersectionObserver(([entry]) => update(entry.intersectionRatio > 0), {
@@ -25,8 +30,7 @@ export function useGlobeVisibility(
       if (journey && root.hasAttribute('data-featured-globe-cut')) {
         const bounds = element.getBoundingClientRect();
         update(
-          !root.hasAttribute('data-before-globe-cut') &&
-            bounds.bottom > (header?.offsetHeight ?? 0) &&
+          bounds.bottom > (header?.offsetHeight ?? 0) &&
             bounds.top < innerHeight &&
             bounds.right > 0 &&
             bounds.left < innerWidth,
@@ -46,6 +50,7 @@ export function useGlobeVisibility(
         attributes: true,
         attributeFilter: ['data-featured-globe-cut', 'data-before-globe-cut'],
       });
+    if (work) cut.observe(work, { attributes: true, attributeFilter: ['data-globe-covered'] });
     const dialogs = new MutationObserver(sync);
     dialogs.observe(document.body, {
       childList: true,

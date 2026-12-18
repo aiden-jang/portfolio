@@ -1,4 +1,5 @@
-import { lightFinish, type FinishFormat } from './rear-finish-light';
+import { saveData } from '../../hooks/saveData';
+import { lightFinish, lightSettled, type FinishFormat } from './rear-finish-light';
 
 const artwork = import.meta.glob('../../../wing-art/*/*.jpg', {
   eager: true,
@@ -19,7 +20,10 @@ export function createFinishArt(stage: HTMLElement, redraw: () => void) {
   const canvas = stage.querySelector('canvas')!;
   const clay = stage.querySelector<HTMLImageElement>('.rear-clay img')!;
   const paint = stage.querySelector<HTMLImageElement>('.rear-paint img')!;
-  const middle = new Map<number, HTMLImageElement | null>();
+  const middle = new Map<number, HTMLImageElement>();
+  const decoded = new WeakSet<HTMLImageElement>();
+  const anticipate = !saveData();
+  let position = 0;
   let format: FinishFormat;
   let lastTime = -1;
   let ready = false;
@@ -32,23 +36,22 @@ export function createFinishArt(stage: HTMLElement, redraw: () => void) {
     if (index === 0) return clay.naturalWidth ? clay : undefined;
     if (index === lastFrame) return paint;
     if (!middle.has(index)) {
-      const size = format;
       const image = new Image();
-      middle.set(index, null);
-      image.src = framePath(size, index);
+      middle.set(index, image);
+      image.src = framePath(format, index);
       void image.decode().then(
         () => {
-          if (size === format) {
-            middle.set(index, image);
-            invalidate();
-          }
+          if (middle.get(index) !== image) return;
+          decoded.add(image);
+          if (position > 0 && position < lastFrame && Math.abs(position - index) < 1) invalidate();
         },
         () => {
           // A missing middle frame leaves both endpoint photographs usable.
         },
       );
     }
-    return middle.get(index) ?? undefined;
+    const image = middle.get(index)!;
+    return decoded.has(image) ? image : undefined;
   }
   paint.addEventListener('load', invalidate);
   return {
@@ -58,17 +61,25 @@ export function createFinishArt(stage: HTMLElement, redraw: () => void) {
         middle.clear();
         lastTime = -1;
       }
+      // Only the contact text moves after the final lighting cue.
+      time = Math.min(time, lightSettled);
       if (lastTime === time) return ready;
+      const previous = position;
+      position = progress * lastFrame;
       ready = false;
       lastTime = time;
       if (!progress) {
         stage.removeAttribute('data-lit');
         return;
       }
-      const position = progress * lastFrame;
       if (progress < 1) {
-        frame(Math.floor(position));
+        const low = Math.floor(position);
+        frame(low);
         frame(Math.ceil(position));
+        if (anticipate && position !== previous) {
+          const next = position > previous ? Math.ceil(position) + 1 : low - 1;
+          if (next > 0 && next < lastFrame) frame(next);
+        }
       }
       const width = size === 'short' ? 375 : size === 'phone' ? 390 : 1440;
       if (paint.naturalWidth !== width) {
