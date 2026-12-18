@@ -3,8 +3,13 @@ import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { ReactNode } from 'react';
 import { StoryPage } from './StoryPage';
-import { OpenEvidence, type EvidenceFrame, type OpenEvidenceLink } from './evidenceNavigation';
-import { storyAtLocation, type StoryId } from './storyRoutes';
+import {
+  SearchEvidence,
+  OpenEvidence,
+  type EvidenceFrame,
+  type OpenEvidenceLink,
+} from './evidenceNavigation';
+import { evidenceHref, storyAtLocation, type StoryId } from './storyRoutes';
 import { prepareEngineeringTransition } from './engineeringTransition';
 import { animateRequests } from './requestTransition';
 import { batchingStory } from './evidenceNavigation';
@@ -29,7 +34,7 @@ export function EvidenceRoute({
   const transition = useRef<ViewTransition | null>(null);
   const origin = useRef<{
     scrollY: number;
-    link: HTMLAnchorElement;
+    restore: () => void;
     title: string;
     restoration: ScrollRestoration;
     frame?: EvidenceFrame;
@@ -66,7 +71,7 @@ export function EvidenceRoute({
       restoreFrame.current = requestAnimationFrame(() => {
         if (token !== routeToken.current) return;
         window.scrollTo({ top: bookmark.scrollY, behavior: 'instant' });
-        bookmark.link.focus({ preventScroll: true });
+        bookmark.restore();
         document.title = bookmark.title;
         history.scrollRestoration = bookmark.restoration;
       });
@@ -139,30 +144,45 @@ export function EvidenceRoute({
     )
       return false;
     event.preventDefault();
+    const link = event.currentTarget;
+    visit(id, link.href, () => link.focus({ preventScroll: true }), false, capture);
+    return true;
+  };
+
+  const visit = (
+    id: StoryId,
+    href: string,
+    restore: () => void,
+    caseSearch: boolean,
+    capture?: () => EvidenceFrame | undefined,
+  ) => {
     origin.current?.frame?.source.removeAttribute('data-evidence-frame');
     const frame = capture?.();
     frame?.source.setAttribute('data-evidence-frame', '');
     origin.current = {
-      link: event.currentTarget,
+      restore,
       scrollY: window.scrollY,
       title: document.title,
       restoration: history.scrollRestoration,
       frame,
     };
     history.pushState(
-      { ...nextWorkState(), portfolioEvidence: id, caseDepth: 1 },
+      { ...nextWorkState(), portfolioEvidence: id, caseDepth: 1, caseSearch },
       '',
-      event.currentTarget.href,
+      href,
     );
     show(id);
-    return true;
   };
 
   return (
     <OpenEvidence.Provider value={enter}>
       {!initialStory && (
         <div hidden={Boolean(open)} className="evidence-portfolio">
-          {children}
+          <SearchEvidence.Provider
+            value={(id, restore) => visit(id, evidenceHref(id, undefined, '/'), restore, true)}
+          >
+            {children}
+          </SearchEvidence.Provider>
         </div>
       )}
       {open && (
@@ -192,7 +212,13 @@ export function EvidenceRoute({
               '',
             );
             history.pushState(
-              { ...nextWorkState(), portfolioEvidence: next, caseDepth, ...source },
+              {
+                ...nextWorkState(),
+                portfolioEvidence: next,
+                caseSearch: history.state?.caseSearch,
+                caseDepth,
+                ...source,
+              },
               '',
               event.currentTarget.href,
             );

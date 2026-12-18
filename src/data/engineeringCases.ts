@@ -1,3 +1,4 @@
+import { requestBatch } from './requestBatch';
 import type { EngineeringId } from '../ui/creative/storyRoutes';
 
 type EngineeringCase = {
@@ -18,15 +19,12 @@ export const engineeringCases = {
     label: 'Ad Slot Details',
     company: 'Zeta Global',
     area: 'API performance',
-    headline: ['From about a minute', 'to 2 seconds.'],
+    headline: ['One call for', 'every line item.'],
     intro:
       'Opening a large ad slot took about 120 requests. I changed the API to return all linked line items in one response.',
     notes: [
       ['The change', 'I replaced a separate request for each line item with a batched endpoint.'],
-      [
-        'The result',
-        'A large ad slot loaded in 2 seconds after batching, down from about 60 seconds. The waterfall illustrates how the two request patterns differ.',
-      ],
+      ['The result', requestBatch.result],
     ],
     tint: '#9fe6d4',
     base: '#101113',

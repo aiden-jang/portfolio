@@ -37,7 +37,7 @@ html:root .story-scroll-area .work-byline:has(+ .rewrite-flow[data-legacy='true'
   background: radial-gradient(circle, #a0cec944 0.8px, transparent 0.85px) 0 0 / 18px 18px;
   mask-image: radial-gradient(ellipse 60% 44% at 31% 58%, black, transparent);
 }
-.rewrite-flow h4 {
+.rewrite-flow h2 {
   margin: 0 0 9px;
   font:
     500 clamp(37px, 5vw, 53px)/1.02 Fraunces,
@@ -219,7 +219,7 @@ html:root .story-scroll-area .rewrite-intro {
   .rewrite-flow {
     padding-top: 13px;
   }
-  .rewrite-flow h4 {
+  .rewrite-flow h2 {
     font-size: clamp(25px, 7.45vw, 32px);
     margin-bottom: 10px;
     letter-spacing: -0.045em;
@@ -286,7 +286,7 @@ html:root .story-scroll-area .rewrite-intro {
   .rewrite-flow {
     padding-top: 4px;
   }
-  .rewrite-flow h4 {
+  .rewrite-flow h2 {
     font-size: 25px;
     margin-bottom: 4px;
   }

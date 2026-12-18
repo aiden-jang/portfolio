@@ -1,6 +1,6 @@
 import { lerp } from '../../math';
 import { requestTiles } from '../sections/requestPrint';
-import { waterfallRows } from './waterfall';
+import { requestGrid } from './requestGrid';
 
 type Point = { x: number; y: number };
 type Box = Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>;
@@ -24,20 +24,20 @@ function fill(
 }
 
 const traceInk = [
-  [102, 147, 189],
-  [173, 207, 238],
-  [222, 236, 249],
+  [159, 230, 212],
+  [159, 230, 212],
+  [159, 230, 212],
 ];
 
 function paint(ctx: CanvasRenderingContext2D, from: Box, to: Box, time: number) {
   const lift = from.width < 440 ? 24 : 58;
   requestTiles.forEach((tile, index) => {
     const t = step((time - 0.04 - (0.16 * index) / (requestTiles.length - 1)) / 0.68);
-    const row = waterfallRows[index];
+    const row = requestGrid[index];
     const wave = Math.sin(t * Math.PI) * lift * Math.sin(0.019 * index + 1);
     const points = tile.map((v, k) => {
       const x = (row.x + (k === 1 || k === 2 ? row.width : 0)) / 960;
-      const y = (row.y + (k > 1 ? 1.4 : 0)) / 240;
+      const y = (row.y + (k > 1 ? row.height : 0)) / 240;
       return {
         x: lerp(from.left + v.x * from.width, to.left + x * to.width, t) + wave * 0.62,
         y: lerp(from.top + v.y * from.height, to.top + y * to.height, t) - wave,
@@ -83,7 +83,7 @@ export function drawRequestPoster(canvas: HTMLCanvasElement | null) {
 }
 
 export function animateRequests(from: DOMRect) {
-  const trace = document.querySelector('.waterfall-trace');
+  const trace = document.querySelector('.request-grid');
   if (
     !trace ||
     !from.width ||

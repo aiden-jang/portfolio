@@ -43,16 +43,6 @@ html:has(.portfolio-chrome):root {
   & #sec-experience .batch-folio {
     border-color: #738a9447;
   }
-  & #sec-experience .batch-end-time {
-    left: 58%;
-    bottom: 18%;
-    color: #d2f4e5;
-  }
-  & #sec-experience .batch-end-time strong {
-    font-size: clamp(64px, 12.7vw, 210px);
-    line-height: 0.93;
-    font-weight: 440;
-  }
   & #sec-more-work .projects-opening {
     background: #0a1118;
     color: #cfdce0;
@@ -63,17 +53,6 @@ html:has(.portfolio-chrome):root {
   html:has(.portfolio-chrome):root {
     & #sec-experience .experience-opening::before {
       background-image: url('/projects/globe-stars-mobile.svg');
-    }
-    & #sec-experience .batch-end-time {
-      left: 49%;
-      bottom: 21%;
-    }
-    & #sec-experience .batch-end-time strong {
-      font-size: clamp(54px, 18vw, 110px);
-    }
-    & #sec-experience .batch-end-time span {
-      display: block;
-      max-width: 14ch;
     }
   }
 }

@@ -1,3 +1,4 @@
+import { requestBatch } from '../src/data/requestBatch';
 import { engineeringTitles } from '../src/data/engineeringTitles';
 import { personalSlugs, type PersonalId } from '../src/ui/personalRoutes';
 import { caseSlugs, type StoryId } from '../src/ui/creative/storyRoutes';
@@ -23,7 +24,7 @@ const titles: Record<CaseId, string> = {
   worth: 'worth',
   platform: 'Shared sign-in',
   ...engineeringTitles,
-  'ad-slot-details-120-1-api-call': 'Ad Slot Details loaded in 2 seconds, down from about 60.',
+  'ad-slot-details-120-1-api-call': requestBatch.title,
   everythingisfine: 'One quake. Two depths.',
   iodine: 'An edit you can take back.',
 };
@@ -65,11 +66,10 @@ const previews: Record<CaseId, Preview> = {
     alt: 'One account. Four apps. The shared app launcher with four colorful icons.',
   },
   'ad-slot-details-120-1-api-call': {
-    shareTitle: 'Ad Slot Details loads in 2s · Aiden Jang',
-    description:
-      'How batching linked line-item requests cut page load from about 60 seconds to 2 seconds.',
-    image: '/projects/batch-share-49e00aef.png',
-    alt: '120 requests merge into one. Page load time fell from about 60 seconds to 2.',
+    shareTitle: 'Ad Slot Details · 120 requests became one · Aiden Jang',
+    description: requestBatch.summary,
+    image: '/projects/batch-requests.png',
+    alt: '120 individual requests become one batched request.',
   },
   everythingisfine: {
     description: 'How meanwhile. matches two agencies’ earthquake reports and keeps both readings.',

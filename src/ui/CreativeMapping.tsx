@@ -103,10 +103,10 @@ export function CreativeMapping() {
     <figure className="career-example mapping-example">
       <figcaption>
         <span>Example placement rule</span>
-        <h4>
+        <h2>
           Where should <br />
           the ad run?
-        </h4>
+        </h2>
         <div className="mapping-placements" role="group" aria-label="Ad placement">
           {placements.map((label, index) => (
             <button

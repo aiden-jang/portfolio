@@ -1,3 +1,4 @@
+import { requestBatch } from '../../data/requestBatch';
 import { useCallback, useContext, useEffect, useRef, useState, type RefObject } from 'react';
 import { useScrollStudy } from '../../hooks/useScrollStudy';
 import { RequestPulse } from './RequestPulse';
@@ -29,7 +30,7 @@ export function BatchingSpread({ lane }: { lane: RefObject<HTMLDivElement> }) {
     const collapseProgress = span > 1 ? progress * 0.73 : progress;
     const value = Math.max(0, Math.min(1, (collapseProgress - 0.035) / 0.685));
     element.dataset.pulse = String(value);
-    // The final outline starts filling at 0.88. Expose its time in the same frame.
+    // The final outline starts filling at 0.88. Update the unit in the same frame.
     element.dataset.phase = value >= 0.9 ? 'after' : value >= 0.25 ? 'batching' : 'before';
     element.dispatchEvent(new Event('pulse-position'));
   }, []);
@@ -43,22 +44,11 @@ export function BatchingSpread({ lane }: { lane: RefObject<HTMLDivElement> }) {
       aria-label="Request batching comparison"
     >
       <figcaption className="batch-summary">
-        <h3 id="experience-lead-title">Ad Slot Details</h3>
-        <p>
-          I batched linked line-item requests, cutting page load time from about 60 seconds to{' '}
-          <strong>2 seconds.</strong>
-        </p>
-      </figcaption>
-      <div className="batch-graphic" aria-hidden="true">
-        <span className="batch-fallback batch-fallback-before">120</span>
-        <span className="batch-fallback batch-fallback-after">1</span>
-        {nearby && <RequestPulse />}
-        <div className="batch-end-time">
-          <strong>2s</strong>
-          <span>to open Ad Slot Details</span>
-        </div>
-      </div>
-      <div className="batch-folio">
+        <span className="batch-topic">Ad Slot Details</span>
+        <h3 id="experience-lead-title">
+          One call for <em>every line item.</em>
+        </h3>
+        <p>{requestBatch.summary}</p>
         <a
           className="experience-case"
           href={evidenceHref(batchingStory, undefined)}
@@ -66,6 +56,15 @@ export function BatchingSpread({ lane }: { lane: RefObject<HTMLDivElement> }) {
         >
           How I batched the requests <ControlIcon name="arrow" />
         </a>
+      </figcaption>
+      <div className="batch-graphic" aria-hidden="true">
+        <span className="batch-fallback batch-fallback-before">{requestBatch.count}</span>
+        <span className="batch-fallback batch-fallback-after">1</span>
+        {nearby && <RequestPulse />}
+      </div>
+      <div className="batch-folio" aria-hidden="true">
+        <span className="batch-unit">API requests</span>
+        <span className="batch-result">1 API request</span>
         <span className="batch-gesture" aria-hidden="true">
           Scroll to batch <ControlIcon name="arrow" />
         </span>

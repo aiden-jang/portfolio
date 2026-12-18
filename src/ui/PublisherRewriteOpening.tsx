@@ -88,7 +88,7 @@ export function PublisherRewriteOpening() {
       aria-label="Sponsorship inventory before and after the migration"
       data-legacy={legacy}
     >
-      <h4>{legacy ? 'Inventory on the line item' : 'From campaign editor to ad export'}</h4>
+      <h2>{legacy ? 'Inventory on the line item' : 'From campaign editor to ad export'}</h2>
       <p className="rewrite-intro">
         I moved shared inventory to the campaign. Line items inherited it or kept their existing
         inventory overrides. Targeted Sends was configured per line item, and the ad export kept

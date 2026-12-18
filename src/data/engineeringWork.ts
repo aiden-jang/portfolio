@@ -1,3 +1,4 @@
+import { requestBatch } from './requestBatch';
 import type { WorkDetail } from '../types';
 
 export const ENGINEERING_WORK: WorkDetail[] = [
@@ -34,8 +35,7 @@ export const ENGINEERING_WORK: WorkDetail[] = [
     title: 'Ad Slot Details: 120 → 1 API call',
     navigationTitle: '120 → 1',
     context: 'Zeta Global',
-    summary:
-      'I batched linked line-item requests, cutting Ad Slot Details load time from about 60 seconds to 2 seconds.',
+    summary: requestBatch.summary,
     body: [
       'The page fetched each linked line item separately. I replaced those requests with one batched endpoint returning the joined data the interface needs.',
       'The change removed repeated round-trips on a page used daily by ad operations and clients.',

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 for (const width of [1440, 390, 320]) {
-  test('request preview, waterfall and return at ' + width + 'px', async ({ page }) => {
+  test('request preview, comparison and return at ' + width + 'px', async ({ page }) => {
     await page.setViewportSize({ width, height: width === 320 ? 668 : 900 });
     await page.emulateMedia({ reducedMotion: width === 1440 ? 'no-preference' : 'reduce' });
     await page.goto('/cases/meanwhile/?agency=EMSC');
@@ -17,16 +17,15 @@ for (const width of [1440, 390, 320]) {
     await next.press('Enter');
     await expect(page).toHaveURL(/\/cases\/request-batching\/$/);
     await expect(page.locator('main h1')).toBeFocused();
-    const slider = page.getByRole('slider', { name: 'Elapsed time' });
-    await expect(slider).toBeInViewport({ ratio: 1 });
+    const toggle = page.getByRole('button', { name: 'Batch the requests' });
+    await expect(toggle).toBeInViewport({ ratio: 1 });
     await expect(page.locator('.request-transfer')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    await slider.press('Home');
-    await expect(slider).toHaveAttribute('aria-valuetext', /Both loading/);
-    for (let i = 0; i < 4; i++) await slider.press('ArrowRight');
-    await expect(slider).toHaveAttribute('aria-valuetext', /Batched response ready/);
-    await page.getByRole('button', { name: 'Resume', exact: true }).click();
-    await page.getByRole('button', { name: 'Pause', exact: true }).click();
+    await expect(page.locator('[data-request]')).toHaveCount(120);
+    await toggle.press('Enter');
+    await expect(page.getByText('1 batched request', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Separate the requests' }).click();
+    await expect(toggle).toBeVisible();
     await page
       .locator('.creative-case-nav')
       .getByRole('link', { name: 'Meanwhile', exact: true })
@@ -35,6 +34,8 @@ for (const width of [1440, 390, 320]) {
     await expect(next).toBeFocused();
     await expect(next).toBeInViewport();
     await page.goForward();
-    await expect(page.getByRole('button', { name: 'Replay', exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Batch the requests', exact: true }),
+    ).toBeVisible();
   });
 }

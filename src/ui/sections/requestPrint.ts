@@ -1,3 +1,4 @@
+import { requestBatch } from '../../data/requestBatch';
 type Point = { x: number; y: number };
 type Edge = (position: number) => Point;
 type Section = (position: number) => [Point, Point];
@@ -5,7 +6,7 @@ type Section = (position: number) => [Point, Point];
 const WIDTH = 960;
 const HEIGHT = 414;
 const SAMPLES = 22;
-const TILE_COUNT = 120;
+const TILE_COUNT = requestBatch.count;
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const point = (x: number, y: number) => ({ x, y });

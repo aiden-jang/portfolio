@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { clamp } from '../../math';
 import { easedProgress } from '../../hooks/useScrollStudy';
+import { GarageNotes } from './GarageNotes';
 import { ContactSection } from './Contact';
 import { Section } from './shared';
 import './about.css';
@@ -32,6 +33,11 @@ export function RearFinish() {
   const ending = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const slider = useRef<HTMLInputElement>(null);
+  function seek(value: number) {
+    const input = slider.current!;
+    input.valueAsNumber = value;
+    input.dispatchEvent(new Event('input'));
+  }
 
   useEffect(() => {
     const root = ending.current!;
@@ -152,7 +158,7 @@ export function RearFinish() {
     }
 
     function showFocusedStudy() {
-      if (document.activeElement === input && root.hasAttribute('data-before-worth-cut')) {
+      if (lane.contains(document.activeElement) && root.hasAttribute('data-before-worth-cut')) {
         lane.scrollIntoView({ block: 'start', behavior: 'instant' });
       }
     }
@@ -178,7 +184,7 @@ export function RearFinish() {
     addEventListener('resize', measure);
     reduced.addEventListener('change', schedule);
     input.addEventListener('input', scrub);
-    input.addEventListener('focus', showFocusedStudy);
+    lane.addEventListener('focusin', showFocusedStudy);
     contact.addEventListener('focusin', showFocusedContact);
     measure();
     return () => {
@@ -191,7 +197,7 @@ export function RearFinish() {
       removeEventListener('resize', measure);
       reduced.removeEventListener('change', schedule);
       input.removeEventListener('input', scrub);
-      input.removeEventListener('focus', showFocusedStudy);
+      lane.removeEventListener('focusin', showFocusedStudy);
       contact.removeEventListener('focusin', showFocusedContact);
     };
   }, []);
@@ -227,9 +233,12 @@ export function RearFinish() {
               <div className="scroll-film">
                 <div className="film-heading">
                   <h3 id="finish-study-title">I built this garage for the cars I love.</h3>
+                  <GarageNotes />
                 </div>
                 <div className="scroll-film-range">
-                  <span aria-hidden="true">Clay</span>
+                  <button type="button" aria-label="Set clay finish" onClick={() => seek(0)}>
+                    Clay
+                  </button>
                   <input
                     ref={slider}
                     type="range"
@@ -239,7 +248,9 @@ export function RearFinish() {
                     aria-label="Ferrari finish"
                     aria-valuetext="Clay"
                   />
-                  <span aria-hidden="true">Paint</span>
+                  <button type="button" aria-label="Set paint finish" onClick={() => seek(100)}>
+                    Paint
+                  </button>
                 </div>
               </div>
             </div>

@@ -58,7 +58,7 @@ it('opens the focused story from the visual preview with the same evidence route
   expect(preview().href).toBe(first.href);
   act(() => second.focus());
   expect(preview().href).toBe(second.href);
-  expect(preview().querySelector('img')?.src).toBe(second.querySelector('img')?.src);
+  expect(preview().querySelector('img')?.src).toContain('/projects/sales-pricing-share.jpg');
   act(() => preview().click());
   expect(open.mock.calls[0][1]).toBe(second.dataset.workRow);
   act(() => first.click());
@@ -103,4 +103,21 @@ it('restores the chosen preview on a fresh Work render after returning from a ca
   } finally {
     history.replaceState(saved, '');
   }
+});
+
+it('keeps the direct case link and an independent, reversible disclosure for touch', () => {
+  render();
+  const controls = host.querySelectorAll<HTMLButtonElement>('button[aria-expanded]');
+  expect(controls).toHaveLength(10);
+  const button = controls[0];
+  const note = host.querySelector<HTMLElement>('#' + button.getAttribute('aria-controls'))!;
+  expect(note.hidden).toBe(true);
+  act(() => button.click());
+  expect(button.getAttribute('aria-expanded')).toBe('true');
+  expect(note.hidden).toBe(false);
+  expect(note.querySelector('a')!.pathname).toBe('/cases/sponsorships/');
+  act(() => controls[1].click());
+  expect(note.hidden).toBe(true);
+  act(() => controls[1].click());
+  expect(controls[1].getAttribute('aria-expanded')).toBe('false');
 });

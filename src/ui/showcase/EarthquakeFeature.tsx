@@ -180,7 +180,7 @@ export function EarthquakeFeature({ item, preview }: Props) {
         {!comparing && <div className="event-caption">Kamchatka &nbsp; M5.8</div>}
         {!comparing && (
           <a className="feature-next" href="#project-iodine">
-            Next &nbsp; iodine <ControlIcon name="arrow" />
+            Jump to Iodine <ControlIcon name="arrow" />
           </a>
         )}
         <span className="earthquake-record">

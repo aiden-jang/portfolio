@@ -2,14 +2,19 @@ html:root .work-modal-panel {
   max-width: 1100px;
 }
 
-html:root :is(.work-story h4, .engineering-story h4, .work-technologies) {
+html:root
+  :is(
+    .work-story :is(.work-story-overview h2, h4),
+    .engineering-story .engineering-subhead,
+    .work-technologies
+  ) {
   font-family: var(--font-display);
   font-size: 13px;
   letter-spacing: 0;
   text-transform: none;
 }
 
-html:root .work-story-overview h4 {
+html:root .work-story-overview :is(h2, h4) {
   color: var(--color-muted);
 }
 

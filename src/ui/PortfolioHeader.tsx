@@ -34,7 +34,7 @@ export function PortfolioHeader({ onLink }: { onLink: (id: SectionId) => void })
       <nav className="route-nav" aria-label="Portfolio navigation">
         <NavigationLinks>
           {sectionLink('sec-experience')}
-          <a href="/work/#projects-heading">Projects</a>
+          <a href="/work/#projects-heading">All projects</a>
           {sectionLink('sec-contact')}
         </NavigationLinks>
         <ResumeButton />

@@ -7,7 +7,7 @@ export function ScopedApprovals() {
     <section className="scope-study" aria-labelledby="scope-title">
       <header>
         <div>
-          <h4 id="scope-title">What an approval covers</h4>
+          <h2 id="scope-title">What an approval covers</h2>
           <p>
             One grant for <code>{rule.program}</code> inside <code>{rule.target}/</code> and its
             subfolders.

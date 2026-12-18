@@ -15,15 +15,15 @@ export function IntroSection() {
           Aiden <span className="title-script">Jang</span>
         </h1>
         <p className="intro-role">
-          <span>Full-stack engineer in New York.</span> I build ad platforms at Zeta Global and my
-          own apps after hours.
+          <span>Full-stack engineer at Zeta Global.</span> I build ad platforms and, after hours,
+          things like this garage.
         </p>
         <div className="intro-links">
           <a href="#sec-experience" className="intro-work-cue">
             Engineering work <ControlIcon name="arrow" />
           </a>
-          <a href="#sec-work" aria-label="Projects — Featured work" className="intro-work-cue">
-            Projects
+          <a href="#sec-work" className="intro-work-cue">
+            Featured work
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"

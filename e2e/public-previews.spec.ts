@@ -12,7 +12,7 @@ const routes = [
   ['/work/studio/', '/work/studio/', '/projects/bloomnote-share.jpg'],
   ['/work/dinner/', '/work/dinner/', '/projects/dinner-share.jpg'],
   ['/work/?story=dinner', '/work/dinner/', '/projects/dinner-share.jpg'],
-  ['/cases/request-batching/', '/cases/request-batching/', '/projects/batch-share-49e00aef.png'],
+  ['/cases/request-batching/', '/cases/request-batching/', '/projects/batch-requests.png'],
   ['/cases/meanwhile/', '/cases/meanwhile/', '/projects/meanwhile-share.jpg'],
   ['/cases/iodine/', '/cases/iodine/', '/projects/iodine-share.jpg'],
   ...[...engineeringCases.map(([, slug]) => slug), ...Object.values(personalSlugs)].map((slug) => {
@@ -97,7 +97,7 @@ test('featured cases show their evidence on the first phone screen without JavaS
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/cases/request-batching/');
   const metrics = page.getByRole('region', { name: 'Ad Slot Details before and after' });
-  for (const result of ['120 requests · ~60s', '1 request · 2s']) {
+  for (const result of ['120 individual requests', '1 batched request']) {
     await expect(metrics.getByText(result, { exact: true })).toBeInViewport({ ratio: 1 });
   }
 

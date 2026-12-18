@@ -45,14 +45,14 @@ for (const viewport of [
     const lane = page.locator('#batching-study');
     const figure = lane.getByRole('figure', { name: 'Request batching comparison' });
     const summary = figure.locator('.batch-summary');
-    const result = figure.getByText('2s', { exact: true });
+    const result = figure.locator('.batch-result');
     const expectSummary = async () => {
       await expect(
-        summary.getByRole('heading', { name: 'Ad Slot Details', exact: true }),
+        summary.getByRole('heading', { name: 'One call for every line item.', exact: true }),
       ).toBeInViewport({ ratio: 1 });
       const description = summary.locator('p');
       await expect(description).toHaveText(
-        'I batched linked line-item requests, cutting page load time from about 60 seconds to 2 seconds.',
+        'A large ad slot took about 120 requests. I changed the API to return all its line items together.',
       );
       await expect(description).toBeInViewport({ ratio: 1 });
     };

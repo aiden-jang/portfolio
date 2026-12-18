@@ -8,7 +8,7 @@ const fillRect = vi.fn();
 
 beforeEach(() => {
   document.body.innerHTML =
-    '<section class="batch-case-opening"><svg class="waterfall-trace"></svg></section>';
+    '<section class="batch-case-opening"><svg class="request-grid"></svg></section>';
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
     new DOMRect(10, 330, 360, 100),
   );

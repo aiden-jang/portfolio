@@ -65,12 +65,12 @@
   column-gap: 24px;
   padding: 27px 3.1% 31px;
 }
-.playwright-sequence .playwright-run h4 {
+.playwright-sequence .playwright-run h2 {
   font-size: clamp(27px, 4.05cqw, 39px);
   font-weight: 550;
   line-height: 1.08;
 }
-.playwright-run h4 em,
+.playwright-run h2 em,
 .playwright-cover {
   font:
     italic 450 1em/1.08 Fraunces,
@@ -358,11 +358,11 @@
     gap: 18px;
     padding: 16px 16px 19px;
   }
-  .playwright-sequence .playwright-run h4 {
+  .playwright-sequence .playwright-run h2 {
     font-size: 29px;
     line-height: 1.06;
   }
-  .playwright-run h4 em {
+  .playwright-run h2 em {
     display: block;
   }
   .playwright-code,

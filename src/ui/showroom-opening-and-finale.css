@@ -378,6 +378,19 @@ html:root .portfolio-chrome .rear-finish #sec-contact {
       gap: 11px;
     }
   }
+  @media (max-width: 440px) {
+    & .contact-footer {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0 8px;
+    }
+    & .contact-footer > :nth-child(even) {
+      justify-self: end;
+    }
+    & .contact-credits {
+      justify-self: start;
+    }
+  }
   @media (max-width: 359px) {
     & .contact-footer {
       inset-inline: 4vw;

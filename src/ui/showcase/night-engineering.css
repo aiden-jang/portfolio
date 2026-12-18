@@ -3,31 +3,6 @@ html:root .portfolio-chrome #sec-experience:has(.batch-print-lane) {
   --batch-stock: #181c20;
   --batch-ink: #edf1e9;
 }
-#sec-experience .batch-end-time {
-  position: absolute;
-  bottom: 11%;
-  left: 62%;
-  color: #caf6df;
-  visibility: hidden;
-  pointer-events: none;
-}
-#sec-experience .batch-end-time strong {
-  display: block;
-  font: 450 clamp(48px, 10vw, 148px)/0.9 var(--font-display);
-  letter-spacing: -0.08em;
-}
-#sec-experience .batch-end-time span {
-  font: 475 clamp(12px, 1.16vw, 17px)/1.5 var(--font-mono);
-}
-#sec-experience .batch-print[data-phase='after'] .batch-end-time {
-  visibility: visible;
-}
 #sec-experience .batch-folio {
   border-color: #69787866;
-}
-@media (max-width: 700px) {
-  #sec-experience .batch-end-time {
-    bottom: 26%;
-    left: 52%;
-  }
 }

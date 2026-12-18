@@ -30,7 +30,7 @@ test('phone navigation reaches Experience and the complete project index', async
   await expect(page.getByRole('heading', { name: 'Experience', exact: true })).toBeInViewport();
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await menu.tap();
-  await nav.getByRole('link', { name: 'Projects', exact: true }).tap();
+  await nav.getByRole('link', { name: 'All projects', exact: true }).tap();
   await expect(page).toHaveURL(/\/work\/#projects-heading$/);
   await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeInViewport();
   await expect(page.getByRole('heading', { name: 'meanwhile.', exact: true })).toBeInViewport();

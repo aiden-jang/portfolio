@@ -8,6 +8,7 @@ import { CommandResults } from './CommandResults';
 import { CommandHints, CommandSearch } from './CommandSearch';
 import { useAppStore } from '../store';
 import { useCommandMenuEvents } from './useCommandMenuEvents';
+import { useCaseSearch } from './useCaseSearch';
 import { useDialogFocus } from './useDialogFocus';
 
 export function CommandMenu({ onSection }: { onSection: (id: SectionId) => void }) {
@@ -15,7 +16,7 @@ export function CommandMenu({ onSection }: { onSection: (id: SectionId) => void 
   const [origin, setOrigin] = useState<DOMRect | null>(null);
   const [feedback, setFeedback] = useState<{ text: string } | null>(null);
   usePageScrollLock(open);
-  const [query, setQuery] = useState('');
+  const { query, setQuery, openCase } = useCaseSearch(open, setOpen);
   const [notice, setNotice] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -42,14 +43,10 @@ export function CommandMenu({ onSection }: { onSection: (id: SectionId) => void 
     return () => window.clearTimeout(timer);
   }, [feedback]);
 
-  useEffect(() => {
-    if (!open) setQuery('');
-  }, [open]);
-
   const select = async (command: Command) => {
     if (command.closeOnRun !== false) flushSync(() => setOpen(false));
     const before = useAppStore.getState();
-    await command.run();
+    if (!openCase(command)) await command.run();
     const { cameraViewVersion, carIndex, activeBodyColor } = useAppStore.getState();
     if (command.id.startsWith('view-') && cameraViewVersion !== before.cameraViewVersion)
       setFeedback({ text: command.label });

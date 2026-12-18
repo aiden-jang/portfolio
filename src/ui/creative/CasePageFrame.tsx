@@ -1,3 +1,4 @@
+import { WORK_ITEMS } from '../../data/workItems';
 import { kamchatkaExample } from '../../data/kamchatkaExample';
 import type { MouseEventHandler, ReactNode } from 'react';
 import { ControlIcon } from '../ControlIcon';
@@ -45,7 +46,23 @@ export function CasePageFrame({ id, fromIndex, backHref, onBack, children }: Pro
               story.title
             )}
           </h1>
-          {id !== 'iodine' && <p>{story.role}</p>}
+          {id === 'iodine' ? (
+            <p className="iodine-contribution">
+              I added undo to Iodine. Restoring the file also tells the agent its edit was reverted.{' '}
+              <a
+                href={WORK_ITEMS.find((item) => item.mark === 'iodine')?.link?.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                My commits ↗
+              </a>
+            </p>
+          ) : (
+            <p>
+              The reported origin times were {kamchatkaExample.difference.seconds} seconds apart. I
+              linked the reports and kept both depth estimates.
+            </p>
+          )}
         </header>
         {children}
       </main>

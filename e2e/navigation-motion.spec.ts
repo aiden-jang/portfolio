@@ -58,7 +58,7 @@ test('Back from the project index returns to the same project on a phone', async
   const scene = page.locator('#project-bloomnote');
   await expect(scene.getByRole('heading')).toBeInViewport();
   await page.getByRole('button', { name: 'Navigation menu' }).click();
-  await page.getByRole('link', { name: 'Projects', exact: true }).click();
+  await page.getByRole('link', { name: 'All projects', exact: true }).click();
   await expect(page).toHaveURL(/\/work\/#projects-heading$/);
   await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeInViewport();
   await page.goBack();

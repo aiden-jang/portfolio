@@ -6,7 +6,7 @@
 .engineering-story figure {
   margin: 0;
 }
-.engineering-story h4 {
+.engineering-story .engineering-subhead {
   color: var(--color-fg);
   font: 10px/1.5 var(--font-mono);
   letter-spacing: 0.06em;

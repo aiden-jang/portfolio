@@ -200,17 +200,34 @@ test('featured case studies name the next story and keep the return links togeth
     await expect(next).toContainText('Next case study');
     await expect(next).toHaveAttribute('href', destination);
     const links = page.locator('.creative-case-footer a');
-    await expect(links).toHaveText(['Portfolio', 'Work index', 'Contact Aiden']);
+    const engineering = slug === 'request-batching';
+    await expect(links).toHaveText([
+      'Portfolio',
+      'Work index',
+      'Contact Aiden',
+      ...(engineering ? ['Résumé'] : []),
+    ]);
     for (const width of [1440, 820, 390, 320]) {
       await page.setViewportSize({ width, height: 844 });
       await page.evaluate(() => document.fonts.ready);
-      const [back, index, contact] = await links.evaluateAll((nodes) =>
+      const [back, index, contact, resume] = await links.evaluateAll((nodes) =>
         nodes.map((n) => n.getBoundingClientRect().toJSON()),
       );
       expect(back.y).toBeCloseTo(index.y, 0);
-      expect(index.y).toBeCloseTo(contact.y, 0);
+      if (engineering && width <= 415) {
+        expect(contact.y).toBeGreaterThanOrEqual(back.bottom);
+        expect(contact.y).toBeCloseTo(resume.y, 0);
+        expect(contact.right).toBeLessThan(resume.left);
+      } else {
+        expect(index.y).toBeCloseTo(contact.y, 0);
+        expect(index.right).toBeLessThan(contact.left);
+        if (engineering) expect(contact.right).toBeLessThan(resume.left);
+      }
+      if (engineering) {
+        expect(resume.height).toBeGreaterThanOrEqual(44);
+        expect(resume.right).toBeLessThanOrEqual(width);
+      }
       expect(back.right).toBeLessThan(index.left);
-      expect(index.right).toBeLessThan(contact.left);
       expect(contact.right).toBeLessThanOrEqual(width);
       expect(Math.min(back.height, index.height, contact.height)).toBeGreaterThanOrEqual(44);
     }

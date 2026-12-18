@@ -1,0 +1,52 @@
+.engineering-case #demo .batch-case-opening {
+  margin: 0 auto;
+  padding: clamp(14px, 2.3vw, 36px) 0;
+  border-block: 1px solid var(--opening-border);
+  color: #f6f2eb;
+  font: 460 clamp(16px, 1.35vw, 20px)/1.45 var(--font-display);
+}
+.batch-case-opening p {
+  margin: 0;
+}
+.batch-case-opening strong {
+  font: 460 clamp(52px, 7vw, 118px)/1 var(--font-display);
+  letter-spacing: -0.065em;
+  margin-right: 0.08em;
+}
+.batch-case-opening .request-grid {
+  display: block;
+  width: 100%;
+  height: clamp(80px, 10vw, 144px);
+  margin: clamp(16px, 2vw, 30px) 0;
+  fill: var(--case-tone);
+}
+.batch-case-opening[data-batched='true'] rect:not(:first-child) {
+  opacity: 0.12;
+}
+.batch-case-opening div,
+.batch-case-opening button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.batch-case-opening div {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.batch-case-opening small {
+  color: #c6ced7;
+  font-size: 14px;
+}
+.batch-case-opening button {
+  color: var(--case-tone);
+  min-height: 44px;
+}
+.batch-case-opening button svg {
+  width: 20px;
+  height: 20px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .request-grid rect {
+    transition: opacity 0.32s ease;
+  }
+}

@@ -192,7 +192,7 @@ html:root .iodine-feature .cinema-result p {
   align-items: start;
   margin-bottom: 16px;
 }
-html:root .iodine-feature .scope-study h4 {
+html:root .iodine-feature .scope-study h2 {
   margin: 0 0 4px;
   font-weight: 560;
   font-size: clamp(21px, 2.4vw, 31px);

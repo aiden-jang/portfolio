@@ -8,7 +8,7 @@ export function EngineeringStory({ story, id }: { story: Story; id: string }) {
     <div className="engineering-story">
       <figure aria-labelledby={caption}>
         <figcaption id={caption}>
-          <h4>How it fits together</h4>
+          <h2 className="engineering-subhead">How it fits together</h2>
           <p>{story.summary}</p>
         </figcaption>
         <ol className="engineering-flow" role="list" aria-label="System flow">
@@ -31,11 +31,11 @@ export function EngineeringStory({ story, id }: { story: Story; id: string }) {
       </figure>
       <div className="engineering-notes">
         <section>
-          <h4>{story.failure.title}</h4>
+          <h2 className="engineering-subhead">{story.failure.title}</h2>
           <p>{story.failure.detail}</p>
         </section>
         <section>
-          <h4>The tradeoff</h4>
+          <h2 className="engineering-subhead">The tradeoff</h2>
           <p>{story.tradeoff}</p>
         </section>
       </div>

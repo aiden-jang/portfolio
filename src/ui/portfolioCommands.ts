@@ -1,6 +1,8 @@
 import { contactEmail, resumeHref } from '../data/contact';
 import { projectDestinations, type ProjectDestination } from '../data/projectDestinations';
-import { experience } from '../data/workBrowsing';
+import { engineeringCases } from '../data/engineeringCases';
+import { workId, WORK_ITEMS } from '../data/workItems';
+import { evidenceHref, isStoryId } from './creative/storyRoutes';
 import { SECTION_IDS, SECTION_LABELS } from '../config';
 import { copyText } from '../browserSharing';
 import type { Command, CommandOptions } from './commands';
@@ -48,8 +50,24 @@ function projectCommand(project: ProjectDestination): Command {
 }
 
 const projects = projectDestinations.map(projectCommand);
-const stories =
-  experience.supporting.length + experience.additional.length + Number(!!experience.lead);
+const stories = WORK_ITEMS.flatMap((item): Command[] => {
+  const id = workId(item);
+  if (!isStoryId(id) || id === 'iodine' || id === 'everythingisfine') return [];
+  const story = engineeringCases[id];
+  const stack = item.stack?.join(' · ');
+  return [
+    {
+      id: 'case-' + id,
+      storyId: id,
+      group: 'Engineering work',
+      label: id === 'publisher-account-migrations' ? 'Publisher migrations' : story.label,
+      hint: 'Case study →',
+      description: stack,
+      keywords: [item.title, story.area, story.company, stack, id.replaceAll('-', ' ')].join(' '),
+      run: () => location.assign(evidenceHref(id, undefined, '/')),
+    },
+  ];
+});
 
 export function portfolioCommands({ onSection, setNotice }: CommandOptions): Command[] {
   return [
@@ -65,7 +83,7 @@ export function portfolioCommands({ onSection, setNotice }: CommandOptions): Com
       group: 'Portfolio',
       id: 'sec-experience',
       label: 'Experience',
-      hint: stories + ' stories →',
+      hint: stories.length + ' stories →',
       keywords: 'go to experience stories career navigate',
       run: () => onSection('sec-experience'),
     },
@@ -92,6 +110,7 @@ export function portfolioCommands({ onSection, setNotice }: CommandOptions): Com
       },
     },
     ...projects,
+    ...stories,
     ...SECTION_IDS.filter((id) => id !== 'sec-experience').map((id) => ({
       id,
       label: 'Go to ' + SECTION_LABELS[id],

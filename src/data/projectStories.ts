@@ -1,3 +1,4 @@
+import { requestBatch } from './requestBatch';
 export type EngineeringStepArt = 'browser' | 'worker' | 'accounts' | 'feeds' | 'records' | 'globe';
 
 export type EngineeringStory = {
@@ -167,7 +168,7 @@ export const CAREER_STORIES: Record<string, { problem: string; decision: string;
         'Opening a slot fetched each linked line item separately. Large slots made around 120 API calls before the page was ready.',
       decision:
         'I returned the joined data through one batched endpoint instead of asking the browser to fetch every line item separately.',
-      result: 'A large ad slot loaded in 2 seconds after batching, down from about 60 seconds.',
+      result: requestBatch.result,
     },
     'sponsorships-audience-extension-blackout-periods': {
       problem:

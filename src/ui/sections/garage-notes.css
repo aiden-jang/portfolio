@@ -1,0 +1,124 @@
+.garage-notes-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font: 480 clamp(14px, 1.1vw, 18px)/1.3 var(--font-display);
+  color: #f4dfc8;
+  margin-top: 10px;
+  pointer-events: auto;
+}
+.film-heading .garage-notes-link {
+  opacity: calc(1 - var(--finish-exit, 0));
+  text-shadow: 0 1px 5px #090706;
+}
+.garage-notes-link:focus-visible {
+  opacity: 1;
+}
+.garage-notes-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+html:has(.garage-notes[open]) {
+  overflow: hidden;
+}
+.garage-notes {
+  position: fixed;
+  inset: 0 0 0 auto;
+  box-sizing: border-box;
+  width: min(610px, 100%);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  overscroll-behavior: contain;
+  overflow-y: auto;
+  padding: clamp(22px, 4.2vw, 50px);
+  margin: 0;
+  background: #171412;
+  color: #f6efe6;
+  border: none;
+  font: 420 16px/1.55 var(--font-display);
+}
+.garage-notes::backdrop {
+  background: #080605a8;
+}
+.garage-notes-close {
+  display: grid;
+  place-items: center;
+  position: sticky;
+  top: 0;
+  float: right;
+  margin: -10px -10px 0 0;
+  width: 44px;
+  height: 44px;
+  background: #171412;
+  color: inherit;
+}
+.garage-notes h2 {
+  margin: 16px 0 22px;
+  font: 450 clamp(34px, 7vw, 58px)/1 var(--font-display);
+  letter-spacing: -0.05em;
+}
+.garage-notes em {
+  font-family: Georgia, serif;
+  color: #efc59c;
+}
+.garage-notes h3 {
+  font-size: 26px;
+  font-weight: 470;
+  letter-spacing: -0.03em;
+  margin: 30px 0 8px;
+}
+.garage-notes p {
+  color: #d0c7be;
+  margin: 0 0 20px;
+}
+.garage-notes img {
+  width: 100%;
+  display: block;
+}
+.garage-notes dl,
+.garage-frames figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.garage-notes dl {
+  border-block: 1px solid #ffffff30;
+  margin: 16px 0;
+  padding: 16px 0;
+}
+.garage-notes dt,
+.garage-frames figcaption {
+  font-size: 14px;
+  color: #c8bcac;
+}
+.garage-notes dd {
+  font-size: clamp(22px, 5vw, 34px);
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.garage-frames {
+  margin: 0 0 20px;
+}
+.garage-frames figcaption {
+  margin: 10px 0;
+}
+.garage-frames div {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.garage-frames button {
+  padding: 0;
+  min-height: 44px;
+  border-bottom: 2px solid transparent;
+}
+.garage-frames button[aria-pressed='true'] {
+  border-color: #f6c18e;
+}
+.garage-frames button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}

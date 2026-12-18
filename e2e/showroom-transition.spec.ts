@@ -77,6 +77,7 @@ for (const [width, height] of [
             transform: new DOMMatrixReadOnly(style.transform).a,
           };
         });
+      await expect.poll(async () => (await scale()).transform).toBeCloseTo(1.34, 2);
       const rising = await scale();
       expect(rising.transform).toBeCloseTo(1.34, 2);
       expect(rising.ratio).toBeCloseTo(1.34, 2);
@@ -91,7 +92,7 @@ for (const [width, height] of [
       });
       await expect(root).not.toHaveAttribute('data-showroom-handoff');
       await expect(root).not.toHaveAttribute('data-opening-rise');
-      expect((await scale()).ratio).toBeCloseTo(1, 2);
+      await expect.poll(async () => (await scale()).ratio).toBeCloseTo(1, 2);
       await expect(dock).toBeHidden();
       await scrollTo(page, 0);
       await expect(dock).toBeVisible();

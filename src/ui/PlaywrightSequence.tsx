@@ -181,7 +181,7 @@ export function PlaywrightSequence() {
     >
       <StagePicker step={step} onChoose={setStep} />
       <div className="playwright-run">
-        <h4 aria-live="polite">{title}</h4>
+        <h2 aria-live="polite">{title}</h2>
         <TestScript step={step} locator={locator} />
         <FieldNotes key={step} label={buttonName} passed={passed} planned={step === 'Plan'} />
         <div className="playwright-actions">

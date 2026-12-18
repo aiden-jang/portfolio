@@ -22,7 +22,7 @@
   height: 2px;
   background: currentColor;
 }
-.mapping-example figcaption h4 {
+.mapping-example figcaption h2 {
   font:
     485 clamp(32px, 4.2vw, 46px)/1.06 Fraunces,
     Georgia,
@@ -261,11 +261,11 @@
     padding: 15px 12px 0;
   }
   .mapping-example figcaption > span:first-child,
-  .mapping-example h4 br,
+  .mapping-example h2 br,
   .mapping-flow span span {
     display: none;
   }
-  .mapping-example figcaption h4 {
+  .mapping-example figcaption h2 {
     font-size: clamp(21px, 6.15vw, 34px);
     line-height: 1.2;
     margin-bottom: 13px;
@@ -305,7 +305,7 @@
   .career-example.mapping-example {
     padding: 10px 8px 0;
   }
-  .mapping-example figcaption h4 {
+  .mapping-example figcaption h2 {
     margin-bottom: 8px;
   }
   .mapping-placements {

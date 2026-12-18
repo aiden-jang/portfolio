@@ -1,3 +1,4 @@
+import { resumeHref } from '../../data/contact';
 import {
   lazy,
   Suspense,
@@ -18,7 +19,7 @@ import { followWorkIndex, indexHref, plainClick, workOrigin } from '../workIndex
 import { stories } from './caseStories';
 import { batchingStory } from './evidenceNavigation';
 import { NextCase } from './NextCase';
-import { RequestWaterfall } from './RequestWaterfall';
+import { RequestComparison } from './RequestComparison';
 import { evidenceHref, portfolioPath, type EngineeringId, type FeaturedStory } from './storyRoutes';
 import './engineering-page.css';
 
@@ -72,7 +73,7 @@ function Demo({ id, interactive }: { id: EngineeringId; interactive: boolean }) 
       );
     }
     case batchingStory:
-      return <RequestWaterfall interactive={interactive} />;
+      return <RequestComparison interactive={interactive} />;
     case 'publisher-account-migrations':
       return <PublisherMigrationOpening />;
     case 'monolith-django-rest-react-rewrite':
@@ -127,7 +128,8 @@ export function EngineeringPage({
   const root = portfolioPath(pathname);
   const href = evidenceHref(id, undefined, pathname);
   const workIndex = initialUrl ? '/work/' : indexHref();
-  const fromIndex = !initialUrl && !!workOrigin();
+  const fromSearch = !initialUrl && returnToPortfolio && history.state?.caseSearch;
+  const fromIndex = !fromSearch && !initialUrl && !!workOrigin();
   const title = id === batchingStory ? stories[id].title : engineeringTitles[id];
   const back = previous?.href ?? (fromIndex ? workIndex : root + '#sec-experience');
   const backLabel = previous
@@ -136,9 +138,11 @@ export function EngineeringPage({
       : previous.id === 'iodine'
         ? 'Iodine'
         : 'Ad Slot Details'
-    : fromIndex
-      ? 'Work index'
-      : 'Experience';
+    : fromSearch
+      ? 'Search'
+      : fromIndex
+        ? 'Work index'
+        : 'Experience';
   const next = evidenceHref(story.next, undefined, pathname);
   useEffect(() => {
     document.title = title + ' | Aiden Jang';
@@ -185,7 +189,10 @@ export function EngineeringPage({
               <em>{story.headline[1]}</em>
             </h1>
           </div>
-          <p>{story.intro}</p>
+          <p>
+            {story.intro}
+            <span className="case-stack">{item.stack?.join(' · ')}</span>
+          </p>
         </header>
 
         <div id="demo">
@@ -201,9 +208,6 @@ export function EngineeringPage({
         </div>
         <details className="case-implementation">
           <summary>Engineering details</summary>
-          <p>
-            {item.context} · {item.stack?.join(' · ')}
-          </p>
           {item.body.map((text) => (
             <p key={text}>{text}</p>
           ))}
@@ -236,6 +240,7 @@ export function EngineeringPage({
             Work index
           </a>
           <a href={root + '#sec-contact'}>Contact Aiden</a>
+          <a href={resumeHref}>Résumé</a>
         </footer>
       </main>
     </div>

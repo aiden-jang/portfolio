@@ -202,3 +202,19 @@ html:root .rear-finish #sec-contact:focus-within :is(.contact-social-links, .con
     transform: none;
   }
 }
+.rear-finish .scroll-film-range button {
+  grid-row: 1;
+  justify-self: start;
+  min-width: 44px;
+  min-height: 32px;
+  text-align: left;
+  color: inherit;
+}
+.rear-finish .scroll-film-range button:last-child {
+  justify-self: end;
+  text-align: right;
+}
+.rear-finish .scroll-film-range button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

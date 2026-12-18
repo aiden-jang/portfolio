@@ -11,14 +11,17 @@ import { resetShowroomCamera } from '../three/openingPlayback';
 import { cameraViews, type CameraView } from '../three/cameraViews';
 import { CAR_ZOOM_MAX, CAR_ZOOM_MIN, CAR_ZOOM_STEP } from '../three/carZoom';
 
+import type { EngineeringId } from './creative/storyRoutes';
+
 export type Command = {
+  storyId?: EngineeringId;
   id: string;
   label: string;
   hint: string;
   keywords: string;
   run: () => void | Promise<void>;
   closeOnRun?: boolean;
-  group?: 'Portfolio' | 'Projects';
+  group?: 'Portfolio' | 'Projects' | 'Engineering work';
   image?: string;
   description?: string;
   destinations?: Command[];
@@ -217,8 +220,8 @@ export function buildCommands({
   ];
   const groups =
     state.sectionIndex === 0 && !sceneUnavailable
-      ? ['Garage', 'Portfolio', 'Projects', 'Explore', 'Cars']
-      : ['Portfolio', 'Projects', 'Explore', 'Garage', 'Cars'];
+      ? ['Garage', 'Portfolio', 'Projects', 'Engineering work', 'Explore', 'Cars']
+      : ['Portfolio', 'Projects', 'Engineering work', 'Explore', 'Garage', 'Cars'];
   return commands
     .filter(({ id, group }) => {
       if (sceneUnavailable) return !!group || id.startsWith('sec-') || id === 'retry-scene';

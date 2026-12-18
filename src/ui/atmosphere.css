@@ -54,7 +54,7 @@ body[data-theme] .index-masthead .title-script {
       .quake-links,
       .undo-heading,
       .contact-footer,
-      .waterfall-tools
+      .batch-case-opening
     )
     :is(a, button):active {
     scale: 0.97;

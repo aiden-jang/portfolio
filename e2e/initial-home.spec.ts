@@ -36,7 +36,7 @@ test('the summary and native navigation are usable before the app starts', async
   await page.route('**/assets/portfolio-*.js', (route) => route.abort());
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Portfolio navigation' });
-  await expect(nav.getByRole('link', { name: 'Projects' })).toHaveAttribute(
+  await expect(nav.getByRole('link', { name: 'All projects' })).toHaveAttribute(
     'href',
     '/work/#projects-heading',
   );

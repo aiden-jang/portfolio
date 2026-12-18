@@ -1,7 +1,7 @@
 import { useFinishStudy } from '../../three/finishStudy';
 import { copyText } from '../../browserSharing';
 import { F40_INDEX } from '../../config';
-import { contactEmail as EMAIL } from '../../data/contact';
+import { contactEmail as EMAIL, resumeHref } from '../../data/contact';
 import { useAppStore } from '../../store';
 import { useShareFeedback } from '../useShareFeedback';
 import { H2, PANEL_BASE, Section } from './shared';
@@ -28,7 +28,19 @@ export function ContactSection({ sharedBackdrop = false } = {}) {
         </div>
       </div>
       <footer className="contact-footer">
-        {sharedBackdrop && <SocialLinks />}
+        {sharedBackdrop && (
+          <>
+            <SocialLinks />
+            <a
+              href={resumeHref}
+              target="_blank"
+              rel="noopener"
+              aria-describedby="external-link-hint"
+            >
+              Résumé <span aria-hidden="true">↗</span>
+            </a>
+          </>
+        )}
         <Credits />
         <nav className="contact-policy-links" aria-label="Legal">
           <a href="https://accounts.aidenjang.com/privacy#legal-cookies-and-analytics">Privacy</a>

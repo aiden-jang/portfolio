@@ -1,3 +1,4 @@
+import { resumeHref } from '../../data/contact';
 import { sendDinner } from '../dinnerVisit';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { copyText } from '../../browserSharing';
@@ -157,6 +158,7 @@ export function PersonalProject({ id, initialUrl }: { id: PersonalId; initialUrl
           >
             {story.action} <ControlIcon name="arrow" />
           </a>
+          <a href={resumeHref}>Résumé</a>
         </footer>
         <a className="pp-next" href={personalHref(story.next)} onClick={followRelatedStory}>
           <span>Next project</span>

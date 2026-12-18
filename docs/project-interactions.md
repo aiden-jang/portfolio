@@ -82,9 +82,16 @@ becomes a match and the $48 owewell receipt arrives. It runs once and holds the
 bill on return. The saved owewell link goes straight to the receipt. Reduced
 motion shows the match and receipt together.
 
+Engineering work links to individual cases. Pointer and keyboard selection update
+the preview. On narrow or touch screens, the adjacent button opens a summary
+without following the link. A case opened through search returns to the same query.
+Direct case links keep their own route and an exit to Experience.
+
 The request-batching diagram gathers 120 marks into one moving pulse as the visitor
 scrolls, including in short windows. After a fast landing, the marks merge once the diagram
-is in view. With reduced motion, it shows the single request and 2s load time immediately.
+is in view. With reduced motion, it shows the single batched request immediately.
+The case lets the reader switch between the individual requests and the batch.
+It illustrates request counts without simulating elapsed time.
 
 The bloomnote garden reveals its three blooms once, then holds the view from the
 [approved recipient capture](../public/projects/bloomnote-garden.jpg). Selecting a flower
@@ -99,10 +106,11 @@ The [desktop](../public/showroom/finish-study/desktop.mp4) and
 Studio renderer and the Ferrari F40 by
 [vecarz](https://sketchfab.com/3d-models/ee082e412b0a4b2090e8492117841e95),
 licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-The clay-to-paint study settles into an elevated front three-quarter view. Contact holds that same
-view as the email appears. The desktop recording and phone image sheets follow the same
-move while the live model loads. The scrubber supports manual control and uses stills
-with reduced motion. The painted still is shared with Contact.
+The closing sequence holds the F40 rear wing in place through the clay-to-paint
+finish. Visitors can drag the slider or choose Clay or Paint directly. Reduced
+motion uses stills. Contact keeps the painted frame behind the email address.
+The Garage notes open on demand and use the existing Corvette poster and F40
+frames to explain the two levels of model detail and the finish sequence.
 The About reel pairs local project captures
 with a tighter mobile view for Iodine. It loops while in view,
 pauses while held and plays on request when reduced motion is enabled.

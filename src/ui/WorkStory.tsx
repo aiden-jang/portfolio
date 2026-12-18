@@ -22,22 +22,23 @@ export function WorkStory({ item }: { item: WorkDetail }) {
     !['auth', 'iguess', 'wherever', 'owewell'].includes(item.mark ?? '') &&
     (item.mark !== 'bloomnote' || view?.image !== preview.image);
   const featured = item.mark === 'everythingisfine' || item.mark === 'iodine';
+  const Heading = featured ? 'h2' : 'h4';
   const overview = (
     <div className="work-story-overview">
       <div>
         <section>
-          <h4>{item.contribution ? 'My contribution' : 'The brief'}</h4>
+          <Heading>{item.contribution ? 'My contribution' : 'The brief'}</Heading>
           <p>{item.contribution ? projectStory?.built : (story?.problem ?? item.summary)}</p>
         </section>
         {decision && (
           <section>
-            <h4>The key decision</h4>
+            <Heading>The key decision</Heading>
             <p>{decision}</p>
           </section>
         )}
         {story && (
           <section>
-            <h4>The result</h4>
+            <Heading>The result</Heading>
             <p>{story.result}</p>
           </section>
         )}

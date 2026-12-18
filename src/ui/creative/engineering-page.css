@@ -173,9 +173,30 @@
   max-width: 72ch;
   margin: 0 0 19px;
 }
-.case-implementation p:first-of-type {
+.engineering-case .case-stack {
+  display: block;
+  font: 450 clamp(13px, 1.06vw, 17px)/1.45 var(--font-display);
+  letter-spacing: -0.01em;
   color: var(--case-tone);
-  font: 14px/1.6 var(--font-mono);
+  margin-top: 12px;
+}
+@media (max-width: 720px) {
+  .engineering-case .creative-case-heading {
+    padding-block: 18px 12px;
+  }
+  .engineering-case .case-stack {
+    margin-top: 7px;
+  }
+}
+@media (max-width: 415px) {
+  .engineering-case .creative-case-footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 16px;
+  }
+  .engineering-case .creative-case-footer a:nth-child(even) {
+    justify-self: end;
+  }
 }
 .engineering-case .engineering-continue > a {
   display: flex;
@@ -290,7 +311,7 @@
 .engineering-case #demo .rewrite-flow::after {
   top: 0;
 }
-.engineering-case #demo .rewrite-flow h4,
+.engineering-case #demo .rewrite-flow h2,
 .engineering-case #demo .rewrite-intro,
 .engineering-case #demo .migration-summary {
   display: none;

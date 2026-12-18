@@ -1,5 +1,5 @@
 import { createContext, type MouseEvent } from 'react';
-import type { StoryId } from './storyRoutes';
+import type { StoryId, EngineeringId } from './storyRoutes';
 
 export type EvidenceFrame = {
   image: string;
@@ -16,3 +16,7 @@ export type OpenEvidenceLink = (
 export { batchingStory } from '../../data/workBrowsing';
 
 export const OpenEvidence = createContext<OpenEvidenceLink | null>(null);
+
+export const SearchEvidence = createContext<
+  ((id: EngineeringId, restore: () => void) => void) | null
+>(null);

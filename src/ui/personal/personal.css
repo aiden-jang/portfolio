@@ -261,6 +261,8 @@
 }
 .personal-project .pp-footer {
   display: flex;
+  flex-wrap: wrap;
+  gap: 6px 15px;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 16px;

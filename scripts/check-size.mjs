@@ -10,7 +10,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SLACK = 40;
 const CEILINGS = {
   'src/ui/WorkModal.tsx': 71,
-  'src/ui/CommandMenu.tsx': 117,
+  'src/ui/CommandMenu.tsx': 114,
   'src/ui/showcase/playable/DrawingPad.tsx': 320,
   'src/ui/showcase/InteractiveGlobe.tsx': 307,
   'src/ui/showcase/globe-engine.ts': 300,

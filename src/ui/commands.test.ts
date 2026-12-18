@@ -178,3 +178,20 @@ it('opens the résumé and reports email copy success or a usable fallback', asy
     vi.unstubAllGlobals();
   }
 });
+
+it('finds professional cases by stack, area and case name without the 3D scene', () => {
+  const commands = buildCommands({
+    onSection: vi.fn(),
+    setNotice: vi.fn(),
+    sceneUnavailable: true,
+  });
+  const stories = (term: string) =>
+    matchCommands(commands, term).filter((c) => c.group === 'Engineering work');
+  expect(stories('Django')).toHaveLength(5);
+  expect(stories('React Django').map((c) => c.label)).toContain('Sales Pricing');
+  expect(stories('performance')[0].label).toBe('Ad Slot Details');
+  expect(stories('publisher migrations')[0].label).toBe('Publisher migrations');
+  expect(stories('SQL').map((c) => c.label)).toContain('Publisher migrations');
+  expect(stories('LiveClicker')[0].description).toContain('Django');
+  expect(stories('')).toHaveLength(10);
+});
