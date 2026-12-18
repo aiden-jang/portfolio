@@ -66,14 +66,32 @@ for (const [width, height] of [
       await expect(stage).toHaveCSS('pointer-events', 'none');
       expect(await stage.evaluate((el) => getComputedStyle(el).clipPath)).toMatch(/^polygon\(/);
       const frame = globe.locator('.preview-thumbnail');
-      const rising = await frame.boundingBox();
+      // A later layout can change the untransformed thumbnail width. Compare each
+      // painted frame with its own layout box, before and during the settle.
+      const scale = () =>
+        frame.evaluate((el) => {
+          const rect = el.getBoundingClientRect();
+          const style = getComputedStyle(el);
+          return {
+            ratio: rect.width / parseFloat(style.width),
+            transform: new DOMMatrixReadOnly(style.transform).a,
+          };
+        });
+      const rising = await scale();
+      expect(rising.transform).toBeCloseTo(1.34, 2);
+      expect(rising.ratio).toBeCloseTo(1.34, 2);
+      await scrollTo(page, workTop - height * 0.68);
+      await expect.poll(async () => (await scale()).transform).toBeLessThan(1.34);
+      const settling = await scale();
+      expect(settling.transform).toBeGreaterThan(1);
+      expect(settling.ratio).toBeCloseTo(settling.transform, 2);
 
       await work.evaluate((section) => {
         scrollBy({ top: section.getBoundingClientRect().top + 3, behavior: 'instant' });
       });
       await expect(root).not.toHaveAttribute('data-showroom-handoff');
       await expect(root).not.toHaveAttribute('data-opening-rise');
-      expect(rising!.width / (await frame.boundingBox())!.width).toBeCloseTo(1.34, 2);
+      expect((await scale()).ratio).toBeCloseTo(1, 2);
       await expect(dock).toBeHidden();
       await scrollTo(page, 0);
       await expect(dock).toBeVisible();
