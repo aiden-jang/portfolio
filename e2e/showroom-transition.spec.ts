@@ -81,7 +81,8 @@ for (const [width, height] of [
 
       await expect(root).toHaveAttribute('data-opening-rise', 'car');
       await expect(stage).toHaveCSS('pointer-events', 'none');
-      expect(await stage.evaluate((el) => getComputedStyle(el).clipPath)).toMatch(/^polygon\(/);
+      await expect(stage).toHaveCSS('mask-image', /radial-gradient/);
+      await expect(stage).toHaveCSS('clip-path', 'none');
       const frame = globe.locator('.preview-thumbnail');
       // A later layout can change the untransformed thumbnail width. Compare each
       // painted frame with its own layout box, before and during the settle.

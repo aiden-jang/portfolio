@@ -1,6 +1,6 @@
 import type { RootState } from '@react-three/fiber';
 import type { EffectComposer } from 'postprocessing';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type MutableRefObject } from 'react';
 import {
   Box3,
   Color,
@@ -166,7 +166,7 @@ function paintMatte(gl: WebGLRenderer, overlay: Overlay, width: number, height: 
   overlay.covered = covered;
 }
 
-export function useCarTypeOverlap() {
+export function useCarTypeOverlap(shotLift: MutableRefObject<number>) {
   const draw = useRef<(state: RootState, composer: EffectComposer, dt: number) => void>();
   useEffect(() => {
     const heading = document.querySelector<HTMLElement>('#sec-intro .garage-intro h1');
@@ -189,6 +189,7 @@ export function useCarTypeOverlap() {
     }
 
     draw.current = ({ camera, gl, size }, composer, dt) => {
+      shotLift.current = 0;
       const progress = motionState.openingOrbitProgress;
       const app = useAppStore.getState();
       const { sectionIndex, renderFinish, refs } = app;
@@ -223,7 +224,8 @@ export function useCarTypeOverlap() {
       const limit = Math.min(size.height * 0.094, 92);
       const lift = Math.max(-limit, Math.min(limit, clearance)) * amount;
 
-      if (lift) renderRaisedShot(camera, (2 * lift) / size.height, composer, dt);
+      shotLift.current = (2 * lift) / size.height;
+      if (lift) renderRaisedShot(camera, shotLift.current, composer, dt);
       else composer.render(dt);
 
       const { x, y, width, height } = titleCrop(box, bounds, camera, size, lift, corner);
@@ -282,6 +284,6 @@ export function useCarTypeOverlap() {
       draw.current = undefined;
       clear();
     };
-  }, []);
+  }, [shotLift]);
   return draw;
 }

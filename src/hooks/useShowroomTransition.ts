@@ -1,5 +1,11 @@
 import { useEffect } from 'react';
-import { createShowroomRise } from '../ui/showcase/opening/showroomRise';
+import {
+  CAR_OUTLINE_EVENT,
+  createShowroomRise,
+  createWheelFollow,
+  riseProgress,
+  RISE_SPAN,
+} from '../ui/showcase/opening/showroomRise';
 import { GLOBE_CUT_VIEWPORT_FRACTION } from '../config';
 import { advanceQuake } from '../ui/showcase/quakeProgress';
 import { clamp } from '../math';
@@ -61,6 +67,8 @@ export function useShowroomTransition() {
     const track = quake?.querySelector<HTMLElement>('.quake-reading-track');
     const header = document.querySelector<HTMLElement>('.portfolio-header');
     const root = document.documentElement;
+    const follow = createWheelFollow();
+    const wheel = (event: WheelEvent) => follow.wheel(event, performance.now());
     const rise = createShowroomRise(root, quake ?? undefined);
     root.setAttribute('data-featured-globe-cut', '');
     const { refs } = useAppStore.getState();
@@ -104,12 +112,29 @@ export function useShowroomTransition() {
       root.toggleAttribute('data-showroom-handoff', handingOff);
       const beforeCut = !reduced && workTop > h * GLOBE_CUT_VIEWPORT_FRACTION;
       root.toggleAttribute('data-before-globe-cut', beforeCut);
-      root.toggleAttribute('data-past-globe-cut', !reduced && !beforeCut);
+      // Once the orbit stops, reuse that exact frame while the title clears.
+      const app = useAppStore.getState();
+      const hold =
+        scrollY > 1 &&
+        h >= 500 &&
+        !!refs.carModel &&
+        !refs.onOpeningFrame &&
+        !app.isCarLoading &&
+        !app.hasManualView &&
+        !document.body.classList.contains('orbiting');
+      const park = !reduced && (!beforeCut || hold);
+      if (root.hasAttribute('data-showroom-parked') !== park) {
+        root.toggleAttribute('data-showroom-parked', park);
+        if (park && beforeCut) window.dispatchEvent(new Event(CAR_OUTLINE_EVENT));
+      }
       const travelAfterCut = GLOBE_CUT_VIEWPORT_FRACTION - workTop / h;
-      const opening =
-        quake && !beforeCut && !reduced && h >= 500 && !quake.hasAttribute('data-report-open')
-          ? clamp(0.15 + (travelAfterCut / 0.58) * 0.85, 0, 1)
-          : 0;
+      const animate =
+        !!quake && !beforeCut && !reduced && h >= 500 && !quake.hasAttribute('data-report-open');
+      const position = follow.sample(scrollY, now, animate && travelAfterCut < RISE_SPAN);
+      if (position !== scrollY) schedule();
+      const opening = animate
+        ? riseProgress(Math.max(0, travelAfterCut + (position - scrollY) / h))
+        : 0;
       rise(opening, innerWidth < 520 || (innerWidth <= 960 && innerWidth < h));
       // Use the section's natural position. Its pinned position can stay still while scrolling.
       if (quake) {
@@ -196,9 +221,15 @@ export function useShowroomTransition() {
         work.scrollIntoView({ block: 'start', behavior: 'instant' });
       }
     };
+    const resumeIntro = () => {
+      if (root.hasAttribute('data-before-globe-cut')) root.removeAttribute('data-showroom-parked');
+    };
     const onScroll = () => {
       if (scrollY <= openingEnd) schedule();
     };
+    addEventListener('pointerdown', resumeIntro, { passive: true });
+    addEventListener('keydown', resumeIntro);
+    addEventListener('wheel', wheel, { passive: true });
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('resize', schedule);
     media.addEventListener('change', schedule);
@@ -209,6 +240,9 @@ export function useShowroomTransition() {
     paint(performance.now());
     return () => {
       cancelAnimationFrame(frame);
+      removeEventListener('pointerdown', resumeIntro);
+      removeEventListener('keydown', resumeIntro);
+      removeEventListener('wheel', wheel);
       removeEventListener('scroll', onScroll);
       removeEventListener('resize', schedule);
       rise(0, false);
@@ -227,7 +261,7 @@ export function useShowroomTransition() {
       root.removeAttribute('data-showroom-handoff');
       root.removeAttribute('data-featured-globe-cut');
       root.removeAttribute('data-before-globe-cut');
-      root.removeAttribute('data-past-globe-cut');
+      root.removeAttribute('data-showroom-parked');
       header?.style.removeProperty('--header-scrim');
       for (const name of ['--stage-opacity', '--garage-controls-opacity']) {
         root.style.removeProperty(name);

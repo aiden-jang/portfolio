@@ -1,18 +1,18 @@
 import { useSyncExternalStore } from 'react';
 
-function pastCut() {
-  return document.documentElement.hasAttribute('data-past-globe-cut');
+function parkedShowroom() {
+  return document.documentElement.hasAttribute('data-showroom-parked');
 }
-function listenForCut(update: () => void) {
+function listenForParking(update: () => void) {
   const observer = new MutationObserver(update);
   observer.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['data-past-globe-cut'],
+    attributeFilter: ['data-showroom-parked'],
   });
   return () => observer.disconnect();
 }
-export function usePastGlobeCut() {
-  return useSyncExternalStore(listenForCut, pastCut, () => false);
+export function useParkedShowroom() {
+  return useSyncExternalStore(listenForParking, parkedShowroom, () => false);
 }
 function snapshot(): boolean {
   return (

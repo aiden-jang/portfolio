@@ -12,7 +12,7 @@ import { lazy, Suspense, useEffect, useRef } from 'react';
 import { Floor } from './Floor';
 import { Lights } from './Lights';
 import { useAppStore } from '../store';
-import { usePastGlobeCut, useScenePaused } from './useScenePaused';
+import { useParkedShowroom, useScenePaused } from './useScenePaused';
 import { useSceneActivity } from './useSceneActivity';
 import { isOpeningStudio } from '../lighting';
 import { StudioRoom } from './studio/StudioRoom';
@@ -42,13 +42,13 @@ export function Scene({ getScrollT, onCreated }: Props) {
   const paused = useScenePaused();
   const active = useSceneActivity();
   const closing = useFinishStudy((state) => state.active);
-  const pastCut = usePastGlobeCut();
+  const parkedShowroom = useParkedShowroom();
   const sectionIndex = useAppStore((state) => state.sectionIndex);
   const openingStudio = useAppStore(isOpeningStudio);
   const lineup = useLineup((state) => state.active);
   const garageStudio = useGarageStudio((state) => state.active);
   const photo = usePhotoMode((state) => state.active);
-  const coveredOpening = pastCut && !photo && !lineup && !garageStudio && !closing;
+  const coveredOpening = parkedShowroom && !photo && !lineup && !garageStudio && !closing;
   const parked = useRef<LineupModels | null>(null);
   useEffect(() => {
     if (!garageStudio) return;

@@ -3,6 +3,43 @@ import { easedProgress } from '../../../hooks/useScrollStudy';
 
 export const CAR_OUTLINE_EVENT = 'portfolio:car-outline';
 
+export const RISE_SPAN = 0.58;
+const start = 0.15;
+const carEnd = start + (0.5 / RISE_SPAN) * (1 - start);
+
+export function riseProgress(travel: number) {
+  return Math.min(1, start + (travel / RISE_SPAN) * (1 - start));
+}
+
+// Only ease discrete changes in the artwork. Native scrolling owns the page and its momentum.
+export function createWheelFollow() {
+  let until = -Infinity;
+  let shown = 0;
+  let goal = 0;
+  let previousTime = 0;
+  return {
+    wheel(event: WheelEvent, now: number) {
+      const step = Math.abs(event.deltaY);
+      const coarse = event.deltaMode !== 0 || step >= 40;
+      until = !event.ctrlKey && step > Math.abs(event.deltaX) && coarse ? now + 100 : -Infinity;
+    },
+    sample(target: number, now: number, enabled = true) {
+      const dt = Math.max(1, Math.min(20, now - previousTime));
+      previousTime = now;
+      const jump = target - goal;
+      if (!enabled || now > until || (jump !== 0 && Math.abs(jump) < 24)) {
+        shown = target;
+      } else {
+        if (jump * (target - shown) < 0) shown = target;
+        shown += (target - shown) * (1 - Math.exp(-dt / 34));
+        if (Math.abs(target - shown) < 0.5) shown = target;
+      }
+      goal = target;
+      return shown;
+    },
+  };
+}
+
 export function createShowroomRise(root: HTMLElement, globe = root) {
   let active = false;
   let last = -1;
@@ -30,21 +67,22 @@ export function createShowroomRise(root: HTMLElement, globe = root) {
       }
       return;
     }
-    const stage = t < 0.65 ? 'car' : t < 0.83 ? 'globe' : 'ready';
+    const stage = t < carEnd ? 'car' : 'ready';
     if (root.dataset.openingRise !== stage) {
       root.dataset.openingRise = stage;
       if (stage === 'car') window.dispatchEvent(new Event(CAR_OUTLINE_EVENT));
     }
     active = true;
-    const travel = easedProgress(t, 0.12, 0.65);
+    const travel = easedProgress(t, start, carEnd);
     const lift = easedProgress(t, 0.18, 0.61);
     const settle = easedProgress(t, 0.41, 0.81);
     const light = easedProgress(t, 0.13, 0.32) * (1 - easedProgress(t, 0.55, 0.81));
     const title = easedProgress(t, 0.235, 0.415);
     set(root, 'car-scale', 1 + travel * (portrait ? 0.22 : 0.3));
     set(root, 'car-x', -5 * travel, 'vw');
-    set(root, 'car-y', 71 * travel ** 1.65, 'svh');
-    set(root, 'car-shade', 1 - easedProgress(t, 0.245, 0.6) * 0.6);
+    set(root, 'car-y', 71 * travel, 'svh');
+    set(root, 'car-shade', 1 - travel * 0.6);
+    set(root, 'car-opacity', 1 - easedProgress(t, 0.63, carEnd));
     set(root, 'glint', light);
     set(root, 'beam-x', lerp(50, 75, easedProgress(t, 0.08, 0.43)), '%');
     set(globe, 'light', light);

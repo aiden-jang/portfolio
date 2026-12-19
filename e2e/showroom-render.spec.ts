@@ -118,7 +118,21 @@ for (const viewport of [
       } else {
         await expect(opening).toBeVisible();
         await opening.click();
-        await page.locator('#sec-work').evaluate((section) => section.scrollIntoView());
+        const work = page.locator('#sec-work');
+        await work.evaluate((el) =>
+          scrollBy({
+            top: el.getBoundingClientRect().top - innerHeight * 0.84,
+            behavior: 'instant',
+          }),
+        );
+        const stage = page.locator('.portfolio-scene');
+        await expect(stage).toHaveCSS('mask-image', /blob:.*radial-gradient/);
+        const matte = await stage.evaluate((el) => getComputedStyle(el).maskImage);
+        const pose = await stage.evaluate((el) => getComputedStyle(el).transform);
+        await page.evaluate(() => scrollBy({ top: 60, behavior: 'instant' }));
+        await expect(stage).not.toHaveCSS('transform', pose);
+        await expect(stage).toHaveCSS('mask-image', matte);
+        await work.evaluate((section) => section.scrollIntoView());
         await expect(opening).toHaveCount(0);
         await page.getByRole('button', { name: 'Aiden Jang, back to the top' }).click();
         await expect(opening).toBeVisible();
