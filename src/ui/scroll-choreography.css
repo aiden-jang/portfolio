@@ -5,24 +5,11 @@
   gap: 6px 14px;
   flex-wrap: wrap;
 }
-#project-iodine .recovery[data-restored='true'] .recovery-edit-trace {
-  color: #e5c2ac;
-  font-size: 12px;
-}
 :root #project-iodine .recovery[data-restored='true'] .recovery-line {
   box-shadow: inset 2px 0 #89c5a2;
 }
 :root .experience-content > h2 {
   margin-block-end: clamp(16px, 2.6vw, 32px);
-}
-
-@media (prefers-reduced-motion: no-preference) and (min-height: 700px) {
-  html:root .duet {
-    height: calc(var(--desk-height) + 83svh);
-  }
-  html:root #sec-more-work #project-wherever {
-    --scene-run: min(21svh, 190px);
-  }
 }
 @media (max-width: 767px) and (max-height: 699px) {
   :root #project-wherever::after {
@@ -35,32 +22,5 @@
     min-height: 0;
     gap: 12px;
     padding-block: 22px 24px;
-  }
-  :root .experience-batch-copy .experience-measure {
-    margin-block: 10px 4px;
-    font-size: clamp(39px, 13vw, 54px);
-  }
-  html:root .duet {
-    height: auto;
-  }
-  html:root .duet-stage {
-    position: relative;
-    top: auto;
-    height: auto;
-    overflow: visible;
-  }
-  html:root .duet .room-shot {
-    position: relative;
-    inset: auto;
-    clip-path: none;
-  }
-  html:root #project-wherever .dinner-exit-shade {
-    display: none;
-  }
-}
-@media (max-width: 900px) {
-  #sec-experience .experience-grid {
-    grid-template-areas: 'history' 'proof';
-    row-gap: 22px;
   }
 }

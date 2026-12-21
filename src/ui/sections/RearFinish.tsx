@@ -216,7 +216,7 @@ export function RearFinish() {
           </div>
         </div>
       </div>
-      <Section id="sec-about" side="left" desktopVertical="top" mobileVertical="top">
+      <Section id="sec-about" side="left" vertical="top">
         <div className="about-copy pointer-events-auto">
           <figure
             id="f40-study"
@@ -257,7 +257,7 @@ export function RearFinish() {
           </figure>
         </div>
       </Section>
-      <ContactSection sharedBackdrop />
+      <ContactSection />
     </div>
   );
 }

@@ -5,7 +5,6 @@ import { expect, it, vi } from 'vitest';
 import { CommandMenu } from './CommandMenu';
 import { Sections } from './Sections';
 
-vi.mock('./showcase/ProjectHandoffs', () => ({ ProjectHandoffs: () => null }));
 vi.mock('./sections/Intro', () => ({ IntroSection: () => null }));
 vi.mock('./sections/Experience', () => ({ ExperienceSection: () => null }));
 vi.mock('./sections/Work', () => ({ WorkSection: () => null, MoreProjectsSection: () => null }));

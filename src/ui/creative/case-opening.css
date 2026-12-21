@@ -51,100 +51,6 @@
 .case-opening-evidence > * {
   min-width: 0;
 }
-.iodine-opening .reader-cover {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  grid-area: 1 / 1;
-  margin: 0;
-  padding: clamp(10px, 1.25vw, 16px);
-  background: #1b1d28;
-  border-radius: 12px 0 0 12px;
-}
-.iodine-opening .story-image-trigger {
-  max-width: none;
-  width: 100%;
-  display: block;
-  position: relative;
-  min-height: clamp(222px, 22vw, 305px);
-}
-html:root .iodine-opening [data-story-cover='iodine'] .reader-cover-frame {
-  position: absolute;
-  inset: 0;
-  height: 100%;
-  border-radius: 6px;
-}
-.iodine-opening .reader-cover-frame img {
-  object-fit: cover;
-  object-position: 56% 43%;
-}
-.iodine-opening .reader-cover figcaption {
-  padding: 2px 2px 0;
-}
-.iodine-opening .iodine-story-example {
-  display: flex;
-  flex-direction: column;
-  grid-area: 1 / 2;
-  min-width: 0;
-  margin: 0;
-  padding: clamp(15px, 2vw, 29px);
-  border: 0;
-  border-left: 1px solid var(--opening-border);
-  border-radius: 0;
-  background: transparent;
-}
-.iodine-opening .cinema-code-heading {
-  padding: 0 0 15px;
-}
-.iodine-opening .iodine-story-example pre {
-  max-width: 100%;
-  padding: 12px 10px;
-  border: 1px solid #414353;
-  border-radius: 6px;
-  background: #11131b;
-  font-size: clamp(12px, 1.02vw, 14px);
-  line-height: 1.62;
-}
-.iodine-opening .iodine-story-example[data-phase='restored'] .iodine-evidence-line {
-  background: #426e5658;
-  color: #cfedda;
-}
-.iodine-opening .cinema-code-actions {
-  margin: 0;
-  padding: 12px 0 0;
-  align-items: center;
-}
-.iodine-opening .cinema-code-actions .cinema-undo {
-  color: #191626;
-  background: #d7ccff;
-  border-color: #d7ccff;
-  min-height: 44px;
-  min-width: 100px;
-  padding: 0 15px;
-  font-weight: 590;
-}
-.iodine-opening .cinema-code-actions .cinema-undo:hover {
-  background: #e6deff;
-}
-.iodine-opening .cinema-result {
-  padding: 0;
-  margin: 14px 0 0;
-}
-.iodine-opening .cinema-result p {
-  margin-top: 4px;
-}
-.iodine-opening .iodine-archive-label {
-  display: none;
-}
-.creative-case .iodine-opening .iodine-story-example .iodine-example-source {
-  padding: 0;
-  margin: 13px 0 0;
-  font-size: 12px;
-  line-height: 1.4;
-}
-.iodine-opening .iodine-feedback {
-  border-radius: 6px;
-  margin-top: 12px;
-}
 .quake-opening {
   grid-template-columns: minmax(0, 1.37fr) minmax(0, 1fr);
   background: #132129;
@@ -241,32 +147,6 @@ html:root .iodine-opening [data-story-cover='iodine'] .reader-cover-frame {
   }
   .case-opening-evidence {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .iodine-opening .reader-cover {
-    padding: 8px 8px 7px;
-    border-radius: 12px 12px 0 0;
-  }
-  .iodine-opening .story-image-trigger {
-    min-height: clamp(91px, 26vw, 130px);
-  }
-  .iodine-opening .reader-cover figcaption {
-    margin-top: 4px;
-    font-size: 11px;
-  }
-  .iodine-opening .iodine-story-example {
-    grid-area: 2 / 1;
-    border-left: 0;
-    border-top: 1px solid var(--opening-border);
-  }
-  .iodine-opening .cinema-code-heading {
-    padding-bottom: 10px;
-  }
-  .iodine-opening .iodine-story-example pre {
-    font-size: clamp(10px, 3vw, 13px);
-    padding: 9px 7px;
-  }
-  .iodine-opening .cinema-code-actions {
-    padding-top: 8px;
   }
   .quake-opening-globe {
     min-height: clamp(130px, 39vw, 205px);

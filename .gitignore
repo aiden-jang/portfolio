@@ -29,9 +29,10 @@ npm-debug.log*
 playwright-report/
 test-results/
 
-# Generated review output; authored references and curated README images stay tracked.
+# Generated review output
 /docs/ui-qa/
 /docs/ui-review/
+/art/ui-mocks/
 /art/ui-qa/
 /art/code-audit/
 

@@ -21,11 +21,10 @@
 .screenshot-unavailable > span {
   max-width: 34ch;
 }
-:is(.project-preview, .story-image-trigger):disabled {
+.story-image-trigger:disabled {
   cursor: default;
 }
-:is(.project-preview, .story-image-trigger):disabled:hover
-  :is(.preview-thumbnail, .story-image-crop) {
+.story-image-trigger:disabled:hover .story-image-crop {
   filter: none;
 }
 .story-reading-progress {
@@ -57,7 +56,7 @@
   width: 100%;
   image-rendering: auto;
 }
-:is(.project-preview, .story-image-trigger) + figcaption,
+.story-image-trigger + figcaption,
 .story-screenshot figcaption {
   color: var(--color-muted);
   font: 12px/1.6 var(--font-display);

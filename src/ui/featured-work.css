@@ -1,11 +1,8 @@
 html:root {
   --chapter-heading-size: clamp(52px, 5.6vw, 84px);
-  --chapter-columns: minmax(0, 44fr) minmax(0, 56fr);
-  --chapter-column-gap: 46px;
 }
 
 html:root .portfolio-chrome #sec-work {
-  --feature-night: #0e151a;
   position: relative;
   margin-top: -15svh;
   padding-block: 0;
@@ -17,17 +14,6 @@ html:root .portfolio-chrome #sec-work {
     /* Keep WebKit's scroll anchoring from moving the deep link when the heading reflows. */
     overflow-anchor: none;
   }
-}
-
-html:root #sec-work .project-featured-group {
-  gap: clamp(18px, 3svh, 30px);
-}
-.featured-work-heading {
-  margin: 0;
-  padding-top: calc(var(--portfolio-header-height) + clamp(12px, 2svh, 24px));
-  color: var(--color-fg);
-  font: 445 clamp(36px, 4.2vw, 62px)/1 var(--font-display);
-  letter-spacing: -0.04em;
 }
 @media (prefers-reduced-motion: no-preference) {
   .orbit-feature:not([data-globe-phase='ready']) [data-kamchatka-pulse]::after {
@@ -65,10 +51,6 @@ html:root #sec-work .project-featured-group {
   }
   html:root .portfolio-chrome #sec-work {
     margin-top: -5svh;
-  }
-  .featured-work-heading {
-    font-size: clamp(30px, 8.8vw, 42px);
-    padding-top: calc(var(--portfolio-header-height) + 10px);
   }
 }
 html:root .orbit-event .orbit-compare-event {

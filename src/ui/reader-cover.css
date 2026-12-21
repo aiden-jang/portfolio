@@ -35,34 +35,6 @@ html:root [data-story-cover='iodine'] .reader-cover-frame {
   color: #bdbcc5;
   font-size: 12px;
 }
-.story-photo-card {
-  position: relative;
-}
-.iodine-editor-tile.story-photo-card {
-  cursor: default;
-}
-.iodine-editor-tile [data-story-source] {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  text-align: left;
-}
-.story-photo-card [data-story-source] {
-  cursor: pointer;
-}
-.story-photo-inspect {
-  position: absolute;
-  z-index: 1;
-  top: 11px;
-  right: 11px;
-  min-height: 44px;
-  padding: 0 11px;
-  border: 1px solid #52515b;
-  border-radius: 6px;
-  background: #17171a;
-  color: #eeece9;
-  font-size: 12px;
-}
 @media (max-width: 767px) {
   html:root .reader-cover .reader-cover-frame {
     aspect-ratio: 1.68;

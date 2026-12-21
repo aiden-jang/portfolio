@@ -1,4 +1,4 @@
-import { ProjectHandoffs } from './showcase/ProjectHandoffs';
+import './showcase/project-handoffs.css';
 import './connected-cut.css';
 import './one-page-route.css';
 import './showcase/opening/featured-globe-cut.css';
@@ -130,7 +130,7 @@ export function Sections() {
   const moveWork = useCallback((step: 1 | -1) => {
     setActiveWork((current) => {
       if (!current) return current;
-      const lane = caseStudyLane(current, 'all');
+      const lane = caseStudyLane(current);
       const currentIndex = lane.indexOf(current);
       const nextIndex = (currentIndex + step + lane.length) % lane.length;
       const next = lane[nextIndex];
@@ -150,7 +150,6 @@ export function Sections() {
       <ExperienceSection />
       <MoreProjectsSection onOpen={openWork} />
       <RearFinish />
-      <ProjectHandoffs />
       <WorkModal
         item={activeWork}
         onClose={closeWork}

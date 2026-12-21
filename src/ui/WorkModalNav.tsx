@@ -40,7 +40,7 @@ function NeighborLink({
 }
 
 export function WorkModalNav({ onPrevious, onNext, item }: Props) {
-  const lane = caseStudyLane(item, 'all');
+  const lane = caseStudyLane(item);
   const index = lane.indexOf(item);
   const previous = lane[(index - 1 + lane.length) % lane.length];
   const next = lane[(index + 1) % lane.length];

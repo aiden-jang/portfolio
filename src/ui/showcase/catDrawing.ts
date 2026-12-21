@@ -125,5 +125,3 @@ export function paintCat(
     visible -= path.length;
   }
 }
-
-export const firstStrokeLength = paths[0].length;

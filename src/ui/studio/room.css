@@ -132,9 +132,6 @@
 .room-page #next {
   margin-left: auto;
 }
-.room-page .morning #light svg:nth-child(2) {
-  display: block;
-}
 .room-page .float {
   position: absolute;
   z-index: 3;

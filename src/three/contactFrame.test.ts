@@ -44,7 +44,7 @@ describe('Contact composition', () => {
       );
 
       for (const sectionTop of [160, 0, -120]) {
-        const view = contactFrame({ width, height, sectionHeight, sectionTop, progress: 1 });
+        const view = contactFrame({ width, height, sectionHeight, sectionTop });
         const actual = cameraAt(
           KEYFRAMES.at(-1)!.distance *
             framingDistanceMultiplier(width / height) *
@@ -76,18 +76,12 @@ describe('Contact composition', () => {
     });
   }
 
-  it('starts the arrival centered before easing into the final composition', () => {
+  it('keeps the composition fixed while scrolling through a tall section', () => {
     for (const width of [390, 1440]) {
-      const view = contactFrame({
-        width,
-        height: 900,
-        sectionHeight: 900,
-        sectionTop: 300,
-        progress: 0,
-      });
-      expect(view.offsetX).toBeCloseTo(0);
-      expect(view.offsetY).toBe(-300);
-      expect(view.distanceMultiplier).toBe(1);
+      const size = { width, height: 600, sectionHeight: 900 };
+      const first = contactFrame({ ...size, sectionTop: 0 });
+      const last = contactFrame({ ...size, sectionTop: -300 });
+      expect(last).toEqual({ ...first, offsetY: first.offsetY + 300 });
     }
   });
 });

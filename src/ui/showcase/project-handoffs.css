@@ -1,18 +1,3 @@
-.project-handoffs-art {
-  position: fixed;
-  inset: 0;
-  z-index: 28;
-  overflow: hidden;
-  pointer-events: none;
-}
-.project-handoffs-art > div {
-  position: absolute;
-  inset: 0 auto auto 0;
-  contain: layout paint;
-}
-.project-handoffs-art [hidden] {
-  display: none !important;
-}
 .dinner-rating-character {
   flex: none;
   width: clamp(44px, 15cqi, 94px);
@@ -30,9 +15,6 @@ html #sec-more-work #project-bloomnote {
 html #project-bloomnote {
   --garden-entry: clamp(24px, 4svh, 48px);
   background: linear-gradient(180deg, var(--color-bg), var(--garden-paper) var(--garden-entry));
-}
-html #project-bloomnote .bloom-garden-inner {
-  padding-block-start: calc(var(--garden-entry) + clamp(17px, 2svh, 28px));
 }
 html #sec-more-work .bloom-gallery-rest {
   background: linear-gradient(#191a19, #131317 190px);

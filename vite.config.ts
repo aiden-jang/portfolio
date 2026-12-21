@@ -29,9 +29,6 @@ export default defineConfig({
       configurePreviewServer: serveDinnerAlias,
     },
   ],
-  resolve: {
-    alias: { '@': resolve(__dirname, 'src') },
-  },
   build: {
     target: 'es2022',
     sourcemap: true,

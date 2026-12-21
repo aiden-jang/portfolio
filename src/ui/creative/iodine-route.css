@@ -2,26 +2,6 @@
   display: none;
 }
 
-.iodine-case-link {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 0.3em;
-}
-
-.iodine-case-link svg {
-  width: 0.43em;
-  height: 0.43em;
-  min-width: 16px;
-  min-height: 16px;
-  color: #c4c4b8;
-  transition: transform 180ms ease;
-}
-
-.iodine-case-link:hover svg {
-  transform: translateX(4px);
-}
-
 .creative-case[data-case='iodine'] {
   --case-width: min(1280px, calc(100% - 48px));
   background: #111114;
@@ -185,12 +165,6 @@
   }
   to {
     opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .iodine-case-link svg {
-    transition: none;
   }
 }
 

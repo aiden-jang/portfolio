@@ -1,3 +1,11 @@
+html:root #sec-work {
+  min-height: auto;
+  align-items: flex-start;
+  background: var(--color-bg);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
 html:root .work-modal-panel {
   max-width: 1100px;
 }

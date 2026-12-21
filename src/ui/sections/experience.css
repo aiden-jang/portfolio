@@ -21,27 +21,6 @@ html:root #sec-experience {
   line-height: 1;
   letter-spacing: -0.04em;
 }
-
-.experience-grid {
-  display: grid;
-  align-items: start;
-  grid-template-areas: 'lead lead' 'history proof';
-  grid-template-columns: minmax(270px, 31%) minmax(0, 1fr);
-  column-gap: clamp(30px, 5.5vw, 80px);
-  row-gap: clamp(36px, 4vw, 58px);
-}
-.experience-grid > .experience-lead {
-  grid-area: lead;
-  padding-bottom: 0;
-}
-.experience-proof {
-  grid-area: proof;
-  min-width: 0;
-}
-.experience-grid > .experience-history {
-  grid-area: history;
-  max-width: none;
-}
 .experience-employer {
   border-top: 1px solid var(--color-line);
   padding: 15px 0 19px;
@@ -92,44 +71,6 @@ html:root #sec-experience {
   color: #bdb9c1;
 }
 
-.experience-measure {
-  display: flex;
-  align-items: baseline;
-  gap: clamp(10px, 1.75vw, 26px);
-  margin: 0;
-  white-space: nowrap;
-  color: var(--color-fg);
-  font-size: clamp(69px, 9vw, 132px);
-  font-weight: 480;
-  font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: -0.054em;
-  line-height: 0.94;
-  justify-self: start;
-}
-
-.experience-measure > span:last-child {
-  color: #d6ecdf;
-}
-
-.experience-from {
-  color: #9d9ca8;
-}
-
-.experience-change {
-  align-self: center;
-  font-size: 0.56em;
-  color: #a9a7b1;
-  font-weight: 360;
-  letter-spacing: 0;
-}
-
-.experience-lead-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 19px;
-  align-items: center;
-}
-
 .experience-case {
   display: inline-flex;
   align-items: center;
@@ -145,11 +86,6 @@ html:root #sec-experience {
 
 .experience-case:hover {
   text-decoration-color: currentColor;
-}
-
-.experience-lead-actions > span {
-  color: #aaa9b5;
-  font-size: 12px;
 }
 
 #sec-experience :is(.experience-case, .experience-outcome, .engineering-preview):focus-visible {
@@ -178,23 +114,6 @@ html:root #sec-experience {
 .experience-period {
   color: #adacb8;
   font: 11px/1.5 var(--font-mono);
-}
-
-@media (max-width: 900px) {
-  .experience-grid {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'lead' 'history' 'proof';
-  }
-  .experience-grid > .experience-history {
-    width: min(100%, 520px);
-  }
-}
-
-@media (max-width: 700px) {
-  .experience-measure {
-    grid-row: 1;
-    font-size: clamp(53px, 16vw, 90px);
-  }
 }
 
 @media (max-width: 600px) {

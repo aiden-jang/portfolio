@@ -14,7 +14,7 @@ import { CARS } from '../config';
 import { clamp } from '../math';
 import { SCENE_ACTIVITY_EVENT } from '../three/useSceneActivity';
 
-export { chapters, detailCars, detailYaw, supportsDetail, type Chapter } from './chapters';
+export { chapters, detailCars, supportsDetail, type Chapter } from './chapters';
 
 export type Study = 'finished' | 'clay' | 'shadows' | 'reflection';
 export type PhotoShape = 'portrait' | 'landscape';

@@ -50,7 +50,7 @@ export function CameraRig({ getScrollT, lineup }: { getScrollT: () => number; li
 
   useFrame((three, dt) => {
     const { refs, hasManualView, renderFinish } = useAppStore.getState();
-    if (lineup || renderFinish) return contactArrival(null, false);
+    if (lineup || renderFinish) return contactArrival(null);
     const s = state.current,
       kf = baseKf.current;
     const { width, height } = three.size;
@@ -58,7 +58,7 @@ export function CameraRig({ getScrollT, lineup }: { getScrollT: () => number; li
       scrollT = getScrollT();
     const aspect = height > 0 ? width / height : FRAME_BASE_ASPECT;
     interpolateKeyframe(KEYFRAMES, scrollT, kf, width < 768 ? 12 : undefined);
-    const contact = contactArrival(kf, reduced, isCleanMode ? 1 : scrollT);
+    const contact = contactArrival(kf, isCleanMode ? 1 : scrollT);
     const opening = !contact && !isCleanMode;
     const swing = opening ? openingOrbit(s, camera, dt, reduced, scrollT, width, aspect) : 0;
     updateIntroFov(camera, width, scrollT, opening ? motionState.openingCrop : 1);

@@ -20,5 +20,3 @@ export function ThemeToggle() {
     </div>
   );
 }
-
-export const MobileThemeButton = ThemeToggle;

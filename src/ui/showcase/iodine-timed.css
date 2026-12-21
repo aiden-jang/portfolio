@@ -2,16 +2,6 @@ html:root .work-exhibit #project-iodine {
   width: 100%;
 }
 
-.iodine-scene-content {
-  display: grid;
-  align-self: center;
-  align-items: center;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: clamp(20px, 3.4vw, 52px);
-  width: min(100%, 1512px);
-  margin-inline: auto;
-}
-
 .iodine-demo {
   position: relative;
   min-width: 0;
@@ -46,35 +36,4 @@ html:root .work-exhibit #project-iodine {
 .iodine-demo button svg {
   width: 18px;
   height: 18px;
-}
-
-html:root #project-iodine .iodine-scene-content .recovery {
-  --editor-edge: clamp(14px, 1.8vw, 29px);
-  container-type: inline-size;
-  border-radius: 7px;
-}
-
-#project-iodine .iodine-scene-content .recovery-source {
-  padding-block: clamp(16px, 4svh, 38px);
-  font-size: clamp(11px, 3.5cqi, 18px);
-}
-
-html:root #project-iodine .iodine-scene-content .recovery-line {
-  font-size: clamp(13px, 4.7cqi, 25px);
-  letter-spacing: -0.04em;
-  white-space: nowrap;
-}
-
-#project-iodine .iodine-scene-content .recovery-bottom button {
-  margin-block: -4px;
-  text-underline-offset: 3px;
-}
-
-@media (max-width: 940px) {
-  .iodine-scene-content {
-    align-self: start;
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(14px, 2.8svh, 24px);
-    max-width: 600px;
-  }
 }

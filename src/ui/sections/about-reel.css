@@ -3,21 +3,6 @@
   min-width: 0;
   color: var(--color-fg);
 }
-.about-reel-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: clamp(12px, 1.4vw, 18px);
-}
-.about-reel-heading h3 {
-  margin: 0;
-  color: var(--color-fg);
-  font-weight: 500;
-  font-size: clamp(25px, 3.8vw, 51px);
-  letter-spacing: -0.037em;
-  line-height: 1.05;
-}
 .about-reel-stage {
   position: relative;
   aspect-ratio: 2 / 1;

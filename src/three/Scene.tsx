@@ -1,5 +1,4 @@
 import { usePhotoMode } from '../ui/photo/state';
-import { useFinishStudy } from './finishStudy';
 import { PhotoCapture } from './PhotoCapture';
 import { LoadingBar } from '../ui/LoadingBar';
 import { Canvas } from '@react-three/fiber';
@@ -41,14 +40,13 @@ export function Scene({ getScrollT, onCreated }: Props) {
   );
   const paused = useScenePaused();
   const active = useSceneActivity();
-  const closing = useFinishStudy((state) => state.active);
   const parkedShowroom = useParkedShowroom();
   const sectionIndex = useAppStore((state) => state.sectionIndex);
   const openingStudio = useAppStore(isOpeningStudio);
   const lineup = useLineup((state) => state.active);
   const garageStudio = useGarageStudio((state) => state.active);
   const photo = usePhotoMode((state) => state.active);
-  const coveredOpening = parkedShowroom && !photo && !lineup && !garageStudio && !closing;
+  const coveredOpening = parkedShowroom && !photo && !lineup && !garageStudio;
   const parked = useRef<LineupModels | null>(null);
   useEffect(() => {
     if (!garageStudio) return;
@@ -65,7 +63,7 @@ export function Scene({ getScrollT, onCreated }: Props) {
         frameloop={
           loadingInitialF40 || coveredOpening
             ? 'never'
-            : paused || !active || (sectionIndex > 0 && !closing && !lineup && !garageStudio)
+            : paused || !active || (sectionIndex > 0 && !lineup && !garageStudio)
               ? 'demand'
               : 'always'
         }
@@ -94,9 +92,7 @@ export function Scene({ getScrollT, onCreated }: Props) {
             <LineupScene parked={parked} />
           </Suspense>
         ) : (
-          !loadingInitialF40 && (
-            <Floor studio={studio || closing} closing={closing && !garageStudio} />
-          )
+          !loadingInitialF40 && <Floor studio={studio} />
         )}
         <Car />
         <CameraRig getScrollT={getScrollT} lineup={lineup || garageStudio} />

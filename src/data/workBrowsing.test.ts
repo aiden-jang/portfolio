@@ -1,25 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import {
-  caseStudyLane,
-  FEATURED_PROJECTS,
-  isPortfolioProject,
-  visibleProjects,
-} from './workBrowsing';
+import { caseStudyLane, isPortfolioProject, portfolioProjects } from './workBrowsing';
 import { WORK_ITEMS, workId } from './workItems';
 
 describe('case study browsing', () => {
-  it('keeps a filtered case study in the visible project lane', () => {
-    const lane = visibleProjects('ai');
-    expect(caseStudyLane(lane[0], 'ai')).toEqual(lane);
-    expect(lane.map((item) => item.shortName)).toEqual(['iodine', 'bloomnote', 'iguess']);
+  it('keeps every project in the same navigation order regardless of entry point', () => {
+    for (const project of portfolioProjects) {
+      expect(caseStudyLane(project).map(workId)).toEqual(portfolioProjects.map(workId));
+    }
   });
-  it('lets a direct link outside the filter browse all projects', () => {
+  it('includes personal projects and open-source contributions, without employer work', () => {
     const worth = WORK_ITEMS.find((item) => item.mark === 'worth')!;
-    expect(caseStudyLane(worth, 'ai')).toEqual(visibleProjects('all'));
+    const lane = caseStudyLane(worth);
+    expect(lane).toContain(worth);
+    expect(lane.some((item) => item.contribution)).toBe(true);
+    expect(lane.every(isPortfolioProject)).toBe(true);
   });
-  it('browses only employer work, in Work index order, even with a project filter', () => {
+  it('browses only employer work in Work index order', () => {
     const work = WORK_ITEMS.find((item) => !isPortfolioProject(item))!;
-    const lane = caseStudyLane(work, 'ai');
+    const lane = caseStudyLane(work);
     expect(lane).toContain(work);
     expect(lane.every((item) => !isPortfolioProject(item))).toBe(true);
     expect(lane.some((item) => item.contribution)).toBe(false);
@@ -37,11 +35,11 @@ describe('case study browsing', () => {
     ]);
   });
   it('browses project notes in Work index order and preserves the featured case study link', () => {
-    expect(FEATURED_PROJECTS).toEqual(['meanwhile', 'iodine']);
-    const projects = visibleProjects('all');
+    const projects = portfolioProjects;
     expect(projects[0]?.shortName).toBe('meanwhile.');
     expect(projects.map(workId)).toEqual([
-      ...FEATURED_PROJECTS,
+      'meanwhile',
+      'iodine',
       'bloomnote',
       'iguess',
       'mrrp',

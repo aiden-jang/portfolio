@@ -23,7 +23,7 @@ const ROLES = [
 export function ExperienceSection() {
   const lane = useRef<HTMLDivElement>(null);
   return (
-    <Section id="sec-experience" side="left" desktopVertical="top" mobileVertical="top">
+    <Section id="sec-experience" side="left" vertical="top">
       <div data-nosnippet className="experience-content pointer-events-auto">
         <header className="experience-opening">
           <h2>Experience</h2>

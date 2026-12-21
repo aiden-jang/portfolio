@@ -266,63 +266,16 @@ html:root .earthquake-feature .orbit-event {
   text-decoration: none;
   color: #f1eee8;
 }
-.case-preview {
-  display: grid;
-  gap: 11px;
-}
-.case-preview small,
-.case-metric small {
-  font-size: 14px;
-  color: var(--opening-copy);
-}
-.case-preview strong {
-  font-size: clamp(32px, 3.7vw, 52px);
-  line-height: 1.05;
-  letter-spacing: -0.048em;
-  font-weight: 480;
-  text-wrap: balance;
-}
-.case-preview > span {
-  font-size: 16px;
-  line-height: 1.5;
-  color: #c3c9cb;
-  max-width: 45ch;
-  text-wrap: pretty;
-}
 .creative-case-next > a > svg {
   width: 26px;
   height: 26px;
   color: var(--opening-accent);
 }
-.case-metric {
-  display: grid;
-  justify-items: center;
-  gap: 7px;
-  color: var(--opening-accent);
-}
-.creative-case[data-case='meanwhile'] .case-metric {
-  color: #b0e0d0;
-}
-.case-metric strong {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: clamp(38px, 5.5vw, 80px);
-  line-height: 1;
-  letter-spacing: -0.067em;
-  font-weight: 450;
-}
-.case-metric svg {
-  width: 44px;
-  height: 44px;
-  stroke-width: 1.1;
-}
 .creative-case-footer {
   justify-content: space-between;
   padding-top: 14px;
 }
-.creative-case :is(.creative-case-footer, .creative-case-nav, .work-story-ending) a:hover,
-.creative-case-next > a:hover .case-preview strong {
+.creative-case :is(.creative-case-footer, .creative-case-nav, .work-story-ending) a:hover {
   text-decoration: underline;
   text-underline-offset: 5px;
   text-decoration-thickness: 1px;
@@ -332,16 +285,6 @@ html:root .earthquake-feature .orbit-event {
     grid-template-columns: minmax(0, 1fr) 24px;
     gap: 12px;
     padding: 29px 0;
-  }
-  .case-metric {
-    display: none;
-  }
-  .case-preview > span {
-    font-size: 14px;
-    line-height: 1.55;
-  }
-  .case-preview small {
-    font-size: 13px;
   }
   .creative-case-next > a > svg {
     align-self: start;

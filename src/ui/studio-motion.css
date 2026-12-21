@@ -11,19 +11,8 @@ html:root #sec-intro {
   min-height: 100svh;
   position: relative;
 }
-html:root .project-gallery h3 button {
-  cursor: pointer;
-}
 html:root .preview-thumbnail {
   transition: box-shadow 180ms ease-out;
-}
-html:root .project-gallery h3 svg {
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-html:root .garage-project-links :is(a, button) {
-  transition:
-    color 140ms ease-out,
-    border-color 140ms ease-out;
 }
 html:root
   :is(.scene-control-button, .car-step, .all-controls-trigger, .car-browse-trigger, .swatch) {
@@ -36,8 +25,7 @@ html:root .work-modal-overlay.dialog-overlay {
   animation: none;
 }
 html:root .car-browser[open],
-html:root .preview-dialog[open],
-html:root .all-controls-panel {
+html:root .preview-dialog[open] {
   animation: studio-dialog-enter 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 html:root .car-browser::backdrop {
@@ -122,9 +110,6 @@ html:root .work-modal-summary {
     transition-duration: 70ms !important;
   }
   html:root .portfolio-scene {
-    transform: none;
-  }
-  html:root .project-gallery h3 button:hover svg {
     transform: none;
   }
 }

@@ -20,90 +20,6 @@ footer a {
   display: inline-flex;
   align-items: center;
 }
-.index-spread {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: 6vw;
-  align-items: start;
-}
-.index-list > div {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 3.6rem 5rem;
-  align-items: center;
-  gap: 14px;
-  border-top: 1px solid #3b3d33;
-}
-.index-list > div:last-child {
-  border-bottom: 1px solid #3b3d33;
-}
-.index-entry {
-  grid-column: 1;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(90px, 0.75fr);
-  gap: 12px;
-  align-items: center;
-  min-height: clamp(59px, 5.3vw, 80px);
-}
-.index-entry strong {
-  font-weight: 500;
-  letter-spacing: -0.045em;
-  font-size: clamp(22px, 2.4vw, 37px);
-}
-.index-entry span,
-.index-demo,
-.index-external {
-  font-size: clamp(12px, 1vw, 15px);
-  color: #bdbdad;
-}
-.index-entry i {
-  margin-left: 2px;
-  font-size: 1.1em;
-  font-style: normal;
-}
-.index-demo {
-  grid-column: 2;
-}
-.index-external {
-  grid-column: 3;
-}
-.index-demo,
-.index-external {
-  justify-self: end;
-  display: inline-flex;
-  gap: 3px;
-  white-space: nowrap;
-  align-items: center;
-  min-height: 44px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.index-entry:hover,
-.index-entry:focus-visible,
-.index-demo:hover,
-.index-entry:hover span,
-.index-external:hover {
-  color: #e3d390;
-}
-.index-cover {
-  position: sticky;
-  top: clamp(30px, 7vh, 85px);
-  margin: 0;
-}
-.index-cover img {
-  width: 100%;
-  aspect-ratio: 1.2;
-  object-fit: cover;
-  display: block;
-  background: #101211;
-}
-.index-cover figcaption {
-  margin-top: 10px;
-  font:
-    13px Mono,
-    monospace;
-  color: #bcbcae;
-}
 .index-about {
   margin-top: clamp(75px, 9vw, 145px);
 }
@@ -152,29 +68,12 @@ footer a {
   border-top: 1px solid #3b3d33;
 }
 @media (max-width: 760px) {
-  .index-cover {
-    display: none;
-  }
-  .index-spread,
   .index-about {
     grid-template-columns: 1fr;
   }
   .index-nav {
     font-size: 14px;
     min-height: 60px;
-  }
-  .index-entry {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: center;
-    gap: 1px;
-    min-height: 65px;
-  }
-  .index-entry strong {
-    font-size: 22px;
-  }
-  .index-list > div {
-    grid-template-columns: minmax(0, 1fr) 3rem 4.2rem;
-    gap: 10px;
   }
   .index-about p {
     margin-top: 8px;
@@ -195,8 +94,5 @@ footer a {
   }
   .index-page {
     padding-inline: 14px;
-  }
-  .index-entry span {
-    font-size: 11px;
   }
 }

@@ -4,86 +4,8 @@
   text-align: left;
   text-shadow: none;
 }
-.garage-project {
-  padding: 24px 0;
-  scroll-margin-top: calc(var(--portfolio-header-height) + 24px);
-}
-.garage-project h3 {
-  font-size: 27px;
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  margin-bottom: 10px;
-}
-.garage-project p {
-  color: #b9b9c0;
-  font-size: 15px;
-  line-height: 1.65;
-  max-width: 57ch;
-  text-wrap: pretty;
-}
-.garage-project .garage-stack {
-  font: 11px/1.6 var(--font-display);
-  color: var(--color-muted);
-}
-.garage-project figure {
-  margin: 0;
-  min-width: 0;
-}
-.garage-project img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.garage-project-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 22px;
-  margin-top: 18px;
-  font-size: 13px;
-}
-.garage-project-links > * {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  cursor: pointer;
-  padding: 4px 0;
-}
-.garage-project-links button {
-  color: var(--color-fg);
-  text-decoration: underline;
-  text-decoration-color: #777780;
-  text-underline-offset: 6px;
-  text-decoration-thickness: 1px;
-}
-.garage-project-links a {
-  color: var(--color-muted);
-}
-.garage-project-links :is(a, button):hover {
-  color: var(--color-fg);
-  text-decoration-color: var(--color-fg);
-}
-.garage-project-links :is(a, button):focus-visible {
-  outline: 2px solid var(--color-fg);
-  outline-offset: 5px;
-  border-radius: 3px;
-}
-.garage-project-copy {
-  display: flex;
-  flex-direction: column;
-}
 .preview-thumbnail {
   overflow: hidden;
-}
-@media (max-width: 767px) {
-  .garage-project-links > * {
-    min-height: 44px;
-  }
-}
-.garage-project .project-evidence {
-  font: 14px/1.6 var(--font-display);
-  max-width: 48ch;
-  color: var(--color-muted);
 }
 
 html:root #sec-more-work {
@@ -96,129 +18,6 @@ html:root #sec-more-work {
   -webkit-user-select: text;
 }
 
-.project-gallery-heading {
-  margin: 0 0 clamp(25px, 3.5vw, 48px);
-  font-size: var(--chapter-heading-size);
-  line-height: 1;
-  letter-spacing: -0.04em;
-  font-weight: 445;
-}
-
-.project-gallery .garage-project-compact {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 0;
-}
-
-.project-gallery .garage-project-copy {
-  min-width: 0;
-  padding-top: 8px;
-}
-
-.project-card-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-}
-
-.project-gallery .project-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.project-gallery h3 {
-  margin: 0;
-  font-size: clamp(22px, 2vw, 28px);
-  line-height: 1.13;
-  letter-spacing: -0.025em;
-  font-weight: 450;
-}
-
-.project-gallery h3 button {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 9px;
-  text-align: left;
-}
-
-.project-gallery h3 svg {
-  width: 17px;
-  height: 17px;
-  color: var(--color-muted);
-}
-
-.project-gallery h3 button:hover {
-  color: #fff;
-}
-
-.project-gallery h3 button:hover svg {
-  transform: translateX(3px);
-}
-
-.project-gallery .garage-project-copy > p {
-  margin: 0;
-  max-width: 55ch;
-  color: #b8b8c1;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.project-gallery .garage-project-links {
-  margin: 0;
-}
-
-.project-gallery .garage-project-links a {
-  min-height: 44px;
-  gap: 4px;
-  white-space: nowrap;
-  font-size: 13px;
-}
-
-.project-gallery figure > figcaption {
-  display: none;
-}
-
-html:root #sec-more-work .preview-thumbnail {
-  position: relative;
-  aspect-ratio: 2 / 1;
-  border-radius: 11px;
-  background: var(--project-preview-surface, var(--color-panel));
-}
-
-html:root #sec-more-work .preview-thumbnail > :is(img, .screenshot-unavailable) {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-html:root #sec-more-work .preview-thumbnail > img {
-  object-fit: var(--project-preview-fit, cover);
-  object-position: var(--project-preview-position, center);
-  transform: scale(var(--project-preview-zoom, 1));
-  transform-origin: var(--project-preview-origin, center);
-}
-
-.project-gallery .preview-thumbnail > .screenshot-unavailable {
-  min-height: 0;
-  padding: 12px;
-}
-
-#project-worth {
-  --project-preview-zoom: 1.12;
-  --project-preview-origin: 90% 54%;
-}
-
-#project-platform {
-  --project-preview-fit: contain;
-  --project-preview-surface: #f4f3fa;
-}
-
 @media (max-width: 767px) {
   html:root #sec-more-work {
     padding-block: calc(var(--portfolio-header-height) + 30px) 56px;
@@ -228,4 +27,19 @@ html:root #sec-more-work .preview-thumbnail > img {
   display: grid;
   gap: clamp(28px, 4.5vw, 64px);
   margin-bottom: clamp(36px, 6vw, 72px);
+}
+
+html:root .portfolio-chrome .project-scenes #project-wherever h3 {
+  font: 500 clamp(25px, 2.8vw, 46px)/1 var(--font-display);
+  letter-spacing: -0.037em;
+}
+#project-wherever h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.35em;
+}
+
+#sec-more-work #project-worth {
+  border-top-color: transparent;
 }

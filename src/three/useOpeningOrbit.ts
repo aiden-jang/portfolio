@@ -16,15 +16,6 @@ import type { RigState } from './useOrbitGesture';
 const HOLD_SECONDS = 0.18;
 type Phase = 'waiting' | 'playing' | 'interrupted' | 'reduced';
 
-let observer: ((phase: Phase) => void) | undefined;
-
-export function observeOpeningOrbit(listener: (phase: Phase) => void) {
-  observer = listener;
-  return () => {
-    if (observer === listener) observer = undefined;
-  };
-}
-
 function openingState() {
   const { carIndex, cameraResetVersion, refs, themeName } = useAppStore.getState();
   return {
@@ -36,7 +27,6 @@ function openingState() {
     elapsed: 0,
     offset: 0,
     lastShot: undefined as ReturnType<typeof sampleCorvetteLoop> | undefined,
-    reportedPhase: undefined as Phase | undefined,
     scrolled: false,
     leftIntro: false,
     model: refs.carModel,
@@ -203,10 +193,6 @@ export function useOpeningOrbit() {
       useOpeningPlayback.setState({ playback: 'off' });
     motionState.openingOrbitProgress =
       !corvette && motion.phase === 'playing' ? clamp(1 + motion.offset / arc, 0, 1) : 0;
-    if (observer && motion.reportedPhase !== motion.phase) {
-      motion.reportedPhase = motion.phase;
-      observer(motion.phase);
-    }
     if (shot) motion.lastShot = shot;
     if (
       !shot &&

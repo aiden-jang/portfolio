@@ -1,11 +1,6 @@
 /* Preview treatments follow the page gutter and the existing sticky timeline. */
 #sec-more-work .project-scenes {
   gap: 0;
-  margin-bottom: clamp(44px, 7vw, 96px);
-}
-.project-gallery-heading {
-  color: #b9b9b6;
-  font-size: clamp(21px, 2.4vw, 36px);
   margin-bottom: 0;
 }
 #project-iguess canvas {
@@ -16,217 +11,10 @@
 }
 #project-wherever {
   background: #191b17;
-  --scene-run: min(60svh, 560px);
-}
-#project-wherever h3 i {
-  font-weight: 350;
-  color: #a99b86;
-  font-style: normal;
-}
-.finish-cue,
-.finish-cue-manual {
-  margin-top: 15px;
-  color: #e7e0d6;
-  font: 460 clamp(14px, 1.3vw, 19px)/1.4 var(--font-display);
-  opacity: clamp(0, calc(1 - var(--finish-paint, 0) * 5), 1);
-}
-.finish-cue-manual {
-  opacity: 1;
-  display: none;
-}
-@media (prefers-reduced-motion: reduce), (max-height: 490px) {
-  .finish-cue {
-    display: none;
-  }
-  .finish-cue-manual {
-    display: block;
-  }
-}
-.duet {
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  position: relative;
-  --desk-height: calc(100svh - var(--portfolio-header-height));
-}
-.duet-stage {
-  position: relative;
-}
-.duet article {
-  position: relative;
-  color: #f7f1e6;
-  background: #111115;
-  scroll-margin-top: var(--portfolio-header-height);
-}
-.duet .cut-id {
-  position: absolute;
-  z-index: 2;
-  top: clamp(16px, 4svh, 40px);
-  left: var(--portfolio-gutter);
-  right: var(--portfolio-gutter);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-html:root .portfolio-chrome .duet .cut-id h3 {
-  font: 500 clamp(25px, 2.8vw, 46px)/1 var(--font-display);
-  letter-spacing: -0.055em;
-  margin: 0;
-  color: inherit;
-}
-.cut-id a {
-  font: 450 14px/1.3 var(--font-display);
-  padding: 12px 0;
-}
-.duet .sketch {
-  min-height: var(--desk-height);
-  display: grid;
-  align-items: center;
-  overflow: hidden;
-  background: radial-gradient(ellipse at 75% 55%, #25231f, #121216 60%);
-}
-.duet #project-iguess canvas {
-  grid-area: 1/2;
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: none;
-  aspect-ratio: 960/605;
-}
-#project-mrrp.room-shot {
-  height: var(--desk-height);
-  min-height: 340px;
-  background: #2e2931;
-  color: #fff9ed;
-  overflow: hidden;
-}
-#project-mrrp.room-shot .cut-id {
-  color: #fff9ed;
-  text-shadow: 0 1px 8px #100e13;
-}
-#project-mrrp.room-shot .bean-window {
-  width: 100%;
-  height: 100%;
-  max-height: none;
-  aspect-ratio: auto;
-  position: relative;
-}
-#project-mrrp.room-shot .bean-window::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, #15101e85, transparent 23%, transparent 77%, #18121c78);
 }
 html:root .portfolio-chrome .project-scenes #project-wherever h3 {
   font-size: clamp(25px, 2.8vw, 46px);
   color: inherit;
-}
-#project-wherever h3 i {
-  color: #d7caba;
-}
-.paper {
-  background: #f2eedf;
-  padding: clamp(18px, 2vw, 30px);
-  position: relative;
-}
-.paper strong {
-  display: block;
-  font: 450 clamp(50px, 5.2vw, 83px)/0.95 var(--font-display);
-  letter-spacing: -0.075em;
-}
-.stubs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
-.stub {
-  transform: translate(calc(-6px * var(--tear, 1)), calc(13px * var(--tear, 1)))
-    rotate(calc(-2deg * var(--tear, 1)));
-  transform-origin: 70% 0;
-}
-.stub.due {
-  background: #d4e5d6;
-  transform: translate(calc(6px * var(--tear, 1)), calc(28px * var(--tear, 1)))
-    rotate(calc(3deg * var(--tear, 1)));
-  transform-origin: 30% 0;
-}
-.stub::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -5px;
-  height: 5px;
-  background:
-    linear-gradient(135deg, #f2eedf 25%, transparent 25%) 0 0/10px 10px,
-    linear-gradient(225deg, #f2eedf 25%, transparent 25%) 0 0/10px 10px;
-}
-.stub.due::after {
-  filter: sepia(0.14) hue-rotate(65deg);
-}
-.stub strong {
-  font-size: clamp(25px, 3.25vw, 49px);
-}
-@media (prefers-reduced-motion: no-preference) and (min-height: 610px) {
-  .duet {
-    height: calc(var(--desk-height) + 245svh);
-  }
-  .duet-stage {
-    position: sticky;
-    top: var(--portfolio-header-height);
-    height: var(--desk-height);
-    isolation: isolate;
-    overflow: hidden;
-  }
-  .duet .room-shot {
-    position: absolute;
-    inset: 0;
-    clip-path: circle(var(--iris, 0px) at var(--iris-x, 72%) var(--iris-y, 55%));
-  }
-  #project-wherever {
-    --scene-run: 100svh;
-  }
-}
-@media (max-width: 700px) {
-  .duet #project-iguess canvas {
-    width: 100%;
-    height: auto;
-    align-self: center;
-  }
-  .paper strong {
-    font-size: 45px;
-  }
-  .stub strong {
-    font-size: 31px;
-  }
-  .stub {
-    padding: 15px 17px;
-  }
-}
-@media (prefers-reduced-motion: reduce), (max-height: 609px) {
-  .duet .sketch {
-    min-height: max(420px, 80svh);
-  }
-  .stub,
-  .stub.due {
-    transform: none;
-  }
-}
-.duet .sketch,
-.duet .room-shot {
-  isolation: isolate;
-}
-#project-wherever h3 a {
-  display: inline-block;
-  min-height: 44px;
-  padding: 6px 0;
-}
-#project-wherever h3 a span {
-  font: 400 0.38em var(--font-display);
-  vertical-align: super;
-}
-#project-iodine {
-  --scene-run: min(45svh, 360px);
 }
 #project-iodine .recovery {
   --editor-edge: clamp(15px, 3vw, 38px);
@@ -302,29 +90,12 @@ html:root .portfolio-chrome .project-scenes #project-wherever h3 {
 .recovery[data-restored='true'] .recovery-bottom span {
   color: #b7d9bc;
 }
-#sec-experience .experience-grid {
-  grid-template-areas: 'history proof';
-  row-gap: 0;
-}
 .batch-lane {
   margin-top: clamp(36px, 6.5svh, 80px);
   border-top: 1px solid var(--color-line);
 }
 .batch-lane .experience-lead {
   padding: clamp(18px, 5svh, 55px) 0;
-}
-.batch-lane .experience-measure {
-  gap: 10px;
-}
-.batch-lane .experience-measure > span:last-child {
-  transition: color 0.3s;
-}
-.batch-lane:has([data-phase='after']) .experience-from,
-.batch-lane:has([data-phase='after']) .experience-change {
-  color: #a5aba4;
-}
-.batch-lane:has([data-phase='after']) .experience-measure > span:last-child {
-  color: #d9f1d7;
 }
 .batch-lane .batching-spread {
   border-radius: 0;
@@ -341,14 +112,6 @@ html:root #sec-experience {
 html:root #sec-about {
   padding-bottom: 0;
 }
-.about-framing-notes {
-  padding-block: 12px 18px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px;
-}
 html:root #sec-contact {
   align-items: flex-start;
   padding-top: max(120px, 17svh);
@@ -362,10 +125,6 @@ html:root #sec-contact {
   }
 }
 @media (max-width: 767px) {
-  #sec-experience .experience-grid {
-    grid-template-areas: 'history' 'proof';
-    row-gap: 22px;
-  }
   #project-iodine :is(.recovery-meta, .recovery-bottom) {
     font-size: 12px;
   }
@@ -374,9 +133,6 @@ html:root #sec-contact {
   }
   .batch-lane .experience-lead {
     padding-top: 12px;
-  }
-  .about-framing-notes {
-    padding-block: 5px 10px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -412,10 +168,6 @@ html:root #sec-contact {
   pointer-events: none;
 }
 
-@media (width < 768px) and (height <= 780px) {
-  .duet #project-iguess canvas {
-    width: min(100%, 410px);
-    max-height: 41svh;
-    object-fit: contain;
-  }
+#project-bloomnote {
+  scroll-margin-top: var(--portfolio-header-height);
 }

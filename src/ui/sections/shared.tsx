@@ -1,29 +1,17 @@
 import type { ReactNode } from 'react';
 
-export const PANEL_BASE = 'panel pointer-events-auto max-w-[420px]';
-export const H2 =
-  'mt-3 mb-4 text-[clamp(2rem,4vw,2.75rem)] leading-[1.1] font-medium tracking-[-0.04em]';
-type SectionSide = 'left' | 'right' | 'center';
-
 export function Section({
   id,
   side,
-  desktopVertical = 'center',
-  mobileVertical = 'center',
+  vertical = 'center',
   children,
 }: {
   id: string;
-  side: SectionSide;
-  desktopVertical?: 'center' | 'top';
-  mobileVertical?: 'center' | 'top';
+  side: 'left' | 'center';
+  vertical?: 'center' | 'top';
   children: ReactNode;
 }) {
-  const desktopJustify =
-    side === 'left'
-      ? 'md:justify-start'
-      : side === 'right'
-        ? 'md:justify-end'
-        : 'md:justify-center';
+  const desktopJustify = side === 'left' ? 'md:justify-start' : 'md:justify-center';
   const desktopText = side === 'center' ? 'md:text-center' : 'md:text-left';
   return (
     <section
@@ -31,9 +19,9 @@ export function Section({
       className={`
         min-h-[100dvh] flex pointer-events-none
         px-[6vw] md:px-[5vw]
-        ${mobileVertical === 'top' ? 'items-start pt-[11vh]' : 'items-center pt-[12vh]'}
+        ${vertical === 'top' ? 'items-start pt-[11vh]' : 'items-center pt-[12vh]'}
         pb-[max(13rem,24vh)]
-        ${desktopVertical === 'top' ? 'md:items-start md:pt-[11rem] md:pb-12' : 'md:items-center md:py-0'}
+        ${vertical === 'top' ? 'md:items-start md:pt-[11rem] md:pb-12' : 'md:items-center md:py-0'}
         justify-center text-center
         ${desktopJustify} ${desktopText}
       `}

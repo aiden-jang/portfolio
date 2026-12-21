@@ -17,7 +17,8 @@ Retry remounts the scene and retains the selected model, paint and lighting.
 `RearFinish` drives the F40 sequence and renders Contact. The slider, keyboard
 controls and Garage notes share the frames in `wing-art/` through
 `rear-finish-art.ts`. The closing view keeps the email, copy action, social links
-and model credits accessible independently of WebGL.
+and model credits accessible independently of WebGL. Contact uses that same
+backdrop. The clay and paint frames are available before the canvas draws.
 
 `CarControls` gives paint, lighting and optional interactions stable sizes while
 they are in use. Unsupported interactions collapse, and fixed-livery cars use a
@@ -145,7 +146,9 @@ The Work index leads with meanwhile. and Iodine. `ProjectCovers` pairs each
 personal project with an interactive preview, a link to its standalone page and
 a separate external destination. The selected cover travels in the URL. When
 returning from a project, `workIndexNavigation` restores the original control
-and its position in the viewport.
+and its position in the viewport. Project notes use the order in
+`WORK_INDEX_PROJECTS`. Previous and next stay within either the personal and
+open-source projects or the employer case studies.
 
 `src/ui/personalRoutes.ts` maps project IDs to pages under `/cases/` and to
 the relevant demonstration. Vite renders the initial page and its social

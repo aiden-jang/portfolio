@@ -1,46 +1,30 @@
-import { useFinishStudy } from '../../three/finishStudy';
 import { copyText } from '../../browserSharing';
-import { F40_INDEX } from '../../config';
 import { contactEmail as EMAIL, resumeHref } from '../../data/contact';
-import { useAppStore } from '../../store';
 import { useShareFeedback } from '../useShareFeedback';
-import { H2, PANEL_BASE, Section } from './shared';
+import { Section } from './shared';
 import { Credits } from './Credits';
-import { ContactPoster } from './ContactPoster';
 
 const SOCIAL_LINKS = [
   { label: 'GitHub', url: 'https://github.com/aiden-jang' },
   { label: 'LinkedIn', url: 'https://linkedin.com/in/aidenjang' },
 ];
 
-export function ContactSection({ sharedBackdrop = false } = {}) {
-  const recorded = useFinishStudy((s) => s.recorded);
-  const needsPoster = useAppStore((s) => s.sceneUnavailable || s.renderedCarIndex !== F40_INDEX);
+export function ContactSection() {
   return (
     <Section id="sec-contact" side="center">
-      {!sharedBackdrop && (needsPoster || recorded) && <ContactPoster className="contact-poster" />}
-      <div className={PANEL_BASE}>
+      <div className="panel pointer-events-auto max-w-[420px]">
         <div className="contact-copy-block">
-          <h2 className={sharedBackdrop ? 'closing-title' : H2}>
+          <h2 className="closing-title">
             Let’s <em>talk.</em>
           </h2>
-          <EmailActions sharedBackdrop={sharedBackdrop} />
+          <EmailActions />
         </div>
       </div>
       <footer className="contact-footer">
-        {sharedBackdrop && (
-          <>
-            <SocialLinks />
-            <a
-              href={resumeHref}
-              target="_blank"
-              rel="noopener"
-              aria-describedby="external-link-hint"
-            >
-              Résumé <span aria-hidden="true">↗</span>
-            </a>
-          </>
-        )}
+        <SocialLinks />
+        <a href={resumeHref} target="_blank" rel="noopener" aria-describedby="external-link-hint">
+          Résumé <span aria-hidden="true">↗</span>
+        </a>
         <Credits />
         <nav className="contact-policy-links" aria-label="Legal">
           <a href="https://accounts.aidenjang.com/privacy#legal-cookies-and-analytics">Privacy</a>
@@ -50,7 +34,7 @@ export function ContactSection({ sharedBackdrop = false } = {}) {
   );
 }
 
-function EmailActions({ sharedBackdrop }: { sharedBackdrop: boolean }) {
+function EmailActions() {
   const { result: copyState, run } = useShareFeedback(EMAIL);
   const copied = copyState === 'copied';
   const failed = copyState === 'failed';
@@ -103,7 +87,6 @@ function EmailActions({ sharedBackdrop }: { sharedBackdrop: boolean }) {
           </svg>
         </button>
       </div>
-      {!sharedBackdrop && <SocialLinks />}
       <p id="contact-copy-status" className="contact-copy-status" role="status">
         {failed
           ? 'You can select the address or open it in your email app.'

@@ -101,5 +101,4 @@ export type WorkDetail = {
   preview?: string;
   moment?: string;
   principle?: string;
-  categories?: Array<'realtime' | 'ai' | 'social' | 'systems'>;
 };

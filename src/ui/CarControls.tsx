@@ -5,7 +5,7 @@ import { CarPicker } from './CarPicker';
 import { ColorSwatches, MobileColorButton } from './ColorSwatches';
 import { CarDetailButton } from './CarDetailButton';
 import { HeadlightButton } from './HeadlightButton';
-import { MobileThemeButton, ThemeToggle } from './ThemeToggle';
+import { ThemeToggle } from './ThemeToggle';
 import { Hint, AllControlsButton } from './Hint';
 import './car-controls.css';
 import { useEffect, useRef } from 'react';
@@ -80,7 +80,7 @@ export function CarControls() {
                   <MobileColorButton />
                 </div>
               )}
-              <MobileThemeButton />
+              <ThemeToggle />
               <CarActionSlot />
               <IntroActions />
             </div>

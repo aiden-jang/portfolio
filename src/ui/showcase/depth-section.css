@@ -22,18 +22,6 @@
 .earth-depth figcaption span {
   color: #b0c6ce;
 }
-.earth-depth-plot {
-  display: grid;
-  grid-template-columns: 34px 1fr;
-  min-height: 166px;
-}
-.earth-depth-ticks {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  color: #b0c6ce;
-  font: 11px/1 var(--font-mono);
-}
 .earth-depth dl {
   position: relative;
   margin: 5px 0;
@@ -76,9 +64,6 @@
   font: 600 13px/1 var(--font-mono);
 }
 @media (max-width: 767px) {
-  html:root #project-meanwhile .earthquake-still {
-    aspect-ratio: 2.2;
-  }
   .earth-depth {
     margin-block: 10px;
   }
@@ -90,8 +75,4 @@
 }
 .earth-depth dt button:is(:hover, [aria-pressed='true']) {
   text-decoration: underline;
-}
-.earth-depth dd[data-highlight='true'] {
-  color: #ffe0b3;
-  font-weight: 650;
 }

@@ -40,7 +40,7 @@ function preview() {
 }
 
 it('links every engineering story directly from both indexes and retains the Work return anchor', () => {
-  const lane = caseStudyLane(experience.lead!, 'all').map(workId);
+  const lane = caseStudyLane(experience.lead!).map(workId);
   const readPages = (work: boolean) => render(work).map((link) => storyAtLocation(link));
   expect(readPages(false)).toEqual([...lane.slice(1), lane[0]]);
   expect(readPages(true)).toEqual(lane);

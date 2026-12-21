@@ -1,24 +1,3 @@
-html:root #project-iodine .iodine-scene-content {
-  display: block;
-  width: min(100%, 940px);
-  max-width: none;
-  align-self: center;
-}
-html:root #project-iodine .iodine-scene-content .recovery {
-  --editor-edge: clamp(12px, 3vw, 36px);
-  border-radius: 7px;
-}
-html:root #project-iodine .iodine-scene-content .recovery-source {
-  padding-block: clamp(28px, 6.8svh, 63px);
-  font-size: clamp(10px, 3.45cqi, 18px);
-  white-space: nowrap;
-}
-html:root #project-iodine .iodine-scene-content .recovery-line {
-  display: block;
-  transition: none;
-  font-size: clamp(12px, 4.65cqi, 37px);
-  letter-spacing: -0.045em;
-}
 html:root #project-iodine .recovery-line .removed {
   display: inline;
   transition: none;
@@ -35,10 +14,4 @@ html:root #project-iodine .recovery[data-restored='true'] .recovery-line {
 }
 .iodine-case-screenshot .iodine-demo {
   margin-block: 12px 0;
-}
-#batching-study .experience-measure > span:last-child {
-  color: #b8c7bf;
-}
-#batching-study:has(.batching-spread[data-phase='after']) .experience-measure > span:last-child {
-  color: #dbffe9;
 }

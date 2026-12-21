@@ -7,8 +7,6 @@ import { EvidenceRoute } from './ui/creative/EvidenceRoute';
 import { storyAtLocation, legacyCase, evidenceHref } from './ui/creative/storyRoutes';
 import './ui/composition-polish.css';
 import './ui/portfolio-sequence.css';
-import './ui/shorter-timing.css';
-import './ui/portfolio-finish.css';
 import './ui/scroll-choreography.css';
 import './ui/featured-proof.css';
 import './ui/showcase/work-sequence.css';

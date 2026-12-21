@@ -84,52 +84,6 @@ html:root :is(#sec-work, #sec-more-work, #sec-experience, #sec-about) {
 html:root #sec-work {
   padding-block: 100px 80px;
 }
-html:root .project-featured-group {
-  display: grid;
-  gap: 104px;
-}
-html:root .garage-project-featured {
-  display: grid;
-  align-items: center;
-  gap: 72px;
-  padding: 0;
-  border: 0;
-}
-html:root .garage-project-featured .garage-project-copy {
-  display: block;
-  margin: 0;
-}
-html:root .garage-project-featured h3 {
-  font-size: 42px;
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.035em;
-  margin-bottom: 22px;
-}
-html:root .garage-project-featured .garage-project-copy > p:first-of-type {
-  font-size: 16px;
-  line-height: 1.7;
-  max-width: 36ch;
-  color: #c6c6cd;
-}
-html:root .garage-project-featured .garage-stack {
-  margin-top: 22px;
-  font-size: 12px;
-}
-html:root .garage-project-featured .garage-project-links {
-  margin-top: 20px;
-  gap: 22px;
-}
-html:root .garage-project-featured .project-role {
-  margin-block: -10px 20px;
-  font-size: 12px;
-}
-html:root .garage-project-featured figcaption {
-  font-size: 11px;
-  margin-top: 12px;
-  color: #aaaab3;
-  line-height: 1.65;
-}
 html:root #sec-contact {
   --contact-gutter: var(--portfolio-gutter);
 }
@@ -154,12 +108,6 @@ html:root :is(a, button, summary):focus-visible {
   html:root .garage-intro h1 {
     font-size: 96px;
   }
-  html:root .garage-project-featured {
-    gap: 40px;
-  }
-  html:root .garage-project-featured h3 {
-    font-size: 32px;
-  }
 }
 @media (max-width: 767px) {
   html:root {
@@ -176,10 +124,6 @@ html:root :is(a, button, summary):focus-visible {
     margin-top: 18px;
     font-size: 14px;
   }
-  html:root .portfolio-mobile-header > a {
-    border: 0;
-    background: transparent;
-  }
   html:root .orbit-invitation {
     bottom: 148px;
     font-size: 11px;
@@ -193,46 +137,6 @@ html:root :is(a, button, summary):focus-visible {
   }
   html:root #sec-work {
     padding-block: 76px 56px;
-  }
-  html:root .project-featured-group {
-    gap: 72px;
-  }
-  html:root .garage-project-featured {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-  }
-  html:root .garage-project-featured > figure {
-    order: 1;
-  }
-  html:root .garage-project-featured > .garage-project-copy {
-    order: 2;
-    margin-top: 22px;
-  }
-  html:root .garage-project-featured h3 {
-    font-size: 30px;
-    margin-bottom: 16px;
-  }
-  html:root .garage-project-featured .garage-project-copy > p:first-of-type {
-    font-size: 15px;
-    line-height: 1.7;
-  }
-  html:root .garage-project-featured .garage-stack {
-    font-size: 11px;
-    margin-top: 16px;
-  }
-  html:root .garage-project-featured .garage-project-links {
-    margin-top: 12px;
-  }
-  html:root .garage-project-featured .project-proof {
-    display: block;
-    margin-top: 10px;
-    font-size: 11px;
-    line-height: 1.65;
-  }
-  html:root .garage-project-featured figcaption:not(.project-proof) {
-    display: none;
   }
   html:root #sec-contact h2 {
     font-size: 64px;

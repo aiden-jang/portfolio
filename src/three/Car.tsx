@@ -1,4 +1,3 @@
-import { useFinishStudy } from './finishStudy';
 import { exhibitWheel } from '../garageExhibits/geometry';
 import { useGarageExhibit } from '../garageExhibits/state';
 import { prepareBrakePivot } from '../garageExhibits/parts';
@@ -222,7 +221,7 @@ export function Car() {
   useFrame((state, dt) => {
     const app = useAppStore.getState();
     const review = useGarageStudio.getState();
-    const closing = app.isContactVisible || useFinishStudy.getState().active;
+    const closing = app.isContactVisible;
     group.visible =
       !useLineup.getState().active &&
       (!closing || review.active || displayedIndex.current === F40_INDEX);

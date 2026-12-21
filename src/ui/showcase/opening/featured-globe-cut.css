@@ -1,25 +1,4 @@
 @import './showroom-rise.css';
-
-html[data-featured-globe-cut] #project-iodine .iodine-scene-content .recovery {
-  container-type: inline-size;
-  --editor-edge: clamp(12px, 2.8vw, 34px);
-}
-html[data-featured-globe-cut]
-  #project-iodine
-  .iodine-scene-content
-  .recovery-source
-  .recovery-line {
-  white-space: pre;
-  font-size: clamp(12px, 5.6cqi, 42px);
-  line-height: 1.35;
-}
-html[data-featured-globe-cut]
-  #project-iodine
-  .iodine-scene-content
-  .recovery-source
-  > div:not(.recovery-line) {
-  white-space: pre-wrap;
-}
 @media (prefers-reduced-motion: no-preference) {
   html[data-featured-globe-cut][data-before-globe-cut] #sec-work {
     /* The globe's track reaches into Intro. Clip it until the cut so it
@@ -51,15 +30,6 @@ html[data-featured-globe-cut]
   html[data-featured-globe-cut] #sec-work .quake-journey-run::after {
     box-sizing: content-box;
     padding-block-end: var(--globe-cut-lead);
-  }
-}
-@media (max-width: 767px) {
-  html[data-featured-globe-cut]
-    #project-iodine
-    .iodine-scene-content
-    .recovery-source
-    .recovery-line {
-    font-size: clamp(12px, 4.75cqi, 17px);
   }
 }
 @media (prefers-reduced-motion: no-preference) {

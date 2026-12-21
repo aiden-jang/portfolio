@@ -51,7 +51,6 @@ html:root #sec-more-work .studio-garden-head h2 {
   align-self: end;
 }
 html:root #sec-more-work .studio-route[data-mode] {
-  --ground: #292027;
   --ink: #ffeed3;
   --muted: #d6bfb5;
 }
