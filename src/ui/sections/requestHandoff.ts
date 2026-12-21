@@ -6,11 +6,12 @@ import './request-ring.css';
 
 export function connectRequestHandoff(canvas: HTMLCanvasElement) {
   const section = canvas.closest<HTMLElement>('#sec-experience');
+  const lane = canvas.closest<HTMLElement>('#batching-study');
   const opening = section?.querySelector<HTMLElement>('.experience-opening');
   const work = document.querySelector<HTMLElement>('#sec-work');
   const feature = work?.querySelector<HTMLElement>('.earthquake-feature');
   const globe = feature?.querySelector<HTMLElement>('.preview-thumbnail');
-  if (!section || !opening || !work || !feature || !globe) return () => {};
+  if (!section || !lane || !opening || !work || !feature || !globe) return () => {};
 
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const layer = document.createElement('canvas');
@@ -21,6 +22,10 @@ export function connectRequestHandoff(canvas: HTMLCanvasElement) {
 
   let frame = 0;
   let nearby = false;
+  const alignSheet = () => {
+    const offset = opening.getBoundingClientRect().height + lane.clientTop;
+    section.style.setProperty('--ring-sheet-offset', offset + 'px');
+  };
   const clear = () => {
     if (!layer.isConnected) return;
     layer.remove();
@@ -28,9 +33,9 @@ export function connectRequestHandoff(canvas: HTMLCanvasElement) {
     delete work.dataset.ringExit;
     work.removeAttribute('data-globe-covered');
     delete section.dataset.ringEntry;
-    for (const key of ['hold', 'sky', 'copy', 'art', 'controls'])
+    for (const key of ['sky', 'copy', 'art', 'controls'])
       work.style.removeProperty('--ring-' + key);
-    for (const key of ['lift', 'arrival', 'print', 'links', 'history', 'summary'])
+    for (const key of ['sheet-offset', 'arrival', 'print', 'links', 'history', 'summary'])
       section.style.removeProperty('--ring-' + key);
   };
   const paint = () => {
@@ -59,18 +64,12 @@ export function connectRequestHandoff(canvas: HTMLCanvasElement) {
     const finish = ease(t, 0.855, 0.95);
     const approach = ease(t, 0.22, 0.68);
     const compact = innerWidth < 768;
-    const nudge = (compact ? 10 : 18) * (1 - arrival);
     const graphic = canvas.getBoundingClientRect();
     const art = globe.getBoundingClientRect();
     const height = printHeight(graphic.width, graphic.height);
     const print = {
       left: graphic.left,
-      top:
-        graphic.top -
-        opening.getBoundingClientRect().top +
-        end +
-        nudge +
-        (graphic.height - height) / 2,
+      top: graphic.top - opening.getBoundingClientRect().top + end + (graphic.height - height) / 2,
       width: graphic.width,
       height,
     };
@@ -96,11 +95,11 @@ export function connectRequestHandoff(canvas: HTMLCanvasElement) {
     if (finish < 1) paintRequestRing(ink, circle, print, t, compact);
     layer.style.opacity = String(1 - finish);
     if (!layer.isConnected) {
+      alignSheet();
       document.body.append(layer);
       work.dataset.ringExit = '';
       section.dataset.ringEntry = '';
     }
-    work.style.setProperty('--ring-hold', start - top + 'px');
     const sky = 1 - ease(t, 0.34, 0.58);
     work.style.setProperty('--ring-sky', String(sky));
     work.toggleAttribute('data-globe-covered', sky === 0);
@@ -110,7 +109,6 @@ export function connectRequestHandoff(canvas: HTMLCanvasElement) {
       '--ring-art',
       `translate(${circle.x - x}px,${circle.y - y}px) scale(${circle.radius / radius})`,
     );
-    section.style.setProperty('--ring-lift', end + nudge - top + 'px');
     section.style.setProperty('--ring-arrival', String(arrival));
     section.style.setProperty('--ring-links', arrival ? 'auto' : 'none');
     section.style.setProperty('--ring-print', String(finish));
@@ -128,7 +126,7 @@ export function connectRequestHandoff(canvas: HTMLCanvasElement) {
       target instanceof HTMLElement &&
       target.matches('.experience-case:focus-visible')
     ) {
-      // Releasing the lifted sheet moves this link below its apparent tab stop.
+      // Releasing the pinned sheet moves this link below its apparent tab stop.
       clear();
       target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     } else schedule();
@@ -142,7 +140,10 @@ export function connectRequestHandoff(canvas: HTMLCanvasElement) {
     { rootMargin: '150px 0px' },
   );
   observer.observe(work);
-  const resize = new ResizeObserver(schedule);
+  const resize = new ResizeObserver(() => {
+    if (layer.isConnected) alignSheet();
+    schedule();
+  });
   resize.observe(canvas);
   resize.observe(opening);
   resize.observe(globe);

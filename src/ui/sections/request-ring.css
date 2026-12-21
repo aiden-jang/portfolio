@@ -15,8 +15,14 @@
     & .earthquake-feature {
       pointer-events: none;
     }
+    /* Extend the globe's sticky range without moving the next section. */
+    & .quake-journey-run {
+      margin-block-end: -100lvh;
+    }
+    & .quake-journey-run::after {
+      margin-block-end: 100lvh;
+    }
     & .earthquake-feature {
-      translate: 0 var(--ring-hold);
       opacity: var(--ring-sky);
       background: transparent;
     }
@@ -35,19 +41,28 @@
       pointer-events: none;
     }
   }
-  #sec-experience[data-ring-entry] {
+  html:root .portfolio-chrome #sec-experience[data-ring-entry] {
     box-shadow: 0 -100svh #091219;
-    /* The lane stays in document coordinates even on a single long swipe. */
-    & .experience-opening,
-    & .batch-print-sheet {
-      translate: 0 var(--ring-lift);
-    }
+    /* Start both pins early while keeping the lane's scroll coordinates intact. */
     & .experience-opening {
+      position: sticky;
+      top: var(--portfolio-header-height);
+      margin-block: -100lvh 100lvh;
       box-shadow: 0 1px #aac9d338;
     }
     & #batching-study {
+      --ring-lead: calc(100lvh + var(--ring-sheet-offset));
       border-top-color: transparent;
       background: transparent;
+    }
+    & #batching-study .batch-print-sheet {
+      margin-block-start: calc(-1 * var(--ring-lead));
+      translate: 0 var(--ring-sheet-offset);
+    }
+    /* Returning the space on the sheet itself would shorten its sticky range. */
+    & #batching-study::after {
+      box-sizing: content-box;
+      padding-block-end: var(--ring-lead);
     }
     & .experience-content {
       opacity: var(--ring-arrival);

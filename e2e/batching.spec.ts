@@ -181,6 +181,30 @@ for (const width of [390, 1440]) {
     expect(Math.abs(landing!.y - midpoint!.y)).toBeLessThan(6);
     await move(0.72);
     await expect(ring).toHaveCSS('opacity', '1');
+    const pin = await page.evaluate(async () => {
+      const panels = document.querySelectorAll(
+        '.earthquake-feature, .experience-opening, .batch-print-sheet',
+      );
+      const tops = () => Array.from(panels, (el) => el.getBoundingClientRect().top);
+      const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      const baseline = tops();
+      const shifts = [];
+      const travel = [];
+      for (const dy of [26, -26]) {
+        const start = scrollY;
+        scrollBy({ top: dy, behavior: 'instant' });
+        travel.push(scrollY - start);
+        // Sample before the animation callback can hide a one-frame slip.
+        for (let i = 0; i < 3; i++) {
+          shifts.push(...tops().map((top, index) => Math.abs(top - baseline[index])));
+          await frame();
+        }
+      }
+      return { count: panels.length, travel, drift: Math.max(...shifts) };
+    });
+    expect(pin.count).toBe(3);
+    expect(pin.travel).toEqual([26, -26]);
+    expect(pin.drift).toBeLessThan(1);
     await move(-0.1);
     await expect(ring).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Compare the Kamchatka reports' })).toBeVisible();
