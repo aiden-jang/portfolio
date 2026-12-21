@@ -293,7 +293,7 @@ body[data-theme='blue']:not([data-contact-view='visible'], [data-car-view='readi
 }
 html:root .portfolio-chrome .rear-finish #sec-contact {
   --email-top: max(calc(var(--portfolio-header-height) + 32px), 29svh);
-  padding-inline: 7vw;
+  --contact-inset: 7vw;
   & .closing-title {
     position: static;
     width: auto;
@@ -345,7 +345,7 @@ html:root .portfolio-chrome .rear-finish #sec-contact {
   }
   @media (max-width: 899px) and (orientation: portrait) {
     --email-top: max(calc(var(--portfolio-header-height) + 20px), 17svh);
-    padding-inline: 5vw;
+    --contact-inset: 5vw;
     & .panel {
       margin-inline: auto;
     }

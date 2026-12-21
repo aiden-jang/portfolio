@@ -120,13 +120,20 @@ html:root .portfolio-chrome .rear-finish #sec-contact {
   --email-top: max(calc(var(--portfolio-header-height) + 32px), 25svh);
   min-height: 100svh;
   margin-top: -100svh;
-  padding: var(--email-top) var(--portfolio-gutter) 0;
-  display: block;
+  padding: 0;
+  display: flow-root;
   pointer-events: none;
+}
+/* Keep the section itself at its hash destination as the copy fades in over the film. */
+.rear-finish .contact-pin {
+  position: sticky;
+  top: 0;
+  margin-top: -100svh;
+  min-height: 100svh;
+  padding: var(--email-top) var(--contact-inset) 0;
 }
 html:root .rear-finish #sec-contact .panel {
   pointer-events: none;
-  transform: translateY(calc(-1 * var(--contact-offset, 0px)));
   visibility: hidden;
   width: fit-content;
   max-width: 100%;
@@ -174,7 +181,6 @@ html:root .rear-finish #sec-contact .contact-footer {
   visibility: hidden;
 }
 html:root .rear-finish #sec-contact[data-show-footer] .contact-footer {
-  transform: translateY(calc(-1 * var(--contact-offset, 0px)));
   visibility: visible;
   opacity: var(--handoff, 0);
 }

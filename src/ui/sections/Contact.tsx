@@ -12,24 +12,26 @@ const SOCIAL_LINKS = [
 export function ContactSection() {
   return (
     <Section id="sec-contact" side="center">
-      <div className="panel pointer-events-auto max-w-[420px]">
-        <div className="contact-copy-block">
-          <h2 className="closing-title">
-            Let’s <em>talk.</em>
-          </h2>
-          <EmailActions />
+      <div className="contact-pin">
+        <div className="panel pointer-events-auto max-w-[420px]">
+          <div className="contact-copy-block">
+            <h2 className="closing-title">
+              Let’s <em>talk.</em>
+            </h2>
+            <EmailActions />
+          </div>
         </div>
+        <footer className="contact-footer">
+          <SocialLinks />
+          <a href={resumeHref} target="_blank" rel="noopener" aria-describedby="external-link-hint">
+            Résumé <span aria-hidden="true">↗</span>
+          </a>
+          <Credits />
+          <nav className="contact-policy-links" aria-label="Legal">
+            <a href="https://accounts.aidenjang.com/privacy#legal-cookies-and-analytics">Privacy</a>
+          </nav>
+        </footer>
       </div>
-      <footer className="contact-footer">
-        <SocialLinks />
-        <a href={resumeHref} target="_blank" rel="noopener" aria-describedby="external-link-hint">
-          Résumé <span aria-hidden="true">↗</span>
-        </a>
-        <Credits />
-        <nav className="contact-policy-links" aria-label="Legal">
-          <a href="https://accounts.aidenjang.com/privacy#legal-cookies-and-analytics">Privacy</a>
-        </nav>
-      </footer>
     </Section>
   );
 }

@@ -42,10 +42,10 @@ export function LeafHandoff({
       if (source) {
         layer!.style.visibility = 'hidden';
         source.removeAttribute('data-shed');
-        garden!.style.removeProperty('--garden-shift');
+        garden!.style.removeProperty('--garden-pan');
         garden!.style.removeProperty('--garden-title');
         stage!.style.removeProperty('pointer-events');
-        desk!.style.removeProperty('transform');
+        desk!.removeAttribute('data-leaf');
         desk!.style.removeProperty('opacity');
         desk!.style.removeProperty('--ink-tools');
         desk!.removeAttribute('data-arriving');
@@ -74,13 +74,13 @@ export function LeafHandoff({
         source?.removeAttribute('data-shed');
         source = leaf;
         source.setAttribute('data-shed', '');
+        desk!.setAttribute('data-leaf', '');
       }
       const dissolve = ease(progress, 0.09, 0.51);
       const pan = Math.min(186, height * 0.18) * dissolve;
       garden!.style.setProperty('--garden-title', String(1 - ease(progress, 0.06, 0.23)));
       stage!.style.pointerEvents = progress < 0.3 ? 'none' : 'auto';
-      garden!.style.setProperty('--garden-shift', height * progress - pan + 'px');
-      desk!.style.transform = 'translateY(' + -distance + 'px)';
+      garden!.style.setProperty('--garden-pan', -pan + 'px');
       desk!.style.opacity = String(dissolve);
       desk!.style.setProperty('--ink-tools', String(ease(progress, 0.89, 1)));
       desk!.toggleAttribute('data-arriving', progress < 0.95);
@@ -160,7 +160,14 @@ export function LeafHandoff({
     const watch = new IntersectionObserver(observe, { rootMargin: '90px 0px' });
     watch.observe(garden);
     watch.observe(stage);
-    const size = new ResizeObserver(schedule);
+    const size = new ResizeObserver(() => {
+      // Taller gardens must scroll to their last row before the leaf takes off.
+      const inset = parseFloat(getComputedStyle(desk).top) || 0;
+      const top = inset + desk.clientHeight - garden.clientHeight;
+      garden.style.setProperty('--garden-top', top + 'px');
+      schedule();
+    });
+    size.observe(garden);
     size.observe(stage);
     size.observe(canvas);
     const selection = new MutationObserver(schedule);
@@ -175,6 +182,7 @@ export function LeafHandoff({
       cancelAnimationFrame(frame);
       watch.disconnect();
       size.disconnect();
+      garden.style.removeProperty('--garden-top');
       selection.disconnect();
       window.removeEventListener('scroll', schedule);
       media.removeEventListener('change', schedule);

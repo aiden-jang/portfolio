@@ -58,7 +58,6 @@ export function RearFinish() {
     let lastFixed = false;
     let span = 0;
     let lastProgress = -1;
-    let lastOffset = -1;
 
     function schedule() {
       if (alive && !next) next = requestAnimationFrame(render);
@@ -72,9 +71,8 @@ export function RearFinish() {
     function render() {
       next = 0;
       const fixed = reduced.matches || !span;
-      const contactTop = contact.getBoundingClientRect().top;
       const timeline = fixed
-        ? Number(contactTop <= innerHeight * 0.55)
+        ? Number(contact.getBoundingClientRect().top <= innerHeight * 0.55)
         : clamp(-lane.getBoundingClientRect().top / span, 0, 1);
       const contactEntered = timeline >= 0.773;
       const progress = fixed
@@ -82,11 +80,6 @@ export function RearFinish() {
           ? 1
           : manual
         : easedProgress(timeline, paintFrom, paintTo);
-      const offset = clamp(contactTop, 0, innerHeight);
-      if (offset !== lastOffset) {
-        lastOffset = offset;
-        contact.style.setProperty('--contact-offset', offset + 'px');
-      }
       if (lastTime !== timeline || fixed !== lastFixed) {
         lastFixed = fixed;
         lastTime = timeline;

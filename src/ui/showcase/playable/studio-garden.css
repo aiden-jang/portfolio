@@ -7,10 +7,11 @@ html:root #sec-more-work #project-bloomnote.studio-garden {
   min-width: 0;
   margin: 0;
   padding: 0;
-  background:
+  --garden-sky:
     linear-gradient(0deg, #14151f8f, transparent 39%),
     radial-gradient(ellipse at 74% 52%, #5f424660, transparent 54%),
     linear-gradient(124deg, #101827 1%, #222236 58%, #382d38 94%);
+  background: var(--garden-sky);
   color: var(--garden-ink);
   text-align: left;
   text-shadow: none;

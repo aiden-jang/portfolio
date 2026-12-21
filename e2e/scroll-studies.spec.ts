@@ -140,3 +140,64 @@ for (const width of [1440, 390]) {
     await expect.poll(progress).toBe(1);
   });
 }
+
+for (const width of [1440, 390]) {
+  test(`garden, drawing desk and Contact stay pinned during scroll at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.route('**/*.glb', (route) => route.abort());
+    await page.goto('/#project-bloomnote');
+    const garden = page.locator('.studio-garden-page');
+    const desk = page.locator('.studio-desk-pin');
+    await expect(garden).toBeInViewport();
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+
+    const checkPin = async (selector: string) => {
+      const panel = page.locator(selector);
+      await expect(panel).toBeInViewport();
+      const samples = await panel.evaluate(async (el) => {
+        const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+        const top = () => el.getBoundingClientRect().top;
+        await frame();
+        await frame();
+        const origin = top();
+        const shifts = [];
+        const travel = [];
+        for (const dy of [6, 26, -26, -6]) {
+          const start = scrollY;
+          scrollBy({ top: dy, behavior: 'instant' });
+          travel.push(scrollY - start);
+          // Sampling only after the scroll handler runs misses the one-frame jump.
+          for (let i = 0; i < 3; i++) {
+            shifts.push(Math.abs(top() - origin));
+            await frame();
+          }
+        }
+        return { travel, drift: Math.max(...shifts) };
+      });
+      expect(samples.travel).toEqual([6, 26, -26, -6]);
+      expect(samples.drift, selector).toBeLessThan(1);
+    };
+
+    const moveToLeaf = (progress: number) =>
+      desk.evaluate((pin, progress) => {
+        const lane = pin.closest('.studio-route')!;
+        const top = lane.getBoundingClientRect().top - parseFloat(getComputedStyle(pin).top);
+        scrollBy({ top: top - (1 - progress) * pin.clientHeight, behavior: 'instant' });
+      }, progress);
+    await moveToLeaf(0);
+    await checkPin('.studio-garden-page');
+    await moveToLeaf(0.71);
+    await expect(desk).toHaveAttribute('data-arriving', '');
+    await checkPin('.studio-desk-pin');
+    await page.locator('.scroll-film-track').evaluate((track) => {
+      const travel = track.clientHeight - track.firstElementChild!.clientHeight;
+      scrollBy({ top: track.getBoundingClientRect().top + travel * 0.91, behavior: 'instant' });
+    });
+    await expect(page.locator('#sec-contact')).toHaveAttribute('data-show-footer', '');
+    await checkPin('#sec-contact .closing-title');
+    await checkPin('#sec-contact .contact-footer');
+  });
+}

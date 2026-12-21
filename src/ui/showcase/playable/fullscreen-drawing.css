@@ -457,19 +457,40 @@ html:root #sec-more-work .studio-route [data-guess] .ink-hint {
   html:root #sec-more-work .studio-route:has([data-arriving]) {
     background: transparent;
   }
+  /* Overlap the two sticky ranges without moving either project anchor. */
+  #project-bloomnote.studio-garden {
+    display: flow-root;
+  }
+  .garden-run {
+    --garden-view: calc(100svh - var(--portfolio-header-height));
+    margin-block-end: calc(-1 * var(--garden-view));
+  }
+  .garden-run::after {
+    content: '';
+    display: block;
+    height: var(--garden-view);
+    pointer-events: none;
+  }
+  .garden-pin {
+    position: sticky;
+    top: var(--garden-top, var(--portfolio-header-height));
+    transform: translateY(var(--garden-pan));
+  }
+  .studio-route .studio-desk-track {
+    display: flow-root;
+  }
+  .studio-desk-pin[data-leaf] {
+    margin-block-start: calc(-1 * var(--studio-view));
+  }
   #project-bloomnote .studio-garden-head {
     opacity: var(--garden-title, 1);
   }
-  #project-bloomnote:has([data-shed])::before {
+  .garden-pin:has([data-shed])::before {
     content: '';
     position: absolute;
     inset: 0 0 -20svh;
-    background: inherit;
+    background: var(--garden-sky);
     pointer-events: none;
-    transform: translateY(var(--garden-shift));
-  }
-  #project-bloomnote .studio-garden-page {
-    transform: translateY(var(--garden-shift));
   }
   .studio-route[data-mode='desk'] .studio-desk-pin:not(:focus-within) :is(.ink-mast, .ink-footer) {
     opacity: var(--ink-tools, 1);
