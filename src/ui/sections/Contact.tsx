@@ -1,5 +1,5 @@
 import { copyText } from '../../browserSharing';
-import { contactEmail as EMAIL, resumeHref, SOCIAL_LINKS } from '../../data/contact';
+import { contactEmail as EMAIL, SOCIAL_LINKS } from '../../data/contact';
 import { useShareFeedback } from '../useShareFeedback';
 import { Section } from './shared';
 import { Credits } from './Credits';
@@ -16,9 +16,6 @@ export function ContactSection() {
         </div>
         <footer className="contact-footer">
           <SocialLinks />
-          <a href={resumeHref} target="_blank" rel="noopener" aria-describedby="external-link-hint">
-            Résumé <span aria-hidden="true">↗</span>
-          </a>
           <Credits />
           <nav className="contact-policy-links" aria-label="Legal">
             <a href="https://accounts.aidenjang.com/privacy#legal-cookies-and-analytics">Privacy</a>
@@ -57,9 +54,6 @@ function EmailActions() {
         >
           {copied ? 'Copied' : 'Copy email'}
         </button>
-        <a className="contact-index" href="/work/">
-          Work index <span aria-hidden="true">→</span>
-        </a>
       </div>
       <p id="contact-copy-status" className="contact-copy-status" role="status">
         {failed

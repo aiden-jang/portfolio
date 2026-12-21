@@ -140,6 +140,15 @@ The `?clean` capture mode keeps the scene visible without section bounds or page
 chrome, with a fixed camera. Use it for model previews; normal browsing continues
 to derive visibility from actual section positions.
 
+## Portfolio navigation
+
+The home header links to Experience, Projects and Contact on the same page.
+Projects lands on `#sec-work` and remains highlighted through `#sec-more-work`.
+The link above meanwhile. opens `/work/#projects-heading`. Both pages share the
+Human and Agent controls and Markdown profile. On the homepage, `#agent` keeps
+the current scene mounted and inactive so Human can restore the reading position.
+The Work index still supports `/work/#agent`.
+
 ## Projects and dialogs
 
 The Work index leads with meanwhile. and Iodine. `ProjectCovers` pairs each

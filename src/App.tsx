@@ -5,12 +5,14 @@ import { publicAnalyticsUrl } from './analytics';
 import { lazy, Suspense, useEffect } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
+import { flushSync } from 'react-dom';
 import { useNavigation } from './hooks/useNavigation';
 import { DEFAULT_CAR_INDEX } from './config';
 import { useOpeningRenderer, useShowroomEntry } from './hooks/useShowroomEntry';
 import { useSceneUrl } from './hooks/useSceneUrl';
 import { CarControls } from './ui/CarControls';
 import { useShowroomTransition } from './hooks/useShowroomTransition';
+import { useHomeFormat } from './ui/useHomeFormat';
 import { PortfolioHeader } from './ui/PortfolioHeader';
 import { replayOpeningOrbit } from './three/openingPlayback';
 import { CommandMenu } from './ui/CommandMenu';
@@ -36,6 +38,9 @@ import './ui/cinematic-presentation.css';
 import './ui/featured-work.css';
 import './ui/featured-story.css';
 
+const AgentProfile = lazy(() =>
+  import('../work/AgentProfile').then((m) => ({ default: m.AgentProfile })),
+);
 const Lineup = lazy(() => import('./lineup/Lineup').then((m) => ({ default: m.Lineup })));
 const RenderStudy = lazy(() =>
   import('./ui/RenderStudy').then((m) => ({ default: m.RenderStudy })),
@@ -48,6 +53,7 @@ const isCleanMode =
 
 export function App() {
   const { getScrollT, scrollToSection } = useNavigation(isCleanMode);
+  const { agent, changeFormat, setAgent } = useHomeFormat();
   const photoMode = usePhotoMode((state) => state.active);
   const renderStudy = useAppStore((state) => state.renderFinish !== null);
   const lineup = useLineup((state) => state.active);
@@ -81,7 +87,7 @@ export function App() {
     <>
       <a
         href="#scroll"
-        hidden={lineup || garageStudio}
+        hidden={lineup || garageStudio || agent}
         className="
           sr-only focus:not-sr-only
           focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:pointer-events-auto
@@ -116,22 +122,42 @@ export function App() {
             }}
           >
             <PortfolioHeader
+              agent={agent}
+              onFormat={changeFormat}
               onLink={(id) => {
+                // Restore focusability before measuring and focusing the destination.
+                if (agent) flushSync(() => setAgent(false));
                 if (location.hash !== '#' + id) history.pushState(null, '', '#' + id);
                 if (id === 'sec-intro') replayOpeningOrbit();
                 scrollToSection(id);
-                const heading = document
-                  .getElementById(id)
-                  ?.querySelector<HTMLElement>('h1, h2:not(.sr-only), h3, .contact-email-link');
-                if (heading) {
-                  if (!heading.matches('a, button')) heading.tabIndex = -1;
-                  heading.focus({ preventScroll: true });
+                const section = document.getElementById(id);
+                const target =
+                  id === 'sec-contact'
+                    ? section
+                    : section?.querySelector<HTMLElement>('h1, h2:not(.sr-only), h3');
+                if (target) {
+                  target.tabIndex = -1;
+                  target.focus({ preventScroll: true });
                 }
               }}
             />
-            {showScene && <CarControls />}
-            <Sections />
-            <CarLoadNotice />
+            {agent && (
+              <div className="home-profile" tabIndex={0} role="region" aria-label="Agent view">
+                <Suspense fallback={<p role="status">Loading portfolio…</p>}>
+                  <AgentProfile />
+                </Suspense>
+              </div>
+            )}
+            <div
+              className="human-view"
+              ref={(node) => {
+                if (node) node.inert = agent;
+              }}
+            >
+              {showScene && <CarControls />}
+              <Sections />
+              <CarLoadNotice />
+            </div>
             <CommandMenu onSection={scrollToSection} />
           </div>
           <PhotoMode />

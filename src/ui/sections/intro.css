@@ -40,21 +40,12 @@
   line-height: 1;
   margin: 0;
 }
-.garage-intro p {
-  margin-top: 24px;
-  font-size: 16px;
-  line-height: 1.6;
-}
 @media (max-width: 767px) {
   #sec-intro {
     padding-top: 14vh;
   }
   .garage-intro h1 {
     font-size: clamp(58px, 17vw, 80px);
-  }
-  .garage-intro p {
-    font-size: 14px;
-    margin-top: 20px;
   }
 }
 
@@ -103,11 +94,6 @@
   #sec-intro .garage-intro h1 {
     font-size: 48px;
   }
-  #sec-intro .garage-intro p {
-    font-size: 12px;
-    line-height: 1.5;
-    margin-top: 12px;
-  }
 }
 @media (min-width: 768px) and (max-height: 500px) {
   #sec-intro {
@@ -117,20 +103,6 @@
   .garage-intro h1 {
     font-size: 64px;
   }
-  .garage-intro p {
-    font-size: 13px;
-    margin-top: 12px;
-  }
-}
-
-.garage-intro p {
-  position: relative;
-  max-width: 45ch;
-  text-wrap: pretty;
-  color: #d0d0d3;
-  text-shadow:
-    0 1px 12px #0a0a14,
-    0 1px 4px #0a0a14;
 }
 @media (min-width: 768px) and (max-height: 800px) {
   #sec-intro {
@@ -138,10 +110,6 @@
   }
   .garage-intro h1 {
     font-size: clamp(72px, 10vw, 136px);
-  }
-  .garage-intro p {
-    margin-top: 18px;
-    max-width: 32ch;
   }
 }
 

@@ -99,14 +99,12 @@ export function EarthquakeFeature({ item, preview }: Props) {
       data-report-agency={agency}
     >
       <div className="earthquake-feature" data-study-pin>
-        <h3>
-          {!comparing && (
-            <span className="feature-number" aria-hidden="true">
-              Featured work <i /> 01
-            </span>
-          )}
-          {item.shortName}
-        </h3>
+        <h3>{item.shortName}</h3>
+        {!comparing && (
+          <a className="project-index-link" href="/work/#projects-heading">
+            View all projects <span aria-hidden="true">↗</span>
+          </a>
+        )}
         {comparing && openApp}
         <div className="earthquake-orbit-slot">
           <InteractiveGlobe

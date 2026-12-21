@@ -3,6 +3,7 @@ import { SECTION_IDS, SECTION_LABELS, type SectionId } from '../config';
 import { useAppStore } from '../store';
 import { ControlIcon } from './ControlIcon';
 import { COMMAND_MENU_EVENT } from './useCommandMenuEvents';
+import { PortfolioFormat } from './PortfolioFormat';
 import { NavigationLinks } from './NavigationLinks';
 import { Brand } from './Brand';
 import { ResumeButton } from './ResumeButton';
@@ -10,8 +11,17 @@ import './portfolio-header.css';
 import './playable-route.css';
 import './exhibition-header.css';
 
-export function PortfolioHeader({ onLink }: { onLink: (id: SectionId) => void }) {
+export function PortfolioHeader({
+  onLink,
+  agent,
+  onFormat,
+}: {
+  onLink: (id: SectionId) => void;
+  agent: boolean;
+  onFormat: (agent: boolean) => void;
+}) {
   const current = useAppStore((state) => SECTION_IDS[state.sectionIndex]);
+  const active = current === 'sec-more-work' ? 'sec-work' : current;
   const jump = (event: MouseEvent<HTMLAnchorElement>, id: SectionId) => {
     if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
@@ -21,10 +31,10 @@ export function PortfolioHeader({ onLink }: { onLink: (id: SectionId) => void })
     <a
       href={'#' + id}
       className={id === 'sec-contact' ? 'route-contact-link' : undefined}
-      aria-current={current === id ? 'location' : undefined}
+      aria-current={!agent && active === id ? 'location' : undefined}
       onClick={(event) => jump(event, id)}
     >
-      {SECTION_LABELS[id]}
+      {id === 'sec-work' ? 'Projects' : SECTION_LABELS[id]}
     </a>
   );
   return (
@@ -34,10 +44,11 @@ export function PortfolioHeader({ onLink }: { onLink: (id: SectionId) => void })
       <nav className="route-nav" aria-label="Portfolio navigation">
         <NavigationLinks>
           {sectionLink('sec-experience')}
-          <a href="/work/#projects-heading">All projects</a>
+          {sectionLink('sec-work')}
           {sectionLink('sec-contact')}
         </NavigationLinks>
         <ResumeButton />
+        <PortfolioFormat agent={agent} onChange={onFormat} />
         <button
           type="button"
           className="search-control"

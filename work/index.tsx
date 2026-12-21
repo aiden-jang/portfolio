@@ -7,6 +7,7 @@ import { WorkPreview } from './WorkPreview';
 import { createRoot } from 'react-dom/client';
 import { contactEmail } from '../src/data/contact';
 import { projectDestinations, type ProjectDestination } from '../src/data/projectDestinations';
+import { PortfolioFormat } from '../src/ui/PortfolioFormat';
 import { Monogram } from '../src/ui/Brand';
 import { NavigationLinks } from '../src/ui/NavigationLinks';
 import { ResumeButton } from '../src/ui/ResumeButton';
@@ -21,7 +22,6 @@ import './exhibition.css';
 import '../src/ui/blue-hour.css';
 import '../src/ui/work-transition.css';
 import '../src/ui/atmosphere.css';
-import './agent-profile.css';
 
 function FeaturedEntry({ project }: { project: ProjectDestination }) {
   const { id, title, description, reader, demo, action, external, externalLabel } = project;
@@ -97,14 +97,6 @@ function WorkIndex() {
         </a>
         <span className="brand-location">New York, NY</span>
         <nav aria-label="Portfolio">
-          <div className="portfolio-format" role="group" aria-label="Portfolio format">
-            <a href="#human" aria-current={!agent ? 'page' : undefined}>
-              Human
-            </a>
-            <a href="#agent" aria-current={agent ? 'page' : undefined}>
-              Agent
-            </a>
-          </div>
           <NavigationLinks>
             <a href="#experience">Experience</a>
             <a href="#projects-heading">Projects</a>
@@ -112,6 +104,7 @@ function WorkIndex() {
             <a href="/#sec-contact">Contact</a>
           </NavigationLinks>
           <ResumeButton inline />
+          <PortfolioFormat agent={agent} />
         </nav>
       </header>
       {agent ? (
@@ -129,7 +122,6 @@ function WorkIndex() {
                 <>
                   <h2 id="experience-history-title">Experience</h2>
                   <ExperienceRoles />
-                  <ResumeButton inline />
                 </>
               }
             />

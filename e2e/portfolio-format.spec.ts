@@ -59,3 +59,37 @@ test('the light project pages stay legible over the selected garage theme', asyn
     expect(Math.min(...contrast)).toBeGreaterThanOrEqual(4.5);
   }
 });
+
+for (const width of [320, 390, 768, 1440]) {
+  test('homepage format and section navigation at ' + width + 'px', async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 320 ? 568 : 844 });
+    await page.goto('/#sec-experience');
+    const nav = page.getByRole('navigation', { name: 'Portfolio navigation' });
+    const format = nav.getByRole('group', { name: 'Portfolio format' });
+    const agent = format.getByRole('link', { name: 'Agent' });
+    const human = format.getByRole('link', { name: 'Human' });
+    await expect(agent).toBeInViewport({ ratio: 1 });
+    await expect(human).toHaveAttribute('aria-current', 'page');
+    const title = page.locator('#sec-experience').getByText('Full-stack engineer');
+    await expect(title).toBeInViewport();
+    await expect(page.locator('#sec-intro a, #sec-intro p')).toHaveCount(0);
+    await expect(page.locator('a[href="/Aiden_Jang_Resume.pdf"]')).toHaveCount(1);
+    await agent.press('Enter');
+    await expect(page).toHaveURL(/#agent$/);
+    await expect(agent).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('main')).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Copy Markdown' })).toBeInViewport();
+    await human.click();
+    await expect(title).toBeInViewport();
+    await expect(page).toHaveURL(/#sec-experience$/);
+    await page.goBack();
+    await expect(page.locator('.agent-profile')).toBeVisible();
+    if (width < 600) await nav.getByRole('button', { name: 'Navigation menu' }).click();
+    await nav.getByRole('link', { name: 'Projects', exact: true }).click();
+    await expect(page).toHaveURL(/#sec-work$/);
+    await expect(page.locator('.agent-profile')).toHaveCount(0);
+    await expect(page.locator('#project-meanwhile h3')).toBeFocused();
+    await expect(page.locator('#project-meanwhile h3')).toBeInViewport();
+    await expect(page.getByRole('link', { name: 'View all projects' })).toBeInViewport();
+  });
+}

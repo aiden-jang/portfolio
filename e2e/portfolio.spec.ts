@@ -178,7 +178,11 @@ for (const width of [1440, 390]) {
       await accessible(page);
       await page.keyboard.press('Escape');
 
-      await page.locator('#sec-intro').getByRole('link', { name: 'Projects' }).click();
+      if (width < 600) await page.getByRole('button', { name: 'Navigation menu' }).click();
+      await page
+        .getByRole('navigation', { name: 'Portfolio navigation' })
+        .getByRole('link', { name: 'Projects', exact: true })
+        .click();
       await expect(page.locator('#project-meanwhile h3')).toBeInViewport();
       const carBefore = new URL(page.url()).searchParams.get('car');
       if (width !== 390) {

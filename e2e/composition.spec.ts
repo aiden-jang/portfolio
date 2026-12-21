@@ -16,7 +16,11 @@ for (const [width, height] of [
     await expect(page.locator('.car-choice-status').first()).toHaveText('', { timeout: 60_000 });
     await page.screenshot({ path: test.info().outputPath(`intro-${width}.png`) });
     if (width !== 320) {
-      await page.locator('#sec-intro').getByRole('link', { name: 'Projects' }).click();
+      if (width < 600) await page.getByRole('button', { name: 'Navigation menu' }).click();
+      await page
+        .getByRole('navigation', { name: 'Portfolio navigation' })
+        .getByRole('link', { name: 'Projects', exact: true })
+        .click();
       await expect(page.locator('#project-meanwhile h3')).toBeInViewport();
       await page.screenshot({ path: test.info().outputPath(`projects-${width}.png`) });
       await page.evaluate(() => (location.hash = 'f40-study'));

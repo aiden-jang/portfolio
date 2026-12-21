@@ -11,7 +11,7 @@ with an interactive 3D garage. Built with React, TypeScript and Three.js.
 
 - [Request batching](https://www.aidenjang.com/cases/request-batching/) shows how I cut about 120 API requests to one when opening a large ad slot.
 - [Work index](https://www.aidenjang.com/work/) collects engineering case studies and project demos.
-  [Agent view](https://www.aidenjang.com/work/#agent) provides a copyable Markdown profile built from the same roles and case studies.
+- [Agent view](https://www.aidenjang.com/#agent) provides a copyable Markdown profile built from the same roles and case studies.
 - In the [creative studio](https://www.aidenjang.com/work/studio/), plant a note, draw for Bean or save a postcard.
 - At the [dinner table](https://www.aidenjang.com/work/dinner/), pick a place, split a check and save a favorite.
 

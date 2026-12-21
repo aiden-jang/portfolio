@@ -1,13 +1,3 @@
-.portfolio-format {
-  display: flex;
-  gap: clamp(12px, 1.35vw, 22px);
-  color: var(--index-secondary);
-}
-.portfolio-format a[aria-current] {
-  color: #ffcfaa;
-  text-decoration: underline;
-  text-underline-offset: 6px;
-}
 .agent-profile {
   max-width: 82ch;
   margin: clamp(32px, 5vw, 88px) auto;
@@ -53,18 +43,4 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   user-select: text;
-}
-@media (max-width: 1080px) {
-  .index-nav .brand-location {
-    display: none;
-  }
-}
-@media (max-width: 460px) {
-  .index-nav nav {
-    gap: 8px;
-    font-size: 13px;
-  }
-  .portfolio-format {
-    gap: 10px;
-  }
 }

@@ -133,16 +133,6 @@
     font-size: 42px;
     letter-spacing: -0.04em;
   }
-  html:root .garage-intro .intro-role {
-    font-size: 12px;
-    margin-top: 14px;
-  }
-  html:root .garage-intro .intro-role + p {
-    font-size: 12px;
-    line-height: 1.5;
-    max-width: 29ch;
-    margin-top: 8px;
-  }
   html:root #desktop-dock {
     display: flex;
     bottom: max(12px, env(safe-area-inset-bottom));

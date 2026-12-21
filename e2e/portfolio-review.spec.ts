@@ -52,11 +52,11 @@ for (const width of [320, 375, 390, 480]) {
     await page.goto('/#sec-contact');
     const footer = page.locator('.contact-footer');
     const links = footer.locator('a,button.contact-credits');
-    await expect(links).toHaveCount(5);
+    await expect(links).toHaveCount(4);
     for (const link of await links.all()) await expect(link).toBeInViewport({ ratio: 1 });
-    await expect(footer.getByRole('link', { name: 'Résumé' })).toHaveAttribute(
-      'href',
-      '/Aiden_Jang_Resume.pdf',
-    );
+    const resume = page.getByRole('link', { name: /Résumé/ });
+    await expect(resume).toHaveCount(1);
+    await expect(resume).toBeInViewport({ ratio: 1 });
+    await expect(resume).toHaveAttribute('href', '/Aiden_Jang_Resume.pdf');
   });
 }

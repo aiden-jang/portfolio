@@ -38,14 +38,6 @@ html:root .garage-intro h1 {
   letter-spacing: -0.04em;
   font-weight: 500;
 }
-html:root .garage-intro .intro-role {
-  font-size: 15px;
-  margin-top: 20px;
-  color: #c6c6cc;
-}
-html:root .garage-intro .intro-role + p {
-  display: none;
-}
 html:root #desktop-dock {
   bottom: 30px;
 }
@@ -120,10 +112,6 @@ html:root :is(a, button, summary):focus-visible {
     font-size: 52px;
     line-height: 1.04;
   }
-  html:root .garage-intro .intro-role {
-    margin-top: 18px;
-    font-size: 14px;
-  }
   html:root .orbit-invitation {
     bottom: 148px;
     font-size: 11px;
@@ -179,11 +167,6 @@ html:root :is(a, button, summary):focus-visible {
   html:root .garage-intro h1 {
     font-size: 42px;
     max-width: 6ch;
-  }
-  html:root .garage-intro .intro-role {
-    font-size: 12px;
-    margin-top: 12px;
-    max-width: 24ch;
   }
   html:root #desktop-dock {
     bottom: max(12px, env(safe-area-inset-bottom));

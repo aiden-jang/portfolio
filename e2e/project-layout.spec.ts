@@ -34,7 +34,9 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
       0,
     );
     await expect(listing.locator('#batching-study, #f40-study')).toHaveCount(0);
-    const browse = listing.getByRole('link', { name: 'Browse all projects' });
+    await page.goto('/#sec-work');
+    const browse = page.getByRole('link', { name: 'View all projects' });
+    await expect(browse).toBeInViewport({ ratio: 1 });
     if (width < 700) {
       await browse.scrollIntoViewIfNeeded();
       const target = (await browse.boundingBox())!;

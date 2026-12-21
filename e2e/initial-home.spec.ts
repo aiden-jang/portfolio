@@ -36,10 +36,13 @@ test('the summary and native navigation are usable before the app starts', async
   await page.route('**/assets/portfolio-*.js', (route) => route.abort());
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Portfolio navigation' });
-  await expect(nav.getByRole('link', { name: 'All projects' })).toHaveAttribute(
+  await expect(nav.getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute(
     'href',
-    '/work/#projects-heading',
+    '#summary-work',
   );
+  await nav.getByRole('link', { name: 'Projects', exact: true }).click();
+  await expect(page.locator('#summary-work')).toBeInViewport();
+  await expect(nav.getByRole('link', { name: 'Agent' })).toHaveAttribute('href', '/work/#agent');
   await nav.getByRole('link', { name: 'Contact' }).click();
   await expect(page.locator('#summary-contact')).toBeInViewport();
   await expect(page.getByRole('link', { name: 'Email', exact: true })).toHaveAttribute(

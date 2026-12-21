@@ -292,25 +292,6 @@
 .index-roles #experience-history-title {
   margin: 0;
 }
-.index-roles .resume-link {
-  display: inline-flex;
-  gap: 6px;
-  color: #ecdab9;
-  align-items: center;
-  min-height: 44px;
-  font-size: 15px;
-  letter-spacing: -0.02em;
-  font-weight: 520;
-  margin-top: 12px;
-}
-.index-roles .resume-link:hover {
-  color: white;
-}
-.index-roles .resume-link svg {
-  width: 15px;
-  height: 15px;
-  rotate: -45deg;
-}
 .index-roles .experience-history {
   padding: 0;
 }
@@ -491,12 +472,8 @@
     gap: 16px 8px;
   }
   .index-roles #experience-history-title,
-  .index-roles .resume-link,
   .index-roles .experience-employer + .experience-employer {
     margin: 0;
-  }
-  .index-roles .resume-link {
-    padding-right: 4px;
   }
   .index-roles .experience-history {
     grid-row: 2;
@@ -509,9 +486,6 @@
   }
 }
 @media (max-width: 700px) {
-  .index-roles .resume-link {
-    font-size: 14px;
-  }
   .index-roles {
     row-gap: 13px;
   }
@@ -703,5 +677,12 @@
   }
   .index-catalog .index-project-actions {
     margin-top: 0;
+  }
+}
+
+@media (max-width: 460px) {
+  .index-nav nav {
+    gap: 8px;
+    font-size: 13px;
   }
 }

@@ -13,7 +13,10 @@ export function ExperienceSection() {
     <Section id="sec-experience" side="left" vertical="top">
       <div data-nosnippet className="experience-content pointer-events-auto">
         <header className="experience-opening">
-          <h2>Experience</h2>
+          <div>
+            <h2>Experience</h2>
+            <p className="experience-role">Full-stack engineer</p>
+          </div>
           <ExperienceRoles />
         </header>
         {experience.lead && (

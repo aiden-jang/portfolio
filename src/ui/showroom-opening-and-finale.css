@@ -6,88 +6,12 @@
   letter-spacing: -0.068em;
   line-height: 0.98;
 }
-#sec-intro .garage-intro .intro-role {
-  line-height: 1.41;
-  font-weight: 400;
-  font-size: clamp(16px, 1.39vw, 20px);
-  letter-spacing: -0.023em;
-  color: #ced9e5;
-  text-wrap: pretty;
-  max-width: 34ch;
-  margin: 20px 0 0;
-}
-#sec-intro .intro-role span {
-  display: block;
-  color: #fff9ef;
-  font-weight: 500;
-  margin-bottom: 5px;
-}
-#sec-intro .intro-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px clamp(14px, 1.65vw, 24px);
-  margin-top: 15px;
-}
-#sec-intro .intro-work-cue {
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  font: 500 clamp(14px, 1.18vw, 17px)/1 var(--font-display);
-  letter-spacing: -0.02em;
-  color: #f7f6ef;
-  text-decoration: none;
-}
-#sec-intro .intro-work-cue:first-child {
-  background: linear-gradient(var(--highlight), var(--highlight)) left bottom 6px / 100% 1px
-    no-repeat;
-}
-#sec-intro .intro-work-cue:hover {
-  color: #ffdaa9;
-}
-#sec-intro .intro-work-cue:last-child svg {
-  rotate: -135deg;
-}
-#sec-intro .intro-work-cue:last-child:hover {
-  color: white;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-#sec-intro .intro-work-cue:focus-visible {
-  outline: 2px solid var(--color-fg);
-  outline-offset: 5px;
-}
-#sec-intro .intro-work-cue svg {
-  color: var(--highlight);
-  width: 16px;
-  height: 16px;
-  stroke-width: 1.65;
-}
 @media (min-width: 960px) and (min-height: 501px) {
   #sec-intro .garage-intro {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(270px, 25vw, 356px);
-    grid-template-rows: auto 1fr;
-    align-items: start;
-    column-gap: 2vw;
     pointer-events: none;
   }
   #sec-intro .garage-intro h1 {
     width: fit-content;
-    grid-area: 1/1/3/2;
-    align-self: start;
-  }
-  #sec-intro .garage-intro .intro-role {
-    grid-area: 1/2;
-    margin: 0;
-    padding-top: 0.65em;
-  }
-  #sec-intro .intro-links {
-    grid-area: 2/2;
-    align-self: start;
-    margin-top: 8px;
   }
 }
 @media (max-width: 599px) {
@@ -102,38 +26,15 @@
     font-size: min(18.25vw, 88px);
     letter-spacing: -0.068em;
   }
-  #sec-intro .garage-intro .intro-role {
-    margin-top: 20px;
-    font-size: 17px;
-    max-width: 33ch;
-  }
-  #sec-intro .intro-links {
-    gap: 16px;
-    margin-top: 12px;
-  }
 }
 @media (max-width: 767px) and (max-height: 740px) {
-  #sec-intro .garage-intro .intro-role {
-    font-size: 13px;
-    margin-top: 9px;
-  }
   #sec-intro .garage-intro h1 {
     font-size: 44px;
-  }
-  #sec-intro .intro-links {
-    margin-top: 6px;
   }
 }
 @media (max-width: 599px) and (max-height: 660px) and (orientation: portrait) {
   html:root .portfolio-chrome #sec-intro {
     padding-top: 72px;
-  }
-  #sec-intro .garage-intro .intro-role {
-    margin-top: 6px;
-    line-height: 1.32;
-  }
-  #sec-intro .intro-links {
-    margin-top: 4px;
   }
 }
 @media (min-width: 560px) and (max-height: 500px) {
@@ -143,23 +44,6 @@
   #sec-intro .garage-intro h1 {
     max-width: none;
     font-size: clamp(26px, 4.25vw, min(42px, 9.5svh));
-  }
-  #sec-intro .garage-intro .intro-role {
-    max-width: 38ch;
-    margin: 4px 0 0;
-    font-size: 12px;
-    line-height: 1.25;
-    text-shadow: 0 1px 4px #000;
-  }
-  #sec-intro .intro-role span {
-    margin-bottom: 1px;
-  }
-  #sec-intro .intro-links {
-    margin: 2px 0 0;
-    gap: 12px;
-  }
-  #sec-intro .intro-work-cue {
-    font-size: 12px;
   }
 }
 /* The statement and the email occupy one composition, with one copy baseline. */
@@ -308,7 +192,7 @@ html:root .portfolio-chrome .rear-finish #sec-contact {
   }
   & .contact-email-actions {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: 1fr;
     gap: 9px clamp(20px, 2vw, 36px);
   }
   & .address-title {
@@ -320,7 +204,7 @@ html:root .portfolio-chrome .rear-finish #sec-contact {
     border: 0;
     color: #f6f5f2;
   }
-  & :is(.contact-index, .contact-copy) {
+  & .contact-copy {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -331,7 +215,7 @@ html:root .portfolio-chrome .rear-finish #sec-contact {
     letter-spacing: -0.02em;
     color: #f6e0c9;
   }
-  & :is(.contact-index, .contact-copy):hover {
+  & .contact-copy:hover {
     text-decoration: underline;
     text-underline-offset: 5px;
   }
@@ -371,11 +255,10 @@ html:root .portfolio-chrome .rear-finish #sec-contact {
       margin-bottom: 2px;
     }
     & .contact-email-actions {
-      grid-template-columns: 1fr 1fr;
-      gap: 2px 18px;
+      gap: 2px;
     }
     & .contact-copy {
-      justify-self: end;
+      justify-self: center;
     }
     & .address-title {
       text-align: center;
@@ -404,7 +287,10 @@ html:root .portfolio-chrome .rear-finish #sec-contact {
       grid-template-columns: 1fr auto;
       gap: 0 8px;
     }
-    & .contact-footer > :nth-child(even) {
+    & .contact-social-links {
+      grid-column: 1/-1;
+    }
+    & .contact-policy-links {
       justify-self: end;
     }
     & .contact-credits {

@@ -17,12 +17,6 @@
   html:root #sec-more-work .projects-opening h2 {
     font-size: clamp(31px, 9vw, 40px);
   }
-
-  html:root #sec-more-work .projects-opening a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
 }
 
 @media (max-width: 1023px) {

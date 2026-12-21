@@ -55,7 +55,7 @@
   html[data-opening-rise] .earthquake-feature {
     background-color: color-mix(in srgb, #000, #091219 calc(var(--rise-globe-show) * 100%));
   }
-  html[data-opening-rise] .earthquake-feature > h3 {
+  html[data-opening-rise] .earthquake-feature > :is(h3, .project-index-link) {
     transform-origin: left top;
     transform: scale(var(--rise-title-scale));
     opacity: var(--rise-title);

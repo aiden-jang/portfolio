@@ -84,6 +84,7 @@ export function useNavigation(sceneOnly = false) {
       };
     }
     const navigationPaused = () =>
+      location.hash === '#agent' ||
       !!storyAtLocation(location) ||
       !!document.querySelector(
         'dialog[open], [role="dialog"][aria-modal="true"]:not([aria-hidden="true"])',

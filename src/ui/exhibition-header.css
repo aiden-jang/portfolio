@@ -48,14 +48,16 @@ html:root .playable-header .route-nav a[aria-label^='Résumé'] {
 }
 @media (max-width: 599px) {
   html:root .playable-header .route-nav {
-    gap: 8px;
+    gap: 6px;
+    font-size: 13px;
   }
   html:root .portfolio-chrome .playable-header {
-    padding-inline: 5.4vw;
+    padding-inline: 4vw;
   }
   html:root .playable-header .route-nav .route-contact-link {
     display: inline-flex;
   }
+  #home-opening-frame .portfolio-format,
   #home-opening-frame .search-control {
     display: none;
   }
@@ -63,12 +65,12 @@ html:root .playable-header .route-nav a[aria-label^='Résumé'] {
     font-size: 13px;
   }
 }
-@media (max-width: 380px) {
-  html:root #home-opening-frame .playable-header {
+@media (max-width: 365px) {
+  html:root .portfolio-chrome .playable-header {
     padding-inline: 7px;
   }
-  html:root #home-opening-frame .route-nav {
-    gap: 6px;
+  html:root .portfolio-chrome .playable-header .route-nav {
+    gap: 0;
     font-size: 12px;
   }
 }

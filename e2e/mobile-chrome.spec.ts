@@ -14,10 +14,7 @@ test('phone navigation reaches Experience and the complete project index', async
   await expect(
     page.locator('#mobile-bar').getByRole('button', { name: 'Enter garage', exact: true }),
   ).toBeVisible();
-  await expect(page.locator('#sec-intro').getByRole('link', { name: 'Projects' })).toHaveAttribute(
-    'href',
-    '#sec-work',
-  );
+  await expect(page.locator('#sec-intro a')).toHaveCount(0);
   await expect(
     page.getByRole('navigation', { name: 'Section progress' }).filter({ visible: true }),
   ).toHaveCount(0);
@@ -31,10 +28,17 @@ test('phone navigation reaches Experience and the complete project index', async
   await expect(page.getByRole('heading', { name: 'Experience', exact: true })).toBeInViewport();
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await menu.tap();
-  await nav.getByRole('link', { name: 'All projects', exact: true }).tap();
+  const projects = nav.getByRole('link', { name: 'Projects', exact: true });
+  await expect(projects).toHaveAttribute('href', '#sec-work');
+  await projects.tap();
+  await expect(page).toHaveURL(/#sec-work$/);
+  await expect(page.locator('#project-meanwhile h3')).toBeInViewport();
+  await page.getByRole('link', { name: 'View all projects' }).tap();
   await expect(page).toHaveURL(/\/work\/#projects-heading$/);
   await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeInViewport();
   await expect(page.getByRole('heading', { name: 'meanwhile.', exact: true })).toBeInViewport();
+  await page.goBack();
+  await expect(page.locator('#project-meanwhile h3')).toBeInViewport();
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'Experience', exact: true })).toBeInViewport();
   await page.getByRole('button', { name: 'Aiden Jang, back to the top' }).tap();
@@ -121,20 +125,18 @@ test('portrait lighting targets share the available space without crowding other
   }
 });
 
-test('the F40 dock leaves room for the camera and Projects in both orientations', async ({
-  page,
-}) => {
+test('the F40 dock leaves room for the camera and name in both orientations', async ({ page }) => {
   await page.route('**/assets/Scene-*.js', () => {});
   await page.goto('/?car=0', { waitUntil: 'domcontentloaded' });
-  const cue = page.locator('#sec-intro .intro-links');
+  const cue = page.locator('#sec-intro h1');
   await expect(cue).toBeVisible();
   // WebKit waits for the held scene module before resolving fonts.ready.
-  await cue.evaluate(async (links) => {
+  await cue.evaluate(async () => {
     const elements = document.querySelectorAll(
-      '#sec-intro h1, #sec-intro .title-script, #sec-intro p, .opening-loop-control, .all-controls-trigger',
+      '#sec-intro h1, #sec-intro .title-script, .opening-loop-control, .all-controls-trigger',
     );
     await Promise.all(
-      [links.firstElementChild!, ...elements].map((element) => {
+      [...elements].map((element) => {
         const { fontWeight, fontSize, fontFamily } = getComputedStyle(element);
         return document.fonts.load(`${fontWeight} ${fontSize} ${fontFamily}`);
       }),
@@ -154,8 +156,8 @@ test('the F40 dock leaves room for the camera and Projects in both orientations'
     const row = (await dock.locator('.car-controls-row').boundingBox())!;
     const action = (await garage.boundingBox())!;
     const camera = (await page.locator('.opening-loop-control').boundingBox())!;
-    const work = (await cue.boundingBox())!;
-    expect(work.y + work.height).toBeLessThanOrEqual(camera.y);
+    const title = (await cue.boundingBox())!;
+    expect(title.y + title.height).toBeLessThanOrEqual(camera.y);
     expect(camera.y + camera.height).toBeLessThanOrEqual(row.y);
     expect(action.x + action.width).toBeLessThanOrEqual(row.x + row.width);
   }

@@ -1,3 +1,4 @@
+import './agent-profile.css';
 import { useRef, useState } from 'react';
 import { copyText } from '../src/browserSharing';
 import { portfolioMarkdown } from '../src/data/portfolioMarkdown';

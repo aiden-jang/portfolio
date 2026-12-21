@@ -1,6 +1,5 @@
 import { useAppStore } from '../../store';
 import { isFerrariCameraFocused } from '../../three/cameraViews';
-import { ControlIcon } from '../ControlIcon';
 import { Section } from './shared';
 
 export function IntroSection() {
@@ -14,28 +13,6 @@ export function IntroSection() {
         <h1>
           Aiden <span className="title-script">Jang</span>
         </h1>
-        <p className="intro-role">
-          <span>Full-stack engineer</span>
-        </p>
-        <div className="intro-links">
-          <a href="#sec-experience" className="intro-work-cue">
-            Engineering <ControlIcon name="arrow" />
-          </a>
-          <a href="#sec-work" className="intro-work-cue">
-            Projects
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M12 4v16m-5-5 5 5 5-5" />
-            </svg>
-          </a>
-        </div>
       </div>
     </Section>
   );

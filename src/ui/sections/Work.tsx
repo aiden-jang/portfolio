@@ -70,9 +70,6 @@ export function MoreProjectsSection({ onOpen }: Props) {
       <div className="bloom-gallery pointer-events-auto">
         <header className="projects-opening">
           <h2>Projects</h2>
-          <a href="/work/#projects-heading">
-            Browse all projects <span aria-hidden="true">→</span>
-          </a>
         </header>
         <IodinePresentation />
         <BloomPreview

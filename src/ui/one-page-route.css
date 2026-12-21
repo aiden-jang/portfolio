@@ -70,30 +70,12 @@ html:root #sec-experience > .experience-content {
   justify-content: space-between;
   gap: 16px;
 }
-.projects-opening a {
-  color: inherit;
-  font: 500 14px var(--font-display);
-  text-underline-offset: 0.28em;
-}
 .playable-header .route-nav a[aria-current='location'] {
   text-decoration: underline;
   text-underline-offset: 5px;
 }
 
 @media (max-width: 767px) {
-  .projects-opening a {
-    position: relative;
-  }
-
-  .projects-opening a::before {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    top: 50%;
-    height: max(44px, 100%);
-    transform: translateY(-50%);
-  }
-
   .experience-opening {
     grid-template-columns: 1fr;
     gap: 21px;
