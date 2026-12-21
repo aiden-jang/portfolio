@@ -85,7 +85,7 @@ export function RenderStudy() {
           <div>
             <p>
               The floor renders a second view of the car for the reflection. It fades with distance
-              and dims as you scroll into Featured work.
+              and dims as you scroll into Projects.
             </p>
             <p>The camera adjusts to fit the car’s bounds on narrower screens.</p>
           </div>

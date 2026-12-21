@@ -1,0 +1,109 @@
+.personal-project[data-case='bloomnote'] {
+  --project-paper: #f6f1df;
+  --accent: #68512c;
+}
+.personal-project[data-case='iguess'] {
+  --project-paper: #f6f2eb;
+  --accent: #523e91;
+}
+.personal-project[data-case='owewell'] {
+  --project-paper: #ebefe5;
+  --accent: #125648;
+}
+.personal-project[data-case='worth'] {
+  --project-paper: #f6efde;
+  --accent: #80351e;
+}
+
+.personal-project:is(
+  [data-case='bloomnote'],
+  [data-case='iguess'],
+  [data-case='owewell'],
+  [data-case='worth']
+) {
+  --rule: #302d2440;
+  --highlight: var(--accent);
+  background: var(--project-paper);
+  color: #26251f;
+  & .pp-nav,
+  & .pp-demo {
+    background: none;
+  }
+  & :is(.pp-nav, .pp-choices, .pp-choices button, .pp-notes, .pp-footer, .pp-details, .pp-next) {
+    border-color: var(--rule);
+  }
+  & :is(.pp-heading p, .pp-hint, .pp-notes p, .pp-details, .pp-screens) {
+    color: #504f45;
+  }
+  & :is(.pp-notes h2, .pp-details summary) {
+    color: inherit;
+  }
+  & .pp-demo {
+    padding-inline: 0;
+    border-top: 1px solid var(--rule);
+  }
+  & .pp-art {
+    box-shadow: none;
+  }
+  & .pp-choices button:after,
+  & .pp-pills button {
+    border-color: #302d2480;
+  }
+  & .pp-pills button[aria-pressed='true'] {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--project-paper);
+  }
+  & .pp-choices button[aria-pressed='true']:after {
+    border-color: var(--accent);
+  }
+  & .pp-hint {
+    max-width: 39ch;
+  }
+}
+.personal-project:is([data-case='bloomnote'], [data-case='worth']) h1 {
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 410;
+  letter-spacing: -0.058em;
+}
+.personal-project[data-case='iguess'] .pp-art {
+  background: #e7e1d7;
+}
+.personal-project[data-case='iguess'] .pp-paper {
+  box-shadow: 0 7px 20px #493b3121;
+}
+.personal-project[data-case='worth'] .pp-art {
+  background:
+    linear-gradient(#180c0799, #180c0766),
+    url('/projects/scenes/wherever-pizza.jpg') center/cover;
+}
+.personal-project[data-case='worth'] .pp-verdict {
+  background: #fff9e9;
+  width: min(66%, 278px);
+  margin: auto;
+  padding: 16px 8px;
+  box-shadow: 0 6px 24px #1608004d;
+  rotate: -3deg;
+}
+.personal-project[data-case='platform'] .pp-session {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 10px;
+}
+.personal-project .pp-session button {
+  min-height: 44px;
+  font-size: 15px;
+  color: #ced9eb;
+}
+.personal-project .pp-session button[aria-pressed='true'] {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  color: #fff;
+}
+.pp-avatar[data-session='Expired'] span {
+  background: #ffc4a9;
+}
+.pp-avatar[data-session='Unavailable'] span {
+  background: #ffdb9c;
+}

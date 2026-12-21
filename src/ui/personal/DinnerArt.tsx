@@ -62,7 +62,7 @@ export function Verdict({ choice }: { choice: number }) {
     <div className="pp-verdict">
       <div className="pp-entry">
         <small>Dinner</small>
-        <strong>Al pastor tacos</strong>
+        <strong>Corner slice</strong>
       </div>
       <svg
         viewBox="0 0 190 174"

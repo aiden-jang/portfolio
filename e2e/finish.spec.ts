@@ -180,7 +180,7 @@ for (const width of [1440, 390]) {
     expect(failedFrame.width).toBeCloseTo(originalFrame.width, 0);
     expect(failedFrame.height).toBeCloseTo(originalFrame.height, 0);
     await project.getByRole('link', { name: 'How I matched the reports' }).click();
-    await expect(page.getByRole('heading', { name: 'One quake. Two depths.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'One earthquake. Two depths.' })).toBeVisible();
   });
 }
 

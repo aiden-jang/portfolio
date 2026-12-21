@@ -40,10 +40,12 @@ export function CasePageFrame({ id, fromIndex, backHref, onBack, children }: Pro
           <h1 tabIndex={-1}>
             {id === 'meanwhile' ? (
               <>
-                One quake. <em>Two depths.</em>
+                One earthquake. <em>Two depths.</em>
               </>
             ) : (
-              story.title
+              <>
+                What happens after <em>Undo?</em>
+              </>
             )}
           </h1>
           {id === 'iodine' ? (

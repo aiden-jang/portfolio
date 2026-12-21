@@ -26,13 +26,13 @@ function render(id: PersonalId) {
   act(() => root.render(createElement(PersonalProject, { id })));
 }
 
-function choose(label: string) {
-  const button = [...host.querySelectorAll<HTMLButtonElement>('#demo [data-answer]')].find(
+function choose(label: string, selector = '#demo [data-answer]') {
+  const button = [...host.querySelectorAll<HTMLButtonElement>(selector)].find(
     (node) => node.textContent === label,
   )!;
   act(() => button.click());
   expect(button.getAttribute('aria-pressed')).toBe('true');
-  expect(host.querySelectorAll('#demo [data-answer][aria-pressed=true]')).toHaveLength(1);
+  expect(host.querySelectorAll(selector + '[aria-pressed=true]')).toHaveLength(1);
 }
 
 it('keeps direct navigation and evidence available before the app loads', () => {
@@ -80,9 +80,9 @@ it('transfers the deciding vote instead of giving both restaurants a majority', 
 it('balances each share with the rest of the receipt and updates the verdict', () => {
   render('owewell');
   for (const [label, due, rest] of [
-    ['1 of 3', '$16.00', '$32.00'],
-    ['2 of 3', '$32.00', '$16.00'],
-    ['1 of 2', '$24.00', '$24.00'],
+    ['1 of 3', '$16.00', '$32.01'],
+    ['2 of 3', '$32.01', '$16.00'],
+    ['1 of 2', '$24.01', '$24.00'],
   ]) {
     choose(label);
     expect(host.querySelector('.pp-due strong')?.textContent).toBe(due);
@@ -103,6 +103,12 @@ it('syncs the diagram and list in both directions without signing into an app', 
   act(() => node('owewell').click());
   expect(host.querySelector('[data-answer][aria-pressed=true]')?.textContent).toBe('owewell');
   expect(host.querySelector('.pp-result')?.textContent).toContain('owewell');
+  choose('Expired', '.pp-session button');
+  expect(host.querySelector('.pp-result')?.textContent).toContain('Sign in again');
+  choose('Unavailable', '.pp-session button');
+  expect(host.querySelector('.pp-result')?.textContent).toContain('can’t verify');
+  choose('Valid', '.pp-session button');
+  expect(host.querySelector('.pp-result')?.textContent).toContain('signed in to owewell');
 });
 
 it('shares only the page URL and retains the original index row for Back', async () => {

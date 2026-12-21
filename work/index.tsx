@@ -1,6 +1,7 @@
 import { supportLegacyProjectLinks } from '../src/ui/legacyProjectLink';
 import { readOpeningTheme } from '../src/lighting';
-import { useLayoutEffect } from 'react';
+import { AgentProfile } from './AgentProfile';
+import { useLayoutEffect, useState } from 'react';
 import { ProjectCovers } from './covers/ProjectCovers';
 import { WorkPreview } from './WorkPreview';
 import { createRoot } from 'react-dom/client';
@@ -20,6 +21,7 @@ import './exhibition.css';
 import '../src/ui/blue-hour.css';
 import '../src/ui/work-transition.css';
 import '../src/ui/atmosphere.css';
+import './agent-profile.css';
 
 function FeaturedEntry({ project }: { project: ProjectDestination }) {
   const { id, title, description, reader, demo, action, external, externalLabel } = project;
@@ -68,15 +70,25 @@ function FeaturedEntry({ project }: { project: ProjectDestination }) {
 }
 
 function WorkIndex() {
+  const [agent, setAgent] = useState(location.hash === '#agent');
   useWorkIndexReturn();
   useLayoutEffect(() => {
+    const onHash = () => setAgent(location.hash === '#agent');
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  useLayoutEffect(() => {
     const target = location.hash.slice(1);
+    if (agent || target === 'human') {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
     if (!['projects-heading', 'experience', 'about'].includes(target)) return;
     const navigation = performance.getEntriesByType('navigation')[0] as
       PerformanceNavigationTiming | undefined;
     if (navigation?.type === 'back_forward') return;
     document.getElementById(target)?.scrollIntoView({ behavior: 'instant' });
-  }, []);
+  }, [agent]);
   return (
     <div className="index-page">
       <header className="index-nav">
@@ -85,6 +97,14 @@ function WorkIndex() {
         </a>
         <span className="brand-location">New York, NY</span>
         <nav aria-label="Portfolio">
+          <div className="portfolio-format" role="group" aria-label="Portfolio format">
+            <a href="#human" aria-current={!agent ? 'page' : undefined}>
+              Human
+            </a>
+            <a href="#agent" aria-current={agent ? 'page' : undefined}>
+              Agent
+            </a>
+          </div>
           <NavigationLinks>
             <a href="#experience">Experience</a>
             <a href="#projects-heading">Projects</a>
@@ -94,46 +114,53 @@ function WorkIndex() {
           <ResumeButton inline />
         </nav>
       </header>
-      <main>
-        <header className="index-masthead">
-          <h1>
-            Work <span className="title-script">index</span>
-          </h1>
-        </header>
-        <section id="experience" aria-labelledby="experience-history-title">
-          <EngineeringStories
-            indexRoles={
-              <>
-                <h2 id="experience-history-title">Experience</h2>
-                <ExperienceRoles />
-                <ResumeButton inline />
-              </>
-            }
-          />
-        </section>
-        <section className="index-projects" aria-labelledby="projects-heading">
-          <h2 id="projects-heading" tabIndex={-1}>
-            Projects
-          </h2>
-          <div className="index-catalog">
-            {projectDestinations.map((project) => (
-              <FeaturedEntry key={project.id} project={project} />
-            ))}
-          </div>
-          <ProjectCovers />
-        </section>
-        <section className="index-about" id="about">
-          <div>
-            <h2>Aiden Jang</h2>
-            <p>Software engineer in New York.</p>
-            <p className="index-bio">
-              I made three apps for dinner with friends. One picks a spot, one splits the bill, and
-              one remembers what to order again.
-            </p>
-          </div>
-          <AboutReel />
-        </section>
-      </main>
+      {agent ? (
+        <AgentProfile />
+      ) : (
+        <main>
+          <header className="index-masthead">
+            <h1>
+              Work <span className="title-script">index</span>
+            </h1>
+          </header>
+          <section id="experience" aria-labelledby="experience-history-title">
+            <EngineeringStories
+              indexRoles={
+                <>
+                  <h2 id="experience-history-title">Experience</h2>
+                  <ExperienceRoles />
+                  <ResumeButton inline />
+                </>
+              }
+            />
+          </section>
+          <section className="index-projects" aria-labelledby="projects-heading">
+            <header className="index-projects-heading">
+              <h2 id="projects-heading" tabIndex={-1}>
+                Projects
+              </h2>
+              <p>Personal work and open source</p>
+            </header>
+            <div className="index-catalog">
+              {projectDestinations.map((project) => (
+                <FeaturedEntry key={project.id} project={project} />
+              ))}
+            </div>
+            <ProjectCovers />
+          </section>
+          <section className="index-about" id="about">
+            <div>
+              <h2>Aiden Jang</h2>
+              <p>Software engineer in New York.</p>
+              <p className="index-bio">
+                I made three apps for dinner with friends. One picks a spot, one splits the bill,
+                and one remembers what to order again.
+              </p>
+            </div>
+            <AboutReel />
+          </section>
+        </main>
+      )}
       <footer>
         <a href="/">
           <ControlIcon name="arrow" /> Portfolio

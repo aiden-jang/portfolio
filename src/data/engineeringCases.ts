@@ -19,7 +19,7 @@ export const engineeringCases = {
     label: 'Ad Slot Details',
     company: 'Zeta Global',
     area: 'API performance',
-    headline: ['One call for', 'every line item.'],
+    headline: ['One request for', 'the whole ad slot.'],
     intro:
       'Opening a large ad slot took about 120 requests. I changed the API to return all linked line items in one response.',
     notes: [
@@ -35,7 +35,7 @@ export const engineeringCases = {
     label: 'Publisher platform',
     company: 'Zeta Global',
     area: 'Live data migration',
-    headline: ['Moving sponsorship', 'inventory.'],
+    headline: ['Shared inventory,', 'local overrides.'],
     intro:
       'I moved shared sponsorship inventory from line items to the campaign on a live ad platform serving 45,000+ active newsletters and recording over 20 billion total impressions per month.',
     notes: [
@@ -65,7 +65,7 @@ export const engineeringCases = {
     label: 'Sponsorships',
     company: 'Zeta Global',
     area: 'Direct sold advertising',
-    headline: ['Leading Direct', 'Sold Sponsorships.'],
+    headline: ['One booking.', '35 newsletters.'],
     intro:
       'I led major parts of Direct Sold Sponsorships from technical design through production.',
     notes: [
@@ -99,7 +99,7 @@ export const engineeringCases = {
     label: 'Sales Pricing',
     company: 'Zeta Global',
     area: 'Sponsorship pricing',
-    headline: ['Designing pricing', 'for sponsorships.'],
+    headline: ['One schedule.', 'Three prices.'],
     intro:
       'I wrote the technical design for Sponsorship Sales Pricing, scoped the create and edit work for teammates, and led the October 2026 rollout.',
     notes: [
@@ -129,7 +129,7 @@ export const engineeringCases = {
     label: 'LiveClicker',
     company: 'Zeta Global',
     area: 'Vendor integration',
-    headline: ['Integrating LiveClicker', 'into newsletter ads.'],
+    headline: ['Retrying a', 'redirected upload.'],
     intro:
       'I led the technical design for integrating LiveClicker’s LiveSlides feature into our newsletter ad platform and built the Django APIs for GIF generation and preview.',
     notes: [
@@ -159,7 +159,7 @@ export const engineeringCases = {
     label: 'Cerberus',
     company: 'Zeta Global',
     area: 'Engineering tooling',
-    headline: ['Tracing XML changes', 'and ad serving.'],
+    headline: ['The ad vanished', 'between exports.'],
     intro:
       'I built Cerberus in React and Node.js to bring XML exports and ad-serving debug output into one place. Engineers can follow a campaign from its exported settings to the result of an ad-serving test.',
     notes: [
@@ -189,7 +189,7 @@ export const engineeringCases = {
     label: 'Migrations',
     company: 'LiveIntent',
     area: 'Data migrations',
-    headline: ['13 migrations,', 'one rule.'],
+    headline: ['Moving a', 'publisher safely.'],
     intro:
       'I moved inventory, campaigns and permissions together. If one step failed, the entire transfer rolled back.',
     notes: [
@@ -211,7 +211,7 @@ export const engineeringCases = {
     label: 'Playwright',
     company: 'Zeta Global',
     area: 'Test automation',
-    headline: ['Tests that', 'adapt.'],
+    headline: ['A test the agent', 'should leave red.'],
     intro:
       'I built our first automated tests with Playwright agents that plan, write and repair them.',
     notes: [
@@ -233,7 +233,7 @@ export const engineeringCases = {
     label: 'Creative Mapping',
     company: 'LiveIntent',
     area: 'Creative Mapping v2',
-    headline: ['An editor for', 'ad placements.'],
+    headline: ['Placing an ad', 'in a newsletter.'],
     intro:
       'I built the editor, API and database schema that let publishers choose where each ad appears in a newsletter.',
     notes: [
@@ -255,7 +255,7 @@ export const engineeringCases = {
     label: 'Native ads',
     company: 'LiveIntent',
     area: 'Google Ad Manager',
-    headline: ['One ad,', 'two states.'],
+    headline: ['The New Jersey', 'edition.'],
     intro:
       'I connected Google Ad Manager to our XML delivery system so publishers could choose where native ads appear.',
     notes: [

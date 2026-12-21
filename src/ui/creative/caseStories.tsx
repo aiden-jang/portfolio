@@ -2,7 +2,7 @@ import { requestBatch } from '../../data/requestBatch';
 export const stories = {
   meanwhile: {
     label: 'meanwhile.',
-    title: 'One quake. Two depths.',
+    title: 'One earthquake. Two depths.',
     role: 'I matched reports from USGS and EMSC so both depth estimates stay attached to the same earthquake.',
     next: 'ad-slot-details-120-1-api-call',
     nextLabel: 'Ad Slot Details',
@@ -12,7 +12,7 @@ export const stories = {
   },
   iodine: {
     label: 'iodine',
-    title: 'An edit you can take back.',
+    title: 'What happens after Undo?',
     role: 'I contributed scoped terminal approvals, edit recovery and clickable file paths to the open-source IDE.',
     next: 'publisher-account-migrations',
     nextLabel: 'Publisher migrations',

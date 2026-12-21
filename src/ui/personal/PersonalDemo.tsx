@@ -58,24 +58,26 @@ const questions: Record<PersonalId, Question> = {
       i === 0 ? 'Tacos win with two of three votes.' : 'Pizza wins with two of three votes.',
   },
   owewell: {
-    prompt: 'Split a $48 dinner',
+    prompt: 'Split a $48.01 dinner',
     hint: 'Alex picked up the check. How many shares are yours?',
     options: bill.map(({ label }) => label),
     feedback: (i) => 'Pay Alex ' + bill[i].due + ' to settle up.',
   },
   worth: {
-    prompt: 'How were the tacos?',
+    prompt: 'How was the slice?',
     hint: 'Pick a verdict for your dinner collection.',
     options: verdicts.map(({ label }) => label),
     feedback: (i) => verdicts[i].feedback,
   },
   platform: {
     prompt: 'Switch apps as Alex',
-    hint: 'Try the same sample account in a second app.',
+    hint: 'Choose an app and a sample session state.',
     options: apps,
     feedback: (i) => 'Alex is signed in to ' + apps[i] + '.',
   },
 };
+
+const sessions = ['Valid', 'Expired', 'Unavailable'] as const;
 
 const illustrations = {
   bloomnote: Garden,
@@ -90,7 +92,17 @@ const illustrations = {
 export function PersonalDemo({ id }: { id: PersonalId }) {
   const { prompt, hint, options, feedback, initial } = questions[id];
   const [choice, choose] = useState(initial ? -1 : 0);
+  const [session, setSession] = useState<(typeof sessions)[number]>('Valid');
   const Art = illustrations[id];
+  function result() {
+    if (id === 'platform') {
+      if (session === 'Expired')
+        return 'The session expired. Sign in again to use ' + apps[choice] + '.';
+      if (session === 'Unavailable')
+        return 'Accounts is unavailable. We can’t verify the session for ' + apps[choice] + ' yet.';
+    }
+    return choice < 0 ? initial : feedback(choice);
+  }
   return (
     <section id="demo" className="pp-demo" aria-labelledby="demo-prompt">
       <div>
@@ -109,12 +121,26 @@ export function PersonalDemo({ id }: { id: PersonalId }) {
             </button>
           ))}
         </div>
+        {id === 'platform' && (
+          <div role="group" aria-label="Sample session" className="pp-session">
+            {sessions.map((state) => (
+              <button
+                type="button"
+                key={state}
+                aria-pressed={session === state}
+                onClick={() => setSession(state)}
+              >
+                {state}
+              </button>
+            ))}
+          </div>
+        )}
         <p className="pp-result" role="status">
-          {choice < 0 ? initial : feedback(choice)}
+          {result()}
         </p>
       </div>
       <div className="pp-art" data-pick={choice}>
-        <Art choice={choice} choose={choose} />
+        <Art choice={choice} choose={choose} session={session} />
       </div>
     </section>
   );

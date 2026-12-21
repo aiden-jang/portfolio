@@ -45,7 +45,9 @@ function AppIcon({ name }: { name: (typeof apps)[number] }) {
 export function AccountMap({
   choice,
   choose,
+  session,
 }: {
+  session: string;
   choice: number;
   choose: (index: number) => void;
 }) {
@@ -78,10 +80,10 @@ export function AccountMap({
           {app}
         </button>
       ))}
-      <div className="pp-avatar" aria-hidden="true">
+      <div className="pp-avatar" data-session={session} aria-hidden="true">
         AL
         <span>
-          <ControlIcon name="check" />
+          {session === 'Valid' ? <ControlIcon name="check" /> : session === 'Expired' ? '×' : '?'}
         </span>
       </div>
     </div>

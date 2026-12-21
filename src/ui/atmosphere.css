@@ -29,9 +29,7 @@ body[data-theme='night'] {
   --silver: #cfc4c3;
 }
 body[data-theme] :is(.index-page, .personal-project) {
-  background:
-    var(--pool) top/100% 100svh no-repeat,
-    var(--room);
+  background: var(--project-paper, var(--pool) top/100% 100svh no-repeat, var(--room));
 }
 body[data-theme] .index-masthead .title-script {
   color: var(--highlight);

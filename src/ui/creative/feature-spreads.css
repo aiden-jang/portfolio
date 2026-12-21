@@ -131,8 +131,8 @@
     inset: -12% 0 -12% -110%;
     min-height: 0;
     z-index: 0;
-    opacity: 0.17;
-    mask-image: radial-gradient(ellipse 37% 55% at 25% 100%, #000, transparent);
+    opacity: 0.4;
+    mask-image: radial-gradient(ellipse 45% 58% at 25% 100%, #000 22%, transparent);
   }
   & .quake-opening-globe img {
     width: 95%;

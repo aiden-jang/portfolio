@@ -89,7 +89,7 @@ for (const width of [1440, 390]) {
           behavior: 'instant',
         });
       }, fraction);
-    const invitation = page.getByRole('heading', { name: 'Let’s talk.', exact: true });
+    const invitation = page.getByRole('heading', { name: 'Get in touch', exact: true });
     const email = page.getByRole('link', {
       name: 'me@aidenjang.com',
       exact: true,

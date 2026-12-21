@@ -14,9 +14,10 @@ test('phone navigation reaches Experience and the complete project index', async
   await expect(
     page.locator('#mobile-bar').getByRole('button', { name: 'Enter garage', exact: true }),
   ).toBeVisible();
-  await expect(
-    page.locator('#sec-intro').getByRole('link', { name: 'Featured work' }),
-  ).toHaveAttribute('href', '#sec-work');
+  await expect(page.locator('#sec-intro').getByRole('link', { name: 'Projects' })).toHaveAttribute(
+    'href',
+    '#sec-work',
+  );
   await expect(
     page.getByRole('navigation', { name: 'Section progress' }).filter({ visible: true }),
   ).toHaveCount(0);
@@ -120,7 +121,7 @@ test('portrait lighting targets share the available space without crowding other
   }
 });
 
-test('the F40 dock leaves room for the camera and Featured work in both orientations', async ({
+test('the F40 dock leaves room for the camera and Projects in both orientations', async ({
   page,
 }) => {
   await page.route('**/assets/Scene-*.js', () => {});

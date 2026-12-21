@@ -153,7 +153,7 @@ for (const [width, height] of [
     await page.goBack();
     await expect(inspect).toBeFocused();
     await page.goto(casePath!);
-    await expect(page.getByRole('heading', { name: 'One quake. Two depths.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'One earthquake. Two depths.' })).toBeVisible();
     await expect(page.getByRole('button', { name: /EMSC.*71.0 km/ })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -161,13 +161,13 @@ for (const [width, height] of [
     await expect(page.locator('#globe-view, .garage-studio')).toHaveCount(0);
     await page.goto('/#sec-work');
     await story.click();
-    await expect(page.getByRole('heading', { name: 'One quake. Two depths.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'One earthquake. Two depths.' })).toBeVisible();
     await page.goBack();
     await expect(story).toBeVisible();
     const iodine = page.locator('#project-iodine');
     await expect(iodine.getByRole('status')).toHaveText('Edit undone');
     await iodine.getByRole('link', { name: 'My contributions' }).click();
-    await expect(page.getByRole('heading', { name: 'An edit you can take back.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'What happens after Undo?' })).toBeVisible();
     await expect(page).toHaveURL(/cases\/iodine\/\?edit=restored$/);
     await page.getByText('Editor recording', { exact: true }).click();
     const recording = page.getByRole('button', { name: 'Play Iodine demo', exact: true });
@@ -251,7 +251,7 @@ test('the globe keeps the narrow-phone composition while WebGL loads', async ({ 
     const globePosition = await page.evaluate(() => scrollY);
     await caseLink.click();
     await expect(page).toHaveURL(/\/cases\/meanwhile\/\?agency=EMSC$/);
-    await expect(page.getByRole('heading', { name: 'One quake. Two depths.' })).toBeFocused();
+    await expect(page.getByRole('heading', { name: 'One earthquake. Two depths.' })).toBeFocused();
     const plottedReading = page.getByRole('group', { name: 'Highlight a reported depth' });
     await expect(plottedReading.getByRole('button', { name: 'EMSC 71.0 km' })).toHaveAttribute(
       'aria-pressed',

@@ -1,3 +1,4 @@
+import { ROLES } from '../../data/experience';
 import { useRef } from 'react';
 import { BatchingSpread } from './BatchingSpread';
 import { experience } from '../../data/workBrowsing';
@@ -5,20 +6,6 @@ import './experience.css';
 import './experience-fullscreen.css';
 import { EngineeringStories } from './EngineeringStories';
 import { Section } from './shared';
-
-const ROLES = [
-  {
-    company: 'Zeta Global',
-    roles: [{ title: 'Software Engineer', period: '2024–present' }],
-  },
-  {
-    company: 'LiveIntent',
-    roles: [
-      { title: 'Software Engineer', period: '2023–2024' },
-      { title: 'Associate Software Engineer', period: '2022–2023' },
-    ],
-  },
-];
 
 export function ExperienceSection() {
   const lane = useRef<HTMLDivElement>(null);

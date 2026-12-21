@@ -14,7 +14,7 @@ export const projects: Record<PersonalId, PersonalStory> = {
   bloomnote: {
     tone: '255,185,204',
     category: 'Illustrated notes',
-    headline: ['A few words,', 'a whole garden.'],
+    headline: ['A garden', 'for a friend.'],
     intro:
       'I built a way to send a note as a garden. Each flower has a meaning drawn from something you wrote.',
     notes: [
@@ -33,7 +33,7 @@ export const projects: Record<PersonalId, PersonalStory> = {
   iguess: {
     tone: '199,181,255',
     category: 'Drawing game',
-    headline: ['A race to', 'name the doodle.'],
+    headline: ['Can you beat', 'the guesser?'],
     intro:
       'I built a drawing game where an AI can take a turn, make a bad guess and lose to your friends.',
     notes: [
@@ -52,7 +52,7 @@ export const projects: Record<PersonalId, PersonalStory> = {
   mrrp: {
     tone: '255,190,147',
     category: 'A shared room',
-    headline: ['Two people,', 'one little cat.'],
+    headline: ['A room', 'for two.'],
     intro:
       'I made a room for two people and a pixel cat named Bean. On a hard day, she sits a little closer.',
     notes: [
@@ -71,7 +71,7 @@ export const projects: Record<PersonalId, PersonalStory> = {
   wherever: {
     tone: '255,173,146',
     category: 'Group dining',
-    headline: ['Everyone says', '“wherever.”'],
+    headline: ['Pizza or', 'tacos?'],
     intro:
       'I built a way to pick dinner together. Everyone swipes on nearby restaurants, and the first place with a majority wins.',
     notes: [
@@ -90,8 +90,9 @@ export const projects: Record<PersonalId, PersonalStory> = {
   owewell: {
     tone: '146,226,203',
     category: 'Shared expenses',
-    headline: ['One dinner,', 'down to the cent.'],
-    intro: 'I built a bill splitter that keeps expenses in sync and works out who should pay whom.',
+    headline: ['The extra', 'cent.'],
+    intro:
+      'I built owewell so friends can split dinner without an account. Try dividing $48.01 and see where the last cent goes.',
     notes: [
       [
         'Whole cents',
@@ -108,7 +109,7 @@ export const projects: Record<PersonalId, PersonalStory> = {
   worth: {
     tone: '244,220,144',
     category: 'Personal archive',
-    headline: ['Would you', 'order it again?'],
+    headline: ['The corner', 'slice.'],
     intro:
       'I built a private archive for the things I try. A quick call captures how I felt, and a ranking tells me where it stands.',
     notes: [
@@ -127,7 +128,7 @@ export const projects: Record<PersonalId, PersonalStory> = {
   platform: {
     tone: '174,202,255',
     category: 'Accounts',
-    headline: ['One account,', 'many small apps.'],
+    headline: ['When sign-in', 'goes offline.'],
     intro:
       'I built a sign-in service for my apps and a small library each app uses to check a session.',
     notes: [

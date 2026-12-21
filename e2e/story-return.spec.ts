@@ -23,7 +23,7 @@ for (const width of [1440, 390]) {
     await iodine.focus();
     const position = await page.evaluate(() => scrollY);
     await iodine.press('Enter');
-    await expect(page.getByRole('heading', { name: 'An edit you can take back.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'What happens after Undo?' })).toBeVisible();
     await page.goBack();
     await expect
       .poll(() => page.evaluate((previous) => Math.abs(scrollY - previous), position))

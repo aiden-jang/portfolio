@@ -10,15 +10,14 @@ export const WORK_INDEX_PROJECTS: WorkIndexProject[] = [
   {
     id: 'meanwhile',
     title: 'meanwhile.',
-    description: 'Explore a recorded earthquake off Kamchatka and compare agency readings.',
+    description: 'Two depth estimates for one earthquake off Kamchatka.',
     image: 'meanwhile-work-cover.webp',
     action: 'Explore globe',
   },
   {
     id: 'iodine',
     title: 'Iodine',
-    description:
-      'I contributed edit recovery to this open-source IDE. Undo an agent’s change in the preview.',
+    description: 'I added undo for agent edits to this open-source IDE.',
     image: 'iodine-work-cover.webp',
     action: 'Undo an edit',
   },

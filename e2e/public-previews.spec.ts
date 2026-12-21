@@ -52,7 +52,7 @@ test('shared pages publish their own cards without JavaScript', async ({ page })
     if (personal || engineeringCases.some(([, slug]) => path === '/cases/' + slug + '/')) {
       if (path === '/cases/liveslides/') {
         await expect(
-          page.getByRole('heading', { name: 'Integrating LiveClicker into newsletter ads.' }),
+          page.getByRole('heading', { name: 'Retrying a redirected upload.' }),
         ).toBeVisible();
         await expect(
           page.getByRole('heading', { name: 'Recovering from upload redirects' }),

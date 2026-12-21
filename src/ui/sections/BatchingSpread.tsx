@@ -46,7 +46,7 @@ export function BatchingSpread({ lane }: { lane: RefObject<HTMLDivElement> }) {
       <figcaption className="batch-summary">
         <span className="batch-topic">Ad Slot Details</span>
         <h3 id="experience-lead-title">
-          One call for <em>every line item.</em>
+          One request for <em>the whole ad slot.</em>
         </h3>
         <p>{requestBatch.summary}</p>
         <a

@@ -16,7 +16,7 @@ for (const [width, height] of [
     await expect(page.locator('.car-choice-status').first()).toHaveText('', { timeout: 60_000 });
     await page.screenshot({ path: test.info().outputPath(`intro-${width}.png`) });
     if (width !== 320) {
-      await page.locator('#sec-intro').getByRole('link', { name: 'Featured work' }).click();
+      await page.locator('#sec-intro').getByRole('link', { name: 'Projects' }).click();
       await expect(page.locator('#project-meanwhile h3')).toBeInViewport();
       await page.screenshot({ path: test.info().outputPath(`projects-${width}.png`) });
       await page.evaluate(() => (location.hash = 'f40-study'));
@@ -27,7 +27,7 @@ for (const [width, height] of [
     }
     await page.evaluate(() => (location.hash = 'sec-contact'));
     await expect(page.locator('.contact-email-link')).toBeInViewport();
-    await expect(page.getByRole('heading', { name: 'Let’s talk.', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Get in touch', exact: true })).toBeVisible();
     await expect(page.locator('body')).toHaveAttribute('data-contact-view', 'visible');
     await expect(async () => {
       const { copy, contact, header, email, copyButton, layoutWidth } = await page.evaluate(() => {
@@ -48,7 +48,9 @@ for (const [width, height] of [
       } else {
         expect(email.left).toBeGreaterThan(0);
         expect(email.top - header.bottom).toBeGreaterThanOrEqual(25);
-        expect(email.right).toBeLessThan(copyButton.left);
+        expect(email.bottom).toBeLessThan(copyButton.top);
+        expect(email.right).toBeLessThan(layoutWidth);
+        expect(copyButton.left).toBeGreaterThan(0);
         expect(copyButton.right).toBeLessThanOrEqual(layoutWidth);
       }
     }).toPass({ timeout: 5000 });

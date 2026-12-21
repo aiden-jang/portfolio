@@ -48,7 +48,7 @@ for (const viewport of [
     const result = figure.locator('.batch-result');
     const expectSummary = async () => {
       await expect(
-        summary.getByRole('heading', { name: 'One call for every line item.', exact: true }),
+        summary.getByRole('heading', { name: 'One request for the whole ad slot.', exact: true }),
       ).toBeInViewport({ ratio: 1 });
       const description = summary.locator('p');
       await expect(description).toHaveText(

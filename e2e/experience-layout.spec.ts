@@ -83,7 +83,7 @@ for (const width of [2560, 1440, 1024, 768, 390, 375, 320]) {
     await page.evaluate(() => document.fonts.ready);
     const section = page.locator('#sec-experience');
     const replayHeading = section.getByRole('heading', {
-      name: 'One call for every line item.',
+      name: 'One request for the whole ad slot.',
       exact: true,
     });
     await expect(replayHeading).toBeVisible({ timeout: 3000 });

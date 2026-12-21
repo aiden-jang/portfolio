@@ -16,6 +16,7 @@ import { PersonalDemo } from './PersonalDemo';
 import { ProjectScreens } from './ProjectScreens';
 import { projects } from './projects';
 import './personal.css';
+import './editions.css';
 
 function ShareProject({ url }: { url: string }) {
   const [status, setStatus] = useState<'copied' | 'failed'>();

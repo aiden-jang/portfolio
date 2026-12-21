@@ -25,8 +25,8 @@ const titles: Record<CaseId, string> = {
   platform: 'Shared sign-in',
   ...engineeringTitles,
   'ad-slot-details-120-1-api-call': requestBatch.title,
-  meanwhile: 'One quake. Two depths.',
-  iodine: 'An edit you can take back.',
+  meanwhile: 'One earthquake. Two depths.',
+  iodine: 'What happens after Undo?',
 };
 
 const previews: Record<CaseId, Preview> = {

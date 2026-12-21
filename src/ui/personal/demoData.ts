@@ -1,13 +1,13 @@
 export const apps = ['worth', 'owewell', 'bloomnote', 'wherever'] as const;
 
 export const money = (cents: number) => '$' + (cents / 100).toFixed(2);
-export const total = 4800;
+export const total = 4801;
 export const bill = [
   [1, 2],
   [1, 3],
   [2, 3],
 ].map(([parts, shares]) => {
-  const due = (total * parts) / shares;
+  const due = Math.round((total * parts) / shares);
   return { label: parts + ' of ' + shares, due: money(due), rest: money(total - due) };
 });
 

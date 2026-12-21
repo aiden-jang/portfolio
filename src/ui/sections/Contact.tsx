@@ -1,13 +1,8 @@
 import { copyText } from '../../browserSharing';
-import { contactEmail as EMAIL, resumeHref } from '../../data/contact';
+import { contactEmail as EMAIL, resumeHref, SOCIAL_LINKS } from '../../data/contact';
 import { useShareFeedback } from '../useShareFeedback';
 import { Section } from './shared';
 import { Credits } from './Credits';
-
-const SOCIAL_LINKS = [
-  { label: 'GitHub', url: 'https://github.com/aiden-jang' },
-  { label: 'LinkedIn', url: 'https://linkedin.com/in/aidenjang' },
-];
 
 export function ContactSection() {
   return (
@@ -15,9 +10,7 @@ export function ContactSection() {
       <div className="contact-pin">
         <div className="panel pointer-events-auto max-w-[420px]">
           <div className="contact-copy-block">
-            <h2 className="closing-title">
-              Let’s <em>talk.</em>
-            </h2>
+            <h2 className="closing-title">Get in touch</h2>
             <EmailActions />
           </div>
         </div>
@@ -51,7 +44,7 @@ function EmailActions() {
       <div className="contact-email-actions">
         <div className="address-title">
           <a href={`mailto:${EMAIL}`} className="contact-email-link">
-            {EMAIL} <span aria-hidden="true">↗</span>
+            {EMAIL}
           </a>
         </div>
         <button
@@ -62,32 +55,11 @@ function EmailActions() {
           className="contact-copy"
           data-copied={copied || undefined}
         >
-          <svg
-            viewBox="0 0 24 24"
-            width="18"
-            height="18"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            {copied ? (
-              <path d="m5 12 4 4L19 6" />
-            ) : failed ? (
-              <>
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 7v6m0 4h.01" />
-              </>
-            ) : (
-              <>
-                <rect x="8" y="8" width="12" height="12" rx="2" />
-                <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
-              </>
-            )}
-          </svg>
+          {copied ? 'Copied' : 'Copy email'}
         </button>
+        <a className="contact-index" href="/work/">
+          Work index <span aria-hidden="true">→</span>
+        </a>
       </div>
       <p id="contact-copy-status" className="contact-copy-status" role="status">
         {failed

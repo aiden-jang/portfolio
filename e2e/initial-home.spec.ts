@@ -29,7 +29,7 @@ test('only the default showroom entry requests an early Corvette image', async (
     await expect(page.locator('#home-opening-frame')).toHaveCount(0);
     expect(requested).toEqual([]);
   }
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('One quake. Two depths.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('One earthquake. Two depths.');
 });
 
 test('the summary and native navigation are usable before the app starts', async ({ page }) => {

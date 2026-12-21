@@ -178,7 +178,7 @@ for (const width of [1440, 390]) {
       await accessible(page);
       await page.keyboard.press('Escape');
 
-      await page.locator('#sec-intro').getByRole('link', { name: 'Featured work' }).click();
+      await page.locator('#sec-intro').getByRole('link', { name: 'Projects' }).click();
       await expect(page.locator('#project-meanwhile h3')).toBeInViewport();
       const carBefore = new URL(page.url()).searchParams.get('car');
       if (width !== 390) {
@@ -194,7 +194,9 @@ for (const width of [1440, 390]) {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       const story = page.getByRole('link', { name: 'How I matched the reports' });
       await story.click();
-      await expect(page.getByRole('heading', { name: 'One quake. Two depths.' })).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: 'One earthquake. Two depths.' }),
+      ).toBeVisible();
       await expect(page).toHaveURL(/\/cases\/meanwhile\//);
       // Axe needs the finished reader, after the outgoing snapshot stops masking its background.
       await page.waitForFunction(
@@ -286,7 +288,7 @@ for (const width of [1440, 390]) {
 
       await page.evaluate(() => (location.hash = 'sec-contact'));
       await expect(page.locator('.contact-email-link')).toBeInViewport();
-      await expect(page.getByRole('heading', { name: 'Let’s talk.', exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Get in touch', exact: true })).toBeVisible();
       await expect(page.locator('#desktop-dock')).toBeHidden();
       await expect(page.locator('#mobile-bar')).toBeHidden();
       await expect(page.getByRole('button', { name: 'Enter garage', exact: true })).toHaveCount(0);
@@ -318,7 +320,9 @@ for (const width of [1440, 390]) {
 
       const cold = await context.newPage();
       await cold.goto(shared);
-      await expect(cold.getByRole('heading', { name: 'One quake. Two depths.' })).toBeVisible();
+      await expect(
+        cold.getByRole('heading', { name: 'One earthquake. Two depths.' }),
+      ).toBeVisible();
       await cold.close();
       expect(errors).toEqual([]);
     });
