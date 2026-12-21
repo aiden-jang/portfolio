@@ -150,6 +150,7 @@ export function App() {
             )}
             <div
               className="human-view"
+              aria-hidden={agent || undefined}
               ref={(node) => {
                 if (node) node.inert = agent;
               }}

@@ -200,9 +200,11 @@ html:root .rear-finish #sec-contact:focus-within :is(.contact-social-links, .con
   html:root .portfolio-chrome .rear-finish #sec-contact {
     margin-top: -18svh;
   }
-}
-
-@media (prefers-reduced-motion: reduce), (max-height: 490px) {
+  /* Keep static copy aligned to the section without WebKit rounding a sticky offset. */
+  .rear-finish .contact-pin {
+    position: relative;
+    margin-top: 0;
+  }
   .rear-finish .film-heading,
   html:root .rear-finish #sec-contact .contact-email {
     transform: none;
