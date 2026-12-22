@@ -50,11 +50,14 @@ replay(
       expect(await camera.boundingBox()).toEqual(position);
     });
 
+    const introUrl = page.url();
     await timedStep('Click Restart camera', 35_000, async () => {
-      await restart.click({ timeout: 30_000 });
+      // Replay happens in place. Wait for playback directly instead of a navigation round trip.
+      await restart.click({ timeout: 30_000, noWaitAfter: true });
     });
     await timedStep('Wait for opening playback after restart', 25_000, async () => {
       await expect(playing).toBeVisible({ timeout: 20_000 });
+      expect(page.url()).toBe(introUrl);
     });
   },
 );

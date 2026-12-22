@@ -43,7 +43,8 @@ if [[ $base =~ ^[0-9a-f]{40}$ && $base != 00000000000000000000000000000000000000
     skip_if_unchanged garage "${garage_paths[@]}" \
       e2e/studio-exhibits.spec.ts e2e/studio-mechanics.spec.ts e2e/garage-studio.spec.ts \
       e2e/cold-showroom.spec.ts e2e/softwareSceneTest.ts e2e/studioControls.ts
-    skip_if_unchanged intro "${intro_paths[@]}"
+    skip_if_unchanged intro "${intro_paths[@]}" \
+      e2e/intro-camera-replay.spec.ts e2e/softwareSceneTest.ts
     skip_if_unchanged portfolio "${portfolio_paths[@]}"
   fi
 fi
