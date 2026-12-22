@@ -2,11 +2,11 @@ import { useEffect } from 'react';
 import {
   CAR_OUTLINE_EVENT,
   createShowroomRise,
-  createWheelFollow,
   riseProgress,
   RISE_SPAN,
 } from '../ui/showcase/opening/showroomRise';
 import { GLOBE_CUT_VIEWPORT_FRACTION } from '../config';
+import { followWheel } from './wheelFollow';
 import { advanceQuake } from '../ui/showcase/quakeProgress';
 import { clamp } from '../math';
 import { useAppStore } from '../store';
@@ -67,14 +67,11 @@ export function useShowroomTransition() {
     const track = quake?.querySelector<HTMLElement>('.quake-reading-track');
     const header = document.querySelector<HTMLElement>('.portfolio-header');
     const root = document.documentElement;
-    const follow = createWheelFollow();
-    const wheel = (event: WheelEvent) => follow.wheel(event, performance.now());
+    const follow = followWheel(() => schedule());
     const rise = createShowroomRise(root, quake ?? undefined);
     root.setAttribute('data-featured-globe-cut', '');
     const { refs } = useAppStore.getState();
     let frame = 0;
-    let focus = 0;
-    let previousTime = 0;
     let visitedIntro = false;
     let highlighted = !!location.hash && location.hash !== '#sec-intro';
     let lastScroll = scrollY;
@@ -90,7 +87,7 @@ export function useShowroomTransition() {
       pulsingPoster?.style.removeProperty('--kamchatka-y');
       pulsingPoster = null;
     };
-    const paint = (now: number) => {
+    const paint = () => {
       frame = 0;
       const h = Math.max(1, innerHeight);
       const progress = scrollY / h;
@@ -130,24 +127,14 @@ export function useShowroomTransition() {
       const travelAfterCut = GLOBE_CUT_VIEWPORT_FRACTION - workTop / h;
       const animate =
         !!quake && !beforeCut && !reduced && h >= 500 && !quake.hasAttribute('data-report-open');
-      const position = follow.sample(scrollY, now, animate && travelAfterCut < RISE_SPAN);
-      if (position !== scrollY) schedule();
-      const opening = animate
-        ? riseProgress(Math.max(0, travelAfterCut + (position - scrollY) / h))
-        : 0;
+      const position = follow.read(scrollY, animate && travelAfterCut < RISE_SPAN);
+      const travel = Math.max(0, travelAfterCut + (position - scrollY) / h);
+      const opening = animate ? riseProgress(travel) : 0;
       rise(opening, innerWidth < 520 || (innerWidth <= 960 && innerWidth < h));
       // Use the section's natural position. Its pinned position can stay still while scrolling.
       if (quake) {
         // Leave room for the wide rotating globe before centering the recorded event.
-        const target = reduced ? 1 : smoothProgress(travelAfterCut, 0.3, 0.56);
-        const gap = target - focus;
-        const dt = Math.min(80, Math.max(8, now - previousTime));
-        const visible = !beforeCut && workTop > -h;
-        focus =
-          !visible || reduced || Math.abs(gap) < 0.0008
-            ? target
-            : focus + gap * (1 - Math.exp(-dt / 64));
-        previousTime = now;
+        const focus = reduced ? 1 : smoothProgress(travel, 0.3, 0.56);
         advanceQuake(quake, focus, reduced);
         // Returning from the comparison mounts a fresh set of depth readings.
         const reading =
@@ -161,7 +148,6 @@ export function useShowroomTransition() {
         } else {
           quake.style.removeProperty('--globe-depth-reveal');
         }
-        if (focus !== target) schedule();
       }
 
       const cutScroll = Math.max(1, scrollY + workTop - h * GLOBE_CUT_VIEWPORT_FRACTION);
@@ -229,7 +215,6 @@ export function useShowroomTransition() {
     };
     addEventListener('pointerdown', resumeIntro, { passive: true });
     addEventListener('keydown', resumeIntro);
-    addEventListener('wheel', wheel, { passive: true });
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('resize', schedule);
     media.addEventListener('change', schedule);
@@ -237,12 +222,12 @@ export function useShowroomTransition() {
     work.addEventListener('focusin', revealFocusedGlobe);
     work.addEventListener('animationend', endPulse);
     work.addEventListener('animationcancel', endPulse);
-    paint(performance.now());
+    paint();
     return () => {
       cancelAnimationFrame(frame);
       removeEventListener('pointerdown', resumeIntro);
       removeEventListener('keydown', resumeIntro);
-      removeEventListener('wheel', wheel);
+      follow.dispose();
       removeEventListener('scroll', onScroll);
       removeEventListener('resize', schedule);
       rise(0, false);

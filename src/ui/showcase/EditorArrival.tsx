@@ -15,9 +15,9 @@ type Geometry = {
 
 function paint(layer: HTMLElement, { top, width, rule, target, fontSize }: Geometry, t: number) {
   const height = innerHeight - top;
-  const grow = easedProgress(t, 0.11, 0.29);
-  const turn = easedProgress(t, 0.26, 0.34);
-  const typed = 4 * easedProgress(t, 0.32, 0.412) + 7 * easedProgress(t, 0.42, 0.55);
+  const grow = easedProgress(t, 0.09, 0.22);
+  const turn = easedProgress(t, 0.2, 0.29);
+  const typed = 4 * easedProgress(t, 0.22, 0.335) + 7 * easedProgress(t, 0.335, 0.51);
   const pull = easedProgress(t, 0.59, 0.855);
   const enlarged = Math.min(width * 0.78, height * 1.75, 968);
   const left = (width - enlarged) / 2;
@@ -71,6 +71,7 @@ export function EditorArrival({
     let passed = false;
     const stopSettling = () => {
       cancelAnimationFrame(settling);
+      settling = 0;
       clearTimeout(idle);
       layer.style.removeProperty('opacity');
     };
@@ -104,6 +105,8 @@ export function EditorArrival({
         if (layer.hasAttribute('data-active')) clear();
         return;
       }
+      // New input during the idle exit should release the overlay, never rewind the line.
+      if (settling) return cancel();
       // Start at the story divider, never halfway through the edit on a deep link.
       if (passed || (!layer.hasAttribute('data-active') && t > 0.32)) return;
       if (

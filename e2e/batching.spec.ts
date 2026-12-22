@@ -52,7 +52,7 @@ for (const viewport of [
       ).toBeInViewport({ ratio: 1 });
       const description = summary.locator('p');
       await expect(description).toHaveText(
-        'A large ad slot took about 120 requests. I changed the API to return all its line items together.',
+        'I changed the API to return every linked line item in one response. A large ad slot used to take about 120 requests.',
       );
       await expect(description).toBeInViewport({ ratio: 1 });
     };
@@ -72,8 +72,7 @@ for (const viewport of [
           const pin = el.querySelector<HTMLElement>('[data-study-pin]')!;
           const top = el.getBoundingClientRect().top - (parseFloat(getComputedStyle(pin).top) || 0);
           const travel = (el as HTMLElement).offsetHeight - pin.offsetHeight;
-          const originalTravel = travel / 0.73;
-          const delta = top + Math.min(travel, originalTravel * fraction);
+          const delta = top + travel * fraction;
           if (fast) window.dispatchEvent(new WheelEvent('wheel', { deltaY: delta }));
           window.scrollBy({ top: delta, behavior: 'instant' });
         },
@@ -82,7 +81,7 @@ for (const viewport of [
     const expectFastArrival = async () => {
       await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
       await expect(canvas).not.toBeInViewport();
-      await scrub(0.72, true);
+      await scrub(0.99, true);
       await expect(figure).toHaveAttribute('data-phase', 'after');
       await expect(result).toBeInViewport({ ratio: 1 });
       await expectSummary();
@@ -98,7 +97,7 @@ for (const viewport of [
     await expect(canvas).toBeInViewport({ ratio: 0.6 });
     const start = await requestInk();
     expect(start).toBeGreaterThan(120);
-    await scrub(0.36);
+    await scrub(0.49);
     await expect(figure).toHaveAttribute('data-phase', 'batching');
     await expectSummary();
     await expect.poll(requestInk).toBeLessThan(start);
@@ -113,16 +112,17 @@ for (const viewport of [
     }
     const followupSwipe = { 1440: 450, 390: 380, 375: 300 }[viewport.width];
     if (followupSwipe) {
-      await scrub(0.64);
+      await scrub(0.74);
       await expect(figure).toHaveAttribute('data-phase', 'batching');
-      await scrub(0.655);
+      await scrub(0.78);
+      await expect(figure).toHaveAttribute('data-phase', 'after');
       await expect(result).toBeInViewport({ ratio: 1 });
       await page.evaluate((top) => scrollBy({ top, behavior: 'instant' }), followupSwipe);
       await expect(
         page.locator('#sec-experience a.experience-outcome[href="/cases/publisher-platform/"]'),
       ).toBeInViewport({ ratio: 1 });
     }
-    await scrub(0.7);
+    await scrub(0.96);
     await expect(figure).toHaveAttribute('data-phase', 'after');
     await expect(result).toBeVisible();
     await expect(result).toBeInViewport({ ratio: 1 });

@@ -201,3 +201,74 @@ for (const width of [1440, 390]) {
     await checkPin('#sec-contact .contact-footer');
   });
 }
+
+for (const width of [1412, 390]) {
+  test(`ink and room camera follow fine and stepped scroll in both directions at ${width}px`, async ({
+    page,
+  }, info) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 715 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.route('**/*.glb', (route) => route.abort());
+    await page.goto('/#project-iguess');
+    const lane = page.locator('.studio-route');
+    await expect(lane.locator('.room-objects')).toHaveAttribute('data-positioned', 'true');
+    await expect(lane.locator('#drawing-board')).toBeInViewport({ ratio: 0.95 });
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const trace = await lane.evaluate(async (el) => {
+      const desk = el.querySelector<HTMLElement>('.studio-desk-pin')!;
+      const world = el.querySelector<HTMLElement>('.room-world')!;
+      const ink = el.querySelector<HTMLElement>('#drawing-board')!;
+      const span = el.querySelector<HTMLElement>('#project-mrrp')!.offsetTop;
+      const top = scrollY + el.getBoundingClientRect().top - parseFloat(getComputedStyle(desk).top);
+      const frame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
+      const seek = async (y: number) => {
+        scrollTo({ top: top + y, behavior: 'instant' });
+        await frame();
+        await frame();
+        await frame();
+        return Number(ink.dataset.inkPoints);
+      };
+      const total = await seek(0);
+      const start = await seek(-0.49 * desk.clientHeight);
+      const complete = await seek(-0.14 * desk.clientHeight);
+      await seek(0.23 * span);
+      const sample = (time: number) => {
+        const m = new DOMMatrixReadOnly(getComputedStyle(world).transform);
+        return { time, y: scrollY, pin: desk.getBoundingClientRect().top, scale: m.a, roll: m.b };
+      };
+      const runs = [];
+      for (const direction of [1, -1]) {
+        const samples = [sample(await frame())];
+        for (const px of [3, 7, 15, 10, 4, 1, 72, 54]) {
+          const deltaY = direction * px;
+          window.dispatchEvent(new WheelEvent('wheel', { deltaY }));
+          scrollBy({ top: deltaY, behavior: 'instant' });
+          const begin = performance.now();
+          do {
+            samples.push(sample(await frame()));
+          } while (px > 40 && performance.now() - begin < 100);
+        }
+        for (let i = 0; i < 4; i++) samples.push(sample(await frame()));
+        runs.push({ direction, samples });
+      }
+      return { total, start, complete, runs };
+    });
+    await info.attach('scroll-samples', {
+      body: JSON.stringify(trace),
+      contentType: 'application/json',
+    });
+    expect(trace.start).toBeGreaterThan(0);
+    expect(trace.start).toBeLessThan(trace.total);
+    expect(trace.complete).toBe(trace.total);
+    for (const { direction, samples } of trace.runs) {
+      const first = samples[0];
+      expect((first.scale - samples.at(-1)!.scale) * direction).toBeGreaterThan(0.01);
+      for (const [i, s] of samples.entries()) {
+        expect(Math.abs(s.roll)).toBeLessThan(0.0001);
+        expect(Math.abs(s.pin - first.pin)).toBeLessThan(1);
+        if (i) expect((s.scale - samples[i - 1].scale) * direction).toBeLessThan(0.001);
+      }
+    }
+    expect(trace.runs[1].samples.at(-1)!.scale).toBeCloseTo(trace.runs[0].samples[0].scale, 2);
+  });
+}

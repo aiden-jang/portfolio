@@ -152,7 +152,6 @@ html:root .rear-finish #sec-contact .contact-email {
 html:root .rear-finish #sec-contact .contact-email-actions {
   gap: clamp(6px, 1vw, 16px);
   opacity: var(--finish-email, 0);
-  transform: translateY(calc((1 - var(--finish-email, 0)) * clamp(10px, 1.1vw, 16px)));
 }
 html:root .rear-finish #sec-contact .contact-social-links {
   opacity: var(--finish-links, 0);

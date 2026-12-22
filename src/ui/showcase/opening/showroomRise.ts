@@ -11,35 +11,6 @@ export function riseProgress(travel: number) {
   return Math.min(1, start + (travel / RISE_SPAN) * (1 - start));
 }
 
-// Only ease discrete changes in the artwork. Native scrolling owns the page and its momentum.
-export function createWheelFollow() {
-  let until = -Infinity;
-  let shown = 0;
-  let goal = 0;
-  let previousTime = 0;
-  return {
-    wheel(event: WheelEvent, now: number) {
-      const step = Math.abs(event.deltaY);
-      const coarse = event.deltaMode !== 0 || step >= 40;
-      until = !event.ctrlKey && step > Math.abs(event.deltaX) && coarse ? now + 100 : -Infinity;
-    },
-    sample(target: number, now: number, enabled = true) {
-      const dt = Math.max(1, Math.min(20, now - previousTime));
-      previousTime = now;
-      const jump = target - goal;
-      if (!enabled || now > until || (jump !== 0 && Math.abs(jump) < 24)) {
-        shown = target;
-      } else {
-        if (jump * (target - shown) < 0) shown = target;
-        shown += (target - shown) * (1 - Math.exp(-dt / 34));
-        if (Math.abs(target - shown) < 0.5) shown = target;
-      }
-      goal = target;
-      return shown;
-    },
-  };
-}
-
 export function createShowroomRise(root: HTMLElement, globe = root) {
   let active = false;
   let last = -1;

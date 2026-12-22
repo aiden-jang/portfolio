@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { followWheel } from '../../hooks/wheelFollow';
 import { clamp } from '../../math';
 import { easedProgress } from '../../hooks/useScrollStudy';
 import { GarageNotes } from './GarageNotes';
@@ -58,6 +59,7 @@ export function RearFinish() {
     let lastFixed = false;
     let span = 0;
     let lastProgress = -1;
+    const follow = followWheel(schedule);
 
     function schedule() {
       if (alive && !next) next = requestAnimationFrame(render);
@@ -71,9 +73,11 @@ export function RearFinish() {
     function render() {
       next = 0;
       const fixed = reduced.matches || !span;
+      const distance = fixed ? 0 : -lane.getBoundingClientRect().top;
+      const position = follow.read(distance, nearby && !fixed && distance > 0 && distance < span);
       const timeline = fixed
         ? Number(contact.getBoundingClientRect().top <= innerHeight * 0.55)
-        : clamp(-lane.getBoundingClientRect().top / span, 0, 1);
+        : clamp(position / span, 0, 1);
       const contactEntered = timeline >= 0.773;
       const progress = fixed
         ? contactEntered
@@ -83,9 +87,9 @@ export function RearFinish() {
       if (lastTime !== timeline || fixed !== lastFixed) {
         lastFixed = fixed;
         lastTime = timeline;
-        const exit = easedProgress(timeline, 0.63, 0.762);
+        const exit = easedProgress(timeline, 0.57, 0.7);
         const title = (1 - exit) * (0.64 + 0.36 * easedProgress(timeline, 0.025, 0.19));
-        const email = easedProgress(timeline, 0.735, 0.89);
+        const email = easedProgress(timeline, 0.7, 0.84);
         const links = easedProgress(timeline, 0.81, 0.951);
         const handoff = easedProgress(timeline, 0.835, 0.974);
         lane.style.setProperty('--finish-title', String(title));
@@ -93,7 +97,7 @@ export function RearFinish() {
         lane.style.setProperty('--finish-exit', String(easedProgress(timeline, 0.66, 0.773)));
         stage.style.setProperty(
           '--finish-zoom',
-          String(fixed ? 1 : 1 + 0.056 * easedProgress(timeline, 0.03, 0.64)),
+          String(fixed ? 1 : 1 + 0.056 * easedProgress(timeline, 0.03, 0.51)),
         );
         stage.style.setProperty(
           '--finish-lamp',
@@ -138,6 +142,7 @@ export function RearFinish() {
       manual = input.valueAsNumber / 100;
       if (span && !reduced.matches) {
         const start = scrollY + lane.getBoundingClientRect().top;
+        follow.read(span * scrubTime(manual), false);
         scrollTo({
           top: start + span * scrubTime(manual),
           behavior: 'instant',
@@ -157,7 +162,7 @@ export function RearFinish() {
     }
 
     function showFocusedContact() {
-      if (!root.hasAttribute('data-contact-entered') && document.activeElement === emailLink) {
+      if (!contact.hasAttribute('data-show-email') && document.activeElement === emailLink) {
         contact.scrollIntoView({ block: 'start', behavior: 'instant' });
       }
     }
@@ -182,6 +187,7 @@ export function RearFinish() {
     measure();
     return () => {
       alive = false;
+      follow.dispose();
       artwork.dispose();
       observer.disconnect();
       geometry.disconnect();

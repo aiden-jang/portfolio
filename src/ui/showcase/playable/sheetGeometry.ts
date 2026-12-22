@@ -60,34 +60,43 @@ export function inkPoint(face: HTMLCanvasElement, p: Projection, x: number, y: n
   return [(x - r.left - p.x) / p.scale, (y - r.top - p.y) / p.scale];
 }
 
-export function printedAreaOnScreen(face: HTMLCanvasElement, sheet: SheetGeometry) {
+export function measureFlight(
+  face: HTMLCanvasElement,
+  sheet: SheetGeometry,
+  art: HTMLCanvasElement,
+  field: HTMLElement,
+) {
+  const origin = field.getBoundingClientRect();
+  const layer = art.parentElement!;
+  const native = layer.offsetParent as HTMLElement;
+  const wall = {
+    x: native.offsetLeft + layer.offsetLeft + art.offsetLeft + art.offsetWidth / 2,
+    y: native.offsetTop + layer.offsetTop + art.offsetTop + art.offsetHeight / 2,
+    width: Math.min(art.offsetWidth, (art.offsetHeight * W) / H),
+  };
   const rect = face.getBoundingClientRect();
   const ratio = sheet.screen.scale / sheet.print.scale;
   const x = rect.left + sheet.screen.x - sheet.print.x * ratio;
   const y = rect.top + sheet.screen.y - sheet.print.y * ratio;
-  return {
-    x: x + (W * ratio) / 2,
-    y: y + (H * ratio) / 2,
+  const source = {
+    x: x + (W * ratio) / 2 - origin.left,
+    y: y + (H * ratio) / 2 - origin.top,
     width: W * ratio,
-    height: H * ratio,
   };
+  return { source, wall };
 }
 
 type Frame = { x: number; y: number; width: number };
 
-export function roomCamera(source: Frame, wall: Frame, width: number, progress: number) {
-  const q = easedProgress(progress, 0.094, 1);
+export function roomCamera(source: Frame, wall: Frame, progress: number) {
+  const q = easedProgress(progress, 0, 1);
   const light = q === 1 ? 0 : Math.sin(Math.PI * q);
   const scale = (source.width / wall.width) ** (1 - q);
-  const compact = width < 740;
-  const roll = -(compact ? 0.035 : 0.066) * light;
-  const a = scale * Math.cos(roll);
-  const b = scale * Math.sin(roll);
-  const x = lerp(source.x, wall.x, q) + light * (compact ? -6 : 72);
-  const y = lerp(source.y, wall.y, q) + light * 5;
-  // Rotate around the ink, including when the visitor drew off-center.
+  // Interpolate the print center, not the room origin, so custom ink stays registered.
+  const x = lerp(source.x, wall.x, q);
+  const y = lerp(source.y, wall.y, q);
   return {
-    matrix: [a, b, -b, a, x - a * wall.x + b * wall.y, y - b * wall.x - a * wall.y],
+    matrix: [scale, 0, 0, scale, x - scale * wall.x, y - scale * wall.y],
     ray: wall.width * lerp(-0.86, 1.56, q),
     light,
   };

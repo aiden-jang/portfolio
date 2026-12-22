@@ -4,18 +4,20 @@ import { paintDrawing, type Stroke } from './portrait';
 import { roomCamera } from './sheetGeometry';
 
 test('a cropped drawing stays aligned at takeoff and settles squarely on the wall', () => {
-  const source = { x: 232, y: 326, width: 432 };
   const wall = { x: 94, y: 179, width: 144 };
-  for (const width of [390, 1440]) {
-    const start = roomCamera(source, wall, width, 0);
+  for (const source of [
+    { x: 232, y: 326, width: 432 },
+    { x: 720, y: 385, width: 960 },
+  ]) {
+    const start = roomCamera(source, wall, 0);
     const [a, b, c, d, x, y] = start.matrix;
     expect(a * wall.width).toBe(source.width);
     expect(a * wall.x + c * wall.y + x).toBeCloseTo(source.x);
     expect(b * wall.x + d * wall.y + y).toBeCloseTo(source.y);
-    const middle = roomCamera(source, wall, width, 0.5);
+    const middle = roomCamera(source, wall, 0.5);
     expect(middle.light).toBeGreaterThan(0);
-    expect(middle.matrix[1]).toBeLessThan(0);
-    const end = roomCamera(source, wall, width, 1);
+    expect(middle.matrix[1]).toBe(0);
+    const end = roomCamera(source, wall, 1);
     expect(end.light).toBe(0);
     end.matrix.forEach((n, i) => expect(n).toBeCloseTo([1, 0, 0, 1, 0, 0][i]));
   }
@@ -51,4 +53,20 @@ test('scrubbing the leaf back and forth reveals original marks without trimming 
   }
   expect(moves).toEqual([56, 56, 130]);
   expect(ctx.lineTo).toHaveBeenLastCalledWith(160, 120);
+});
+
+test('the print follows a straight path without a dead start or sideways rebound', () => {
+  const source = { x: 720, y: 385, width: 960 };
+  const wall = { x: 520, y: 178, width: 120 };
+  let previousScale = source.width / wall.width;
+  for (let i = 1; i <= 40; i++) {
+    const [a, b, c, d, x, y] = roomCamera(source, wall, i / 40).matrix;
+    expect(a).toBeLessThan(previousScale);
+    previousScale = a;
+    expect(b).toBe(0);
+    expect(c).toBe(0);
+    const horizontal = (a * wall.x + x - wall.x) / (source.x - wall.x);
+    const vertical = (d * wall.y + y - wall.y) / (source.y - wall.y);
+    expect(horizontal).toBeCloseTo(vertical);
+  }
 });

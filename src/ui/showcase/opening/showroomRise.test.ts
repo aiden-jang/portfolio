@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest';
-import { createShowroomRise, createWheelFollow, riseProgress } from './showroomRise';
+import { createShowroomRise, riseProgress } from './showroomRise';
 
 it('scrubs from the car and back without leaving a transform on the globe or the showroom', () => {
   const root = document.createElement('div');
@@ -48,19 +48,4 @@ it('moves the car over half a viewport and limits the largest jump in either dir
   at(401);
   expect(root.dataset.openingRise).toBe('ready');
   expect(at(200)).toBeCloseTo(284);
-});
-
-it('softens wheel jumps, reverses immediately and settles without slowing fine input', () => {
-  const follow = createWheelFollow();
-  expect(follow.sample(80, 0)).toBe(80);
-  follow.wheel(new WheelEvent('wheel', { deltaY: 100 }), 1);
-  const first = follow.sample(180, 16);
-  expect(first).toBeGreaterThan(80);
-  expect(first).toBeLessThan(140);
-  follow.wheel(new WheelEvent('wheel', { deltaY: -100 }), 17);
-  expect(follow.sample(80, 32)).toBeLessThan(first);
-  expect(follow.sample(80, 180)).toBe(80);
-  follow.wheel(new WheelEvent('wheel', { deltaY: 4 }), 181);
-  expect(follow.sample(84, 196)).toBe(84);
-  expect(follow.sample(184, 500)).toBe(184);
 });

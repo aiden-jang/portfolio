@@ -8,16 +8,12 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { followWheel } from '../../hooks/wheelFollow';
 import { easedProgress } from '../../hooks/useScrollStudy';
 import { DrawingPad } from './playable/DrawingPad';
 import type { PlantedFlower } from './playable/gardenFlowers';
-import { createPaper, W, H } from './playable/portrait';
-import {
-  identity,
-  printedAreaOnScreen,
-  roomCamera,
-  type SheetGeometry,
-} from './playable/sheetGeometry';
+import { createPaper } from './playable/portrait';
+import { identity, measureFlight, roomCamera, type SheetGeometry } from './playable/sheetGeometry';
 import { LeafHandoff } from './playable/LeafHandoff';
 import './playable/fullscreen-drawing.css';
 import './playable/studio-room.css';
@@ -69,13 +65,10 @@ export function Duet({
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(master, 0, 0);
     }
+    schedule.current();
     setMarked(master.dataset.marked === 'true');
   }, [master]);
 
-  const roomReady = useCallback(() => {
-    redraw();
-    schedule.current();
-  }, [redraw]);
   useEffect(() => {
     const el = lane.current;
     if (!el || warm) return;
@@ -101,6 +94,13 @@ export function Duet({
     let frame = 0,
       listening = false,
       lastState = '';
+    const follow = followWheel(queue);
+    let flight: ReturnType<typeof measureFlight> | undefined;
+    let observed: HTMLCanvasElement | undefined;
+    function invalidate() {
+      flight = undefined;
+      queue();
+    }
     function changeMode(next: typeof state) {
       if (next === lastState) return;
       lastState = next;
@@ -120,20 +120,33 @@ export function Duet({
       frame = 0;
       const camera = world.current,
         art = print.current;
-      const sceneRect = el.getBoundingClientRect();
+
       if (preference.matches) {
         if (camera) camera.style.removeProperty('transform');
+        flight = undefined;
         landing.current = null;
         changeMode('static');
         return;
       }
       const distance = stop.current!.offsetTop;
       const inset = parseFloat(getComputedStyle(deskPin).top) || 0;
-      const raw = (inset - sceneRect.top) / Math.max(1, distance);
-      const t = Math.max(0, Math.min(1, (raw - 0.12) / 0.78));
+      const offset = inset - el.getBoundingClientRect().top;
+      const position = follow.read(offset, offset > 0 && offset < distance);
+      const raw = position / Math.max(1, distance);
+      const t = Math.max(0, Math.min(1, (raw - 0.02) / 0.96));
+      const ready = camera && art && art.parentElement?.dataset.positioned;
+      if (t > 0 && t < 1 && ready && !flight && art.offsetWidth && art.offsetHeight) {
+        flight = measureFlight(paper, geometry.current, art, camera.parentElement!);
+        if (observed !== art) {
+          if (observed) resize.unobserve(observed);
+          resize.observe(art);
+          resize.observe(camera.parentElement!);
+          observed = art;
+        }
+      }
+      if (t === 0 || t === 1) flight = undefined;
       el.dataset.flight = t.toFixed(3);
       landing.current = t > 0 && t < 1 ? t : null;
-      const ready = camera && art && art.offsetWidth && art.parentElement?.dataset.positioned;
       if (t <= 0 || (t >= 1 && ready)) {
         if (camera) camera.style.removeProperty('transform');
         el.style.setProperty('--room-mix', t <= 0 ? '0' : '1');
@@ -142,24 +155,12 @@ export function Duet({
         return;
       }
       changeMode('flight');
-      if (!ready) {
+      if (!ready || !flight) {
         el.style.setProperty('--room-mix', '0');
         el.style.setProperty('--tools-mix', '0');
         return;
       }
-      // At takeoff the painted paper in the room sits exactly over the visitor’s ink.
-      const field = camera.parentElement!.getBoundingClientRect();
-      const source = printedAreaOnScreen(paper, geometry.current);
-      const layer = art.parentElement!;
-      const native = layer.offsetParent as HTMLElement;
-      const box = {
-        x: native.offsetLeft + layer.offsetLeft + art.offsetLeft + art.offsetWidth / 2,
-        y: native.offsetTop + layer.offsetTop + art.offsetTop + art.offsetHeight / 2,
-        width: Math.min(art.offsetWidth, (art.offsetHeight * W) / H),
-      };
-      source.x -= field.left;
-      source.y -= field.top;
-      const view = roomCamera(source, box, field.width, t);
+      const view = roomCamera(flight.source, flight.wall, t);
       camera.style.transform = `matrix(${view.matrix.join(',')})`;
       camera.style.setProperty('--ray-x', `${view.ray}px`);
       camera.parentElement!.style.setProperty('--ray-alpha', String(view.light));
@@ -169,7 +170,7 @@ export function Duet({
     function queue() {
       if (!frame) frame = requestAnimationFrame(paint);
     }
-    schedule.current = queue;
+    schedule.current = invalidate;
     const near = new IntersectionObserver(
       (entries) => {
         const active = entries.some((entry) => entry.isIntersecting);
@@ -183,19 +184,20 @@ export function Duet({
       { rootMargin: '110% 0px' },
     );
     near.observe(el);
-    const resize = new ResizeObserver(queue);
+    const resize = new ResizeObserver(invalidate);
     resize.observe(el);
     resize.observe(deskPin);
     resize.observe(roomPin);
     resize.observe(paper);
     const media = () => {
       setReduced(preference.matches);
-      queue();
+      invalidate();
     };
     preference.addEventListener('change', media);
     paint();
     return () => {
       cancelAnimationFrame(frame);
+      follow.dispose();
       near.disconnect();
       resize.disconnect();
       window.removeEventListener('scroll', queue);
@@ -259,7 +261,7 @@ export function Duet({
                   marked={marked}
                   master={master}
                   parts={{ world, print, landing }}
-                  onReady={roomReady}
+                  onReady={redraw}
                   reduced={reduced}
                   roomLink={roomLink}
                   returnToPad={() => go('desk')}

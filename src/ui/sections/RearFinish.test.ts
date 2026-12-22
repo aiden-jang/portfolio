@@ -147,3 +147,24 @@ it('decodes one frame ahead and only repaints for the current pair', async () =>
   await Promise.resolve();
   expect(redraw).toHaveBeenCalledOnce();
 });
+
+it('settles the zoom before the address fades in and keeps the slider available at full paint', () => {
+  const { slider, link, move, distance, scrub } = setup(false);
+  const stage = document.querySelector<HTMLElement>('.rear-finish-stage')!;
+  const contact = document.getElementById('sec-contact')!;
+  const at = (p: number) => {
+    move({ top: distance * p });
+    vi.advanceTimersByTime(20);
+  };
+  at(0.52);
+  const zoom = stage.style.getPropertyValue('--finish-zoom');
+  at(0.72);
+  expect(stage.style.getPropertyValue('--finish-zoom')).toBe(zoom);
+  expect(contact.hasAttribute('data-show-email')).toBe(true);
+  slider.focus();
+  scrub(100);
+  expect(document.activeElement).toBe(slider);
+  at(0.85);
+  expect(contact.style.getPropertyValue('--finish-email')).toBe('1');
+  expect(document.activeElement).toBe(link);
+});

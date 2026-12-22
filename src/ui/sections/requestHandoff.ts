@@ -1,4 +1,5 @@
 import { easedProgress as ease } from '../../hooks/useScrollStudy';
+import { followWheel } from '../../hooks/wheelFollow';
 import { lerp } from '../../math';
 import { printHeight } from './requestPrint';
 import { paintRequestRing } from './requestRing';
@@ -22,6 +23,7 @@ export function connectRequestHandoff(canvas: HTMLCanvasElement) {
 
   let frame = 0;
   let nearby = false;
+  const follow = followWheel(() => schedule());
   const alignSheet = () => {
     const offset = opening.getBoundingClientRect().height + lane.clientTop;
     section.style.setProperty('--ring-sheet-offset', offset + 'px');
@@ -59,8 +61,8 @@ export function connectRequestHandoff(canvas: HTMLCanvasElement) {
     )
       return clear();
 
-    const t = (start - top) / (start - end);
-    const arrival = ease(t, 0.24, 0.48);
+    const t = follow.read(start - top, layer.isConnected) / (start - end);
+    const arrival = ease(t, 0.15, 0.37);
     const finish = ease(t, 0.855, 0.95);
     const approach = ease(t, 0.22, 0.68);
     const compact = innerWidth < 768;
@@ -153,6 +155,7 @@ export function connectRequestHandoff(canvas: HTMLCanvasElement) {
   preference.addEventListener('change', schedule);
   return () => {
     cancelAnimationFrame(frame);
+    follow.dispose();
     observer.disconnect();
     resize.disconnect();
     window.removeEventListener('scroll', schedule);

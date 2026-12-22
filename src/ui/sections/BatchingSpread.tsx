@@ -24,11 +24,10 @@ export function BatchingSpread({ lane }: { lane: RefObject<HTMLDivElement> }) {
     observer.observe(figure.current!.closest('#sec-experience') ?? figure.current!);
     return () => observer.disconnect();
   }, []);
-  const draw = useCallback((_stage: HTMLElement, progress: number, span: number) => {
+  const draw = useCallback((_stage: HTMLElement, progress: number) => {
     const element = figure.current;
     if (!element) return;
-    const collapseProgress = span > 1 ? progress * 0.73 : progress;
-    const value = Math.max(0, Math.min(1, (collapseProgress - 0.035) / 0.685));
+    const value = Math.min(1, progress / 0.845);
     element.dataset.pulse = String(value);
     // The final outline starts filling at 0.88. Update the unit in the same frame.
     element.dataset.phase = value >= 0.9 ? 'after' : value >= 0.25 ? 'batching' : 'before';

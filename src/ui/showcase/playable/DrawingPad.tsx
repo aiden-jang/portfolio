@@ -56,9 +56,8 @@ export function DrawingPad({
 }: Props) {
   const [scratch] = useState(makeInkSurface);
   const [guide] = useState(createPaper);
-  const [initial] = useState(restore);
-  const strokes = useRef<Stroke[]>(initial);
-  const [snapshot, setSnapshot] = useState(initial);
+  const [snapshot, setSnapshot] = useState(restore);
+  const strokes = useRef<Stroke[]>(snapshot);
   const thumbnail = useRef<HTMLCanvasElement>(null);
   const [selected, setSelected] = useState(2);
   const [freeTouch, setFreeTouch] = useState(false);
@@ -134,7 +133,8 @@ export function DrawingPad({
     }
     function reveal(e: Event) {
       revealed.current = (e as CustomEvent<number>).detail;
-      schedulePaint();
+      cancelAnimationFrame(frame.current);
+      paintScreen(); // Already in the leaf handoff’s animation frame.
     }
     revealed.current = Number(canvas.dataset.inkPoints ?? pointCount);
     size();
@@ -148,7 +148,7 @@ export function DrawingPad({
       frame.current = 0;
       canvas.removeEventListener('studio-ink', reveal);
     };
-  }, [board, geometry, guide, paintScreen, printSheet, schedulePaint, scratch, warm]);
+  }, [board, geometry, guide, paintScreen, printSheet, scratch, warm]);
 
   useEffect(() => {
     if (active) return;

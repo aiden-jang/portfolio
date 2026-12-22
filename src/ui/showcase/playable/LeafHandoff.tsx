@@ -2,6 +2,7 @@ import { useEffect, useRef, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { easedProgress as ease } from '../../../hooks/useScrollStudy';
 import { lerp } from '../../../math';
+import { followWheel } from '../../../hooks/wheelFollow';
 import { pointCount } from '../catDrawing';
 import type { SheetGeometry } from './sheetGeometry';
 
@@ -31,6 +32,7 @@ export function LeafHandoff({
     let listening = false;
     let source: SVGEllipseElement | null = null;
     const nearby = new Set<Element>();
+    const follow = followWheel(schedule);
 
     function showInk(visible: number) {
       if (visible === ink) return;
@@ -56,8 +58,12 @@ export function LeafHandoff({
     function update() {
       frame = 0;
       const inset = parseFloat(getComputedStyle(desk!).top) || 0;
-      const distance = stage!.getBoundingClientRect().top - inset;
+      const offset = stage!.getBoundingClientRect().top - inset;
       const height = desk!.clientHeight;
+      const distance = follow.read(
+        offset,
+        !media.matches && !!nearby.size && offset > 1 && offset < height - 1,
+      );
       const progress = 1 - distance / height;
       if (media.matches || !nearby.size || !height || distance <= 1 || height - distance <= 1) {
         finish();
@@ -84,7 +90,7 @@ export function LeafHandoff({
       desk!.style.opacity = String(dissolve);
       desk!.style.setProperty('--ink-tools', String(ease(progress, 0.89, 1)));
       desk!.toggleAttribute('data-arriving', progress < 0.95);
-      showInk(Math.round(pointCount * ease(progress, 0.54, 0.94)));
+      showInk(Math.round(pointCount * ease(progress, 0.44, 0.84)));
       const p = ease(progress, 0, 0.61);
       if (p >= 1) {
         layer!.style.visibility = 'hidden';
@@ -180,6 +186,7 @@ export function LeafHandoff({
     garden.addEventListener('focusin', focusPanel);
     return () => {
       cancelAnimationFrame(frame);
+      follow.dispose();
       watch.disconnect();
       size.disconnect();
       garden.style.removeProperty('--garden-top');
