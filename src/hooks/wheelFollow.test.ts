@@ -58,3 +58,16 @@ it('spreads a large tick after a tiny movement and follows the next fine step wi
   expect(second).toBeLessThan(65);
   expect(follow.sample(75, 88)).toBe(75);
 });
+
+it('keeps repeated wheel notches within one step and reverses without a forward kick', () => {
+  const follow = createWheelFollow();
+  follow.sample(0, 0);
+  let shown = 0;
+  for (let i = 1; i <= 5; i++) {
+    follow.wheel(new WheelEvent('wheel', { deltaMode: 1, deltaY: 3 }), i * 16);
+    shown = follow.sample(90 * i, i * 16 + 4);
+    expect(90 * i - shown).toBeLessThan(90);
+  }
+  follow.wheel(new WheelEvent('wheel', { deltaMode: 1, deltaY: -3 }), 96);
+  expect(follow.sample(360, 100)).toBeLessThan(shown);
+});

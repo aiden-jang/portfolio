@@ -40,6 +40,8 @@
 
 @media (prefers-reduced-motion: no-preference) {
   html:root #sec-intro {
+    /* The title translates against the scroll. Anchoring to it doubles the first movement. */
+    overflow-anchor: none;
     opacity: var(--garage-controls-opacity, 1);
   }
   html:root #sec-intro .garage-intro {

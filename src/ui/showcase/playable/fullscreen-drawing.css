@@ -458,6 +458,10 @@ html:root #sec-more-work .studio-route [data-guess] .ink-hint {
     background: transparent;
   }
   /* Overlap the two sticky ranges without moving either project anchor. */
+  #project-bloomnote.studio-garden,
+  .studio-route {
+    overflow-anchor: none;
+  }
   #project-bloomnote.studio-garden {
     display: flow-root;
   }

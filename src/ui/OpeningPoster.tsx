@@ -100,7 +100,7 @@ export function OpeningPoster() {
       const work = document.getElementById('sec-work');
       if (!picture.current) return;
       const away = !!work && work.getBoundingClientRect().top < innerHeight * 0.3;
-      if (away && (!corvette || refs.carModel)) end();
+      if (away && !refs.onOpeningFrame) end();
       else {
         picture.current.hidden = away;
         picture.current.style.setProperty(

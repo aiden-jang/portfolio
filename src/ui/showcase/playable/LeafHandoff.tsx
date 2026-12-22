@@ -30,6 +30,7 @@ export function LeafHandoff({
     let frame = 0,
       ink = -1;
     let listening = false;
+    let previousPan = 0;
     let source: SVGEllipseElement | null = null;
     const nearby = new Set<Element>();
     const follow = followWheel(schedule);
@@ -52,6 +53,7 @@ export function LeafHandoff({
         desk!.style.removeProperty('--ink-tools');
         desk!.removeAttribute('data-arriving');
         source = null;
+        previousPan = 0;
       }
       showInk(pointCount);
     }
@@ -76,6 +78,10 @@ export function LeafHandoff({
         finish();
         return;
       }
+      const p = ease(progress, 0, 0.61);
+      // Read the leaf before changing the garden transform or drawing the ink.
+      const matrix = p < 1 ? leaf.getScreenCTM() : null;
+      const measuredPan = previousPan;
       if (source !== leaf) {
         source?.removeAttribute('data-shed');
         source = leaf;
@@ -84,6 +90,7 @@ export function LeafHandoff({
       }
       const dissolve = ease(progress, 0.09, 0.51);
       const pan = Math.min(186, height * 0.18) * dissolve;
+      previousPan = pan;
       garden!.style.setProperty('--garden-title', String(1 - ease(progress, 0.06, 0.23)));
       stage!.style.pointerEvents = progress < 0.3 ? 'none' : 'auto';
       garden!.style.setProperty('--garden-pan', -pan + 'px');
@@ -91,12 +98,10 @@ export function LeafHandoff({
       desk!.style.setProperty('--ink-tools', String(ease(progress, 0.89, 1)));
       desk!.toggleAttribute('data-arriving', progress < 0.95);
       showInk(Math.round(pointCount * ease(progress, 0.44, 0.84)));
-      const p = ease(progress, 0, 0.61);
       if (p >= 1) {
         layer!.style.visibility = 'hidden';
         return;
       }
-      const matrix = leaf.getScreenCTM();
       if (!matrix) {
         finish();
         return;
@@ -115,7 +120,7 @@ export function LeafHandoff({
         const arc = Math.sin(v * Math.PI);
         return [
           lerp(center.x, tx, v) + (Math.sin(Math.PI * 2 * v) * 121 + arc * 50) * k,
-          lerp(center.y + pan, ty, v) - arc * Math.min(187, height * 0.21),
+          lerp(center.y + measuredPan, ty, v) - arc * Math.min(187, height * 0.21),
         ];
       };
       const [x, y] = at(p);

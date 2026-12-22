@@ -5,7 +5,6 @@ export function createWheelFollow() {
   let tick = -Infinity;
   let start = -Infinity;
   let lag = 0;
-  let shown = 0;
   let goal: number | undefined;
   return {
     wheel(event: WheelEvent, now: number) {
@@ -25,15 +24,15 @@ export function createWheelFollow() {
       if (!enabled || distance > 320 || jump * lag < 0) {
         lag = 0;
       } else if (distance >= 24 && now - tick <= 40) {
-        lag = target - shown;
+        // A fresh notch must not carry the unfinished distance of earlier notches.
+        lag = jump;
         start = Math.min(now - 8, tick);
       }
       if (jump || !enabled) tick = -Infinity;
       // Fine motion advances the target without restarting the previous tick's deadline.
       const remaining = Math.max(0, 1 - (now - start) / 72);
       if (!remaining) lag = 0;
-      shown = target - lag * remaining ** 2;
-      return shown;
+      return target - lag * remaining ** 2;
     },
   };
 }

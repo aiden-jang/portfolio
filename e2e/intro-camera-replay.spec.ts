@@ -197,7 +197,7 @@ for (const width of [1440, 390]) {
       for (const offset of [20, 940]) {
         await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), offset);
         await expect(playing).toHaveCount(0);
-        if (offset === 20)
+        if (offset === 20) {
           await page.waitForFunction(
             (id) => {
               const dock = document.getElementById(id);
@@ -206,7 +206,12 @@ for (const width of [1440, 390]) {
             width < 768 ? 'mobile-bar' : 'desktop-dock',
             { timeout: 20_000 },
           );
-        else await expect(dock).toBeHidden();
+          // The counter-moving title must not pull the page past the requested position.
+          await page.evaluate(async () => {
+            for (let frame = 0; frame < 3; frame++) await new Promise(requestAnimationFrame);
+          });
+          expect(await page.evaluate(() => scrollY)).toBeCloseTo(offset, 0);
+        } else await expect(dock).toBeHidden();
         await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         await expect(playing).toBeVisible();
         await expect(dock).toHaveCSS('opacity', '1');

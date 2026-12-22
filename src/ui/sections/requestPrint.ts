@@ -204,11 +204,13 @@ export function createRequestPrint(canvas: HTMLCanvasElement) {
   let cssWidth = 0;
   let cssHeight = 0;
   let pixelRatio = 0;
+  let painted = -1;
   const coords = Array.from({ length: 2 * (SAMPLES + 1) }, () => point(0, 0));
   function resize() {
     const { width, height } = canvas.getBoundingClientRect();
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     if (width === cssWidth && height === cssHeight && ratio === pixelRatio) return;
+    painted = -1;
     cssWidth = width;
     cssHeight = height;
     pixelRatio = ratio;
@@ -217,6 +219,9 @@ export function createRequestPrint(canvas: HTMLCanvasElement) {
   }
   function paint(progress: number) {
     if (!cssWidth || !cssHeight) return;
+    const pose = progress >= 0.96 ? 1 : progress;
+    if (pose === painted) return;
+    painted = pose;
     const printWidth = cssWidth;
     const height = printHeight(cssWidth, cssHeight);
     const top = (cssHeight - height) * 0.5;
@@ -230,7 +235,7 @@ export function createRequestPrint(canvas: HTMLCanvasElement) {
       0,
       top * pixelRatio,
     );
-    if (progress >= 0.96) {
+    if (pose === 1) {
       ink.fillStyle = endInk;
       path(ink, finalOutline);
       ink.fill();

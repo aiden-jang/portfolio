@@ -32,6 +32,7 @@ const BLOOM_RADIUS = 0.6;
 // Reuse the existing renderer; a second context probe can block startup on slower devices.
 export const Effects = memo(function Effects() {
   const matte = useCarMatte();
+  const posterScroll = useRef(0);
   const drawTypeOverlap = useCarTypeOverlap(matte.lift);
   const blendCarSwap = useCarSwapBlend();
   const { gl, scene, camera, size, invalidate } = useThree();
@@ -106,12 +107,13 @@ export const Effects = memo(function Effects() {
     if (studioActive) {
       if (pair.active && pair.status === 'loading' && hasHeldStudioFrame()) return;
       if (!pair.active && !studio.firstFrameShown && isCarLoading) return;
-    } else if (
-      refs.onOpeningFrame &&
-      document.body.hasAttribute('data-opening-poster') &&
-      (isCarLoading || document.documentElement.hasAttribute('data-showroom-parked'))
-    ) {
-      return;
+    } else if (refs.onOpeningFrame && document.body.hasAttribute('data-opening-poster')) {
+      // A late model can become ready in the middle of the first swipe. Keep the
+      // still until the camera has a stationary frame, including on the way back.
+      const moving = posterScroll.current !== scrollY;
+      posterScroll.current = scrollY;
+      if (isCarLoading || document.documentElement.hasAttribute('data-showroom-parked')) return;
+      if (moving && state.frameloop === 'always') return;
     }
     const target = THEMES.studio;
     const k = Math.min(1, dt * TRANSITION_RATE);

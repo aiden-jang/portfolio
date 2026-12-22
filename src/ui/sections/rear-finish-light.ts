@@ -97,10 +97,19 @@ export function lightFinish(
     const first = frame(low);
     const second = frame(low + 1);
     if (first || second) {
-      ctx.drawImage(first ?? second!, 0, 0);
-      if (first && second) {
+      // Only the diagonal band from 25% to 70% survives the mask. Its horizontal
+      // span is 300 source pixels per gradient unit and shifts left by half a pixel per row.
+      const center = x + travel * scale;
+      const left = Math.max(0, Math.floor(center - 75 * scale - (height - y) / 2) - 1);
+      const right = Math.min(width, Math.ceil(center + 60 * scale + y / 2) + 1);
+      const strip = (image: HTMLImageElement) => {
+        const span = right - left;
+        if (span > 0) ctx.drawImage(image, left, 0, span, height, left, 0, span, height);
+      };
+      strip(first ?? second!);
+      if (first && second && position !== low) {
         ctx.globalAlpha = position - low;
-        ctx.drawImage(second, 0, 0);
+        strip(second);
         ctx.globalAlpha = 1;
       }
       band(
