@@ -115,6 +115,8 @@ it('keeps the direct case link and an independent, reversible disclosure for tou
   act(() => button.click());
   expect(button.getAttribute('aria-expanded')).toBe('true');
   expect(note.hidden).toBe(false);
+  expect(note.querySelector('p')?.textContent).toContain('share-of-voice check');
+  expect(note.querySelector('p')?.textContent).toBe(preview().querySelector('p')?.textContent);
   expect(note.querySelector('a')!.pathname).toBe('/cases/sponsorships/');
   act(() => controls[1].click());
   expect(note.hidden).toBe(true);

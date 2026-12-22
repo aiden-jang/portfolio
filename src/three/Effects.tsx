@@ -108,9 +108,8 @@ export const Effects = memo(function Effects() {
       if (!pair.active && !studio.firstFrameShown && isCarLoading) return;
     } else if (
       refs.onOpeningFrame &&
-      isCarLoading &&
-      scrollY === 0 &&
-      document.body.hasAttribute('data-opening-poster')
+      document.body.hasAttribute('data-opening-poster') &&
+      (isCarLoading || document.documentElement.hasAttribute('data-showroom-parked'))
     ) {
       return;
     }

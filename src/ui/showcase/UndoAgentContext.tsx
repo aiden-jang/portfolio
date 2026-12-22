@@ -4,9 +4,11 @@ import './undo-agent-context.css';
 export function UndoAgentContext({
   restored,
   announce = false,
+  waiting = 'Undo restores the saved line and tells the agent what changed.',
 }: {
   restored: boolean;
   announce?: boolean;
+  waiting?: string;
 }) {
   return (
     <div className="undo-agent-context" data-restored={restored}>
@@ -16,7 +18,7 @@ export function UndoAgentContext({
       </div>
       <div className="undo-agent-message" aria-live={announce ? 'polite' : 'off'}>
         <p className="undo-agent-waiting" hidden={restored}>
-          Undo restores the saved line and tells the agent what changed.
+          {waiting}
         </p>
         <blockquote aria-hidden={!restored}>
           <p>{example.feedback.summary}</p>

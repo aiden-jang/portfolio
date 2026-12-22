@@ -69,6 +69,8 @@ export function createFinishArt(stage: HTMLElement, redraw: () => void) {
       ready = false;
       lastTime = time;
       if (!progress) {
+        // Decode the first blend only once the visitor starts the clay-to-paint sweep.
+        if (anticipate && time > 0) frame(1);
         stage.removeAttribute('data-lit');
         return;
       }

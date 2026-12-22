@@ -77,6 +77,7 @@ export function useShowroomTransition() {
     let lastScroll = scrollY;
     let pulsingPoster: HTMLElement | null = null;
     let openingEnd = Infinity;
+    let lastTitleOffset = -1;
     let lastScrim = -1;
     let lastDock = -1;
     refs.floorReflection = 1;
@@ -86,6 +87,23 @@ export function useShowroomTransition() {
       pulsingPoster?.style.removeProperty('--kamchatka-x');
       pulsingPoster?.style.removeProperty('--kamchatka-y');
       pulsingPoster = null;
+    };
+    const updateParking = (beforeCut: boolean) => {
+      // Once the orbit stops, reuse that exact frame while the title clears.
+      const app = useAppStore.getState();
+      const hold =
+        scrollY > 1 &&
+        innerHeight >= 500 &&
+        !!refs.carModel &&
+        !refs.onOpeningFrame &&
+        !app.isCarLoading &&
+        !app.hasManualView &&
+        !document.body.classList.contains('orbiting');
+      const park = !media.matches && (!beforeCut || hold);
+      if (root.hasAttribute('data-showroom-parked') !== park) {
+        root.toggleAttribute('data-showroom-parked', park);
+        if (park && beforeCut) window.dispatchEvent(new Event(CAR_OUTLINE_EVENT));
+      }
     };
     const paint = () => {
       frame = 0;
@@ -109,21 +127,7 @@ export function useShowroomTransition() {
       root.toggleAttribute('data-showroom-handoff', handingOff);
       const beforeCut = !reduced && workTop > h * GLOBE_CUT_VIEWPORT_FRACTION;
       root.toggleAttribute('data-before-globe-cut', beforeCut);
-      // Once the orbit stops, reuse that exact frame while the title clears.
-      const app = useAppStore.getState();
-      const hold =
-        scrollY > 1 &&
-        h >= 500 &&
-        !!refs.carModel &&
-        !refs.onOpeningFrame &&
-        !app.isCarLoading &&
-        !app.hasManualView &&
-        !document.body.classList.contains('orbiting');
-      const park = !reduced && (!beforeCut || hold);
-      if (root.hasAttribute('data-showroom-parked') !== park) {
-        root.toggleAttribute('data-showroom-parked', park);
-        if (park && beforeCut) window.dispatchEvent(new Event(CAR_OUTLINE_EVENT));
-      }
+      updateParking(beforeCut);
       const travelAfterCut = GLOBE_CUT_VIEWPORT_FRACTION - workTop / h;
       const animate =
         !!quake && !beforeCut && !reduced && h >= 500 && !quake.hasAttribute('data-report-open');
@@ -152,7 +156,11 @@ export function useShowroomTransition() {
 
       const cutScroll = Math.max(1, scrollY + workTop - h * GLOBE_CUT_VIEWPORT_FRACTION);
       const dock = reduced ? -1 : 1 - smoothProgress(scrollY / cutScroll, 0.04, 0.72);
-      intro.style.setProperty('--intro-title-offset', `${clamp(scrollY, 0, cutScroll)}px`);
+      const titleOffset = clamp(scrollY, 0, cutScroll);
+      if (lastTitleOffset !== titleOffset) {
+        lastTitleOffset = titleOffset;
+        intro.style.setProperty('--intro-title-offset', `${titleOffset}px`);
+      }
       root.toggleAttribute('data-intro-cleared', dock === 0);
       if (dock !== lastDock) {
         lastDock = dock;
@@ -211,7 +219,11 @@ export function useShowroomTransition() {
       if (root.hasAttribute('data-before-globe-cut')) root.removeAttribute('data-showroom-parked');
     };
     const onScroll = () => {
-      if (scrollY <= openingEnd) schedule();
+      if (scrollY > openingEnd) return;
+      // Stop the orbit before Fiber spends another frame drawing the departing car.
+      if (root.hasAttribute('data-before-globe-cut') && !root.hasAttribute('data-showroom-parked'))
+        updateParking(true);
+      schedule();
     };
     addEventListener('pointerdown', resumeIntro, { passive: true });
     addEventListener('keydown', resumeIntro);

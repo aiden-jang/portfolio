@@ -71,7 +71,7 @@ export function IodinePresentation() {
             <span className="editor-caret" aria-hidden="true" />
           </h3>
           <p className="undo-intro">
-            I made AI edits <em>reversible</em> in this open‑source code editor.
+            I built <em>Undo</em> for AI edits. It restores the file and tells the agent.
           </p>
           <a
             href={href}
@@ -79,7 +79,7 @@ export function IodinePresentation() {
               if (openCase?.(event, 'iodine')) setPlayback('paused');
             }}
           >
-            <span>My contributions</span> <ControlIcon name="arrow" />
+            <span>Open-source work</span> <ControlIcon name="arrow" />
           </a>
         </header>
         <div className="recovery undo-buffer" ref={frame} data-restored={restored}>
@@ -193,7 +193,11 @@ export function IodinePresentation() {
               </button>
             )}
           </div>
-          <UndoAgentContext restored={restored} announce={paused} />
+          <UndoAgentContext
+            restored={restored}
+            announce={paused}
+            waiting="After Undo, the agent must read the file again before editing."
+          />
         </div>
       </div>
       {!reduced && !paused && !restored && <EditorArrival stage={stage} onActive={setArriving} />}

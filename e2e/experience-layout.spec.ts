@@ -139,7 +139,7 @@ for (const width of [2560, 1440, 1024, 768, 390, 375, 320]) {
     );
     const rows = experience.locator('a.experience-outcome');
     await expect(rows).toHaveCount(10);
-    await expect(rows.filter({ hasText: 'Up to 35 newsletters' })).toBeVisible();
+    await expect(rows.filter({ hasText: 'From 1 newsletter to 35' })).toBeVisible();
     await expect(experience.locator('.experience-more')).toHaveCount(0);
     const layout = await experience.evaluate((element) => {
       const rows = [...element.querySelectorAll('.experience-outcome')].filter(

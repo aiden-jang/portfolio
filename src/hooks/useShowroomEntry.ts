@@ -65,25 +65,49 @@ export function useOpeningRenderer(entered: boolean, required: boolean) {
     const onCar = () =>
       work.getBoundingClientRect().top >
       innerHeight * (motion.matches ? 0.15 : GLOBE_CUT_VIEWPORT_FRACTION);
-    function check() {
+    function request(event: Event) {
+      // Only a completed tap distinguishes touch interaction from a swipe.
+      if (
+        event instanceof PointerEvent &&
+        event.type === 'pointerdown' &&
+        event.pointerType === 'touch'
+      )
+        return;
+      if (event instanceof KeyboardEvent && !['Enter', ' '].includes(event.key)) return;
+      if (onCar()) setStart(true);
+    }
+    function check(event?: Event) {
       clearTimeout(timer);
-      // The scene import can finish after the visitor has moved on.
-      if (!onCar()) setStart(false);
-      else if (!start)
-        timer = window.setTimeout(() => {
-          if (onCar()) setStart(true);
-        }, 240);
+      const visible = document.visibilityState === 'visible' && onCar();
+      // Even the first few pixels can overlap an unfinished scene import.
+      if (event?.type === 'scroll' || !visible) setStart(false);
+      if (!visible) return;
+      const initial = !event && document.body.hasAttribute('data-opening-media');
+      timer = window.setTimeout(
+        () => {
+          if (document.visibilityState === 'visible' && onCar()) setStart(true);
+        },
+        initial ? 1000 : 240,
+      );
     }
     check();
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('pointerdown', request, { passive: true });
+    window.addEventListener('keydown', request);
+    window.addEventListener('click', request);
     window.addEventListener('scroll', check, { passive: true });
     window.addEventListener('resize', check);
     motion.addEventListener('change', check);
     return () => {
       clearTimeout(timer);
+      document.removeEventListener('visibilitychange', check);
+      window.removeEventListener('pointerdown', request);
+      window.removeEventListener('keydown', request);
+      window.removeEventListener('click', request);
       window.removeEventListener('scroll', check);
       window.removeEventListener('resize', check);
       motion.removeEventListener('change', check);
     };
-  }, [entered, required, warm, mounted, start]);
+  }, [entered, required, warm, mounted]);
   return { renderScene: entered && (required || warm || start || mounted), onSceneCreated };
 }

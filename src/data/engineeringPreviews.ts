@@ -30,11 +30,11 @@ export const previews = {
   },
   'sponsorships-audience-extension-blackout-periods': {
     label: 'Sponsorships',
-    detail: 'Up to 35 newsletters',
-    title: 'Leading Direct Sold Sponsorships',
+    detail: 'From 1 newsletter to 35',
+    title: 'One campaign, up to 35 newsletters',
     summary:
-      'I led the rollout of targeting, budgets and scheduling for campaigns spanning up to 35 newsletters.',
-    action: 'Explore Sponsorships',
+      'I expanded targeting from one newsletter to 35 and added a share-of-voice check for each one.',
+    action: 'See the safeguards',
     accent: '#ffca91',
   },
   'sales-pricing': {

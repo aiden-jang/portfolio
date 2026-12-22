@@ -73,7 +73,7 @@ for (const viewport of [
     await expect(status).toHaveText('Agent edit', { timeout: 4000 });
     await expect(status).toHaveText('Edit undone');
     expect(await page.evaluate(() => scrollY)).toBe(parkedEditor);
-    await expect(page.getByRole('link', { name: 'My contributions' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Open-source work' })).toHaveAttribute(
       'href',
       /edit=restored/,
     );
@@ -94,7 +94,7 @@ test.describe('Iodine on a short phone', () => {
     await expect(editor.getByRole('status')).toHaveText('Edit undone');
     const agentContext = editor.locator('.undo-agent-context');
     await expect(agentContext.getByText('edit_reverted', { exact: true })).toBeInViewport();
-    const caseLink = editor.getByRole('link', { name: 'My contributions' });
+    const caseLink = editor.getByRole('link', { name: 'Open-source work' });
     await caseLink.tap();
     const evidence = page.getByRole('region', { name: 'Recorded Iodine edit recovery' });
     await expect(evidence.locator('.undo-agent-context')).toHaveAttribute('data-restored', 'true');
@@ -111,3 +111,29 @@ test.describe('Iodine on a short phone', () => {
     ).toBeInViewport({ ratio: 1 });
   });
 });
+
+for (const width of [800, 844, 932]) {
+  test(`Iodine keeps Undo reachable in landscape at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 390 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/#project-iodine');
+    const editor = page.locator('#project-iodine');
+    await page.evaluate(() => document.fonts.ready.then(() => {}));
+    await editor.evaluate((article) => {
+      const header = document.querySelector('.portfolio-header')!.getBoundingClientRect();
+      scrollBy({ top: article.getBoundingClientRect().top - header.bottom, behavior: 'instant' });
+    });
+    const action = editor.locator('.undo-actions button[data-action]');
+    await expect(action).toBeInViewport({ ratio: 1 });
+    const bounds = await action.boundingBox();
+    expect(bounds?.height).toBeGreaterThanOrEqual(44);
+    const clipped = await editor
+      .locator('.undo-row, .undo-row code, .undo-actions')
+      .evaluateAll((nodes) => nodes.filter((node) => node.scrollWidth > node.clientWidth).length);
+    expect(clipped).toBe(0);
+    await expect(action).toHaveAttribute('data-action', 'reset');
+    await action.click();
+    await expect(action).toHaveAttribute('data-action', 'undo');
+    await expect(action).toBeInViewport({ ratio: 1 });
+  });
+}

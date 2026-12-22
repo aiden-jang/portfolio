@@ -97,7 +97,9 @@ export function Duet({
     const follow = followWheel(queue);
     let flight: ReturnType<typeof measureFlight> | undefined;
     let observed: HTMLCanvasElement | undefined;
+    let lastPosition: number | undefined;
     function invalidate() {
+      lastPosition = undefined;
       flight = undefined;
       queue();
     }
@@ -135,6 +137,9 @@ export function Duet({
       const raw = position / Math.max(1, distance);
       const t = Math.max(0, Math.min(1, (raw - 0.02) / 0.96));
       const ready = camera && art && art.parentElement?.dataset.positioned;
+      // Leave settled layers untouched while keeping the late room mount responsive.
+      if (lastPosition === t && (t === 0 || (t === 1 && lastState === 'room' && ready))) return;
+      lastPosition = t;
       if (t > 0 && t < 1 && ready && !flight && art.offsetWidth && art.offsetHeight) {
         flight = measureFlight(paper, geometry.current, art, camera.parentElement!);
         if (observed !== art) {

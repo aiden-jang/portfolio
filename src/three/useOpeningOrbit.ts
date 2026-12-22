@@ -47,6 +47,9 @@ export function useOpeningOrbit() {
       if (window.scrollY <= 1 || !current.current) return;
       current.current.scrolled = true;
       current.current.leftIntro = true;
+      // A parked camera may not receive another frame until the visitor returns.
+      if (useOpeningPlayback.getState().playback !== 'off')
+        useOpeningPlayback.setState({ playback: 'off' });
     };
     window.addEventListener('wheel', wheel, { passive: true });
     window.addEventListener('scroll', scroll, { passive: true });
