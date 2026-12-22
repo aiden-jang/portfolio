@@ -117,7 +117,10 @@ export function RearFinish() {
         if (contactEntered && lane.contains(focused)) {
           emailLink.focus({ preventScroll: true });
         } else if (!contactEntered && contact.contains(focused)) {
-          input.focus({ preventScroll: true });
+          // A long reverse scroll can skip the entire study. Focusing the hidden
+          // slider would trigger its keyboard reveal and pull the page back.
+          if (!root.hasAttribute('data-before-worth-cut') && distance >= -0.5)
+            input.focus({ preventScroll: true });
         }
       }
 

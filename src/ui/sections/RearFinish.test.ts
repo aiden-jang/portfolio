@@ -168,3 +168,22 @@ it('settles the zoom before the address fades in and keeps the slider available 
   expect(contact.style.getPropertyValue('--finish-email')).toBe('1');
   expect(document.activeElement).toBe(link);
 });
+
+it('keeps a reverse scroll past the Ferrari study intact while allowing keyboard entry', () => {
+  const { link, slider, move, distance } = setup(false);
+  const lane = slider.closest<HTMLElement>('.scroll-film-track')!;
+  const finale = lane.closest<HTMLElement>('.rear-finish')!;
+  const reveal = vi.fn();
+  lane.scrollIntoView = reveal;
+  move({ top: distance });
+  vi.advanceTimersByTime(20);
+  link.focus();
+  expect(document.activeElement).toBe(link);
+  finale.setAttribute('data-before-worth-cut', '');
+  move({ top: -400 });
+  vi.advanceTimersByTime(20);
+  expect(reveal).not.toHaveBeenCalled();
+  expect(document.activeElement).not.toBe(slider);
+  slider.focus();
+  expect(reveal).toHaveBeenCalledOnce();
+});
