@@ -1,4 +1,5 @@
 import { GLOBE_CUT_VIEWPORT_FRACTION } from '../config';
+import { saveData } from './saveData';
 import { useAppStore } from '../store';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -83,12 +84,19 @@ export function useOpeningRenderer(entered: boolean, required: boolean) {
       if (event?.type === 'scroll' || !visible) setStart(false);
       if (!visible) return;
       const initial = !event && document.body.hasAttribute('data-opening-media');
-      timer = window.setTimeout(
-        () => {
-          if (document.visibilityState === 'visible' && onCar()) setStart(true);
-        },
-        initial ? 1000 : 240,
-      );
+      const launch = () => {
+        if (document.visibilityState === 'visible' && onCar()) setStart(true);
+      };
+      if (!initial) {
+        timer = window.setTimeout(launch, 240);
+        return;
+      }
+      // Give the first swipe priority and avoid competing with a slow poster.
+      timer = window.setTimeout(() => {
+        const poster = document.querySelector<HTMLImageElement>('.opening-poster img');
+        if (poster?.complete && poster.naturalWidth && !saveData()) launch();
+        else timer = window.setTimeout(launch, 300);
+      }, 700);
     }
     check();
     document.addEventListener('visibilitychange', check);

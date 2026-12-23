@@ -3,6 +3,7 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createFinishArt, framePath } from './rear-finish-art';
+import { lightFinish } from './rear-finish-light';
 import { RearFinish } from './RearFinish';
 
 let cleanup: (() => void) | undefined;
@@ -233,4 +234,30 @@ it('holds the last painted blend while both incoming photos are decoding', () =>
   expect(draw).not.toHaveBeenCalled();
   expect(art.draw('phone', 0.43, 0.43)).toBeFalsy();
   art.dispose();
+});
+
+it('skips the transparent side of the finish without cutting into the diagonal sweep', () => {
+  const painted = new Image();
+  const drawImage = vi.fn();
+  const ctx = new Proxy(
+    { canvas: { width: 1440, height: 900 }, drawImage },
+    {
+      get: (obj, key) => Reflect.get(obj, key) ?? (() => ({ addColorStop: vi.fn() })),
+    },
+  );
+  lightFinish(
+    ctx as unknown as CanvasRenderingContext2D,
+    'desktop',
+    painted,
+    () => undefined,
+    1,
+    0.1,
+    0.2,
+  );
+  const [image, x, y, width, height] = drawImage.mock.calls[0];
+  expect(image).toBe(painted);
+  expect([x, y, height]).toEqual([0, 0, 900]);
+  // At 10% travel the fading edge hits the top row just past x=935.
+  expect(width).toBeGreaterThanOrEqual(936);
+  expect(width).toBeLessThan(950);
 });

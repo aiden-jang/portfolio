@@ -23,7 +23,13 @@ html:root .rear-finish[data-before-worth-cut] {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .meal-story[data-nearby] :is(.meal-stage, .meal-linen),
+  .meal-story[data-nearby] .meal-stage::after {
+    will-change: opacity;
+  }
+  .meal-story[data-nearby] :is(.meal-archive, .meal-photo) {
+    will-change: filter;
+  }
+  .meal-story[data-nearby] :is(.meal-stage, .meal-linen, .meal-ticket),
   .rear-finish[data-nearby] .rear-finish-art {
     will-change: transform;
   }

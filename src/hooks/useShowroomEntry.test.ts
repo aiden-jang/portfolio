@@ -107,3 +107,26 @@ it('waits for a background tab to become visible before starting the renderer', 
     visibility.mockRestore();
   }
 });
+
+it('starts sooner on a loaded poster while still allowing an early swipe', () => {
+  const poster = document.createElement('picture');
+  poster.className = 'opening-poster';
+  const photo = new Image();
+  Object.defineProperty(photo, 'naturalWidth', { value: 1440 });
+  poster.append(photo);
+  document.body.append(poster);
+  tick(650);
+  expect(scene.renderScene).toBe(false);
+  tick(100);
+  expect(scene.renderScene).toBe(true);
+  move(innerHeight);
+  tick(600);
+  expect(scene.renderScene).toBe(false);
+});
+
+it('keeps the longer opening delay while the poster is still loading', () => {
+  tick(800);
+  expect(scene.renderScene).toBe(false);
+  tick(250);
+  expect(scene.renderScene).toBe(true);
+});

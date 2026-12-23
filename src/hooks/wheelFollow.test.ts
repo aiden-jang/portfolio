@@ -121,3 +121,17 @@ it('keeps a continuous trackpad gesture native through slow rendering frames', (
     expect(follow.sample(position, now)).toBe(position);
   }
 });
+
+it('eases a reversing notch from the visible frame in either direction', () => {
+  for (const sign of [-1, 1]) {
+    const follow = createWheelFollow();
+    follow.sample(0, 0);
+    follow.wheel(new WheelEvent('wheel', { deltaY: sign * 120 }), 1);
+    const first = follow.sample(sign * 120, 41) * sign;
+    follow.wheel(new WheelEvent('wheel', { deltaY: -sign * 120 }), 46);
+    const reverse = follow.sample(0, 54) * sign;
+    expect(reverse).toBeLessThan(first);
+    expect(reverse).toBeGreaterThan(first / 2);
+    expect(follow.sample(0, 120)).toBe(0);
+  }
+});

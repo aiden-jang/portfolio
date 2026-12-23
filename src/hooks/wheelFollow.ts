@@ -26,12 +26,13 @@ export function createWheelFollow() {
       const jump = target - (goal ?? target);
       goal = target;
       const distance = Math.abs(jump);
+      const reversing = jump * lag < 0;
       if (!enabled || distance > 320) {
         lag = 0;
-      } else if (jump * lag < 0) {
+      } else if (reversing && (target - shown) * lag > 0) {
         // If the new target is still ahead of the artwork, dropping all lag
         // would send it the wrong way on the first frame of the reversal.
-        if ((target - shown) * lag <= 0 || now - start >= duration) lag = 0;
+        if (now - start >= duration) lag = 0;
         else if (!braking) {
           braking = true;
           lag = target - shown;
@@ -40,9 +41,9 @@ export function createWheelFollow() {
       } else if (distance >= 24 && now - tick <= 40) {
         // A fresh notch must not carry the unfinished distance of earlier notches.
         braking = false;
-        lag = jump;
+        lag = reversing ? target - shown : jump;
         start = Math.min(now - 8, tick);
-      }
+      } else if (reversing) lag = 0;
       if (jump || !enabled) tick = -Infinity;
       // Fine motion advances the target without restarting the previous tick's deadline.
       const remaining = Math.max(0, 1 - (now - start) / duration);
