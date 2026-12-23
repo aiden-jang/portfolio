@@ -193,6 +193,12 @@ export function useDinnerSequence(
       }
       queue();
     };
+    const revealWorth = () => {
+      if (finale && finale.getBoundingClientRect().top <= 0.5) {
+        journal.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    };
+    pin.addEventListener('focusin', revealWorth);
     const interrupt = ['wheel', 'pointerdown', 'touchstart', 'keydown', 'hashchange', 'pagehide'];
     interrupt.forEach((type) =>
       window.addEventListener(type, cancel, { passive: true, capture: true }),
@@ -206,6 +212,7 @@ export function useDinnerSequence(
     paint(performance.now());
     return () => {
       active = false;
+      pin.removeEventListener('focusin', revealWorth);
       apply.current = () => {};
       cancelAnimationFrame(frame);
       size.disconnect();

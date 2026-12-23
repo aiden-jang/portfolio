@@ -102,6 +102,12 @@ for (const width of [1440, 390]) {
     await expect.poll(sceneAtCenter).toBe('worth');
     await scrub(0.02);
     await expect.poll(sceneAtCenter).toBe('garage');
+    const worth = page.locator('.meal-app');
+    await worth.evaluate((el) => (el as HTMLElement).focus({ preventScroll: true }));
+    await expect.poll(sceneAtCenter).toBe('worth');
+    await expect(worth).toBeFocused();
+    await track.getByRole('slider').focus();
+    await expect.poll(sceneAtCenter).toBe('garage');
     const invitation = page.getByRole('heading', { name: 'Get in touch', exact: true });
     const email = page.getByRole('link', {
       name: 'me@aidenjang.com',

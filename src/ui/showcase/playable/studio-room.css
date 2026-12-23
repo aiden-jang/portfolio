@@ -22,6 +22,9 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .studio-route[data-nearby] .room-world {
+    /* Contain the moving light without cropping the canvas when a note wraps below it. */
+    min-height: calc(var(--studio-view) - var(--room-controls-height));
+    contain: paint;
     will-change: transform;
   }
   .studio-route[data-nearby] .studio-room-pin {

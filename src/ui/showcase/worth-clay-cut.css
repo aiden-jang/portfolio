@@ -23,6 +23,10 @@ html:root .rear-finish[data-before-worth-cut] {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Keep the table pinned under the opaque finish so Safari needn't repaint it at the cut. */
+  main:has(.rear-finish) .studio-route + .meal-story .meal-stage {
+    margin-bottom: -100svh;
+  }
   .rear-finish[data-nearby] .rear-finish-art > :is(.rear-clay, .rear-lamplit),
   .meal-story[data-nearby] .meal-ticket-stock::before,
   .meal-story[data-nearby] .meal-stage::after {
