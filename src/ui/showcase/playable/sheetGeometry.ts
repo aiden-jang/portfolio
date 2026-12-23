@@ -83,7 +83,9 @@ export function measureFlight(
     y: y + (H * ratio) / 2 - origin.top,
     width: W * ratio,
   };
-  return { source, wall };
+  const ray = layer.querySelector<HTMLElement>('.room-ray')!;
+  const shade = field.querySelector<HTMLElement>('.room-shade')!;
+  return { source, wall, ray, shade };
 }
 
 type Frame = { x: number; y: number; width: number };

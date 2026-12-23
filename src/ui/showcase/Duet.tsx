@@ -174,8 +174,8 @@ export function Duet({
       }
       const view = roomCamera(flight.source, flight.wall, t);
       camera.style.transform = `matrix(${view.matrix.join(',')})`;
-      camera.style.setProperty('--ray-x', `${view.ray}px`);
-      camera.parentElement!.style.setProperty('--ray-alpha', String(view.light));
+      flight.ray.style.setProperty('--ray-x', `${view.ray}px`);
+      flight.ray.style.opacity = flight.shade.style.opacity = String(view.light);
       for (const [property, value] of [
         ['--room-mix', mix],
         ['--tools-mix', easedProgress(t, 0.77, 1)],

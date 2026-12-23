@@ -318,15 +318,13 @@ html:root #sec-more-work .studio-route .studio-room-name h3 {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .studio-route[data-mode='flight'] .room-objects::after {
-    content: '';
+  .studio-route[data-mode='flight'] .room-ray {
     pointer-events: none;
     position: absolute;
     left: calc(var(--paper-x) + var(--paper-w) * 0.5);
     top: calc(var(--paper-y) + var(--paper-h) * 0.5);
     width: calc(var(--paper-w) * 1.6);
     height: calc(var(--paper-w) * 4);
-    opacity: var(--ray-alpha);
     transform: translate(calc(-50% + var(--ray-x)), -50%) skewX(-29deg);
     /* Matching the tile position and gradient center keeps each speck in place at any zoom. */
     background:
@@ -357,12 +355,10 @@ html:root #sec-more-work .studio-route .studio-room-name h3 {
         transparent
       );
   }
-  .studio-route[data-mode='flight'] .room-aperture::after {
-    content: '';
+  .studio-route[data-mode='flight'] .room-shade {
     pointer-events: none;
     position: absolute;
     inset: 0;
     background: radial-gradient(ellipse at 40% 38%, transparent 22%, #2113246b);
-    opacity: var(--ray-alpha, 0);
   }
 }

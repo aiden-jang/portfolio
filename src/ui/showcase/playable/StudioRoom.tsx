@@ -2,6 +2,7 @@ import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from '
 import { Cat, type RoomAction, type RoomPositions } from '../mrrp/renderer.js';
 import { clamp } from '../../../math';
 import { useBeanToyDrag } from '../useBeanToyDrag';
+import { watchRoomCover } from './roomCover';
 import { RoomFooter } from './RoomFooter';
 import { gardenFlowers, type PlantedFlower } from './gardenFlowers';
 import { useSillFlower } from './useSillFlower';
@@ -24,6 +25,7 @@ function roomTime(hour: number) {
 function variable(el: HTMLElement, name: string, val: string) {
   if (el.style.getPropertyValue(name) !== val) el.style.setProperty(name, val);
 }
+type Note = { plant: PlantedFlower | null; text: string; note?: boolean };
 type RoomParts = {
   world: React.RefObject<HTMLDivElement>;
   print: React.RefObject<HTMLCanvasElement>;
@@ -56,22 +58,16 @@ export function Room({
   const host = useRef<HTMLDivElement>(null);
   const hotspots = useRef<HTMLDivElement>(null);
   const covered = useRef(false);
+  const cover = useRef<ReturnType<typeof watchRoomCover>>();
   const sillTarget = useRef<HTMLButtonElement>(null);
   const [reserve, setReserve] = useState(150);
   const [paintPixels, setPaintPixels] = useState(true);
-  const [reply, setReply] = useState<{
-    plant: PlantedFlower | null;
-    text: string;
-    note?: boolean;
-  } | null>(null);
+  const [reply, setReply] = useState<Note | null>(null);
   const welcome = flower
     ? `Tap ${flower.example ? 'the' : 'your'} ${gardenFlowers[flower.index].name.toLowerCase()} on the sill.`
     : 'Tap Bean or drag her mouse.';
   const feedback = reply && reply.plant === flower ? reply.text : welcome;
-  const [action, setAction] = useState<{
-    kind: RoomAction;
-    count: number;
-  } | null>(null);
+  const [action, setAction] = useState<{ kind: RoomAction; count: number } | null>(null);
   const [pets, setPets] = useState(0);
   const [petAt, setPetAt] = useState<number | null>(null);
   const [morning, setMorning] = useState(false);
@@ -79,31 +75,30 @@ export function Room({
   const clock = useMemo(() => roomTime(morning ? 9 : 18), [morning]);
   useLayoutEffect(() => {
     const el = host.current!;
-    const measure = () => setReserve(Math.max(100, window.innerHeight - el.clientHeight));
+    const lane = el.closest('.studio-route')!;
+    if (!reduced) cover.current = watchRoomCover(lane, covered);
+    const measure = () => {
+      cover.current?.reset();
+      setReserve(Math.max(100, window.innerHeight - el.clientHeight));
+    };
     const nearby = new IntersectionObserver(
       ([entry]) => {
         if (!entry) return;
-        if (!entry.isIntersecting) sillTarget.current?.removeAttribute('data-painted');
+        if (!entry.isIntersecting) {
+          cover.current?.reset();
+          sillTarget.current?.removeAttribute('data-painted');
+        }
         setPaintPixels(entry.isIntersecting);
       },
       { rootMargin: '360px 0px' },
     );
-    nearby.observe(el.closest('.studio-route') ?? el);
-    const dinner = el.closest('.studio-route')?.nextElementSibling;
-    const cut = new MutationObserver(updateCover);
-    function updateCover() {
-      covered.current = !reduced && dinner?.getAttribute('data-cut') === 'open';
-    }
-    if (dinner?.matches('.meal-story')) {
-      cut.observe(dinner, { attributes: true, attributeFilter: ['data-cut'] });
-      updateCover();
-    }
+    nearby.observe(lane);
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     measure();
     return () => {
-      cut.disconnect();
-      covered.current = false;
+      cover.current?.dispose();
+      cover.current = undefined;
       observer.disconnect();
       nearby.disconnect();
     };
@@ -154,6 +149,7 @@ export function Room({
         ['sill-h', p.sill[3]],
       ] as const)
         variable(layer, '--' + name, pct(point));
+      cover.current?.painted();
       if (!layer.dataset.positioned) layer.dataset.positioned = 'true';
       const target = sillTarget.current;
       if (sillFlower && target && !target.dataset.painted) target.dataset.painted = 'true';
@@ -296,9 +292,11 @@ export function Room({
               >
                 <span>Toy mouse</span>
               </button>
+              <div className="room-ray" aria-hidden="true" />
             </div>
           </div>
         </div>
+        <div className="room-shade" aria-hidden="true" />
       </div>
       <RoomFooter
         roomLink={roomLink}

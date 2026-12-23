@@ -24,6 +24,7 @@ html:root .rear-finish[data-before-worth-cut] {
 
 @media (prefers-reduced-motion: no-preference) {
   .rear-finish[data-nearby] .rear-finish-art > :is(.rear-clay, .rear-lamplit),
+  .meal-story[data-nearby] .meal-ticket-stock::before,
   .meal-story[data-nearby] .meal-stage::after {
     will-change: opacity;
   }
@@ -64,16 +65,18 @@ html:root #project-wherever .meal-stage::after {
     #030303c9 100%
   );
 }
+html:root #project-wherever .meal-ticket-stock {
+  background: linear-gradient(110deg, #fff2d9, #f7e5c5 48%, #e9d2b1);
+}
 html:root #project-wherever .meal-ticket-stock::before {
-  background:
-    radial-gradient(
-      ellipse 71% 81% at var(--paper-light-x) var(--paper-light-y),
-      rgb(255 240 213 / calc(var(--worth-lamp) * 0.94)) 0%,
-      rgb(255 238 208 / calc(var(--worth-lamp) * 0.74)) 21%,
-      rgb(137 102 73 / calc(var(--worth-lamp) * 0.21)) 66%,
-      rgb(62 42 34 / calc(var(--worth-lamp) * 0.5)) 100%
-    ),
-    linear-gradient(110deg, #fff2d9, #f7e5c5 48%, #e9d2b1);
+  opacity: var(--worth-lamp);
+  background: radial-gradient(
+    ellipse 71% 81% at var(--paper-light-x) var(--paper-light-y),
+    rgb(255 240 213 / 0.94) 0%,
+    rgb(255 238 208 / 0.74) 21%,
+    rgb(137 102 73 / 0.21) 66%,
+    rgb(62 42 34 / 0.5) 100%
+  );
 }
 html:root #project-wherever .meal-ticket-stock::after {
   filter: brightness(calc(1 - var(--worth-lamp) * 0.3));

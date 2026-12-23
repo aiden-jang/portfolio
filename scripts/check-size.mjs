@@ -14,7 +14,7 @@ const CEILINGS = {
   'src/ui/showcase/playable/DrawingPad.tsx': 320,
   'src/ui/showcase/InteractiveGlobe.tsx': 307,
   'src/ui/showcase/globe-engine.ts': 300,
-  'src/ui/showcase/playable/StudioRoom.tsx': 315,
+  'src/ui/showcase/playable/StudioRoom.tsx': 313,
   'src/three/CameraRig.tsx': 108,
   'scripts/check-size.mjs': 65,
   'scripts/check-comments.mjs': 47,

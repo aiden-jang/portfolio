@@ -89,6 +89,19 @@ for (const width of [1440, 390]) {
           behavior: 'instant',
         });
       }, fraction);
+    const sceneAtCenter = () =>
+      page.evaluate(() => {
+        const hit = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+        return hit?.closest('.rear-finish')
+          ? 'garage'
+          : hit?.closest('.meal-story')
+            ? 'worth'
+            : null;
+      });
+    await scrub(-0.08);
+    await expect.poll(sceneAtCenter).toBe('worth');
+    await scrub(0.02);
+    await expect.poll(sceneAtCenter).toBe('garage');
     const invitation = page.getByRole('heading', { name: 'Get in touch', exact: true });
     const email = page.getByRole('link', {
       name: 'me@aidenjang.com',
@@ -193,6 +206,11 @@ for (const width of [1440, 390]) {
       }, progress);
     await moveToLeaf(0);
     await checkPin('.studio-garden-page');
+    const leaf = page.locator('.studio-leaf-flight .leaf-art');
+    await moveToLeaf(0.25);
+    await expect(desk).toHaveAttribute('data-arriving', '');
+    await expect(leaf).toBeVisible();
+    const outbound = (await leaf.boundingBox())!;
     await moveToLeaf(0.71);
     await expect(desk).toHaveAttribute('data-arriving', '');
     await checkPin('.studio-desk-pin');
@@ -200,6 +218,13 @@ for (const width of [1440, 390]) {
     await expect(flowers).toHaveCSS('opacity', '0');
     await moveToLeaf(0.25);
     await expect(flowers).toHaveCSS('opacity', '1');
+    await expect(leaf).toBeVisible();
+    await expect
+      .poll(async () => {
+        const inbound = await leaf.boundingBox();
+        return inbound ? Math.hypot(inbound.x - outbound.x, inbound.y - outbound.y) : Infinity;
+      })
+      .toBeLessThan(1);
     await page.locator('.scroll-film-track').evaluate((track) => {
       const travel = track.clientHeight - track.firstElementChild!.clientHeight;
       scrollBy({ top: track.getBoundingClientRect().top + travel * 0.91, behavior: 'instant' });

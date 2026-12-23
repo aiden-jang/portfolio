@@ -33,6 +33,9 @@ export function LeafHandoff({
       ink = -1;
     let listening = false;
     let previousPan = 0;
+    let origin: DOMMatrix | null = null;
+    let inset = 0,
+      height = 0;
     let source: SVGEllipseElement | null = null;
     const nearby = new Set<Element>();
     const follow = followWheel(schedule);
@@ -56,15 +59,14 @@ export function LeafHandoff({
         desk!.style.removeProperty('--ink-tools');
         desk!.removeAttribute('data-arriving');
         source = null;
+        origin = null;
         previousPan = 0;
       }
       showInk(pointCount);
     }
     function update() {
       frame = 0;
-      const inset = parseFloat(getComputedStyle(desk!).top) || 0;
       const offset = stage!.getBoundingClientRect().top - inset;
-      const height = desk!.clientHeight;
       const distance = follow.read(
         offset,
         !media.matches && !!nearby.size && offset > 1 && offset < height - 1,
@@ -82,9 +84,13 @@ export function LeafHandoff({
         return;
       }
       const p = ease(progress, 0, 0.61);
-      // Read the leaf before changing the garden transform or drawing the ink.
-      const matrix = p < 1 ? leaf.getScreenCTM() : null;
-      const measuredPan = previousPan;
+      // The garden stays pinned. Undo its pan once to recover the flower's resting position.
+      if (source !== leaf) origin = null;
+      if (p < 1 && !origin) {
+        origin = leaf.getScreenCTM();
+        if (origin) origin.f += previousPan;
+      }
+      const matrix = origin;
       if (source !== leaf) {
         source?.removeAttribute('data-shed');
         source = leaf;
@@ -124,7 +130,7 @@ export function LeafHandoff({
         const arc = Math.sin(v * Math.PI);
         return [
           lerp(center.x, tx, v) + (Math.sin(Math.PI * 2 * v) * 121 + arc * 50) * k,
-          lerp(center.y + measuredPan, ty, v) - arc * Math.min(187, height * 0.21),
+          lerp(center.y, ty, v) - arc * Math.min(187, height * 0.21),
         ];
       };
       const [x, y] = at(p);
@@ -178,15 +184,22 @@ export function LeafHandoff({
     watch.observe(stage);
     const size = new ResizeObserver(() => {
       // Taller gardens must scroll to their last row before the leaf takes off.
-      const inset = parseFloat(getComputedStyle(desk).top) || 0;
-      const top = inset + desk.clientHeight - garden.clientHeight;
+      origin = null;
+      inset = parseFloat(getComputedStyle(desk).top) || 0;
+      height = desk.clientHeight;
+      const top = inset + height - garden.clientHeight;
       garden.style.setProperty('--garden-top', top + 'px');
       schedule();
     });
     size.observe(garden);
     size.observe(stage);
     size.observe(canvas);
-    const selection = new MutationObserver(schedule);
+    size.observe(desk);
+    size.observe(garden.querySelector('.studio-flower-bed')!);
+    const selection = new MutationObserver(() => {
+      origin = null;
+      schedule();
+    });
     selection.observe(garden, {
       attributes: true,
       attributeFilter: ['data-selected-flower'],
