@@ -1,7 +1,11 @@
-// Smooth isolated wheel steps in the artwork only. Never cancel input or move the document.
+// Smooth wheel notches in the artwork only. Never cancel input or move the document.
 export function createWheelFollow() {
+  const duration = 72;
   let lastWheel = -Infinity;
   let previousStep = Infinity;
+  let lastNotch = 0;
+  let shown = 0;
+  let braking = false;
   let tick = -Infinity;
   let start = -Infinity;
   let lag = 0;
@@ -12,7 +16,8 @@ export function createWheelFollow() {
       const vertical = !event.ctrlKey && step > Math.abs(event.deltaX);
       // A continuous pixel gesture can grow past 40px while accelerating.
       const isolated = now - lastWheel > 32 || step > 6 * previousStep;
-      const discrete = event.deltaMode !== 0 || (step >= 40 && isolated);
+      const discrete = event.deltaMode !== 0 || (step >= 40 && (isolated || step === lastNotch));
+      lastNotch = vertical && discrete ? step : 0;
       previousStep = vertical ? step : Infinity;
       tick = vertical && discrete ? now : -Infinity;
       lastWheel = now;
@@ -21,18 +26,29 @@ export function createWheelFollow() {
       const jump = target - (goal ?? target);
       goal = target;
       const distance = Math.abs(jump);
-      if (!enabled || distance > 320 || jump * lag < 0) {
+      if (!enabled || distance > 320) {
         lag = 0;
+      } else if (jump * lag < 0) {
+        // If the new target is still ahead of the artwork, dropping all lag
+        // would send it the wrong way on the first frame of the reversal.
+        if ((target - shown) * lag <= 0 || now - start >= duration) lag = 0;
+        else if (!braking) {
+          braking = true;
+          lag = target - shown;
+          start = now;
+        }
       } else if (distance >= 24 && now - tick <= 40) {
         // A fresh notch must not carry the unfinished distance of earlier notches.
+        braking = false;
         lag = jump;
         start = Math.min(now - 8, tick);
       }
       if (jump || !enabled) tick = -Infinity;
       // Fine motion advances the target without restarting the previous tick's deadline.
-      const remaining = Math.max(0, 1 - (now - start) / 72);
+      const remaining = Math.max(0, 1 - (now - start) / duration);
       if (!remaining) lag = 0;
-      return target - lag * remaining ** 2;
+      shown = target - lag * remaining ** 2 * (braking ? 3 - 2 * remaining : 1);
+      return shown;
     },
   };
 }

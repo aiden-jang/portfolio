@@ -250,19 +250,21 @@ export function createRequestPrint(canvas: HTMLCanvasElement) {
       const join = gather ** 2.4;
       for (let j = 0; j <= SAMPLES; j++) {
         const k = coords.length - j - 1;
-        for (const axis of ['x', 'y'] as const) {
-          const tileMid = (tile[j][axis] + tile[k][axis]) * 0.5;
-          const streamMid = (stream[j][axis] + stream[k][axis]) * 0.5;
-          const targetMid = (target[j][axis] + target[k][axis]) * 0.5;
-          const middle = mix(mix(tileMid, streamMid, release), targetMid, gather);
-          const half = mix(
-            mix(tile[j][axis] - tileMid, stream[j][axis] - streamMid, thin),
-            target[j][axis] - targetMid,
-            join,
-          );
-          coords[j][axis] = middle + half;
-          coords[k][axis] = middle - half;
-        }
+        // Direct x/y reads avoid dynamic property lookups for every point of every strip.
+        const ax = (tile[j].x + tile[k].x) * 0.5;
+        const ay = (tile[j].y + tile[k].y) * 0.5;
+        const bx = (stream[j].x + stream[k].x) * 0.5;
+        const by = (stream[j].y + stream[k].y) * 0.5;
+        const cx = (target[j].x + target[k].x) * 0.5;
+        const cy = (target[j].y + target[k].y) * 0.5;
+        const x = mix(mix(ax, bx, release), cx, gather);
+        const y = mix(mix(ay, by, release), cy, gather);
+        const dx = mix(mix(tile[j].x - ax, stream[j].x - bx, thin), target[j].x - cx, join);
+        const dy = mix(mix(tile[j].y - ay, stream[j].y - by, thin), target[j].y - cy, join);
+        coords[j].x = x + dx;
+        coords[j].y = y + dy;
+        coords[k].x = x - dx;
+        coords[k].y = y - dy;
       }
       if (extrusion > 0.05) {
         ink.save();

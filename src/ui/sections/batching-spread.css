@@ -72,8 +72,8 @@ html:root .portfolio-chrome #sec-experience #batching-study .batch-graphic {
   letter-spacing: -0.07em;
 }
 .batch-print[data-print-ready] .batch-fallback,
-.batch-print[data-phase='after'] .batch-fallback-before,
-.batch-print:not([data-phase='after']) .batch-fallback-after {
+.batch-print[data-single] .batch-fallback-before,
+.batch-print:not([data-single]) .batch-fallback-after {
   display: none;
 }
 
@@ -123,8 +123,8 @@ html:root .portfolio-chrome #sec-experience #batching-study .batch-graphic {
   font: 430 clamp(13px, 1.08vw, 18px)/1.3 var(--font-display);
   padding: 0 1.2vw;
 }
-.batch-print:not([data-phase='after']) .batch-result,
-.batch-print[data-phase='after'] .batch-unit {
+.batch-print:not([data-single]) .batch-result,
+.batch-print[data-single] .batch-unit {
   display: none;
 }
 .batch-gesture {

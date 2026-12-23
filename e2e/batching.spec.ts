@@ -46,6 +46,7 @@ for (const viewport of [
     const figure = lane.getByRole('figure', { name: 'Request batching comparison' });
     const summary = figure.locator('.batch-summary');
     const result = figure.locator('.batch-result');
+    const unit = figure.locator('.batch-unit');
     const expectSummary = async () => {
       await expect(
         summary.getByRole('heading', { name: 'One request for the whole ad slot.', exact: true }),
@@ -99,6 +100,8 @@ for (const viewport of [
     expect(start).toBeGreaterThan(120);
     await scrub(0.49);
     await expect(figure).toHaveAttribute('data-phase', 'batching');
+    await expect(unit).toBeVisible();
+    await expect(result).toBeHidden();
     await expectSummary();
     await expect.poll(requestInk).toBeLessThan(start);
     if (viewport.width === 1440 || viewport.width === 390) {
@@ -110,6 +113,11 @@ for (const viewport of [
       await scrub(0.08);
       await expect.poll(position).toBeLessThan(partial);
     }
+    // The strips form a readable 1 before the final outline fills in.
+    await scrub(0.68);
+    await expect(result).toHaveText('1 API request');
+    await expect(result).toBeVisible();
+    await expect(unit).toBeHidden();
     const followupSwipe = { 1440: 450, 390: 380, 375: 300 }[viewport.width];
     if (followupSwipe) {
       await scrub(0.74);
@@ -128,8 +136,14 @@ for (const viewport of [
     await expect(result).toBeInViewport({ ratio: 1 });
     await expectSummary();
     await expect.poll(requestInk).toBeLessThan(start * 0.68);
+    await scrub(0.74);
+    await expect(figure).toHaveAttribute('data-phase', 'batching');
+    await expect(result).toBeVisible();
+    await expect(unit).toBeHidden();
     await scrub(0);
     await expect(figure).toHaveAttribute('data-phase', 'before');
+    await expect(unit).toBeVisible();
+    await expect(result).toBeHidden();
     await expectSummary();
     await expect.poll(requestInk).toBeGreaterThan(start * 0.95);
 

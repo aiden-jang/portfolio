@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SECTION_IDS } from '../config';
 import { useAppStore } from '../store';
+import { smoothScrollTo } from './scrollNavigation';
 import { useNavigation } from './useNavigation';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -130,4 +131,15 @@ it('lets the camera track scroll between navigation measurements without reading
     window.dispatchEvent(new Event('resize'));
   });
   expect(cameraProgress()).toBeCloseTo(0.5 / (SECTION_IDS.length - 1));
+});
+
+it('yields a section jump to the first fine vertical scroll, including line-mode wheels', () => {
+  for (const input of [{ deltaY: -0.5 }, { deltaY: 3, deltaMode: 1 }]) {
+    smoothScrollTo(1200);
+    const pending = frames.length;
+    window.dispatchEvent(new WheelEvent('wheel', { deltaY: 80, ctrlKey: true }));
+    expect(cancelAnimationFrame).not.toHaveBeenCalledWith(pending);
+    window.dispatchEvent(new WheelEvent('wheel', input));
+    expect(cancelAnimationFrame).toHaveBeenCalledWith(pending);
+  }
 });

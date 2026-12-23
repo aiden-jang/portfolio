@@ -101,14 +101,14 @@ export function useNavigation(sceneOnly = false) {
       onScroll();
     };
     const onWheel = (e: WheelEvent) => {
-      if (navigationPaused()) return;
+      if (e.ctrlKey || navigationPaused()) return;
       const absX = Math.abs(e.deltaX);
       const absY = Math.abs(e.deltaY);
       if (absX > absY && absX >= MIN_WHEEL_DELTA) {
         if (!hasFullIntroView(window.innerHeight, pageSectionBounds())) return;
         if (e.deltaX > 0) cycleCarThrottled();
         else prevCarThrottled();
-      } else if (absY >= MIN_WHEEL_DELTA) {
+      } else if (absY > 0) {
         yieldToUser();
       }
     };

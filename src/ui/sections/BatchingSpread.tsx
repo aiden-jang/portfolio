@@ -29,7 +29,8 @@ export function BatchingSpread({ lane }: { lane: RefObject<HTMLDivElement> }) {
     if (!element) return;
     const value = Math.min(1, progress / 0.845);
     element.dataset.pulse = String(value);
-    // The final outline starts filling at 0.88. Update the unit in the same frame.
+    // The strips already read as a 1 while the outline is still forming.
+    element.toggleAttribute('data-single', value >= 0.76);
     element.dataset.phase = value >= 0.9 ? 'after' : value >= 0.25 ? 'batching' : 'before';
     element.dispatchEvent(new Event('pulse-position'));
   }, []);

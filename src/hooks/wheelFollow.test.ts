@@ -33,7 +33,7 @@ it('does not add a second tail to a continuous pixel gesture or a page jump', ()
   const follow = createWheelFollow();
   let position = 0;
   follow.sample(position, 0);
-  for (const [i, deltaY] of [6, 22, 46, 80, 42, 21, 6, 1].entries()) {
+  for (const [i, deltaY] of [6, 22, 46, 80, 80, 42, 21, 6, 1].entries()) {
     const now = 16 * (i + 1);
     follow.wheel(new WheelEvent('wheel', { deltaY }), now - 2);
     position += deltaY;
@@ -70,4 +70,42 @@ it('keeps repeated wheel notches within one step and reverses without a forward 
   }
   follow.wheel(new WheelEvent('wheel', { deltaMode: 1, deltaY: -3 }), 96);
   expect(follow.sample(360, 100)).toBeLessThan(shown);
+});
+
+it('holds the artwork when a small reversal lands inside the unfinished wheel step', () => {
+  for (const sign of [-1, 1]) {
+    const follow = createWheelFollow();
+    follow.sample(0, 0);
+    follow.wheel(new WheelEvent('wheel', { deltaY: sign * 120 }), 1);
+    const first = follow.sample(sign * 120, 9);
+    follow.wheel(new WheelEvent('wheel', { deltaY: -sign * 3 }), 15);
+    expect(follow.sample(sign * 117, 17)).toBeCloseTo(first);
+    expect(follow.sample(sign * 117, 33) * sign).toBeLessThan(117);
+    expect(follow.sample(sign * 117, 100)).toBe(sign * 117);
+  }
+});
+
+it('softens repeated pixel wheel notches without dropping every step after the first', () => {
+  const follow = createWheelFollow();
+  follow.sample(0, 0);
+  for (let step = 1; step <= 4; step++) {
+    const time = step * 25;
+    follow.wheel(new WheelEvent('wheel', { deltaY: 100 }), time);
+    const shown = follow.sample(100 * step, time + 8);
+    expect(shown).toBeGreaterThan(100 * (step - 1));
+    expect(shown).toBeLessThan(100 * step);
+  }
+  expect(follow.sample(400, 180)).toBe(400);
+});
+
+it('releases a wheel step during a sustained fine reversal', () => {
+  const follow = createWheelFollow();
+  follow.sample(0, 0);
+  follow.wheel(new WheelEvent('wheel', { deltaY: 120 }), 1);
+  follow.sample(120, 9);
+  for (let i = 1; i <= 8; i++) {
+    follow.wheel(new WheelEvent('wheel', { deltaY: -2 }), i * 16);
+    const position = follow.sample(120 - i * 2, i * 16 + 1);
+    if (i >= 6) expect(position).toBe(120 - i * 2);
+  }
 });
