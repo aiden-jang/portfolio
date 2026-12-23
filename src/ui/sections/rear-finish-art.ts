@@ -28,6 +28,7 @@ export function createFinishArt(stage: HTMLElement, redraw: () => void) {
   let format: FinishFormat;
   let lastTime = -1;
   let ready = false;
+  let waiting = false;
 
   function invalidate() {
     lastTime = -1;
@@ -73,9 +74,16 @@ export function createFinishArt(stage: HTMLElement, redraw: () => void) {
       if (lastTime === time) return ready;
       const previous = position;
       position = progress * lastFrame;
-      const canHold = ready;
+      const canHold = ready && !waiting;
+      waiting = false;
       ready = false;
       lastTime = time;
+      const width = size === 'short' ? 375 : size === 'phone' ? 390 : 1440;
+      // Size the backing store on approach, before the first moving frame.
+      if (paint.naturalWidth === width && canvas.width !== width) {
+        canvas.width = width;
+        canvas.height = paint.naturalHeight;
+      }
       if (!progress) {
         // Decode the first blend only once the visitor starts the clay-to-paint sweep.
         if (anticipate && time > 0) frame(1);
@@ -91,21 +99,17 @@ export function createFinishArt(stage: HTMLElement, redraw: () => void) {
           const next = position > previous ? Math.ceil(position) + 1 : low - 1;
           if (next > 0 && next < lastFrame) frame(next);
         }
-        // Keep the last composite until at least one photo is ready. Failed pairs
-        // still fall through to the two endpoint photographs.
-        if (canHold && !first && !second && (pending.has(low) || pending.has(high))) {
+        // Bridge one missed frame. If scrolling outruns decoding, keep the light
+        // moving on the endpoint photographs until the current pair catches up.
+        waiting = !first && !second && (pending.has(low) || pending.has(high));
+        if (canHold && waiting) {
           ready = true;
           return true;
         }
       }
-      const width = size === 'short' ? 375 : size === 'phone' ? 390 : 1440;
       if (paint.naturalWidth !== width) {
         stage.removeAttribute('data-lit');
         return;
-      }
-      if (canvas.width !== width) {
-        canvas.width = width;
-        canvas.height = paint.naturalHeight;
       }
       const ctx = canvas.getContext('2d');
       if (!ctx) return;

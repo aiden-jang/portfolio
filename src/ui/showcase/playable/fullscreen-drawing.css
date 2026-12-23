@@ -478,16 +478,23 @@ html:root #sec-more-work .studio-route [data-guess] .ink-hint {
   .garden-pin {
     position: sticky;
     top: var(--garden-top, var(--portfolio-header-height));
-    transform: translateY(var(--garden-pan));
+  }
+  .garden-pin[data-nearby] {
+    will-change: transform;
+  }
+  .studio-route[data-nearby] .studio-desk-pin {
+    will-change: opacity;
+  }
+  /* Keep the source geometry and tab order intact during the reverse trip. */
+  .garden-pin[data-covered],
+  .studio-route[data-mode='flight'] .studio-desk-pin[data-covered] {
+    opacity: 0;
   }
   .studio-route .studio-desk-track {
     display: flow-root;
   }
   .studio-desk-pin[data-leaf] {
     margin-block-start: calc(-1 * var(--studio-view));
-  }
-  #project-bloomnote .studio-garden-head {
-    opacity: var(--garden-title, 1);
   }
   .garden-pin:has([data-shed])::before {
     content: '';

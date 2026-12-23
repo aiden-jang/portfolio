@@ -124,9 +124,13 @@ for (const width of [1440, 390]) {
     });
     await expect(email).toBeInViewport();
     await expect(stage.locator('.rear-paint')).toHaveCSS('opacity', '1');
+    const clay = stage.locator('.rear-finish-art > .rear-clay');
+    await expect(clay).toHaveCSS('opacity', '0');
+    await expect(stage.locator('.rear-lamplit')).toHaveCSS('opacity', '0');
     expect(await paintedStill.evaluate((el: HTMLImageElement) => el.currentSrc)).toBe(paint);
     await scrub(0.3);
     await expect.poll(progress).toBeLessThan(0.4);
+    await expect(clay).toHaveCSS('opacity', '1');
     await expect(email).toBeHidden();
     await expect(invitation).toBeHidden();
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -192,6 +196,10 @@ for (const width of [1440, 390]) {
     await moveToLeaf(0.71);
     await expect(desk).toHaveAttribute('data-arriving', '');
     await checkPin('.studio-desk-pin');
+    const flowers = page.locator('.garden-pin');
+    await expect(flowers).toHaveCSS('opacity', '0');
+    await moveToLeaf(0.25);
+    await expect(flowers).toHaveCSS('opacity', '1');
     await page.locator('.scroll-film-track').evaluate((track) => {
       const travel = track.clientHeight - track.firstElementChild!.clientHeight;
       scrollBy({ top: track.getBoundingClientRect().top + travel * 0.91, behavior: 'instant' });
@@ -231,6 +239,12 @@ for (const width of [1412, 390]) {
       const total = await seek(0);
       const start = await seek(-0.49 * desk.clientHeight);
       const complete = await seek(-0.14 * desk.clientHeight);
+      await seek(0.28 * span);
+      const room = el.querySelector<HTMLElement>('.studio-room-pin')!;
+      const layers = () => [desk, room].map((node) => Number(getComputedStyle(node).opacity));
+      const covered = layers();
+      await seek(0.08 * span);
+      const returning = layers();
       await seek(0.23 * span);
       const sample = (time: number) => {
         const m = new DOMMatrixReadOnly(getComputedStyle(world).transform);
@@ -251,7 +265,7 @@ for (const width of [1412, 390]) {
         for (let i = 0; i < 4; i++) samples.push(sample(await frame()));
         runs.push({ direction, samples });
       }
-      return { total, start, complete, runs };
+      return { total, start, complete, covered, returning, runs };
     });
     await info.attach('scroll-samples', {
       body: JSON.stringify(trace),
@@ -260,6 +274,10 @@ for (const width of [1412, 390]) {
     expect(trace.start).toBeGreaterThan(0);
     expect(trace.start).toBeLessThan(trace.total);
     expect(trace.complete).toBe(trace.total);
+    expect(trace.covered).toEqual([0, 1]);
+    expect(trace.returning[0]).toBe(1);
+    expect(trace.returning[1]).toBeGreaterThan(0);
+    expect(trace.returning[1]).toBeLessThan(1);
     for (const { direction, samples } of trace.runs) {
       const first = samples[0];
       expect((first.scale - samples.at(-1)!.scale) * direction).toBeGreaterThan(0.01);

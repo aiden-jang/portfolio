@@ -23,6 +23,7 @@ html:root .rear-finish[data-before-worth-cut] {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .rear-finish[data-nearby] .rear-finish-art > :is(.rear-clay, .rear-lamplit),
   .meal-story[data-nearby] .meal-stage::after {
     will-change: opacity;
   }
@@ -79,6 +80,17 @@ html:root #project-wherever .meal-ticket-stock::after {
 }
 html:root #project-wherever .meal-head {
   color: color-mix(in srgb, #fff3d9, #ba9b7a calc(var(--worth-lamp) * 100%));
+}
+
+/* The painted still covers the clay except on tablets with a feathered bottom edge. */
+@media (max-width: 599px), (aspect-ratio > 1/1) {
+  html:root
+    .rear-finish[data-frames-ready]
+    .rear-finish-stage:not([data-lit])
+    .rear-finish-art
+    > :is(.rear-clay, .rear-lamplit) {
+    opacity: 0;
+  }
 }
 
 /* Grade the actual Clay photograph. Its crop is shared by the stills, paint frames and Contact. */

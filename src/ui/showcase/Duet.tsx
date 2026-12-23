@@ -165,6 +165,8 @@ export function Duet({
         return;
       }
       changeMode('flight');
+      const mix = ready && flight ? easedProgress(t, 0, 0.148) : 0;
+      deskPin.toggleAttribute('data-covered', mix === 1);
       if (!ready || !flight) {
         el.style.setProperty('--room-mix', '0');
         el.style.setProperty('--tools-mix', '0');
@@ -175,7 +177,7 @@ export function Duet({
       camera.style.setProperty('--ray-x', `${view.ray}px`);
       camera.parentElement!.style.setProperty('--ray-alpha', String(view.light));
       for (const [property, value] of [
-        ['--room-mix', easedProgress(t, 0, 0.148)],
+        ['--room-mix', mix],
         ['--tools-mix', easedProgress(t, 0.77, 1)],
       ] as const) {
         if (el.style.getPropertyValue(property) !== String(value))

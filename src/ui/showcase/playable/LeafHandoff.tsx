@@ -23,6 +23,8 @@ export function LeafHandoff({
       desk = stage?.querySelector<HTMLElement>('.studio-desk-pin'),
       layer = svg.current;
     if (!garden || !stage || !canvas || !desk || !layer) return;
+    const pin = garden.querySelector<HTMLElement>('.garden-pin')!;
+    const title = garden.querySelector<HTMLElement>('.studio-garden-head')!;
     const outline = layer.querySelector<SVGGElement>('.leaf-art')!;
     const trail = layer.querySelector('polyline')!;
     const motes = layer.querySelectorAll('circle');
@@ -41,12 +43,13 @@ export function LeafHandoff({
       canvas!.dataset.inkPoints = String(visible);
       canvas!.dispatchEvent(new CustomEvent('studio-ink', { detail: visible }));
     }
-    function finish() {
+    function finish(covered = false) {
+      pin.toggleAttribute('data-covered', covered);
       if (source) {
         layer!.style.visibility = 'hidden';
         source.removeAttribute('data-shed');
-        garden!.style.removeProperty('--garden-pan');
-        garden!.style.removeProperty('--garden-title');
+        pin.style.removeProperty('transform');
+        title.style.removeProperty('opacity');
         stage!.style.removeProperty('pointer-events');
         desk!.removeAttribute('data-leaf');
         desk!.style.removeProperty('opacity');
@@ -68,7 +71,7 @@ export function LeafHandoff({
       );
       const progress = 1 - distance / height;
       if (media.matches || !nearby.size || !height || distance <= 1 || height - distance <= 1) {
-        finish();
+        finish(!media.matches && distance <= 1);
         return;
       }
       const leaf = garden!.querySelector<SVGEllipseElement>(
@@ -91,9 +94,10 @@ export function LeafHandoff({
       const dissolve = ease(progress, 0.09, 0.51);
       const pan = Math.min(186, height * 0.18) * dissolve;
       previousPan = pan;
-      garden!.style.setProperty('--garden-title', String(1 - ease(progress, 0.06, 0.23)));
+      pin.toggleAttribute('data-covered', dissolve === 1);
+      title.style.opacity = String(1 - ease(progress, 0.06, 0.23));
       stage!.style.pointerEvents = progress < 0.3 ? 'none' : 'auto';
-      garden!.style.setProperty('--garden-pan', -pan + 'px');
+      pin.style.transform = `translate3d(0, ${-pan}px, 0)`;
       desk!.style.opacity = String(dissolve);
       desk!.style.setProperty('--ink-tools', String(ease(progress, 0.89, 1)));
       desk!.toggleAttribute('data-arriving', progress < 0.95);
@@ -163,6 +167,7 @@ export function LeafHandoff({
       const active = Boolean(nearby.size);
       if (active !== listening) {
         listening = active;
+        pin.toggleAttribute('data-nearby', active);
         if (active) window.addEventListener('scroll', schedule, { passive: true });
         else window.removeEventListener('scroll', schedule);
       }
@@ -194,6 +199,7 @@ export function LeafHandoff({
       follow.dispose();
       watch.disconnect();
       size.disconnect();
+      pin.removeAttribute('data-nearby');
       garden.style.removeProperty('--garden-top');
       selection.disconnect();
       window.removeEventListener('scroll', schedule);

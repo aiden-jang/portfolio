@@ -199,7 +199,7 @@ it('groups social profiles with email while retaining credits and privacy in the
   expect(section.querySelector('footer')?.querySelectorAll('button,a')).toHaveLength(2);
 });
 
-it('holds the last painted blend while both incoming photos are decoding', () => {
+it('bridges one missing blend and continues the sweep during a fast scrub', () => {
   const stage = document.createElement('div');
   stage.innerHTML =
     '<canvas></canvas><div class="rear-clay"><img></div><div class="rear-paint"><img></div>';
@@ -228,10 +228,16 @@ it('holds the last painted blend while both incoming photos are decoding', () =>
   );
   Object.defineProperty(canvas, 'getContext', { value: () => ctx });
   const art = createFinishArt(stage, vi.fn());
+  art.draw('desktop', 0, 0);
+  expect([canvas.width, canvas.height]).toEqual([1440, 900]);
+  expect(draw).not.toHaveBeenCalled();
   expect(art.draw('desktop', 0.94, 1)).toBe(true);
   draw.mockClear();
   expect(art.draw('desktop', 0.43, 0.43)).toBe(true);
   expect(draw).not.toHaveBeenCalled();
+  // A fast scrub can outrun several pairs. The light must keep moving over the stills.
+  expect(art.draw('desktop', 0.38, 0.32)).toBe(true);
+  expect(draw).toHaveBeenCalled();
   expect(art.draw('phone', 0.43, 0.43)).toBeFalsy();
   art.dispose();
 });
