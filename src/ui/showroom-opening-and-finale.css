@@ -177,7 +177,7 @@ body[data-theme='blue']:not([data-contact-view='visible'], [data-car-view='readi
 }
 html:root .portfolio-chrome .rear-finish #sec-contact {
   --email-top: max(calc(var(--portfolio-header-height) + 32px), 29svh);
-  --contact-inset: 7vw;
+  --contact-inset: 5vw;
   & .closing-title {
     position: static;
     width: auto;
@@ -204,33 +204,41 @@ html:root .portfolio-chrome .rear-finish #sec-contact {
     border: 0;
     color: #f6f5f2;
   }
-  & .contact-copy {
+  & .contact-routes,
+  & .contact-social-links {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 4.9vw, 26px);
+    margin: 0;
+  }
+  & .contact-routes {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  & .contact-routes :is(button, a) {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     width: fit-content;
     min-height: 44px;
     border-radius: 0;
-    font: 480 clamp(14px, 1.2vw, 19px)/1.24 var(--font-display);
-    letter-spacing: -0.02em;
-    color: #f6e0c9;
+    font: 480 15px/1.24 var(--font-display);
+    letter-spacing: -0.015em;
+    color: #ffdfc1;
+    white-space: nowrap;
   }
-  & .contact-copy:hover {
+  & .contact-routes :is(button, a):hover {
     text-decoration: underline;
     text-underline-offset: 5px;
   }
   & .contact-footer {
-    inset-inline: 4.6vw;
+    inset-inline: 5vw;
     max-width: none;
     width: auto;
     display: flex;
     align-items: center;
     gap: clamp(12px, 2vw, 34px);
-    justify-content: flex-end;
-  }
-  & .contact-social-links {
-    margin: 0 auto 0 0;
-    gap: clamp(12px, 2vw, 34px);
+    justify-content: space-between;
   }
   & .contact-footer :is(a, button) {
     font: 450 clamp(13px, 1.1vw, 17px)/1.25 var(--font-display);
@@ -243,7 +251,6 @@ html:root .portfolio-chrome .rear-finish #sec-contact {
   }
   @media (max-width: 899px) and (orientation: portrait) {
     --email-top: max(calc(var(--portfolio-header-height) + 20px), 17svh);
-    --contact-inset: 5vw;
     & .panel {
       margin-inline: auto;
     }
@@ -257,14 +264,19 @@ html:root .portfolio-chrome .rear-finish #sec-contact {
     & .contact-email-actions {
       gap: 2px;
     }
-    & .contact-copy {
-      justify-self: center;
+    & .contact-routes {
+      justify-content: center;
     }
     & .address-title {
       text-align: center;
     }
     & .contact-email-link {
-      font-size: min(8.4vw, 54px);
+      font-size: min(8.6vw, 54px);
+    }
+  }
+  @media (max-width: 700px) {
+    & .contact-routes :is(button, a) {
+      font-size: 14px;
     }
   }
   @media (max-width: 520px) {
@@ -277,25 +289,6 @@ html:root .portfolio-chrome .rear-finish #sec-contact {
       white-space: nowrap;
       gap: 3px;
     }
-    & .contact-social-links {
-      gap: 11px;
-    }
-  }
-  @media (max-width: 440px) {
-    & .contact-footer {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 0 8px;
-    }
-    & .contact-social-links {
-      grid-column: 1/-1;
-    }
-    & .contact-policy-links {
-      justify-self: end;
-    }
-    & .contact-credits {
-      justify-self: start;
-    }
   }
   @media (max-width: 359px) {
     & .contact-footer {
@@ -305,9 +298,6 @@ html:root .portfolio-chrome .rear-finish #sec-contact {
     & .contact-footer :is(a, button) {
       font-size: 11px;
       gap: 2px;
-    }
-    & .contact-social-links {
-      gap: 7px;
     }
   }
   @media (max-height: 490px) {

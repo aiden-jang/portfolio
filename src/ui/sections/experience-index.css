@@ -10,9 +10,10 @@ html:root #scroll #sec-experience .experience-opening {
   grid-template-columns: 45% 55%;
   gap: 0;
   align-items: center;
-  padding: 5.2vh 0 4.5vh;
+  padding: 3.15svh 0 3svh;
 }
 #scroll #sec-experience .experience-opening h2 {
+  font-size: clamp(64px, 6.35vw, 94px);
   color: var(--milk);
 }
 #scroll .experience-history > ol {
@@ -100,6 +101,14 @@ html:root #scroll #sec-experience .experience-opening {
   gap: 6%;
   align-items: start;
 }
+@media (max-width: 700px) {
+  html:root #scroll #sec-experience .experience-opening {
+    padding-block: 2svh 1.6svh;
+  }
+  #scroll .experience-history > ol {
+    margin-top: 1.6svh;
+  }
+}
 #sec-experience .case-proof {
   position: sticky;
   top: calc(var(--portfolio-header-height) + 2svh);
@@ -152,8 +161,8 @@ html:root #scroll #sec-experience .experience-opening {
 .story-entry .experience-outcome {
   grid-template-columns: minmax(0, 1fr) 22px;
   gap: 12px;
-  min-height: clamp(56px, 7svh, 88px);
-  padding: 10px 0;
+  min-height: 51px;
+  padding: 7px 0;
   color: var(--milk);
   border: 0;
 }
@@ -161,17 +170,18 @@ html:root #scroll #sec-experience .experience-opening {
   content: none;
 }
 .story-entry .experience-story {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 4px 12px;
 }
 .story-entry .experience-story strong {
-  font: 470 clamp(17px, 1.5vw, 28px)/1.25 var(--font-display);
-  letter-spacing: -0.036em;
+  font: 490 17px/1.25 var(--font-display);
+  letter-spacing: -0.03em;
 }
 .story-entry .experience-story > span {
-  font: 400 clamp(14px, 1.07vw, 18px)/1.35 var(--font-display);
+  font: 400 14px/1.35 var(--font-display);
+  color: #a7b2bd;
   text-align: right;
   letter-spacing: -0.012em;
   margin: 0;
@@ -180,9 +190,6 @@ html:root #scroll #sec-experience .experience-opening {
   width: 20px;
   height: 20px;
   opacity: 0.65;
-}
-.story-entry [data-selected] .experience-story > span {
-  color: var(--peach);
 }
 .story-entry [data-selected] .experience-arrow {
   opacity: 1;
@@ -250,12 +257,7 @@ html:root #scroll #sec-experience .experience-opening {
     padding: 14px 0;
     min-height: 74px;
   }
-  .story-entry .experience-story strong {
-    font-size: clamp(17px, 4.56vw, 24px);
-  }
-  .story-entry .experience-story > span {
-    font-size: clamp(13px, 3.45vw, 18px);
-  }
+
   .story-entry > button {
     display: grid;
     place-items: center;

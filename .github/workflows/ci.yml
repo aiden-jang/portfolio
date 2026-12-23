@@ -45,9 +45,15 @@ jobs:
       # Dependency audit, types, lint, formatting, repository checks, tests, then the
       # build. The same command locally, so CI is never the first place a check runs.
       - run: npm run verify
-      - run: >-
-          npm run test:browser -- --project "${{ matrix.project }}" --fully-parallel
-          --shard "${{ matrix.shard }}" --reporter=list,github
+      - name: Run browser tests
+        run: |
+          if [ "${{ matrix.project }}" = chromium ]; then
+            files=$(node scripts/chromium-shard.mjs "${{ matrix.shard }}")
+            set -- "$files"
+          else
+            set -- --shard "${{ matrix.shard }}"
+          fi
+          npm run test:browser -- --project "${{ matrix.project }}" --fully-parallel --reporter=list,github "$@"
         env:
           PORTFOLIO_BUILD_READY: '1'
 

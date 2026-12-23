@@ -98,8 +98,8 @@ export function EngineeringStories({ indexRoles }: { indexRoles?: ReactNode }) {
                     onClick={(event) => openEvidence?.(event, id)}
                   >
                     <span className="experience-story">
-                      <strong>{item.label}</strong>
-                      <span>{item.detail}</span>
+                      <strong>{item.detail}</strong>
+                      <span>{item.label}</span>
                     </span>
                     <ControlIcon name="arrow" className="experience-arrow" />
                   </a>

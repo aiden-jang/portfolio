@@ -41,6 +41,12 @@ enable all three groups. A missing commit comparison also runs all coverage.
 Local runs include detailed checks by default. Set `PORTFOLIO_BROWSER_CORE_ONLY=1`
 to reproduce the core selection locally.
 
+Chromium groups whole files by recorded test time. The planner discovers the selected
+tests with Playwright, assigns the longest files to the lightest workers first and
+checks each group against discovery. Refresh `scripts/chromium-seconds.json` from
+the average seconds per test in each file after a full green run when the load
+drifts. This scales estimates down when detailed tests are omitted. WebKit uses Playwright’s native sharding.
+
 Coverage includes keyboard navigation, dialog focus, shared links, browser history,
 garage loading and recovery, project interactions and screenshot inspection.
 Phone profiles emulate touch input. The rendering suite also checks retired cars

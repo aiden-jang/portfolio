@@ -21,6 +21,7 @@ export function createFinishArt(stage: HTMLElement, redraw: () => void) {
   const clay = stage.querySelector<HTMLImageElement>('.rear-clay img')!;
   const paint = stage.querySelector<HTMLImageElement>('.rear-paint img')!;
   const middle = new Map<number, HTMLImageElement>();
+  const pending = new Set<number>();
   const decoded = new WeakSet<HTMLImageElement>();
   const anticipate = !saveData();
   let position = 0;
@@ -38,15 +39,19 @@ export function createFinishArt(stage: HTMLElement, redraw: () => void) {
     if (!middle.has(index)) {
       const image = new Image();
       middle.set(index, image);
+      pending.add(index);
       image.src = framePath(format, index);
       void image.decode().then(
         () => {
           if (middle.get(index) !== image) return;
+          pending.delete(index);
           decoded.add(image);
           if (position > 0 && position < lastFrame && Math.abs(position - index) < 1) invalidate();
         },
         () => {
-          // A missing middle frame leaves both endpoint photographs usable.
+          if (middle.get(index) !== image) return;
+          pending.delete(index);
+          if (Math.abs(position - index) < 1) invalidate();
         },
       );
     }
@@ -59,6 +64,8 @@ export function createFinishArt(stage: HTMLElement, redraw: () => void) {
       if (format !== size) {
         format = size;
         middle.clear();
+        pending.clear();
+        ready = false;
         lastTime = -1;
       }
       // Only the contact text moves after the final lighting cue.
@@ -66,6 +73,7 @@ export function createFinishArt(stage: HTMLElement, redraw: () => void) {
       if (lastTime === time) return ready;
       const previous = position;
       position = progress * lastFrame;
+      const canHold = ready;
       ready = false;
       lastTime = time;
       if (!progress) {
@@ -76,11 +84,18 @@ export function createFinishArt(stage: HTMLElement, redraw: () => void) {
       }
       if (progress < 1) {
         const low = Math.floor(position);
-        frame(low);
-        frame(Math.ceil(position));
+        const high = Math.ceil(position);
+        const first = frame(low);
+        const second = frame(high);
         if (anticipate && position !== previous) {
           const next = position > previous ? Math.ceil(position) + 1 : low - 1;
           if (next > 0 && next < lastFrame) frame(next);
+        }
+        // Keep the last composite until at least one photo is ready. Failed pairs
+        // still fall through to the two endpoint photographs.
+        if (canHold && !first && !second && (pending.has(low) || pending.has(high))) {
+          ready = true;
+          return true;
         }
       }
       const width = size === 'short' ? 375 : size === 'phone' ? 390 : 1440;

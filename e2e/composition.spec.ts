@@ -73,7 +73,11 @@ for (const [width, height] of [
     await expect(linkedin).toBeInViewport({ ratio: 1 });
     const emailBox = (await page.locator('.contact-email-link').boundingBox())!;
     const profilesBox = (await profiles.boundingBox())!;
-    expect(profilesBox.x).toBeCloseTo(footer!.x, 0);
+    const copyBox = (await copyEmail.boundingBox())!;
+    expect(profilesBox.x).toBeGreaterThan(copyBox.x + copyBox.width);
+    expect(profilesBox.y).toBeCloseTo(copyBox.y, 0);
+    expect(profilesBox.y + profilesBox.height).toBeLessThan(footer!.y);
+    expect(profilesBox.x + profilesBox.width).toBeLessThan(width);
     expect(profilesBox.y).toBeGreaterThanOrEqual(emailBox.y + emailBox.height);
     expect(profilesBox.y + profilesBox.height).toBeLessThanOrEqual(footer!.y + footer!.height + 1);
     await expect(

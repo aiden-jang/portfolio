@@ -15,7 +15,7 @@ export function createWheelFollow() {
       const step = Math.abs(event.deltaY);
       const vertical = !event.ctrlKey && step > Math.abs(event.deltaX);
       // A continuous pixel gesture can grow past 40px while accelerating.
-      const isolated = now - lastWheel > 32 || step > 6 * previousStep;
+      const isolated = now - lastWheel > 88 || step > 6 * previousStep;
       const discrete = event.deltaMode !== 0 || (step >= 40 && (isolated || step === lastNotch));
       lastNotch = vertical && discrete ? step : 0;
       previousStep = vertical ? step : Infinity;

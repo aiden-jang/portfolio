@@ -49,3 +49,21 @@ it('moves the car over half a viewport and limits the largest jump in either dir
   expect(root.dataset.openingRise).toBe('ready');
   expect(at(200)).toBeCloseTo(284);
 });
+
+it('isolates moving highlights to the active car layers, including late posters', () => {
+  const root = document.createElement('div');
+  root.innerHTML = '<div class="portfolio-scene"></div><div class="globe"></div>';
+  const scene = root.firstElementChild as HTMLElement;
+  const globe = root.lastElementChild as HTMLElement;
+  const draw = createShowroomRise(root, globe);
+  draw(0.42, false);
+  expect(scene.style.getPropertyValue('--rise-car-scale')).not.toBe('');
+  expect(root.style.cssText).toBe('');
+  const poster = document.createElement('div');
+  poster.className = 'opening-poster';
+  root.append(poster);
+  draw(0.43, false);
+  expect(poster.style.cssText).toBe(scene.style.cssText);
+  draw(1, false);
+  expect(scene.style.cssText + globe.style.cssText + poster.style.cssText).toBe('');
+});

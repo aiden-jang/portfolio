@@ -173,6 +173,7 @@ export function RearFinish() {
     const observer = new IntersectionObserver(
       (entries) => {
         nearby = entries[entries.length - 1].isIntersecting;
+        root.toggleAttribute('data-nearby', nearby);
         schedule();
       },
       { rootMargin: '700px 0px' },
@@ -193,6 +194,7 @@ export function RearFinish() {
       follow.dispose();
       artwork.dispose();
       observer.disconnect();
+      root.removeAttribute('data-nearby');
       geometry.disconnect();
       cancelAnimationFrame(next);
       removeEventListener('scroll', onScroll);

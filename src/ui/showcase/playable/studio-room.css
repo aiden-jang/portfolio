@@ -20,6 +20,14 @@
   position: absolute;
   inset: 0;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .studio-route[data-nearby] .room-world {
+    will-change: transform;
+  }
+  .studio-route[data-nearby] .studio-room-pin {
+    will-change: opacity;
+  }
+}
 .studio-route .room-world {
   transform-origin: 0 0;
 }

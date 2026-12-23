@@ -49,13 +49,19 @@ export function createShowroomRise(root: HTMLElement, globe = root) {
     const settle = easedProgress(t, 0.41, 0.81);
     const light = easedProgress(t, 0.13, 0.32) * (1 - easedProgress(t, 0.55, 0.81));
     const title = easedProgress(t, 0.235, 0.415);
-    set(root, 'car-scale', 1 + travel * (portrait ? 0.22 : 0.3));
-    set(root, 'car-x', -5 * travel, 'vw');
-    set(root, 'car-y', 71 * travel, 'svh');
-    set(root, 'car-shade', 1 - travel * 0.6);
-    set(root, 'car-opacity', 1 - easedProgress(t, 0.63, carEnd));
-    set(root, 'glint', light);
-    set(root, 'beam-x', lerp(50, 75, easedProgress(t, 0.08, 0.43)), '%');
+    // Keep frame-by-frame style changes off the rest of the document.
+    const layers = root.querySelectorAll<HTMLElement>(
+      '.portfolio-scene,.opening-poster,.scene-fallback-poster',
+    );
+    for (const layer of layers.length ? layers : [root]) {
+      set(layer, 'car-scale', 1 + travel * (portrait ? 0.22 : 0.3));
+      set(layer, 'car-x', -5 * travel, 'vw');
+      set(layer, 'car-y', 71 * travel, 'svh');
+      set(layer, 'car-shade', 1 - travel * 0.6);
+      set(layer, 'car-opacity', 1 - easedProgress(t, 0.63, carEnd));
+      set(layer, 'glint', light);
+      set(layer, 'beam-x', lerp(50, 75, easedProgress(t, 0.08, 0.43)), '%');
+    }
     set(globe, 'light', light);
     set(globe, 'sun', lerp(-26, -3.4, easedProgress(t, 0.17, 0.7)), 'deg');
     set(globe, 'globe-scale', lerp(1.34, 1, settle));

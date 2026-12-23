@@ -2,7 +2,8 @@
 set -euo pipefail
 
 shared_paths=(
-  .github/scripts/select-browser-coverage.sh
+  .github/scripts/select-browser-coverage.sh .github/workflows/ci.yml playwright.config.ts
+  scripts/chromium-shard.mjs scripts/chromium-seconds.json
   src/App.tsx src/main.tsx src/index.css src/config.ts src/store.ts src/types.ts src/math.ts src/hooks
   ':(glob)src/**/*.css' index.html package.json package-lock.json vite.config.ts tsconfig.json
 )

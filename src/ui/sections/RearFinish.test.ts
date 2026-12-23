@@ -187,3 +187,50 @@ it('keeps a reverse scroll past the Ferrari study intact while allowing keyboard
   slider.focus();
   expect(reveal).toHaveBeenCalledOnce();
 });
+
+it('groups social profiles with email while retaining credits and privacy in the footer', () => {
+  const { link } = setup(true);
+  const section = link.closest('section')!;
+  const actions = section.querySelector('.contact-email-actions')!;
+  expect([...actions.querySelectorAll('a,button')].map((item) => item.textContent?.trim())).toEqual(
+    ['me@aidenjang.com', 'Copy email', 'GitHub ↗', 'LinkedIn ↗'],
+  );
+  expect(section.querySelector('footer')?.querySelectorAll('button,a')).toHaveLength(2);
+});
+
+it('holds the last painted blend while both incoming photos are decoding', () => {
+  const stage = document.createElement('div');
+  stage.innerHTML =
+    '<canvas></canvas><div class="rear-clay"><img></div><div class="rear-paint"><img></div>';
+  vi.stubGlobal(
+    'Image',
+    class {
+      decode() {
+        return new Promise(() => {});
+      }
+    },
+  );
+  const paint = stage.querySelector('.rear-paint img')!;
+  Object.defineProperties(paint, { naturalWidth: { value: 1440 }, naturalHeight: { value: 900 } });
+  const canvas = stage.querySelector('canvas')!;
+  const draw = vi.fn();
+  const ctx = new Proxy(
+    { canvas },
+    {
+      get: (obj, key) =>
+        key === 'canvas'
+          ? obj.canvas
+          : key === 'createLinearGradient' || key === 'createRadialGradient'
+            ? () => ({ addColorStop: vi.fn() })
+            : draw,
+    },
+  );
+  Object.defineProperty(canvas, 'getContext', { value: () => ctx });
+  const art = createFinishArt(stage, vi.fn());
+  expect(art.draw('desktop', 0.94, 1)).toBe(true);
+  draw.mockClear();
+  expect(art.draw('desktop', 0.43, 0.43)).toBe(true);
+  expect(draw).not.toHaveBeenCalled();
+  expect(art.draw('phone', 0.43, 0.43)).toBeFalsy();
+  art.dispose();
+});

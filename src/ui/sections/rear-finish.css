@@ -65,6 +65,9 @@
 .rear-finish-stage .rear-paint {
   opacity: var(--finish-paint, 0);
 }
+.rear-finish[data-frames-ready] .rear-finish-stage:not([data-lit]) .rear-paint {
+  opacity: 1;
+}
 .rear-finish[data-frames-ready] [data-lit] .rear-paint {
   opacity: 0;
 }

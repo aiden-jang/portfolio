@@ -109,3 +109,15 @@ it('releases a wheel step during a sustained fine reversal', () => {
     if (i >= 6) expect(position).toBe(120 - i * 2);
   }
 });
+
+it('keeps a continuous trackpad gesture native through slow rendering frames', () => {
+  const follow = createWheelFollow();
+  let position = 0;
+  follow.sample(0, 0);
+  for (const [index, deltaY] of [3, 12, 32, 55, 72, 54, 29, 13, 2].entries()) {
+    const now = 48 * (index + 1);
+    follow.wheel(new WheelEvent('wheel', { deltaY }), now - 5);
+    position += deltaY;
+    expect(follow.sample(position, now)).toBe(position);
+  }
+});

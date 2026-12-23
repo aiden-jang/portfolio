@@ -163,6 +163,13 @@ export function useDinnerSequence(
       inset = parseFloat(getComputedStyle(pin).top) || 0;
       queue();
     };
+    const layers = new IntersectionObserver(
+      (entries) => {
+        section.toggleAttribute('data-nearby', entries[entries.length - 1].isIntersecting);
+      },
+      { rootMargin: '360px 0px' },
+    );
+    layers.observe(section);
     const size = new ResizeObserver(resize);
     size.observe(pin);
     if (entranceMarker) size.observe(entranceMarker);
@@ -202,6 +209,8 @@ export function useDinnerSequence(
       apply.current = () => {};
       cancelAnimationFrame(frame);
       size.disconnect();
+      layers.disconnect();
+      section.removeAttribute('data-nearby');
       interrupt.forEach((type) => window.removeEventListener(type, cancel, true));
       document.removeEventListener('visibilitychange', cancel);
       window.removeEventListener('scroll', queue);

@@ -91,6 +91,8 @@ export function Duet({
       deskPin = desk.current!,
       roomPin = room.current!;
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    let inset = 0,
+      distance = 0;
     let frame = 0,
       listening = false,
       lastState = '';
@@ -98,6 +100,11 @@ export function Duet({
     let flight: ReturnType<typeof measureFlight> | undefined;
     let observed: HTMLCanvasElement | undefined;
     let lastPosition: number | undefined;
+    function measure() {
+      inset = parseFloat(getComputedStyle(deskPin).top) || 0;
+      distance = stop.current!.offsetTop;
+      invalidate();
+    }
     function invalidate() {
       lastPosition = undefined;
       flight = undefined;
@@ -130,8 +137,6 @@ export function Duet({
         changeMode('static');
         return;
       }
-      const distance = stop.current!.offsetTop;
-      const inset = parseFloat(getComputedStyle(deskPin).top) || 0;
       const offset = inset - el.getBoundingClientRect().top;
       const position = follow.read(offset, offset > 0 && offset < distance);
       const raw = position / Math.max(1, distance);
@@ -169,8 +174,13 @@ export function Duet({
       camera.style.transform = `matrix(${view.matrix.join(',')})`;
       camera.style.setProperty('--ray-x', `${view.ray}px`);
       camera.parentElement!.style.setProperty('--ray-alpha', String(view.light));
-      el.style.setProperty('--room-mix', String(easedProgress(t, 0, 0.148)));
-      el.style.setProperty('--tools-mix', String(easedProgress(t, 0.77, 1)));
+      for (const [property, value] of [
+        ['--room-mix', easedProgress(t, 0, 0.148)],
+        ['--tools-mix', easedProgress(t, 0.77, 1)],
+      ] as const) {
+        if (el.style.getPropertyValue(property) !== String(value))
+          el.style.setProperty(property, String(value));
+      }
     }
     function queue() {
       if (!frame) frame = requestAnimationFrame(paint);
@@ -181,6 +191,7 @@ export function Duet({
         const active = entries.some((entry) => entry.isIntersecting);
         if (active !== listening) {
           listening = active;
+          el.toggleAttribute('data-nearby', active);
           if (active) window.addEventListener('scroll', queue, { passive: true });
           else window.removeEventListener('scroll', queue);
         }
@@ -189,21 +200,22 @@ export function Duet({
       { rootMargin: '110% 0px' },
     );
     near.observe(el);
-    const resize = new ResizeObserver(invalidate);
+    const resize = new ResizeObserver(measure);
     resize.observe(el);
     resize.observe(deskPin);
     resize.observe(roomPin);
     resize.observe(paper);
     const media = () => {
       setReduced(preference.matches);
-      invalidate();
+      measure();
     };
     preference.addEventListener('change', media);
-    paint();
+    measure();
     return () => {
       cancelAnimationFrame(frame);
       follow.dispose();
       near.disconnect();
+      el.removeAttribute('data-nearby');
       resize.disconnect();
       window.removeEventListener('scroll', queue);
       preference.removeEventListener('change', media);

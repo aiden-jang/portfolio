@@ -9,7 +9,7 @@
     :is(.portfolio-scene, .opening-poster, .scene-fallback-poster) {
     --soft-edge: radial-gradient(ellipse 47% 41% at 50% 55%, #000 49%, transparent);
     mask-image: var(--car-matte, var(--soft-edge));
-    will-change: transform, opacity;
+    will-change: transform, opacity, filter;
     mask-size: 100% 100%;
     mask-repeat: no-repeat;
     opacity: var(--rise-car-opacity);
@@ -19,8 +19,10 @@
     transform: translate(var(--rise-car-x), var(--rise-car-y)) scale(var(--rise-car-scale));
     filter: brightness(var(--rise-car-shade));
   }
-  html[data-opening-rise='car'] .opening-poster[data-fading] {
-    --rise-car-opacity: 0;
+  html[data-opening-rise='car']
+    body:has(.portfolio-chrome:not([inert]))
+    .opening-poster[data-fading] {
+    opacity: 0;
   }
   html[data-intro-cleared] .car-type-overlap {
     visibility: hidden;

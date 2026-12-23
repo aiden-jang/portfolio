@@ -30,7 +30,7 @@ export const previews = {
   },
   'sponsorships-audience-extension-blackout-periods': {
     label: 'Sponsorships',
-    detail: 'From 1 newsletter to 35',
+    detail: 'Up to 35 newsletters',
     title: 'One campaign, up to 35 newsletters',
     summary:
       'I expanded targeting from one newsletter to 35 and added a share-of-voice check for each one.',
@@ -39,7 +39,7 @@ export const previews = {
   },
   'sales-pricing': {
     label: 'Sales Pricing',
-    detail: 'Pricing separate from delivery',
+    detail: 'Separating price from delivery',
     title: 'Designing pricing for sponsorships',
     summary:
       'I designed how to price sponsorships independently of ad delivery and led the October 2026 rollout.',

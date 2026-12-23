@@ -123,3 +123,11 @@ it('keeps the direct case link and an independent, reversible disclosure for tou
   act(() => controls[1].click());
   expect(controls[1].getAttribute('aria-expanded')).toBe('false');
 });
+
+it('leads with outcomes on the home page and keeps the work index organized by name', () => {
+  const [first] = render();
+  expect(first.querySelector('strong')?.textContent).toBe('Up to 35 newsletters');
+  expect(first.querySelector('.experience-story > span')?.textContent).toBe('Sponsorships');
+  const index = render(true).find((row) => row.href === first.href);
+  expect(index?.querySelector('strong')?.textContent).toBe('Sponsorships');
+});

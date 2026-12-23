@@ -15,7 +15,6 @@ export function ContactSection() {
           </div>
         </div>
         <footer className="contact-footer">
-          <SocialLinks />
           <Credits />
           <nav className="contact-policy-links" aria-label="Legal">
             <a href="https://accounts.aidenjang.com/privacy#legal-cookies-and-analytics">Privacy</a>
@@ -44,16 +43,19 @@ function EmailActions() {
             {EMAIL}
           </a>
         </div>
-        <button
-          type="button"
-          onClick={() => void run(() => copyText(EMAIL))}
-          aria-label={copyLabel}
-          aria-describedby="contact-copy-status"
-          className="contact-copy"
-          data-copied={copied || undefined}
-        >
-          {copied ? 'Copied' : 'Copy email'}
-        </button>
+        <div className="contact-routes">
+          <button
+            type="button"
+            onClick={() => void run(() => copyText(EMAIL))}
+            aria-label={copyLabel}
+            aria-describedby="contact-copy-status"
+            className="contact-copy"
+            data-copied={copied || undefined}
+          >
+            {copied ? 'Copied' : 'Copy email'}
+          </button>
+          <SocialLinks />
+        </div>
       </div>
       <p id="contact-copy-status" className="contact-copy-status" role="status">
         {failed

@@ -47,11 +47,14 @@ for (const width of [1440, 390]) {
 }
 
 for (const width of [320, 375, 390, 480]) {
-  test('contact links fit the footer at ' + width, async ({ page }) => {
+  test('contact actions and footer links fit at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 568 });
     await page.goto('/#sec-contact');
     const footer = page.locator('.contact-footer');
-    const links = footer.locator('a,button.contact-credits');
+    await expect(footer.locator('a,button.contact-credits')).toHaveCount(2);
+    const links = page.locator(
+      '.contact-social-links a, .contact-footer a, .contact-footer button.contact-credits',
+    );
     await expect(links).toHaveCount(4);
     for (const link of await links.all()) await expect(link).toBeInViewport({ ratio: 1 });
     const resume = page.getByRole('link', { name: /Résumé/ });

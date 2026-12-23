@@ -1,5 +1,5 @@
 import { writeFile } from 'node:fs/promises';
-import { gzipSync } from 'node:zlib';
+import { packReflections } from './pack-reflections.mjs';
 import { chromium } from '@playwright/test';
 
 // Run against the repository's local Vite dev server after changing the low-light fixtures.
@@ -33,8 +33,8 @@ try {
     }
     return btoa(binary);
   });
-  const destination = new URL('../public/showroom/after-hours.rgba16.gz', import.meta.url);
-  await writeFile(destination, gzipSync(Buffer.from(pixels, 'base64'), { level: 9 }));
+  const destination = new URL('../public/showroom/after-hours.planes.gz', import.meta.url);
+  await writeFile(destination, packReflections(Buffer.from(pixels, 'base64')));
 } finally {
   await browser.close();
 }
