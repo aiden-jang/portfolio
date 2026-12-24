@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { watchPageScroll } from '../../hooks/scrollNavigation';
 import { followWheel } from '../../hooks/wheelFollow';
 import { easedProgress } from '../../hooks/useScrollStudy';
 import { DrawingPad } from './playable/DrawingPad';
@@ -93,8 +94,8 @@ export function Duet({
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
     let inset = 0,
       distance = 0;
+    let stopScroll: (() => void) | undefined;
     let frame = 0,
-      listening = false,
       lastState = '';
     const follow = followWheel(queue);
     let flight: ReturnType<typeof measureFlight> | undefined;
@@ -191,11 +192,10 @@ export function Duet({
     const near = new IntersectionObserver(
       (entries) => {
         const active = entries.some((entry) => entry.isIntersecting);
-        if (active !== listening) {
-          listening = active;
+        if (active !== Boolean(stopScroll)) {
           el.toggleAttribute('data-nearby', active);
-          if (active) window.addEventListener('scroll', queue, { passive: true });
-          else window.removeEventListener('scroll', queue);
+          stopScroll?.();
+          stopScroll = active ? watchPageScroll(queue) : undefined;
         }
         queue();
       },
@@ -219,7 +219,7 @@ export function Duet({
       near.disconnect();
       el.removeAttribute('data-nearby');
       resize.disconnect();
-      window.removeEventListener('scroll', queue);
+      stopScroll?.();
       preference.removeEventListener('change', media);
       schedule.current = () => {};
     };

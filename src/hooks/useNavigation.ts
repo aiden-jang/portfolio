@@ -4,7 +4,12 @@ import { handleNavigationKey } from './navigationKeyboard';
 import { useCallback, useEffect, useRef } from 'react';
 import { GLOBE_CUT_VIEWPORT_FRACTION, SECTION_IDS, type SectionId } from '../config';
 import { clamp } from '../math';
-import { cancelSmoothScroll, sectionLanding, smoothScrollTo } from './scrollNavigation';
+import {
+  cancelSmoothScroll,
+  sectionLanding,
+  smoothScrollTo,
+  watchPageScroll,
+} from './scrollNavigation';
 import { useAppStore } from '../store';
 import { sectionProgress } from './sectionProgress';
 import { storyAtLocation } from '../ui/creative/storyRoutes';
@@ -124,9 +129,6 @@ export function useNavigation(sceneOnly = false) {
       });
     };
     let scrollFrame = 0;
-    const scheduleScroll = () => {
-      scrollFrame ||= requestAnimationFrame(onScroll);
-    };
     const onScroll = () => {
       cancelAnimationFrame(scrollFrame);
       scrollFrame = 0;
@@ -250,7 +252,9 @@ export function useNavigation(sceneOnly = false) {
     window.addEventListener('wheel', onWheel, { passive: true });
     window.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('keydown', onKey);
-    window.addEventListener('scroll', scheduleScroll, { passive: true });
+    const stopScroll = watchPageScroll(() => {
+      scrollFrame ||= requestAnimationFrame(onScroll);
+    });
     window.addEventListener('resize', onScroll);
     return () => {
       active = false;
@@ -265,7 +269,7 @@ export function useNavigation(sceneOnly = false) {
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('keydown', onKey);
-      window.removeEventListener('scroll', scheduleScroll);
+      stopScroll();
       window.removeEventListener('resize', onScroll);
     };
   }, [sceneOnly, goToSection, setSectionIndex, cycleCarThrottled, prevCarThrottled]);

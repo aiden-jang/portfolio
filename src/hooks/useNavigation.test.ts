@@ -115,6 +115,25 @@ it('recovers the visible project after the index returns a cached page at the wr
   }
 });
 
+it('measures page navigation before scene writes and ignores nested scrolls', async () => {
+  const flush = () => act(() => frames.splice(0).forEach((frame) => frame(performance.now())));
+  await flush();
+  const measure = vi.mocked(Element.prototype.getBoundingClientRect);
+  measure.mockClear();
+  const panel = document.getElementById('sec-work')!;
+  panel.dispatchEvent(new Event('scroll'));
+  await flush();
+  expect(measure).not.toHaveBeenCalled();
+
+  const paint = vi.fn();
+  document.addEventListener('scroll', () => requestAnimationFrame(paint), { once: true });
+  offset = -900;
+  document.dispatchEvent(new Event('scroll', { bubbles: true }));
+  await flush();
+  expect(measure).toHaveBeenCalledBefore(paint);
+  expect(useAppStore.getState().sectionIndex).toBe(1);
+});
+
 it('lets the camera track scroll between navigation measurements without reading layout again', async () => {
   await act(() => frames.splice(0).forEach((frame) => frame(performance.now())));
   const measure = vi.mocked(Element.prototype.getBoundingClientRect);

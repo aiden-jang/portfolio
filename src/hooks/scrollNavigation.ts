@@ -5,6 +5,16 @@ let nativeTarget: number | undefined;
 // Module-level so manual scroll input can abort a tween started from anywhere.
 let restoreSnap: (() => void) | null = null;
 
+// Queue measurements before scene handlers write their animation styles.
+// Capture also sees scrolls inside menus, which don't move the page.
+export function watchPageScroll(schedule: () => void) {
+  const queue = (event: Event) => {
+    if (event.target === document || event.target === window) schedule();
+  };
+  window.addEventListener('scroll', queue, { passive: true, capture: true });
+  return () => window.removeEventListener('scroll', queue, true);
+}
+
 function finishNativeScroll() {
   if (nativeTarget === undefined || Math.abs(window.scrollY - nativeTarget) > 1) return;
   nativeTarget = undefined;

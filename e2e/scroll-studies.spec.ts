@@ -270,8 +270,28 @@ for (const width of [1412, 390]) {
       const total = await seek(0);
       const start = await seek(-0.49 * desk.clientHeight);
       const complete = await seek(-0.14 * desk.clientHeight);
-      await seek(0.28 * span);
       const room = el.querySelector<HTMLElement>('.studio-room-pin')!;
+      const crossings = [];
+      for (const direction of [1, -1]) {
+        let last = await frame();
+        const gaps = [];
+        for (let i = 0; i <= 8; i++) {
+          const fraction = direction > 0 ? i / 8 : 1 - i / 8;
+          scrollTo({ top: top + fraction * span, behavior: 'instant' });
+          const now = await frame();
+          gaps.push(now - last);
+          last = now;
+        }
+        // Include the first settled paint, where the room takes over from the desk.
+        gaps.push((await frame()) - last);
+        crossings.push({
+          mode: (el as HTMLElement).dataset.mode,
+          deskInert: desk.inert,
+          roomInert: room.inert,
+          worstMs: Math.round(Math.max(...gaps)),
+        });
+      }
+      await seek(0.28 * span);
       const layers = () => [desk, room].map((node) => Number(getComputedStyle(node).opacity));
       const covered = layers();
       await seek(0.08 * span);
@@ -296,12 +316,23 @@ for (const width of [1412, 390]) {
         for (let i = 0; i < 4; i++) samples.push(sample(await frame()));
         runs.push({ direction, samples });
       }
-      return { total, start, complete, covered, returning, runs };
+      return { total, start, complete, crossings, covered, returning, runs };
     });
     await info.attach('scroll-samples', {
       body: JSON.stringify(trace),
       contentType: 'application/json',
     });
+    // CI frame times are diagnostic. Interaction must transfer correctly on every runner.
+    console.log(
+      'Room crossing intervals',
+      info.project.name,
+      width,
+      JSON.stringify(trace.crossings),
+    );
+    expect(trace.crossings).toMatchObject([
+      { mode: 'room', deskInert: true, roomInert: false },
+      { mode: 'desk', deskInert: false, roomInert: true },
+    ]);
     expect(trace.start).toBeGreaterThan(0);
     expect(trace.start).toBeLessThan(trace.total);
     expect(trace.complete).toBe(trace.total);

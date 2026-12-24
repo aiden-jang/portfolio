@@ -72,6 +72,7 @@ export function useDinnerSequence(
       const tail = lampTail?.offsetHeight ?? 0;
       const run = Math.max(1, bounds.height - pin.clientHeight - entrance - tail);
       const distance = tail && finale ? finale.getBoundingClientRect().top : undefined;
+      const offscreen = bounds.top > innerHeight + 32 || bounds.bottom < -32;
       if (fromStudio) {
         const open = !entrance || bounds.top <= inset - entrance;
         const phase = open ? 'open' : 'waiting';
@@ -90,9 +91,7 @@ export function useDinnerSequence(
         }
         finale.toggleAttribute('data-before-worth-cut', distance > 0.5);
       }
-      const startY = scrollY + bounds.top - inset + entrance;
-      let p = clamp((scrollY - startY) / run, 0, 1);
-      const offscreen = bounds.top > innerHeight + 32 || bounds.bottom < -32;
+      let p = clamp((inset - bounds.top - entrance) / run, 0, 1);
       if (offscreen) {
         guide = null;
         focusTarget = null;
@@ -115,6 +114,7 @@ export function useDinnerSequence(
         const duration = splitting ? 680 : 780;
         const elapsed = now - start;
         const t = reduced ? 1 : ramp(elapsed, hold, hold + duration);
+        const startY = scrollY + bounds.top - inset + entrance;
         const targetY = startY - entrance + (splitting ? journal : bill).offsetTop;
         const nextY = Math.round(fromY + (targetY - fromY) * t);
         if (nextY !== scrollY) window.scrollTo({ top: nextY, behavior: 'instant' });
