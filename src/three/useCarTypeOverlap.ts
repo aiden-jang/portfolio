@@ -13,15 +13,17 @@ import {
 } from 'three';
 import type { Object3D, WebGLRenderer } from 'three';
 import { useGarageStudio } from '../garageStudio/state';
+import { prefersReducedMotion } from '../hooks/reducedMotion';
 import { useLineup } from '../lineup/state';
 import { isFerrariCameraFocused } from './cameraViews';
 import { useAppStore } from '../store';
 import { usePhotoMode } from '../ui/photo/state';
+import { createTitleCopy } from './copyTitleMatte';
 import { motionState } from './studioEntrance';
 
 const desktop = '(min-width: 1100px) and (min-height: 600px) and (pointer: fine)';
 
-function createOverlay(model: Object3D) {
+function createOverlay(model: Object3D, gl: WebGLRenderer) {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d');
   if (!context) return;
@@ -56,6 +58,7 @@ function createOverlay(model: Object3D) {
     matte: context.createImageData(1, 1),
     view: new Matrix4(),
     projection: new Matrix4(),
+    copy: createTitleCopy(gl),
     covered: false,
   };
 }
@@ -130,10 +133,14 @@ function renderRaisedShot(
 
 function paintMatte(gl: WebGLRenderer, overlay: Overlay, width: number, height: number) {
   const { camera, context, target, scene, clearColor } = overlay;
-  if (target.width !== width || target.height !== height) {
+  if (overlay.canvas.width !== width) overlay.canvas.width = width;
+  if (overlay.canvas.height !== height) overlay.canvas.height = height;
+  if (!prefersReducedMotion() && overlay.copy?.(scene, camera, context)) {
+    // Empty silhouettes are already transparent, so there is no need to scan them.
+    return true;
+  }
+  if (target.width !== width || target.height !== height || !overlay.pixels.length) {
     target.setSize(width, height);
-    overlay.canvas.width = width;
-    overlay.canvas.height = height;
     overlay.pixels = new Uint8Array(width * height * 4);
     overlay.matte = context.createImageData(width, height);
   }
@@ -163,7 +170,7 @@ function paintMatte(gl: WebGLRenderer, overlay: Overlay, width: number, height: 
     }
   }
   context.putImageData(overlay.matte, 0, 0);
-  overlay.covered = covered;
+  return covered;
 }
 
 export function useCarTypeOverlap(shotLift: MutableRefObject<number>) {
@@ -225,19 +232,22 @@ export function useCarTypeOverlap(shotLift: MutableRefObject<number>) {
       const lift = Math.max(-limit, Math.min(limit, clearance)) * amount;
 
       shotLift.current = (2 * lift) / size.height;
-      if (lift) renderRaisedShot(camera, shotLift.current, composer, dt);
-      else composer.render(dt);
+      const renderShot = () =>
+        lift ? renderRaisedShot(camera, shotLift.current, composer, dt) : composer.render(dt);
+      // The scene renderer normally updates these matrices after this point.
+      camera.updateMatrixWorld();
+      model.updateWorldMatrix(true, true);
 
       const { x, y, width, height } = titleCrop(box, bounds, camera, size, lift, corner);
       if (width <= 1 || height <= 1) {
         if (overlay) overlay.canvas.hidden = true;
-        return;
+        return renderShot();
       }
 
-      overlay ??= createOverlay(model);
+      overlay ??= createOverlay(model, gl);
       if (!overlay) {
         unavailable = true;
-        return;
+        return renderShot();
       }
       const { canvas, context } = overlay;
       const modelChanged = syncSilhouette(overlay);
@@ -249,10 +259,11 @@ export function useCarTypeOverlap(shotLift: MutableRefObject<number>) {
         !overlay.view.equals(camera.matrixWorldInverse) ||
         !overlay.projection.equals(overlay.camera.projectionMatrix)
       ) {
-        paintMatte(gl, overlay, width, height);
+        overlay.covered = paintMatte(gl, overlay, width, height);
         overlay.view.copy(camera.matrixWorldInverse);
         overlay.projection.copy(overlay.camera.projectionMatrix);
       }
+      renderShot();
       canvas.hidden = !overlay.covered;
       if (!overlay.covered) return;
 

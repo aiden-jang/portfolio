@@ -34,6 +34,8 @@ test('the desktop opening orbit overlaps a stationary intro title', async ({ pag
       const heading = document.querySelector('#sec-intro h1');
       const layer = document.querySelector<HTMLCanvasElement>('.car-type-overlap:not([hidden])');
       if (!heading || !layer) return;
+      const mask = layer.getContext('2d')!.getImageData(0, 0, layer.width, layer.height);
+      if (!mask.data.some((value, index) => index % 4 === 3 && value > 0)) return;
       const { x, y } = heading.getBoundingClientRect();
       return { x, y };
     },
