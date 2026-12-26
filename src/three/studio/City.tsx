@@ -69,7 +69,7 @@ export function City({ skyline }: { skyline: 'midtown.jpg' | 'river.jpg' }) {
     [blue, portrait, skyline],
   );
   return (
-    <>
+    <group key={portrait ? 'portrait' : 'wide'}>
       <mesh renderOrder={100}>
         <cylinderGeometry args={[86, 86, 210, 128, 1, true]} />
         <shaderMaterial
@@ -80,6 +80,6 @@ export function City({ skyline }: { skyline: 'midtown.jpg' | 'river.jpg' }) {
         />
       </mesh>
       <Architecture blue={blue} portrait={portrait} />
-    </>
+    </group>
   );
 }

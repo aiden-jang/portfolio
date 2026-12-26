@@ -90,7 +90,9 @@ export function Scene({ getScrollT, onCreated }: Props) {
         <SceneHealth />
         <PhotoCapture />
         <Lights />
-        {studio && !loadingInitialF40 && (exterior ? <City skyline={exterior} /> : <StudioRoom />)}
+        {studio &&
+          !loadingInitialF40 &&
+          (exterior ? <City key={exterior} skyline={exterior} /> : <StudioRoom />)}
         {lineup ? (
           <Suspense fallback={<Floor studio lineup={null} />}>
             <LineupScene parked={parked} />
