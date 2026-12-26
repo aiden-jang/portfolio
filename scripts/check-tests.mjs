@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const FLOOR = 423;
+const FLOOR = 424;
 
 const run = spawnSync('npx', ['vitest', 'run'], {
   cwd: ROOT,
