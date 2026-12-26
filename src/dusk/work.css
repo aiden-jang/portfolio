@@ -1,0 +1,77 @@
+.dusk-work {
+  padding: clamp(64px, 9vw, 180px) var(--edge);
+  background: linear-gradient(#050e1c, #07101d 50%, #0b203d);
+}
+.dusk-work-head,
+.dusk-more,
+.dusk-work h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.dusk-work h2 {
+  font-size: clamp(32px, 6.6vw, 140px);
+  line-height: 1;
+  letter-spacing: -0.065em;
+  font-weight: 475;
+}
+.dusk-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4vw;
+  margin: 5vw auto;
+}
+.dusk-grid a > div {
+  aspect-ratio: 1.6;
+  background: #050c18;
+  overflow: hidden;
+}
+.dusk-grid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dusk-work h3 {
+  font-size: clamp(28px, 3.1vw, 64px);
+  font-weight: 475;
+  letter-spacing: -0.05em;
+  margin: 0.62em 0 0.25em;
+}
+.dusk-work h3 span {
+  font-size: 0.65em;
+}
+.dusk-grid p {
+  line-height: 1.5;
+  color: #c5cfdc;
+  max-width: 40ch;
+  text-wrap: pretty;
+}
+.dusk .dusk-grid a:hover {
+  text-decoration: none;
+}
+.dusk-more {
+  border-top: 1px solid #ffffff40;
+  padding-top: 1.2em;
+}
+@media (max-width: 700px) {
+  .dusk-grid {
+    grid-template-columns: 1fr;
+    gap: 44px;
+    margin: 36px auto 44px;
+  }
+  .dusk-work-head {
+    flex-wrap: wrap;
+    gap: 0.5em;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-dusk] {
+    scroll-behavior: smooth;
+  }
+  .dusk-grid img {
+    transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .dusk-grid a:is(:hover, :focus-visible) img {
+    transform: scale(1.04);
+  }
+}

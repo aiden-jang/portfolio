@@ -17,7 +17,7 @@ softwareSceneTest(
   async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 844 });
     await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
-    await page.goto('/');
+    await page.goto('/?car=20');
     const garage = page.getByRole('button', { name: 'Enter garage', exact: true }).filter({
       visible: true,
     });

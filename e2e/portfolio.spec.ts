@@ -53,7 +53,7 @@ for (const width of [1440, 390]) {
     });
     test(`the car picker is accessible and returns focus at ${width}px`, async ({ page }) => {
       await page.route('**/assets/Scene-*.js', () => {});
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.goto('/?car=20', { waitUntil: 'domcontentloaded' });
       await expect(page.getByRole('heading', { name: 'Aiden Jang', exact: true })).toBeVisible();
       await accessible(page);
       const carTrigger = page
@@ -368,7 +368,7 @@ test('a delayed effects download does not block content or the model request', a
   const model = page.waitForRequest('**/models/corvette-opening.glb');
   const effectsDownloaded = page.waitForResponse('**/Effects-*.js');
   try {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/?car=20', { waitUntil: 'domcontentloaded' });
     await expect.poll(() => waiting).toBe(true);
     await model;
     await expect(page.getByRole('heading', { name: 'Aiden Jang', exact: true })).toBeVisible();

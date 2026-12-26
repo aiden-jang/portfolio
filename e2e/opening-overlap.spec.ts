@@ -8,7 +8,7 @@ test('the settled car stays in front of the stationary title on a short desktop'
   await page.setViewportSize({ width: 1380, height: 614 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
-  await page.goto('/');
+  await page.goto('/?car=20');
   const title = page.getByRole('heading', { name: 'Aiden Jang', exact: true });
   await expect(title).toBeVisible();
   const before = await title.boundingBox();

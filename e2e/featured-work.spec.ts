@@ -61,7 +61,7 @@ for (const viewport of [
     await page.route('**/projects/globe-geography.bin.gz', (route) =>
       route.fulfill({ status: 503, body: 'Unavailable' }),
     );
-    await page.goto('/');
+    await page.goto('/?car=20');
     const poster = page.getByRole('img', { name: /Globe centered on the North Pacific/ });
     await expect(poster).toBeAttached();
     const art = page.locator('.orbit-art');

@@ -7,7 +7,7 @@ import { engineeringCases } from './engineering-cases';
 test.use({ javaScriptEnabled: false });
 
 const routes = [
-  ['/', '/', '/og-corvette-after-hours.png'],
+  ['/', '/', '/og-f40-dusk.png'],
   ['/work/', '/work/', '/projects/work-share-meanwhile-iodine.jpg'],
   ['/work/studio/', '/work/studio/', '/projects/bloomnote-share.jpg'],
   ['/work/dinner/', '/work/dinner/', '/projects/dinner-share.jpg'],

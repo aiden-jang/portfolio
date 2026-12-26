@@ -26,7 +26,7 @@ for (const [width, height] of [
         Object.defineProperty(document, 'hidden', { get: () => true });
       });
       await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
-      await page.goto('/');
+      await page.goto('/?car=20');
       await page.evaluate(() => document.fonts.ready);
       const dockSelector = width < 768 ? '#mobile-bar' : '#desktop-dock';
       const dock = page.locator(dockSelector);

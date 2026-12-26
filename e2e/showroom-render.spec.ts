@@ -27,7 +27,7 @@ for (const viewport of [
           await gate;
           await route.continue();
         });
-        await page.goto('/', { waitUntil: 'commit' });
+        await page.goto('/?car=20', { waitUntil: 'commit' });
         const initial = page.locator('#home-opening-frame');
         let firstTitle, firstImage, firstSource;
         const title = page.locator('#sec-intro h1');
@@ -95,7 +95,7 @@ for (const viewport of [
       await route.continue();
     });
     try {
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.goto('/?car=20', { waitUntil: 'domcontentloaded' });
       const title = page.getByRole('heading', { name: 'Aiden Jang', exact: true });
       await expect(title).toBeVisible();
       const art = page.locator('.opening-poster img');

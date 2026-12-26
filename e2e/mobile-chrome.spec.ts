@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('phone navigation reaches Experience and the complete project index', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?car=20');
   await expect(page.locator('#mobile-bar')).toBeVisible();
   await expect(
     page.locator('#mobile-bar').getByRole('button', { name: 'Enter garage', exact: true }),
@@ -53,7 +53,7 @@ test('phone controls have a touch close action and omit keyboard instructions', 
   });
   // Exercise the touch controls while the lazy 3D scene is still loading.
   await page.route('**/assets/Scene-*.js', () => {});
-  await page.goto('/');
+  await page.goto('/?car=20');
   const brand = page.getByRole('button', { name: 'Aiden Jang, back to the top' });
   await brand.focus();
   await page.keyboard.press('Control+k');
@@ -97,12 +97,12 @@ test('portrait lighting targets share the available space without crowding other
   page,
 }) => {
   await page.route('**/assets/Scene-*.js', () => {});
-  for (const path of ['/', '/?car=0']) {
+  for (const path of ['/?car=20', '/?car=0']) {
     await page.goto(path, { waitUntil: 'domcontentloaded' });
     const dock = page.locator('#mobile-bar .car-control-buttons');
     await expect(dock.locator('[data-light]')).toHaveCount(3);
     await expect(dock.getByRole('button', { name: 'Pop-up headlights' })).toHaveCount(
-      path === '/' ? 0 : 1,
+      path === '/?car=20' ? 0 : 1,
     );
     for (const width of [320, 375, 390, 430]) {
       await page.setViewportSize({ width, height: width === 320 ? 568 : 844 });
@@ -116,7 +116,7 @@ test('portrait lighting targets share the available space without crowding other
       for (const target of targets) {
         expect(target.left).toBeGreaterThanOrEqual(edge);
         expect(target.height).toBeGreaterThanOrEqual(44);
-        const compact = target.lighting && path !== '/' && width < 390;
+        const compact = target.lighting && path !== '/?car=20' && width < 390;
         expect(target.width).toBeGreaterThanOrEqual(compact ? 30 : 44);
         edge = target.right;
       }

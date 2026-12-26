@@ -34,7 +34,7 @@ for (const [width, height] of [
     page.on('request', (request) => {
       if (request.url().endsWith('.glb')) modelRequests.push(new URL(request.url()).pathname);
     });
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/?car=20', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('.opening-poster img')).toHaveCount(0, { timeout: 60_000 });
     expect(modelRequests).toContain('/models/corvette-opening.glb');
     expect(modelRequests).not.toContain('/models/ferrari-f120-f40.glb');

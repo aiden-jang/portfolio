@@ -4,7 +4,7 @@ test('control search leaves composition keys to the input before running a comma
   page,
 }) => {
   await page.clock.setFixedTime(new Date('2026-10-13T18:00:00Z'));
-  await page.goto('/');
+  await page.goto('/?car=20');
   await page
     .getByRole('button', { name: 'Enter garage', exact: true })
     .filter({ visible: true })

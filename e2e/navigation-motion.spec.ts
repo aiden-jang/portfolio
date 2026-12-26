@@ -25,7 +25,7 @@ test('the header remains legible through the showroom cut and links to Contact',
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/');
+  await page.goto('/?car=20');
   const header = page.locator('.portfolio-header');
   await expect(header).toHaveCSS('background-color', /^rgba\(\d+, \d+, \d+, 0\)$/);
   await scrollTo(page, 44);

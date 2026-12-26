@@ -22,7 +22,7 @@ for (const viewport of [
         return type.includes('webgl') ? null : Reflect.apply(get, this, [type, ...args]);
       } as typeof get;
     });
-    await page.goto(shortPhone ? '/' : '/#sec-work', { waitUntil: 'domcontentloaded' });
+    await page.goto(shortPhone ? '/?car=20' : '/#sec-work', { waitUntil: 'domcontentloaded' });
     if (shortPhone) {
       await page.evaluate(() => document.fonts.ready.then(() => {}));
     } else {
@@ -168,7 +168,7 @@ for (const width of [390, 1440]) {
   }) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto('/');
+    await page.goto('/?car=20');
     await page.evaluate(() => document.fonts.ready.then(() => {}));
     const section = page.locator('#sec-experience');
     const ring = page.locator('.request-ring');

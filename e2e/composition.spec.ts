@@ -12,7 +12,7 @@ for (const [width, height] of [
     await page.route('**/_vercel/**', (route) =>
       route.fulfill({ body: '', contentType: 'application/javascript' }),
     );
-    await page.goto('/');
+    await page.goto('/?car=20');
     await expect(page.locator('.car-choice-status').first()).toHaveText('', { timeout: 60_000 });
     await page.screenshot({ path: test.info().outputPath(`intro-${width}.png`) });
     if (width !== 320) {

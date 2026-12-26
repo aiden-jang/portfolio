@@ -21,7 +21,7 @@ for (const viewport of [
         return Reflect.apply(getContext, this, [type, ...args]);
       } as typeof getContext;
     });
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/?car=20', { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => document.fonts.ready.then(() => {}));
     const travelTo = (id: string, progress?: number) =>
       page.locator(id).evaluate((element, position) => {

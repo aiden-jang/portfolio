@@ -34,7 +34,7 @@ test('a phone keeps an orbit through a vertical turn and still scrolls on a new 
   browserName,
 }) => {
   test.skip(browserName !== 'chromium', 'Native touch injection uses Chromium DevTools.');
-  await page.goto('/');
+  await page.goto('/?car=20');
   await expect(page.locator('.car-choice-status').first()).toHaveText('', { timeout: 60_000 });
   await expect(page.getByText('Swipe sideways to orbit.')).toBeVisible();
   const input = await context.newCDPSession(page);

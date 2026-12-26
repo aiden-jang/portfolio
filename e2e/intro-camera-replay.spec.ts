@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { softwareSceneTest as replay } from './softwareSceneTest';
 
-async function openIntro(page: Page, width: number, path = '/') {
+async function openIntro(page: Page, width: number, path = '/?car=20') {
   await page.setViewportSize({ width, height: 844 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));

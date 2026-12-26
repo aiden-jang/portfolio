@@ -20,7 +20,7 @@ test('the desktop opening orbit overlaps a stationary intro title', async ({ pag
     await modelGate;
     await route.continue();
   });
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto('/?car=20', { waitUntil: 'domcontentloaded' });
   const intro = page.getByRole('heading', { name: 'Aiden Jang', exact: true });
   const before = await intro.boundingBox();
   releaseModel();

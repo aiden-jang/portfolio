@@ -25,12 +25,12 @@
       content="Aiden Jang, full-stack engineer in New York. I lead publisher projects across React, Django, and ad delivery and build my own apps."
     />
     <meta property="og:url" content="https://www.aidenjang.com/" />
-    <meta property="og:image" content="https://www.aidenjang.com/og-corvette-after-hours.png" />
+    <meta property="og:image" content="https://www.aidenjang.com/og-f40-dusk.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Aiden Jang · Full-stack engineer in New York. Yellow Corvette race car in the Blue Hour showroom."
+      content="Aiden Jang · Full-stack engineer in New York. Red Ferrari F40 on a rooftop at dusk."
     />
     <meta property="og:site_name" content="Aiden Jang" />
 
@@ -41,10 +41,10 @@
       name="twitter:description"
       content="Aiden Jang, full-stack engineer in New York. I lead publisher projects across React, Django, and ad delivery and build my own apps."
     />
-    <meta name="twitter:image" content="https://www.aidenjang.com/og-corvette-after-hours.png" />
+    <meta name="twitter:image" content="https://www.aidenjang.com/og-f40-dusk.png" />
     <meta
       name="twitter:image:alt"
-      content="Aiden Jang · Full-stack engineer in New York. Yellow Corvette race car in the Blue Hour showroom."
+      content="Aiden Jang · Full-stack engineer in New York. Red Ferrari F40 on a rooftop at dusk."
     />
 
     <!-- Public profile and its author share stable identifiers. -->
@@ -73,7 +73,7 @@
             "name": "Aiden Jang",
             "jobTitle": "Software Engineer",
             "url": "https://www.aidenjang.com/",
-            "image": "https://www.aidenjang.com/og-corvette-after-hours.png",
+            "image": "https://www.aidenjang.com/og-f40-dusk.png",
             "sameAs": ["https://github.com/aiden-jang", "https://www.linkedin.com/in/aidenjang/"],
             "address": {
               "@type": "PostalAddress",
@@ -99,6 +99,34 @@
     <span id="external-link-hint" hidden>Opens in a new tab</span>
     <div id="root">
       <main>
+        <template id="dusk-opening">
+          <div class="dusk">
+            <div class="dusk-scene" data-shot="0">
+              <picture>
+                <source media="(max-aspect-ratio: 4/5)" srcset="/dusk/roof-phone.webp" />
+                <img class="dusk-still" src="/dusk/roof-desktop.webp" alt="" fetchpriority="high" />
+              </picture>
+              <div class="dusk-wash"></div>
+              <header>
+                <span class="dusk-mark">AJ</span>
+                <nav aria-label="Portfolio navigation">
+                  <a href="#summary-work" aria-label="Projects">Work</a>
+                  <a href="#summary-contact">Contact</a>
+                  <a href="/Aiden_Jang_Resume.pdf">Résumé ↗</a>
+                  <a href="/work/#agent" class="sr-only focus:not-sr-only">Agent</a>
+                </nav>
+              </header>
+              <div class="dusk-name">
+                <h1>Aiden Jang</h1>
+                <p>Full-stack engineer in New York.<br /><span>Currently at Zeta Global.</span></p>
+              </div>
+              <div class="dusk-base">
+                <a href="#summary-work">Selected work ↓</a>
+                <a href="?car=0" class="dusk-garage">Garage ↗</a>
+              </div>
+            </div>
+          </div>
+        </template>
         <template id="home-opening">
           <picture
             class="opening-poster studio-media"
@@ -184,6 +212,19 @@
         <script>
           {
             const params = new URLSearchParams(location.search);
+            const landing =
+              ['/', '/index.html'].includes(location.pathname) &&
+              ['', '#home', '#selected-work', '#contact'].includes(location.hash) &&
+              Array.from(params.keys()).every(
+                (key) =>
+                  key.startsWith('utm_') ||
+                  ['ref', 'fbclid', 'gclid', 'msclkid', 'dclid'].includes(key),
+              );
+            if (landing) {
+              document.documentElement.dataset.dusk = '';
+              const opening = document.getElementById('dusk-opening');
+              opening.after(opening.content);
+            }
             let light = params.get('light');
             try {
               light ??= sessionStorage.getItem('portfolio-light');
@@ -202,6 +243,7 @@
             if (
               (location.pathname === '/' || location.pathname === '/index.html') &&
               (!location.hash || location.hash === '#sec-intro') &&
+              !landing &&
               defaultScene &&
               scrollY <= 1 &&
               performance.getEntriesByType('navigation')[0]?.type !== 'back_forward'

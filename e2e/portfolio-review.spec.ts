@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 for (const width of [1440, 390]) {
   test('returning from a search case restores the query at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto('/');
+    await page.goto('/?car=20');
     await expect(page.locator('#sec-work')).toBeAttached();
     await page.keyboard.press('Control+k');
     const input = page.getByRole('combobox', { name: 'Search portfolio controls' });

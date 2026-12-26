@@ -17,7 +17,7 @@ test('a late showroom import waits for a return to the Corvette', async ({ page 
     return route.abort();
   });
   try {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/?car=20', { waitUntil: 'domcontentloaded' });
     const chunk = await sceneRequest;
     await page.locator('#sec-work').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
     await expect(page.locator('html')).not.toHaveAttribute('data-before-globe-cut');

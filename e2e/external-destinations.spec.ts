@@ -15,7 +15,7 @@ test('external destinations describe the new tab on the page and in dialogs', as
   await page.route('**/_vercel/**', (route) =>
     route.fulfill({ body: '', contentType: 'application/javascript' }),
   );
-  await page.goto('/');
+  await page.goto('/?car=20');
   await expect(page.getByRole('heading', { name: 'Aiden Jang', exact: true })).toBeVisible();
   await expectDestinations(page);
 
