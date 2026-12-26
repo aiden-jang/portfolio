@@ -66,7 +66,11 @@ instead, including the reflection; DOM text is unaffected.
 `Effects` builds its pass graph directly on the scene renderer, avoiding a second
 WebGL context for capability detection. It keeps the HDR bloom and ACES pass before
 SMAA, resizes the buffers with the viewport, and disposes the graph on unmount.
-Studio opens on Intro. The room, floor and Ferrari finish share the recessed
+Intro defaults to Blue Hour on the waterfront. After Hours uses a windowed garage
+and Studio uses the concrete room. The skyline wraps around the original orbit,
+and only the selected skyline loads. The opening still stays up while the car,
+floor and selected environment settle.
+In Studio, the room, floor and Ferrari finish share the recessed
 light's position so the concrete wash and paint and glass reflections agree
 through an orbit. `studioReflection` reuses the live reflection target for the
 satin floor, with contact shadows fitted to the current car's geometry.

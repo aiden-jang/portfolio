@@ -97,6 +97,14 @@ export function Floor({ studio, lineup }: { studio: boolean; lineup?: LineupFoot
     );
     const uniforms = (reflector.material as THREE.ShaderMaterial).uniforms;
     if (studio) {
+      uniforms.district.value =
+        inLineup || preview.active
+          ? 0
+          : state.themeName === 'night'
+            ? 1
+            : state.themeName === 'blue'
+              ? 2
+              : 0;
       uniforms.studioCarMirrorWeight.value =
         !inLineup &&
         CARS[state.carIndex].file === MIATA_MODEL &&

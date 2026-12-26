@@ -17,6 +17,8 @@ export const afterHoursLampStyles: Partial<Record<string, LampFloorProfile>> = {
   },
 };
 
+export const inShowroom = { value: 0 };
+
 const lampMaterials: Record<string, Record<string, string>> = {
   'ferrari-f120-f40.glb': {
     Translucent: `
@@ -74,7 +76,7 @@ export function prepareAfterHoursLamps(model: Object3D, file: string) {
       const auxiliary = exterior?.[material.name];
       const mask = masks?.[material.name];
       const reflection = studioLensReflection[file]?.[material.name];
-      if (!lens && !auxiliary && !mask && !reflection) continue;
+      if (!file.includes('corvette') && !lens && !auxiliary && !mask && !reflection) continue;
       visited.add(material);
       const compile = material.onBeforeCompile.bind(material);
       const key = material.customProgramCacheKey();
@@ -83,6 +85,7 @@ export function prepareAfterHoursLamps(model: Object3D, file: string) {
       material.onBeforeCompile = (shader, renderer) => {
         compile(shader, renderer);
         shader.uniforms.lampLevel = level;
+        shader.uniforms.inShowroom = inShowroom;
         shader.uniforms.managedLamps = managed;
         shader.vertexShader =
           'varying vec3 lampPosition;\n' +
@@ -93,7 +96,7 @@ export function prepareAfterHoursLamps(model: Object3D, file: string) {
         shader.fragmentShader =
           `
           uniform float lampLevel;
-          uniform float managedLamps;
+          uniform float managedLamps; uniform float inShowroom;
           varying vec3 lampPosition;
           float neutralLens(vec3 sampleColor) {
             float minChannel = min(min(sampleColor.r,sampleColor.g),sampleColor.b);
@@ -144,6 +147,20 @@ export function prepareAfterHoursLamps(model: Object3D, file: string) {
             }
             ${auxiliary ? 'lightView *= 1.32;' : ''}
             ${auxiliary ?? ''}
+          }
+          if(inShowroom>.5){
+            float rearShade=smoothstep(1.22,2.3,-lampPosition.z);
+            float amberPaint=smoothstep(.075,.4,diffuseColor.r-diffuseColor.b);
+            float redOptic=redLens(outgoingLight)*smoothstep(.85,1.65,outgoingLight.r)*rearShade;
+            float shoulder=smoothstep(.43,.9,lampPosition.y);
+            float kick=smoothstep(.05,.44,lampPosition.y);
+            float nose=smoothstep(.94,1.93,lampPosition.z);
+            float spill=mix(.46,1.,shoulder)*(.72+.28*kick);
+            spill*=1.+nose*.83+(.73-.54*amberPaint)*(1.-shoulder);
+            float edge=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.)*kick;
+            vec3 grade=mix(vec3(.92,.79,.62),vec3(.79,.596,.313),amberPaint);
+            outgoingLight=mix(outgoingLight*grade*spill*(1.-.67*rearShade),outgoingLight*vec3(1.73,.60,.32),redOptic);
+            outgoingLight+=vec3(.032,.021,.014)*edge*(1.-amberPaint);
           }
           #include <opaque_fragment>
         `,

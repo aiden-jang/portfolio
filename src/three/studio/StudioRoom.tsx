@@ -158,6 +158,11 @@ const photoWallFragment = /* glsl */ `
     float duskWash = exp(-pow((room.x-studioLightBarX+1.6)/2.9,2.))*(1.-smoothstep(.40,3.7,room.y));
     wall *= mix(vec3(1.),vec3(.79,.60,.51),studioDusk);
     wall += vec3(.16,.063,.022)*duskWash*studioDusk;
+    if(!ceiling&&!corner) {
+      float edgePool=roomGlow(room.xy,vec2(studioLightBarX-1.12,1.28),vec2(3.1,1.94));
+      wall*=vec3(.84,.89,.98);
+      wall+=vec3(.012,.013,.015)*relief*edgePool*(1.-roomDim);
+    }
     gl_FragColor = vec4(wall,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>

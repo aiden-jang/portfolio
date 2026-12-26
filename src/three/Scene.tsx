@@ -14,6 +14,8 @@ import { useAppStore } from '../store';
 import { useParkedShowroom, useScenePaused } from './useScenePaused';
 import { useSceneActivity } from './useSceneActivity';
 import { isOpeningStudio } from '../lighting';
+import { openingSkyline } from './studio/textures';
+import { City } from './studio/City';
 import { StudioRoom } from './studio/StudioRoom';
 import { SceneHealth } from './SceneHealth';
 import { useGarageStudio } from '../garageStudio/state';
@@ -55,6 +57,8 @@ export function Scene({ getScrollT, onCreated }: Props) {
       parked.current = null;
     };
   }, [garageStudio]);
+  const theme = useAppStore((s) => s.themeName);
+  const exterior = openingStudio && !lineup && !garageStudio && openingSkyline(theme);
   const studio = openingStudio || lineup || garageStudio;
   return (
     <>
@@ -86,7 +90,7 @@ export function Scene({ getScrollT, onCreated }: Props) {
         <SceneHealth />
         <PhotoCapture />
         <Lights />
-        {studio && !loadingInitialF40 && <StudioRoom />}
+        {studio && !loadingInitialF40 && (exterior ? <City skyline={exterior} /> : <StudioRoom />)}
         {lineup ? (
           <Suspense fallback={<Floor studio lineup={null} />}>
             <LineupScene parked={parked} />

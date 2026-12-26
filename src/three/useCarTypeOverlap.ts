@@ -178,8 +178,6 @@ export function useCarTypeOverlap(shotLift: MutableRefObject<number>) {
   useEffect(() => {
     const heading = document.querySelector<HTMLElement>('#sec-intro .garage-intro h1');
     if (!heading) return;
-    const title = document.createRange();
-    title.selectNodeContents(heading);
     const media = matchMedia(desktop);
     const box = new Box3();
     const corner = new Vector3();
@@ -225,7 +223,7 @@ export function useCarTypeOverlap(shotLift: MutableRefObject<number>) {
       }
 
       const amount = Math.sin(Math.PI * progress) ** 2;
-      const bounds = title.getBoundingClientRect();
+      const bounds = heading.getBoundingClientRect();
       // Leave enough room for the wing to pass only the bottom of the letters.
       const clearance = size.height * 0.345 + 47 - bounds.bottom;
       const limit = Math.min(size.height * 0.094, 92);

@@ -7,6 +7,8 @@ const varying = 'varying vec4 vUv; varying vec3 vFloorPosition;';
 
 const roomUniforms = `
   uniform sampler2D studioConcrete;
+  uniform float district;
+  uniform vec3 garageTube;
   uniform float studioCarReady;
   uniform float studioCarMirrorWeight;
   uniform float studioDusk;
@@ -25,6 +27,15 @@ const roomUniforms = `
   uniform float studioSecondReady;
   uniform vec4 studioSecondChassis;
   uniform vec2 studioSecondTouch[4];
+  // The highlight lies at the intersection of the reflected lamp ray and floor.
+  float lampStreak(vec2 point,vec2 eye,vec2 source,float height,float width,float reach) {
+    vec2 hit=mix(source,eye,height/(height+max(.01,cameraPosition.y)));
+    vec2 axis=(eye-source)/max(.001,length(eye-source));
+    vec2 delta=point-hit;
+    vec2 spot=vec2(dot(delta,vec2(axis.y,-axis.x))/width,dot(delta,axis)/reach);
+    float d=dot(spot,spot);
+    return exp(-d)+.156*exp(-d*.24);
+  }
   ${photoProjectionGlsl}
 `;
 
@@ -48,6 +59,8 @@ export function applyStudioReflection(
         value: Array.from({ length: 4 }, () => new THREE.Vector2()),
       },
       studioChassis: { value: new THREE.Vector4(0, 0, 1, 2) },
+      district: { value: 0 },
+      garageTube: { value: new THREE.Vector3(mobile ? -1.78 : -3.21, -5.1, mobile ? 5.89 : 3.53) },
       studioCarReady: { value: 0 },
       studioCarMirrorWeight: { value: 1 },
       studioDusk: { value: 0 },

@@ -1,51 +1,76 @@
-#sec-intro .garage-intro h1 {
-  font-size: clamp(60px, min(12vw, 20svh), 174px);
-  font-weight: 445;
-  color: #f7f6ef;
-  word-spacing: 0.05em;
-  letter-spacing: -0.068em;
-  line-height: 0.98;
+body[data-car-controls='visible'] .portfolio-chrome::before {
+  display: none !important;
 }
-@media (min-width: 960px) and (min-height: 501px) {
-  #sec-intro .garage-intro {
-    pointer-events: none;
-  }
-  #sec-intro .garage-intro h1 {
-    width: fit-content;
-  }
+html:root .portfolio-chrome #sec-intro {
+  padding-top: max(76px, 13svh);
+  justify-content: center;
+  padding-inline: 0;
 }
-@media (max-width: 599px) {
-  #sec-intro .garage-intro {
-    display: flex;
-    pointer-events: none;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
-  }
-  #sec-intro .garage-intro h1 {
-    font-size: min(18.25vw, 88px);
-    letter-spacing: -0.068em;
-  }
+html:root #sec-intro .garage-intro {
+  width: min(87vw, 144svh);
+  max-width: none;
+  margin-inline: auto;
+  pointer-events: none;
 }
-@media (max-width: 767px) and (max-height: 740px) {
-  #sec-intro .garage-intro h1 {
-    font-size: 44px;
-  }
+html:root #sec-intro .garage-intro h1 {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  aspect-ratio: 14.2;
+  color: transparent;
+  font-size: clamp(28px, 6vw, 10svh);
+  line-height: 1;
+  white-space: nowrap;
 }
-@media (max-width: 599px) and (max-height: 660px) and (orientation: portrait) {
+html:root #sec-intro .title-script {
+  color: transparent;
+  animation: none;
+}
+html:root #sec-intro .garage-intro h1:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/showroom/wordmark.svg') center/100% 100% no-repeat;
+  transform: skewX(-19deg);
+  filter: drop-shadow(0 2px 13px #05050980);
+}
+body[data-car-controls='visible'] .brand-location {
+  visibility: hidden;
+}
+@media (max-width: 767px) and (orientation: portrait) {
   html:root .portfolio-chrome #sec-intro {
-    padding-top: 72px;
+    padding-top: 16.5svh;
+  }
+  html:root #sec-intro .garage-intro {
+    width: 93vw;
   }
 }
-@media (min-width: 560px) and (max-height: 500px) {
+@media (max-height: 500px) {
   html:root .portfolio-chrome #sec-intro {
-    padding: 62px var(--portfolio-gutter) 0;
-  }
-  #sec-intro .garage-intro h1 {
-    max-width: none;
-    font-size: clamp(26px, 4.25vw, min(42px, 9.5svh));
+    padding-top: 60px;
   }
 }
+
+html:root .portfolio-chrome #sec-intro::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 38svh;
+  background: linear-gradient(#040508ba, #08090c60 46%, transparent);
+  pointer-events: none;
+}
+
+body[data-theme='night'] .portfolio-chrome #sec-intro::before {
+  background: linear-gradient(#030307ed, #03030796 17%, #04040518 33%, transparent 72%);
+}
+
+@media (max-width: 767px) and (orientation: portrait) {
+  html:root body[data-theme='night'] .portfolio-chrome #sec-intro {
+    padding-top: 19.35svh;
+  }
+}
+
 /* The statement and the email occupy one composition, with one copy baseline. */
 html:has(.portfolio-chrome) .rear-finish {
   --end-type-top: max(calc(var(--portfolio-header-height) + 32px), 20svh);
@@ -146,19 +171,9 @@ body[data-theme='blue']:not([data-contact-view='visible'], [data-car-view='readi
   }
 }
 
-@media (min-width: 960px) and (min-height: 650px) {
-  html:root .portfolio-chrome #sec-intro {
-    padding-top: clamp(96px, 12.5svh, 132px);
-  }
-}
 @media (min-width: 768px) and (min-aspect-ratio: 7/5) {
   .studio-media[data-after-hours] img {
     scale: 1.25;
-  }
-}
-@media (max-width: 599px) and (min-height: 741px) {
-  html:root .portfolio-chrome #sec-intro {
-    padding: clamp(90px, 12.5svh, 116px) 5.4vw 0;
   }
 }
 

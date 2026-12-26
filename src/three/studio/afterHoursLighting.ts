@@ -40,3 +40,26 @@ export function applyAfterHoursLighting(
     rim.intensity += 0.15 * level;
   }
 }
+
+export function lightOpening(theme: string, key: Light, fill: Light, rim: Light) {
+  if (theme === 'night') {
+    rim.color.setHex(0xffd899);
+    key.color.setHex(0xffdfae);
+    key.position.set(1.35, 4.24, 5.3);
+    key.intensity += 1.05;
+    rim.position.set(-3.6, 5.8, 3.18);
+    rim.intensity += 0.65;
+    fill.intensity *= 0.69;
+    fill.color.setHex(0xadc6ff);
+  } else if (theme === 'blue') {
+    key.color.setHex(0xd6e8ff);
+    key.intensity += 0.37;
+    rim.color.setHex(0x82aaff);
+    rim.intensity += 0.69;
+  } else {
+    key.color.setHex(0xfff8f0);
+    key.intensity += 0.31;
+    rim.color.setHex(0xe0edff);
+    rim.intensity += 0.26;
+  }
+}

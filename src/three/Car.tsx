@@ -1,3 +1,4 @@
+import { inShowroom } from './studio/afterHoursLamps';
 import { exhibitWheel } from '../garageExhibits/geometry';
 import { useGarageExhibit } from '../garageExhibits/state';
 import { prepareBrakePivot } from '../garageExhibits/parts';
@@ -221,10 +222,12 @@ export function Car() {
   useFrame((state, dt) => {
     const app = useAppStore.getState();
     const review = useGarageStudio.getState();
+    const lineup = useLineup.getState().active;
+    inShowroom.value = Number(
+      isOpeningStudio(app) && !review.active && !lineup && app.themeName === 'night',
+    );
     const closing = app.isContactVisible;
-    group.visible =
-      !useLineup.getState().active &&
-      (!closing || review.active || displayedIndex.current === F40_INDEX);
+    group.visible = !lineup && (!closing || review.active || displayedIndex.current === F40_INDEX);
     const exhibit = useGarageExhibit.getState();
     const onStage = review.active && review.chapter === 'walk' && displayedIndex.current === 20;
     const reduced = prefersReducedMotion();

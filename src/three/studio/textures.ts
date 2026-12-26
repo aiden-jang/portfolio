@@ -1,7 +1,14 @@
+import type { ThemeName } from '../../types';
 import * as THREE from 'three';
 import { SCENE_ACTIVITY_EVENT } from '../useSceneActivity';
 
-type SurfaceFile = 'concrete.jpg' | 'floor.jpg' | 'plate-mobile.jpg' | 'plate-desktop.jpg';
+type SurfaceFile =
+  | 'midtown.jpg'
+  | 'river.jpg'
+  | 'concrete.jpg'
+  | 'floor.jpg'
+  | 'plate-mobile.jpg'
+  | 'plate-desktop.jpg';
 type SurfaceTexture = { texture: THREE.Texture; ready: { value: number }; settled: boolean };
 const textures = new Map<SurfaceFile, SurfaceTexture>();
 
@@ -30,8 +37,15 @@ export function studioTexture(file: SurfaceFile) {
   return surface;
 }
 
-export function studioSurfacesReady(mobile: boolean) {
+export function openingSkyline(theme: ThemeName) {
+  if (theme === 'night') return 'midtown.jpg';
+  if (theme === 'blue') return 'river.jpg';
+}
+
+export function studioSurfacesReady(mobile: boolean, theme: ThemeName = 'studio') {
+  const skyline = openingSkyline(theme);
   return [
+    ...(skyline ? [studioTexture(skyline)] : []),
     studioTexture(mobile ? 'plate-mobile.jpg' : 'plate-desktop.jpg'),
     studioTexture('concrete.jpg'),
     studioTexture('floor.jpg'),

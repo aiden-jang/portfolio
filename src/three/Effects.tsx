@@ -119,8 +119,11 @@ export const Effects = memo(function Effects() {
     const k = Math.min(1, dt * TRANSITION_RATE);
     currentStrength.current = smoothTowards(currentStrength.current, target.bloomStrength, k);
     currentThreshold.current = smoothTowards(currentThreshold.current, target.bloomThreshold, k);
-    graph.bloom.intensity = currentStrength.current;
-    graph.bloom.luminanceMaterial.threshold = currentThreshold.current;
+    const appState = useAppStore.getState();
+    const night =
+      isOpeningStudio(appState) && appState.themeName === 'night' && !studioActive && !pair.active;
+    graph.bloom.intensity = night ? 0.315 : currentStrength.current;
+    graph.bloom.luminanceMaterial.threshold = night ? 0.74 : currentThreshold.current;
     const autoClear = gl.autoClear;
     gl.autoClear = true;
     try {
@@ -149,8 +152,9 @@ export const Effects = memo(function Effects() {
         useGarageStudio.setState({ firstFrameShown: true });
     }
     if (refs.onOpeningFrame && !isCarLoading && refs.carModel) {
-      const studio = isOpeningStudio(useAppStore.getState());
-      if (!studio || studioSurfacesReady(state.size.width < 768)) refs.onOpeningFrame();
+      const theme = studioActive || pair.active ? 'studio' : appState.themeName;
+      if (!isOpeningStudio(appState) || studioSurfacesReady(state.size.width < 768, theme))
+        refs.onOpeningFrame();
     }
   }, 1);
 

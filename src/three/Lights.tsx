@@ -1,3 +1,4 @@
+import { lightOpening } from './studio/afterHoursLighting';
 import { computeSunPosition } from './studio/sunPosition';
 import { applyStudioAccent, updateDetailAccent } from './studio/detailAccent';
 import { inStudioDusk, useGarageExhibit } from '../garageExhibits/state';
@@ -223,6 +224,10 @@ export function Lights() {
       low,
       darkPaint,
     );
+    if (isOpeningStudio(state) && !preview.active && !lineup) {
+      if (state.themeName === 'night') scene.environmentIntensity *= darkPaint ? 0.86 : 0.61;
+      lightOpening(state.themeName, key.current, fill.current, rim.current);
+    }
     const shadow = afterHoursShadowWeight(spec.file, state.activeBodyColor);
     ambient.current.intensity *= 1 + (0.08 + shadow * 0.28) * low;
     hemi.current.intensity *= 1 + shadow * 0.3 * low;
