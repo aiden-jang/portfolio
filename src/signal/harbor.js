@@ -3,6 +3,7 @@ import './harbor.css';
 import lights from './shaders/harbor.glsl?raw';
 import glints from './shaders/glints.glsl?raw';
 import { fixedSurfaces } from './surface.js';
+import { quay, quayUniforms } from './quay.js';
 import { sharePrograms } from './scene.js';
 
 function motionControl(toggle) {
@@ -18,7 +19,31 @@ function motionControl(toggle) {
   return { button, display };
 }
 
-export function atAnchor(renderer, scene, camera, site, night) {
+function comparison(illuminated, redraw) {
+  const group = document.createElement('div');
+  group.className = 'waterComparison';
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-label', 'Waterfront version');
+  for (const label of ['C', 'C+']) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.setAttribute('aria-pressed', String(label === 'C+'));
+    button.onclick = () => {
+      if (button.getAttribute('aria-pressed') === 'true') return;
+      illuminated.value = label === 'C+';
+      for (const option of group.children)
+        option.setAttribute('aria-pressed', String(option === button));
+      redraw();
+    };
+    group.append(button);
+  }
+  return group;
+}
+export function atAnchor(renderer, scene, camera, site, variant) {
+  const night = variant !== 'river';
+  const city = variant === 'night-plus' ? quay(camera, site.set.matrixWorld) : null;
+  const declarations = city ? quayUniforms : '';
   const final = document.querySelector('#finale');
   const { river, water } = site.background;
   const seconds = { value: 0 },
@@ -26,11 +51,12 @@ export function atAnchor(renderer, scene, camera, site, night) {
   const band = { value: new T.Vector2() };
   const layer = new T.Scene();
   const defines = night ? { AFTER_MIDNIGHT: 1 } : {};
+  if (city) defines.QUAY = 1;
   const ripples = new T.ShaderMaterial({
     defines,
-    uniforms: { ...site.uniforms, time, seconds },
+    uniforms: { ...site.uniforms, ...city?.uniforms, time, seconds },
     vertexShader: river.material.vertexShader,
-    fragmentShader: 'uniform float seconds;\n' + water(glints),
+    fragmentShader: declarations + 'uniform float seconds;\n' + water(glints),
   });
   const flow = new T.Mesh(river.geometry, ripples);
   flow.applyMatrix4(river.matrixWorld);
@@ -44,18 +70,19 @@ export function atAnchor(renderer, scene, camera, site, night) {
   });
   const image = { value: null };
   const glass = new T.ShaderMaterial({
-    uniforms: { image, seconds, band },
+    uniforms: { image, seconds, band, ...city?.uniforms },
     defines,
     depthTest: false,
     depthWrite: false,
     transparent: true,
     premultipliedAlpha: true,
     vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
-    fragmentShader: lights,
+    fragmentShader: declarations + lights,
   });
   const foreground = new T.Mesh(new T.PlaneGeometry(2, 2), glass);
   foreground.frustumCulled = false;
   layer.add(foreground);
+  if (city) layer.add(city.points);
   sharePrograms(layer);
   let frame,
     due,
@@ -70,6 +97,12 @@ export function atAnchor(renderer, scene, camera, site, night) {
     else resume();
   });
 
+  const picker =
+    city && new URLSearchParams(location.search).get('compare') === '1'
+      ? comparison(city.uniforms.illuminated, () => {
+          if (paused) draw();
+        })
+      : null;
   const front = fixedSurfaces ? final.getContext('2d') : null;
   let bottom, top;
   function capture() {
@@ -89,11 +122,13 @@ export function atAnchor(renderer, scene, camera, site, night) {
     const base = line(1.24),
       span = line(1.24 + (10.47 * 236.55) / 21.55) - base;
     band.value.set(base, span);
+    city?.fit(width, height, span);
     bottom = Math.max(0, Math.floor(height * (base - span * (night ? 0.21 : 0.14))));
     top = Math.min(height, Math.ceil(height * (base + span * (night ? 0.43 : 0.26))));
   }
   function draw() {
     if (!image.value) capture();
+    city?.update(seconds.value);
     renderer.setScissor(0, bottom, width, top - bottom);
     renderer.setScissorTest(true);
     renderer.clear();
@@ -136,6 +171,7 @@ export function atAnchor(renderer, scene, camera, site, night) {
   function stop() {
     cancelAnimationFrame(frame);
     control.button.remove();
+    picker?.remove();
     image.value?.dispose();
     image.value = null;
   }
@@ -143,6 +179,7 @@ export function atAnchor(renderer, scene, camera, site, night) {
     width = w;
     height = h;
     document.querySelector('.end [data-go="home"]').before(control.button);
+    if (picker) control.button.before(picker);
     if (!paused) resume();
   }
   return { play, stop, time };

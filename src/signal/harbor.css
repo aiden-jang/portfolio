@@ -11,3 +11,25 @@
       0 0 10px #071123;
   }
 }
+
+.end .controls:has(.waterComparison) > span {
+  display: none;
+}
+.waterComparison {
+  display: flex;
+  border: 1px solid #d7e4ff44;
+  border-radius: 100px;
+  padding: 0 2px;
+  background: #050a189c;
+}
+.end .waterComparison button {
+  width: 44px;
+  justify-content: center;
+  color: #bed0e8;
+  border-radius: 50%;
+  font-size: 15px;
+}
+.end .waterComparison button[aria-pressed='true'] {
+  color: #fffaf2;
+  background: radial-gradient(circle, #ffffff23 59%, transparent 61%);
+}

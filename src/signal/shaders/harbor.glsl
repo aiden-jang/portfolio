@@ -46,5 +46,19 @@ void main(){
       pane.rgb+=pane.rgb*sheen*vec3(.035,.043,.065)*fade;
     }
   #endif
+  #ifdef QUAY
+    // Illuminate the photographed lamps without modulating adjacent windows.
+    if(illuminated && altitude>-.008 && altitude<.052){
+      for(int i=0;i<PIER_COUNT;i++){
+        vec4 source=pierLights[i];
+        vec2 d=(gl_FragCoord.xy-source.xy)/radius;
+        float r=dot(d,d);
+        if(r<150.){
+          float halo=exp(-r*.36)+.29*exp(-r*.031);
+          pane.rgb+=vec3(1.,.68,.37)*source.w*halo*fade*pane.a;
+        }
+      }
+    }
+  #endif
   gl_FragColor=pane;
 }

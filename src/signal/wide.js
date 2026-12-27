@@ -97,7 +97,7 @@ export function createWideShots(
   const railing = waterfront.set.getObjectByName('railing');
   const apron = waterfront.set.getObjectByName('apron');
   const variant = safari && new URLSearchParams(location.search).get('contact');
-  const animated = variant === 'river' || variant === 'night';
+  const animated = variant === 'river' || variant === 'night' || variant === 'night-plus';
   let alternate, harbor, pending;
   function rest() {
     if (!pending) return;
@@ -109,7 +109,7 @@ export function createWideShots(
     try {
       const { atAnchor } = await import('./harbor.js');
       if (ticket !== pending) return;
-      harbor ??= atAnchor(renderer, scene, camera, waterfront, variant === 'night');
+      harbor ??= atAnchor(renderer, scene, camera, waterfront, variant);
       harbor.play(w, h);
     } catch (error) {
       if (ticket !== pending) return;
