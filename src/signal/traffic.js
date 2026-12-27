@@ -36,11 +36,12 @@ function riverRoad(x) {
 }
 
 export function traffic(project, reflect, uniforms) {
+  const fdrSpeed = 0.65;
   const cars = [
     ...lane(11, 20.8, 0.21, true, false),
     ...lane(10, 23.1, 0.47, true, true),
-    ...lane(29, 55.4, 0.13, false, false),
-    ...lane(27, 61.7, 0.72, false, true),
+    ...lane(29, 55.4 / fdrSpeed, 0.13, false, false),
+    ...lane(27, 61.7 / fdrSpeed, 0.72, false, true),
   ];
   const geometry = new T.BufferGeometry();
   const positions = new T.BufferAttribute(new Float32Array(cars.length * 3), 3);
