@@ -1,3 +1,4 @@
+import { checkpoint, preview } from './pacing.js';
 import { takeModel, modelPath } from './opening.js';
 import { sharePrograms } from './scene.js';
 import * as T from 'three';
@@ -26,15 +27,17 @@ export async function studio(canvas) {
   const gltfLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const modelSource = takeModel();
   const [gltf, city, river, environment] = await Promise.all([
-    Promise.resolve(modelSource).then((bytes) =>
-      bytes
+    Promise.resolve(modelSource).then(async (bytes) => {
+      if (preview) await checkpoint();
+      return bytes
         ? gltfLoader.parseAsync(bytes, new URL('.', location.href).href)
-        : gltfLoader.loadAsync(modelPath),
-    ),
+        : gltfLoader.loadAsync(modelPath);
+    }),
     loader.loadAsync('/dusk/terrace.webp'),
     loader.loadAsync('/dusk/bank.webp'),
     bakedSky(T),
   ]);
+  if (preview) await checkpoint();
   for (const map of [city, river]) {
     map.colorSpace = T.SRGBColorSpace;
     map.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
@@ -60,7 +63,16 @@ export async function studio(canvas) {
     }
   });
 
-  const wide = createWideShots(renderer, model.clone(true), city, river, environment);
+  const passes = [focusPass(), focusPass()];
+  // The two close-ups never overlap. Reuse the depth texture and mip chain at the cut.
+  const wide = createWideShots(
+    renderer,
+    model.clone(true),
+    city,
+    river,
+    environment,
+    preview ? passes : undefined,
+  );
   let polished;
   function closeUp() {
     if (!polished) {
@@ -70,7 +82,6 @@ export async function studio(canvas) {
     return polished;
   }
   const camera = new T.PerspectiveCamera(30, 1, 0.04, 80);
-  const passes = [focusPass(), focusPass()];
   const target = new V(0.635, 0.654, -2.18);
   const start = new V(1.427, 0.757, -3.419);
   const finish = new V(1.216, 0.741, -3.353);
@@ -120,10 +131,12 @@ export async function studio(canvas) {
     });
     return (macroTask = renderer.compileAsync(visible, camera, scene));
   }
+  if (preview) await checkpoint();
   await wide.prepare();
   return {
     draw,
     prepareMacro,
+    reserveFocus: (phone, w, h) => passes[Number(phone)].reserve(renderer, w, h),
     finale: wide.finale,
     resize: (w, h) => renderer.setSize(w, h, false),
   };

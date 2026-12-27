@@ -1,3 +1,4 @@
+import { preview } from './pacing.js';
 import { section, reduced as media } from './opening.js';
 export let render,
   tried = false;
@@ -25,7 +26,7 @@ export function prepareLens(world, notify) {
     tried = false;
     warm();
   });
-  if (section) warm();
+  if (section || preview) warm();
   else {
     const until = performance.now() + 6500;
     const defer = () => {

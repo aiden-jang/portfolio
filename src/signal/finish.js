@@ -251,7 +251,7 @@ export function focusPass() {
       }`,
   });
   pass.add(new T.Mesh(new T.PlaneGeometry(2, 2), lens));
-  return function renderDetail(
+  function renderDetail(
     renderer,
     scene,
     camera,
@@ -283,5 +283,10 @@ export function focusPass() {
     renderer.setScissorTest(true);
     renderer.render(pass, camera);
     renderer.setScissorTest(false);
+  }
+  renderDetail.reserve = (renderer, w, h) => {
+    color.setSize(w, h);
+    renderer.initRenderTarget(color);
   };
+  return renderDetail;
 }

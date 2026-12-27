@@ -1,3 +1,4 @@
+import { preview } from './pacing.js';
 import pavementSource from './shaders/pavement.glsl?raw';
 import * as T from 'three';
 
@@ -158,6 +159,8 @@ function makeRail(set) {
 
 export function locationSet(isRiver, plate, sidePlate = plate) {
   const set = new T.Group();
+  // Let depth testing reject the sky and pavement pixels hidden behind the car.
+  if (preview) set.renderOrder = 1;
   set.rotation.y = Math.PI - ((isRiver ? 90 : 38.5) * Math.PI) / 180;
   set.updateMatrixWorld(true);
   const uniforms = {
@@ -197,6 +200,7 @@ export function locationSet(isRiver, plate, sidePlate = plate) {
         side: T.BackSide,
       }),
     );
+    if (preview) skyline.renderOrder = 1;
     set.add(skyline);
   } else {
     const sky = new T.Mesh(
@@ -208,6 +212,7 @@ export function locationSet(isRiver, plate, sidePlate = plate) {
         side: T.BackSide,
       }),
     );
+    if (preview) sky.renderOrder = 1;
     set.add(sky);
   }
   const boundary = isRiver ? 4.6 : 5.3;

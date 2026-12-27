@@ -1,3 +1,4 @@
+import { navigation, preview } from './pacing.js';
 import { dialogs } from './dialogs.js';
 import './base.css';
 import './motion.css';
@@ -143,6 +144,7 @@ let anim = 0;
 function stop() {
   cancelAnimationFrame(anim);
   anim = 0;
+  if (preview) navigation(false);
   autoRail = false;
 }
 ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((type) =>
@@ -173,7 +175,7 @@ async function navigate(key) {
     const bridge = q('#bridge');
     const stillFrame = bridge.querySelector('canvas');
     const fromWater = last.getBoundingClientRect().bottom < innerHeight * 1.12;
-    captureReturn(stillFrame);
+    captureReturn(stillFrame, fromWater);
     if (!fromWater) stillFrame.hidden = true;
     bridge.classList.toggle('poster', stillFrame.hidden);
     bridge.classList.add('crossing');
@@ -224,6 +226,7 @@ async function navigate(key) {
   const comingBack = key === 'home' && start > work.offsetTop * 0.58;
   const transfer = throughOpening || comingBack;
   autoRail = transfer;
+  if (preview) navigation(true);
   const pace = [2480, 2780, 2890, 2420, 2280][Number(open.dataset.cut)] || 2480;
   // Integrate a raised cosine at either end. The middle has a constant
   // velocity so the arc and the macro move do not speed up at the join.
@@ -259,6 +262,7 @@ async function navigate(key) {
     const eased = transfer ? cameraEase(p) : p < 0.5 ? 4 * p * p * p : 1 - 4 * (1 - p) ** 3;
     window.scrollTo(0, start + (end - start) * eased);
     if (p >= 1) {
+      if (preview) navigation(false);
       autoRail = false;
       requestAnimationFrame(focus);
     }

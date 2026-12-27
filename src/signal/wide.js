@@ -1,3 +1,4 @@
+import { preview } from './pacing.js';
 import { makeCar } from './car.js';
 import { framing } from './framing.js';
 import { sharePrograms } from './scene.js';
@@ -19,7 +20,14 @@ function streak(target, side, camera, front) {
   target.w = (point.y + 1) * 0.5;
 }
 
-export function createWideShots(renderer, model, city, river, environment) {
+export function createWideShots(
+  renderer,
+  model,
+  city,
+  river,
+  environment,
+  focus = [focusPass(), focusPass()],
+) {
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(30, 1, 0.085, 420);
   const mirror = new T.PerspectiveCamera();
@@ -30,7 +38,6 @@ export function createWideShots(renderer, model, city, river, environment) {
   const waterfront = locationSet(true, river);
 
   const fresh = makeCar(model, city, true);
-  const focus = [focusPass(), focusPass()];
   const headlamps = frontOptics();
   // Two slots, two positions. The head-on cameras light the front pair,
   // the rooftop and wing light the rear. No cut needs both at once.
@@ -154,7 +161,8 @@ export function createWideShots(renderer, model, city, river, environment) {
     waterfront.uniforms.time.value = 7 * t;
     renderer.setRenderTarget(null);
     renderer.setScissorTest(false);
-    renderer.clear();
+    // The focus pass writes every pixel of the viewport.
+    if (!preview || !insert) renderer.clear();
     for (const box of boxes) {
       const { phone, x, y, w, h } = box;
       const revised = true;
@@ -226,7 +234,9 @@ export function createWideShots(renderer, model, city, river, environment) {
   function prepare() {
     // Reference only drawable surfaces without changing the scene graph.
     const list = new T.Group();
-    for (const root of [fresh.car, rooftop.set]) {
+    const roots = [fresh.car, rooftop.set];
+    if (preview) roots.push(waterfront.set);
+    for (const root of roots) {
       root.traverse((o) => {
         if (!o.visible || !(o.isMesh || o.isSprite)) return;
         list.children.push(o);

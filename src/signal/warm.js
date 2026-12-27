@@ -1,3 +1,4 @@
+import { checkpoint, preview } from './pacing.js';
 import { timeline } from './edit.js';
 
 // Wait for the last small render without a pixel readback or gl.finish().
@@ -52,15 +53,21 @@ export async function warm(engine, { phone, w, h, canvas, signal }, progress) {
     [at('rooftop'), 0],
     [at('lights'), 0.182],
   ];
+  // Drawing the real lens once also uploads its unique geometry and material maps.
+  if (preview) samples.push([at('taillight'), 0]);
   const frames = [box];
   try {
     engine.resize(box.w, box.h);
     for (const [index, [shot, t]] of samples.entries()) {
+      if (preview) await checkpoint();
       if (signal?.aborted) return false;
       box.angle = shot.name;
       const pose = t ? { t, x: phone ? 0.495 : 0.62, y: 0.52, automatic: true } : null;
       engine.draw(shot.id, 0.5, frames, 0, pose);
-      if (index === samples.length - 1) await drain(gl, signal);
+      if (index === samples.length - 1) {
+        if (preview) engine.reserveFocus(phone, w, h);
+        await drain(gl, signal);
+      }
       if (signal?.aborted) return false;
       progress?.((index + 1) / samples.length);
     }

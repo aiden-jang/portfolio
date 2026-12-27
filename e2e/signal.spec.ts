@@ -87,3 +87,36 @@ test('Signal keeps work and contact available when WebGL is unavailable', async 
   await expect(page.locator('#meanTitle')).toBeInViewport();
   await expect(page.locator('.social a')).toHaveCount(2);
 });
+
+test('entering work during the F40 download keeps the approach stable and the film recoverable', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let requests = 0;
+  await page.route('**/models/ferrari-f120-f40.glb', async (route) => {
+    requests++;
+    await pending;
+    await route.continue();
+  });
+  try {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect.poll(() => requests).toBe(1);
+    await page.locator('.open .controls [data-go=work]').click();
+    await expect(page.locator('.open')).toHaveAttribute('data-medium', 'early');
+  } finally {
+    release();
+  }
+  await expect(page.locator('#meanTitle')).toBeInViewport();
+  await expect(page.locator('[data-key=work]')).toBeFocused();
+  await expect(page.locator('.open')).toHaveAttribute('data-ready', 'yes', { timeout: 90000 });
+  await expect(page.locator('.open')).toHaveAttribute('data-medium', 'early');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(page.locator('#film')).toHaveClass(/ready/);
+  await expect(page.locator('.open')).toHaveAttribute('data-medium', 'live');
+  expect(requests).toBe(1);
+});

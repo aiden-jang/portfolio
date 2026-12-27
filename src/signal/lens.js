@@ -1,3 +1,4 @@
+import { checkpoint, preview } from './pacing.js';
 // A ray through the plane tangent to the earthquake. The viewing axis pitches
 // toward the coast as the camera comes down from the old orthographic plate.
 const vertex = 'attribute vec2 pos;void main(){gl_Position=vec4(pos,0.,1.);}';
@@ -75,6 +76,7 @@ export async function makeLens(surface) {
   const maps = await Promise.all(
     ['/projects/satellite-terrain.webp', '/projects/satellite-lights.webp'].map(image),
   );
+  if (preview) await checkpoint();
   const gl = canvas.getContext('webgl', {
     alpha: false,
     antialias: false,

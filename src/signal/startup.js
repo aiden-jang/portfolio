@@ -1,5 +1,6 @@
+import { checkpoint, preview } from './pacing.js';
 import { reduced } from './opening.js';
-import { canvas, fixedSurfaces } from './surface.js';
+import { canvas, renderScale } from './surface.js';
 import { warm } from './warm.js';
 const q = (s) => document.querySelector(s),
   intro = q('.open'),
@@ -25,21 +26,19 @@ function prepareWarm(engine) {
   const phone = frameSize();
   const w = film.clientWidth || innerWidth,
     h = film.clientHeight || innerHeight;
-  const density = Math.min(
-    devicePixelRatio,
-    fixedSurfaces ? 1.4 : 1.65,
-    Math.sqrt(960000 / (w * h)),
-  );
+  const density = renderScale(w, h, true);
   const size = { phone, w: Math.round(w * density), h: Math.round(h * density), canvas };
   return warm(engine, size, (n) => (intro.dataset.warm = Math.round(n * 100)));
 }
 
 export async function loadStudio() {
   const mod = await import('./studio.js');
+  if (preview) await checkpoint();
   const engine = await mod.studio(canvas);
   if (!reduced.matches) {
     try {
       await prepareWarm(engine);
+      if (preview) intro.dataset.macro = 'ready';
     } catch (error) {
       console.warn('Could not prepare every camera', error);
       intro.dataset.warm = 'partial';

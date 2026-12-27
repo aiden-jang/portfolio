@@ -1,5 +1,6 @@
+import { checkpoint, preview } from './pacing.js';
 import { reduced, section } from './opening.js';
-import { canvas, currentSurface, fixedSurfaces, present, publish } from './surface.js';
+import { canvas, currentSurface, renderScale, present, publish, snapshot } from './surface.js';
 import { garageControls } from './garage.js';
 import { loadStudio, setShot, status3D, frameSize } from './startup.js';
 import { timeline } from './edit.js';
@@ -25,22 +26,16 @@ let active = true,
 // of the last rendered frame, including its fractional position in the cut.
 let matchPose = null,
   quietFrame = 0;
-// Preserve the exact waterfront frame, including the selected car, across the scroll jump.
-export function captureReturn(target) {
-  const source = fixedSurfaces || currentSurface() !== final ? final : canvas;
-  const valid = final.classList.contains('ready') && !reduced.matches;
-  if (valid) {
-    target.width = source.width;
-    target.height = source.height;
-    target.getContext('2d').drawImage(source, 0, 0);
-  }
-  target.hidden = !valid;
+export function captureReturn(target, visible) {
+  snapshot(
+    target,
+    final,
+    (!preview || visible) && final.classList.contains('ready') && !reduced.matches,
+  );
   time = 0;
-
   last = 0;
   dirty = true;
-  intro.dataset.cut = '0';
-  intro.dataset.angle = 'rooftop';
+  setShot(edit.at(time));
 }
 function display() {
   const button = q('[data-toggle]');
@@ -62,7 +57,8 @@ function load() {
         last = 0;
         dirty = true;
         status3D('3D ready', true);
-        start();
+        if (preview && !hero && !near) stageGarage();
+        else start();
         return engine;
       })
       .catch((error) => {
@@ -126,11 +122,21 @@ function prepareAhead() {
     () => (intro.dataset.macro = 'on-demand'),
   );
 }
+// Once the film is fully obscured, use a pause in scrolling to draw the
+// first waterfront frame at its final size. A reversal cancels the handoff.
+let staging = false;
+async function stageGarage() {
+  if (staging || !studio || currentSurface() === final || reduced.matches) return;
+  staging = true;
+  await checkpoint();
+  staging = false;
+  if (!hero && !near && !scheduled && currentSurface() !== final) paint(performance.now(), true);
+}
 function paint(now, stillFrame = false) {
   scheduled = 0;
   if (document.hidden || !active || !studio) return;
   const isOpening = hero;
-  if (!isOpening && (!near || reduced.matches)) return;
+  if (!isOpening && ((!near && !stillFrame) || reduced.matches)) return;
   if (isOpening && early) return;
   if (isOpening && !playing && !film.classList.contains('ready') && !matchPose && reduced.matches)
     return;
@@ -169,12 +175,7 @@ function paint(now, stillFrame = false) {
       slowFrames = 0;
     }
   }
-  const density = Math.min(
-    devicePixelRatio,
-    fixedSurfaces ? 1.4 : 1.65,
-    Math.sqrt((isOpening ? 960000 : 1450000) / (w * h)),
-  );
-  const scale = isOpening ? density * rate : Math.max(Math.min(1, density), density * rate);
+  const scale = renderScale(w, h, isOpening, rate);
   box.moving = !stillFrame && isOpening && (!!matchPose || playing);
   box.light = !!matchPose && lightPass;
   box.phone = innerWidth <= 720 && h > w;
@@ -246,10 +247,12 @@ export function syncCinema(showHero, showFinal, progress, pose) {
     dirty = true;
     near = showFinal;
   }
-  if (garage.travel(progress)) dirty = true;
+  const moved = garage.travel(progress);
+  if (moved) dirty = true;
+  if (preview && !hero && !near) stageGarage();
   if (!studio && !failed && ((hero && (playing || (pose && !early))) || (near && !reduced.matches)))
     load();
-  if (hero && studio && pose && active && !document.hidden) {
+  if (((hero && pose) || (preview && near && moved)) && studio && active && !document.hidden) {
     if (scheduled) cancelAnimationFrame(scheduled);
     paint(performance.now());
   } else if (hero || near) start();
