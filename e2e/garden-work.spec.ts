@@ -105,12 +105,16 @@ for (const [width, height] of [
       const open = page.getByRole('button', { name: 'Engineering work', exact: true });
       await expect(open).toBeInViewport();
       await expect(page.locator('.rows .role')).toHaveCount(2);
-      await open.click();
-      const experience = page.getByRole('dialog', { name: 'Engineering work' });
-      const resume = experience.getByRole('link', { name: /Résumé/ });
+      const resume = page.locator(
+        '.siteNav [data-resume]:visible, .experience-actions [data-resume]:visible',
+      );
       await expect(resume).toHaveCount(1);
       await expect(resume).toHaveAttribute('href', '/Aiden_Jang_Resume.pdf');
       await expect(resume).toHaveAttribute('target', '_blank');
+      await expect(resume).toBeInViewport();
+      await open.click();
+      const experience = page.getByRole('dialog', { name: 'Engineering work' });
+      await expect(experience.getByRole('link', { name: /Résumé/ })).toHaveCount(0);
       await experience.getByRole('button', { name: 'Projects', exact: true }).click();
       await expect(page.getByRole('heading', { name: /^Projects/ })).toBeInViewport();
       await page.getByRole('button', { name: 'Engineering', exact: true }).click();

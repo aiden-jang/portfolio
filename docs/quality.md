@@ -96,7 +96,7 @@ garage setup in a fresh tab. Confirm that icons, screenshots and models load.
 
 When changing [search metadata](architecture.md#initial-html-and-search-metadata),
 check the canonical URLs and preserve `data-nosnippet` on employer details in
-About, Experience and case studies. Check both the initial HTML and the rendered
+Experience and case studies. Check both the initial HTML and the rendered
 page. After deployment, use URL Inspection in Google Search Console to test the
 live homepage and request indexing.
 

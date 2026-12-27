@@ -11,7 +11,7 @@ export const stories = {
 const fragment = location.hash.slice(1);
 export const initialStory = Object.hasOwn(stories, fragment) ? fragment : null;
 export const projectReturn = history.state?.projectReturn;
-const collection = /^(projects|engineering|about)(?:\/|$)/.exec(fragment)?.[1];
+const collection = /^(projects|engineering)(?:\/|$)/.exec(fragment)?.[1];
 const start =
   (collection &&
     ((history.state?.collectionFrom || collection) === 'engineering' ? 'experience' : 'work')) ||

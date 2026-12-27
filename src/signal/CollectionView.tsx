@@ -1,11 +1,9 @@
 import type { Collection } from '../ui/collectionLinks';
 import { requestTraces } from './projects/strand';
-import { resumeHref, contactEmail, SOCIAL_LINKS } from '../data/contact';
 import { projectDestinations, type ProjectDestination } from '../data/projectDestinations';
 import { followWorkRow, useWorkIndexReturn } from '../ui/workIndexNavigation';
 import { ControlIcon } from '../ui/ControlIcon';
 import { EngineeringStories } from '../ui/sections/EngineeringStories';
-import { AboutReel } from '../ui/sections/AboutReel';
 import { ProjectCovers } from '../../work/covers/ProjectCovers';
 import { WorkPreview } from '../../work/WorkPreview';
 import '../../work/exhibition.css';
@@ -108,35 +106,12 @@ export function Gallery({ section }: { section: Collection }) {
           </div>
           <ProjectCovers />
         </section>
-      ) : section === 'engineering' ? (
+      ) : (
         <section aria-labelledby="engineeringTitle">
           <h2 id="engineeringTitle">Engineering</h2>
           <EngineeringStories requestArt={<RequestPreview />} />
         </section>
-      ) : (
-        <section className="index-about">
-          <div>
-            <h2>Aiden Jang</h2>
-            <p>Full-stack engineer in New York.</p>
-            <div className="about-links">
-              {SOCIAL_LINKS.map(({ label, url }) => (
-                <a key={label} href={url} target="_blank" rel="noopener noreferrer">
-                  {label} ↗
-                </a>
-              ))}
-            </div>
-          </div>
-          <AboutReel />
-        </section>
       )}
-      <footer role="contentinfo">
-        <a href="/">Portfolio</a>
-        <a href="/work/#agent">Agent</a>
-        <a href={resumeHref} target="_blank" rel="noopener">
-          Résumé ↗
-        </a>
-        <a href={'mailto:' + contactEmail}>{contactEmail}</a>
-      </footer>
     </div>
   );
 }

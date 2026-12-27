@@ -145,8 +145,8 @@ function Work() {
         <a href="/?car=0#sec-experience">
           Experience <span aria-hidden="true">↗</span>
         </a>
-        <a href="/work/#agent">
-          Ask about a project <span aria-hidden="true">↗</span>
+        <a href="#contact">
+          Contact <span aria-hidden="true">↗</span>
         </a>
       </div>
     </section>

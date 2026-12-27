@@ -99,12 +99,10 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
       'href',
       '/cases/bloomnote/',
     );
-    const footer = page.getByRole('contentinfo');
-    await expect(footer.getByRole('link', { name: 'Portfolio' })).toHaveAttribute('href', '/');
-    await expect(footer.getByRole('link', { name: 'me@aidenjang.com' })).toHaveAttribute(
-      'href',
-      'mailto:me@aidenjang.com',
-    );
+    const collection = page.getByRole('dialog', { name: 'All projects' });
+    await expect(collection.getByRole('contentinfo')).toHaveCount(0);
+    await expect(collection.getByRole('button', { name: 'Close' })).toBeInViewport();
+    await expect(page.locator('.email')).toHaveAttribute('href', 'mailto:me@aidenjang.com');
     const covers = cards.locator('.index-project-cover');
     const [globe, iodine, bloomnote] = await covers.evaluateAll((links) =>
       links.slice(0, 3).map((link) => link.getBoundingClientRect().toJSON()),
@@ -131,6 +129,15 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
         await page.locator('.work-covers').evaluate((el) => el.scrollIntoView({ block: 'start' }));
         await expect(cards.nth(3)).toBeInViewport({ ratio: 1 });
       }
+    }
+    await collection.evaluate((dialog) => {
+      dialog.scrollTop = dialog.scrollHeight;
+    });
+    await expect(cards.last()).toBeInViewport({ ratio: 0.99 });
+    if (width === 1440 || width === 390) {
+      const bar = await collection.locator('.collection-head').boundingBox();
+      const heading = await collection.locator('#covers-heading').boundingBox();
+      expect(heading!.y).toBeGreaterThan(bar!.y + bar!.height);
     }
     await page.getByRole('button', { name: 'Engineering', exact: true }).click();
     await expect(page.locator('.experience-outcome[href="/work/request-batching/"]')).toContainText(

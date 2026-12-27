@@ -42,7 +42,8 @@ test('the summary and native navigation are usable before the app starts', async
   );
   await nav.getByRole('link', { name: 'Projects', exact: true }).click();
   await expect(page.locator('#summary-work')).toBeInViewport();
-  await expect(nav.getByRole('link', { name: 'Agent' })).toHaveAttribute('href', '/work/#agent');
+  await expect(page.locator('a[href$="#agent"]')).toHaveCount(0);
+  await expect(page.locator('#summary a[href="/Aiden_Jang_Resume.pdf"]')).toHaveText('Résumé');
   await nav.getByRole('link', { name: 'Contact' }).click();
   await expect(page.locator('#summary-contact')).toBeInViewport();
   await expect(page.getByRole('link', { name: 'Email', exact: true })).toHaveAttribute(

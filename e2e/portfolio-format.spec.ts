@@ -4,8 +4,9 @@ for (const width of [320, 390, 1024, 1440]) {
   test('Work profile format and navigation at ' + width + 'px', async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/work/');
-    const agentLink = page.getByRole('link', { name: 'Agent', exact: true });
-    await agentLink.press('Enter');
+    await expect(page.locator('.index-catalog')).toBeVisible();
+    await expect(page.locator('a[href$="#agent"]')).toHaveCount(0);
+    await page.goto('/work/#agent');
     const format = page.getByRole('group', { name: 'Portfolio format' });
     const human = format.getByRole('link', { name: 'Human' });
     const agent = format.getByRole('link', { name: 'Agent' });
@@ -68,21 +69,23 @@ for (const width of [320, 390, 768, 1440]) {
     const format = nav.getByRole('group', { name: 'Portfolio format' });
     const agent = format.getByRole('link', { name: 'Agent' });
     const human = format.getByRole('link', { name: 'Human' });
-    await expect(agent).toBeInViewport({ ratio: 1 });
-    await expect(human).toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('link', { name: 'Agent' })).toHaveCount(0);
     const title = page.locator('#sec-experience').getByText('Full-stack engineer');
     await expect(title).toBeInViewport();
     await expect(page.locator('#sec-intro a, #sec-intro p')).toHaveCount(0);
     await expect(page.locator('a[href="/Aiden_Jang_Resume.pdf"]')).toHaveCount(1);
-    await agent.press('Enter');
+    await page.evaluate(() => {
+      location.hash = 'agent';
+    });
     await expect(page).toHaveURL(/#agent$/);
     await expect(agent).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('main')).toHaveCount(1);
     await expect(page.getByRole('button', { name: 'Copy Markdown' })).toBeInViewport();
-    await human.click();
+    await expect(human).toHaveAttribute('href', '#human');
+    await page.goBack();
     await expect(title).toBeInViewport();
     await expect(page).toHaveURL(/#sec-experience$/);
-    await page.goBack();
+    await page.goForward();
     await expect(page.locator('.agent-profile')).toBeVisible();
     if (width < 600) await nav.getByRole('button', { name: 'Navigation menu' }).click();
     await nav.getByRole('link', { name: 'Projects', exact: true }).click();

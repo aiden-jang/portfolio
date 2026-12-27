@@ -6,6 +6,8 @@
     <script>
       {
         const params = new URLSearchParams(location.search);
+        if (location.hash === '#about')
+          history.replaceState(null, '', location.pathname + location.search);
         if (
           history.state?.signalReturn ||
           history.state?.projectReturn ||
@@ -16,6 +18,10 @@
         const scene = ['car', 'paint', 'light', 'garage', 'story', 'exhibit', 'clean'];
         const saved = /^#(agent$|sec-|work\/|project-|row-)/;
         addEventListener('hashchange', () => {
+          if (location.hash === '#about') {
+            location.replace('/');
+            return;
+          }
           if (location.pathname === '/' && saved.test(location.hash))
             location.replace('/classic/' + location.search + location.hash);
         });
@@ -136,9 +142,10 @@
     <main id="summary" aria-label="Portfolio overview">
       <h1>Aiden Jang</h1>
       <p>Full-stack engineer in New York.</p>
-      <a href="#summary-work">Projects</a> · <a href="#summary-experience">Engineering work</a> ·
-      <a href="#summary-contact">Contact</a> ·
-      <a href="/work/#agent">Agent</a>
+      <nav aria-label="Portfolio navigation">
+        <a href="#summary-work">Projects</a> · <a href="#summary-experience">Engineering work</a> ·
+        <a href="#summary-contact">Contact</a>
+      </nav>
       <h2 id="summary-work">Selected work</h2>
       <a href="/work/meanwhile/">meanwhile.</a> · <a href="/work/iodine/">Iodine</a> ·
       <a href="/work/">All projects</a>
@@ -418,8 +425,7 @@
       <div class="collection-head">
         <nav aria-label="Browse work">
           <button data-collection="projects">Projects</button
-          ><button data-collection="engineering">Engineering</button
-          ><button data-collection="about">About</button>
+          ><button data-collection="engineering">Engineering</button>
         </nav>
         <button type="button" class="collection-close" aria-label="Close">
           <span>Close</span

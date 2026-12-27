@@ -8,6 +8,10 @@ for (const width of [390, 1440]) {
     await expect(page).toHaveURL('/#projects');
     await expect(panel).toBeVisible();
     await expect(panel.locator('.index-project')).toHaveCount(9);
+    await expect(
+      panel.getByRole('navigation', { name: 'Browse work' }).getByRole('button'),
+    ).toHaveText(['Projects', 'Engineering']);
+    await expect(panel.locator('footer, a[href$="#agent"], a[href^="mailto:"]')).toHaveCount(0);
     await panel.getByRole('button', { name: 'Close' }).click();
     await expect(panel).toBeHidden();
     await expect(page.locator('.indexLink')).toBeInViewport();
@@ -28,6 +32,7 @@ for (const width of [390, 1440]) {
     await open.click();
     const panel = page.getByRole('dialog', { name: 'Engineering work' });
     await expect(panel.locator('a.experience-outcome')).toHaveCount(10);
+    await expect(panel.locator('footer, a[href$="#agent"], a[href^="mailto:"]')).toHaveCount(0);
     await expect(page).toHaveURL('/#engineering');
     await panel.getByRole('button', { name: 'Projects', exact: true }).click();
     await expect(page).toHaveURL('/#projects');
@@ -37,6 +42,27 @@ for (const width of [390, 1440]) {
     await expect(open).toBeInViewport();
   });
 }
+test('former About bookmarks open the Signal hero and leave Back usable', async ({ page }) => {
+  const reels: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/about-reel/')) reels.push(request.url());
+  });
+  for (const href of ['/#about', '/work/#about']) {
+    await page.goto(href);
+    await expect(page).toHaveURL('/');
+    await expect(page.locator('.identity h1')).toBeInViewport();
+    await expect(page.locator('#allProjects')).toBeHidden();
+  }
+  await page.goto('/#engineering');
+  await expect(page.getByRole('dialog', { name: 'Engineering work' })).toBeVisible();
+  await page.goto('/#about');
+  await expect(page).toHaveURL('/');
+  await expect(page.locator('.identity h1')).toBeInViewport();
+  await page.goBack();
+  await expect(page.getByRole('dialog', { name: 'Engineering work' })).toBeVisible();
+  expect(reels).toEqual([]);
+});
+
 test('legacy Work anchors preserve an individual engineering case and a playable demo', async ({
   page,
 }) => {

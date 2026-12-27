@@ -93,9 +93,7 @@
   padding: env(safe-area-inset-top) var(--edge) 0;
   justify-content: space-between;
   height: var(--bar);
-  background: #060c18f5;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: #060c18;
   font-size: clamp(14px, 1.15vw, 19px);
   color: var(--index-secondary);
 }
@@ -117,6 +115,11 @@
   position: relative;
   min-height: 44px;
   transition: color 0.2s;
+}
+.collection-head nav button:focus-visible {
+  outline-color: transparent;
+  text-decoration: underline 2px #ff8066;
+  text-underline-offset: 6px;
 }
 .collection-head button:is(:hover, [aria-pressed='true']),
 .collection-close {
@@ -158,6 +161,11 @@
     width: 5px;
     height: 5px;
     left: -12px;
+  }
+}
+@media (max-height: 600px) and (max-width: 640px) {
+  #allProjects {
+    --bar: calc(52px + env(safe-area-inset-top));
   }
 }
 @media (prefers-reduced-motion: no-preference) {

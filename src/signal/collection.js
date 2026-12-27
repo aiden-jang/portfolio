@@ -7,7 +7,7 @@ const body = dialog.querySelector('#collection-body');
 const tabs = [...dialog.querySelectorAll('[data-collection]')];
 const projects = document.querySelector('.indexLink');
 const engineering = document.querySelector('.engineering-link');
-const labels = { projects: 'All projects', engineering: 'Engineering work', about: 'About' };
+const labels = { projects: 'All projects', engineering: 'Engineering work' };
 const close = dialog.querySelector('.collection-close');
 let pending, loaded, current, opener, departure;
 function load() {
@@ -40,7 +40,7 @@ async function dismiss() {
 function route() {
   const match =
     location.pathname === '/' || location.pathname === '/index.html'
-      ? /^#(projects|engineering|about)(?:\/[\w-]+)?$/.exec(location.hash)
+      ? /^#(projects|engineering)(?:\/[\w-]+)?$/.exec(location.hash)
       : null;
   return match?.[1];
 }

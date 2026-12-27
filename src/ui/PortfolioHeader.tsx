@@ -48,7 +48,7 @@ export function PortfolioHeader({
           {sectionLink('sec-contact')}
         </NavigationLinks>
         <ResumeButton />
-        <PortfolioFormat agent={agent} onChange={onFormat} />
+        {agent && <PortfolioFormat agent onChange={onFormat} />}
         <button
           type="button"
           className="search-control"

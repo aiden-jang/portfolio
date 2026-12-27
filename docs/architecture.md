@@ -152,13 +152,14 @@ page. Explore Garage opens `/garage/` with the selected car and lighting. Back
 restores the selection, scroll position and keyboard focus. A direct Garage
 visit returns to `/?start=garage`.
 
-The Signal dialog opens Projects at `/#projects`, Engineering at `/#engineering`
-and the About reel at `/#about`. The collection loads on demand, pauses the film
-while open and returns focus to its launcher. Old `/work/` bookmarks use
-`location.replace` to reach these views or the Experience chapter. The Markdown
-profile remains separate at `/work/#agent`. The entry also includes a directory
-of native links for browsers without JavaScript. Saved scene parameters,
-story links and older homepage anchors still open the reader at `/classic/`.
+The Signal dialog has two views, Projects at `/#projects` and Engineering at
+`/#engineering`. It loads on demand, pauses the film while open and returns
+focus to its launcher. Saved `/work/` bookmarks open the corresponding view or
+the Experience chapter. Both `/#about` and `/work/#about` lead to the homepage.
+The Markdown profile is available by direct link at `/work/#agent`. The Work
+entry also includes a directory of native links for browsers without JavaScript.
+Saved scene parameters, story links and older homepage anchors still open the
+reader at `/classic/`.
 
 ## Projects and dialogs
 

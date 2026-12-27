@@ -19,7 +19,7 @@ test('control search leaves composition keys to the input before running a comma
   await dialog.getByRole('button', { name: 'Clear search' }).click();
   await expect(search).toHaveValue('');
   await expect(search).toBeFocused();
-  await search.fill('about');
+  await search.fill('finish study');
   await search.dispatchEvent('keydown', { key: 'Enter', isComposing: true });
   await expect(dialog).toBeVisible();
   await expect(search).toBeFocused();

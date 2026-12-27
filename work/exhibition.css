@@ -1,11 +1,6 @@
 .collection-view {
-  padding: clamp(28px, 5.6vh, 86px) var(--edge) max(20px, env(safe-area-inset-bottom));
-  min-height: calc(100svh - var(--bar));
-  display: flex;
-  flex-direction: column;
-}
-.collection-view > section {
-  flex: 1;
+  --gutter: clamp(24px, 3.6svh, 60px);
+  padding: clamp(28px, 5.6svh, 86px) var(--edge) calc(var(--gutter) + env(safe-area-inset-bottom));
 }
 .collection-view h2 {
   font:
@@ -25,27 +20,6 @@
   letter-spacing: 0;
   color: #ff987c;
 }
-.collection-view footer {
-  border-top: 1px solid var(--index-rule);
-  margin-top: clamp(32px, 7vh, 98px);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 clamp(18px, 3vw, 56px);
-  padding-top: 15px;
-  color: var(--index-secondary);
-  font-size: clamp(14px, 1.05vw, 18px);
-}
-.collection-view footer a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-}
-.collection-view footer a:last-child {
-  margin-left: auto;
-  color: var(--color-fg);
-}
-.collection-view footer a:hover,
 .index-project-actions a:hover,
 .index-project-name:hover h3 {
   color: #ff997e;
@@ -236,38 +210,18 @@
 .collection-view .experience-outcome[data-selected] .experience-arrow {
   transform: rotate(0);
 }
-.collection-view .index-about {
-  display: grid;
-  grid-template-columns: 1fr 1.5fr;
-  align-items: center;
-  gap: 5vw;
-}
-.collection-view .index-about h2 {
-  font-size: clamp(48px, 6.3vw, 100px);
-  margin-bottom: 18px;
-}
-.index-about p {
-  max-width: 32ch;
-  color: var(--index-secondary);
-  font-size: clamp(17px, 1.5vw, 27px);
-  text-wrap: pretty;
-}
-.collection-view .about-links {
-  display: flex;
-  gap: 22px;
-  margin-top: 1.3em;
-}
-.about-links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-}
-.about-links a:hover {
-  color: #ff987c;
-}
-.collection-view .about-reel-stage {
-  border: none;
-  border-radius: 0;
+@media (min-width: 1001px) {
+  .collection-engineering {
+    padding-top: var(--gutter);
+  }
+  .collection-engineering h2 {
+    font-size: clamp(54px, min(7vw, 11svh), 128px);
+    margin-bottom: var(--gutter);
+  }
+  .collection-engineering .experience-outcome {
+    min-height: clamp(50px, 6.6svh, 96px);
+    padding-block: clamp(10px, 1.3svh, 14px);
+  }
 }
 @media (max-width: 1000px) {
   .collection-view .index-history {
@@ -299,15 +253,9 @@
   }
 }
 @media (max-width: 900px) {
-  .index-catalog,
-  .collection-view .index-about {
-    grid-template-columns: 1fr;
-  }
   .index-catalog {
+    grid-template-columns: 1fr;
     gap: 36px;
-  }
-  .collection-view .index-about {
-    align-content: center;
   }
 }
 @media (max-width: 640px) {
@@ -348,13 +296,12 @@
     font-size: clamp(21px, 6.1vw, 34px);
   }
   .collection-view .experience-outcome {
-    padding-block: 15px;
+    padding-block: clamp(11px, 1.64svh, 15px);
   }
-  .collection-view footer a:last-child {
-    width: 100%;
-  }
-  .collection-view .index-about {
-    gap: 30px;
+}
+@media (max-height: 600px) and (max-width: 640px) {
+  .collection-view {
+    --gutter: 16px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

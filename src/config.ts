@@ -59,7 +59,7 @@ export const KEYFRAMES: Keyframe[] = [
   { azimuth: Math.PI, elevation: 0.22, distance: 8.6, targetY: 0.7 }, // selected work: rear
   { azimuth: 1.45, elevation: 0.18, distance: 7.4, targetY: 0.6 }, // experience: side (right)
   { azimuth: Math.PI, elevation: 0.22, distance: 8.6, targetY: 0.7 }, // more projects: rear
-  { azimuth: -1.45, elevation: 0.18, distance: 7.4, targetY: 0.6 }, // about:      side (left)
+  { azimuth: -1.45, elevation: 0.18, distance: 7.4, targetY: 0.6 }, // finish:     side (left)
   { azimuth: 0.55, elevation: 0.099, distance: 9, targetY: 0.7 }, // contact:    low front three-quarter
 ];
 
@@ -79,6 +79,6 @@ export const SECTION_LABELS: Record<SectionId, string> = {
   'sec-experience': 'Experience',
   'sec-work': 'Featured work',
   'sec-more-work': 'Projects',
-  'sec-about': 'About',
+  'sec-about': 'Finish study',
   'sec-contact': 'Contact',
 };
