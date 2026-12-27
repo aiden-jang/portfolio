@@ -1,5 +1,8 @@
+import { standaloneGarage } from '../garagePage/standalone';
+import { useStudioPreset } from './useStudioPreset';
+import { LIGHTING_LABELS, LIGHTING_MODES } from '../lighting';
 import { useGarageExhibit } from '../garageExhibits/state';
-import { applyF40HeadlightPreset, isGarageAfterHours } from '../garageStudio/lighting';
+import { applyF40HeadlightPreset } from '../garageStudio/lighting';
 import { repaintStudio, useGarageStudio } from '../garageStudio/state';
 import { useAppStore } from '../store';
 import { useGarageStudy } from './state';
@@ -12,8 +15,7 @@ export function StudioLightControl({
   onChoose?: () => void;
 }) {
   const look = useGarageStudy((state) => state.look);
-  const theme = useAppStore((state) => state.themeName);
-  const afterHours = useGarageStudio((state) => isGarageAfterHours(theme, state, look));
+  const active = useStudioPreset();
   const chapter = useGarageStudio((state) => state.chapter);
   const exhibit = useGarageExhibit((state) => state.exhibit);
   if (chapter === 'light') {
@@ -38,36 +40,28 @@ export function StudioLightControl({
   }
   if (chapter !== 'walk' || exhibit !== 'free') return null;
 
-  function select(preset: 'studio' | 'night') {
+  function select(preset: 'studio' | 'night' | 'blue') {
     onChoose?.();
-    if (
-      (look === null || look === 'studio' || look === 'night') &&
-      (preset === 'night') === afterHours
-    )
-      return;
-    useGarageStudy.setState({ look: preset });
+    if (standaloneGarage) useAppStore.getState().setThemeName(preset);
+    else if ((look === null || look === 'studio' || look === 'night') && preset === active) return;
+    useGarageStudy.setState({ look: preset === 'blue' ? 'night' : preset });
     applyF40HeadlightPreset(preset);
     repaintStudio();
   }
 
   return (
     <div className="studio-preset-switch" role="group" aria-label="Garage lighting">
-      <button
-        type="button"
-        disabled={waiting}
-        aria-pressed={!afterHours}
-        onClick={() => select('studio')}
-      >
-        Studio
-      </button>
-      <button
-        type="button"
-        disabled={waiting}
-        aria-pressed={afterHours}
-        onClick={() => select('night')}
-      >
-        After Hours
-      </button>
+      {LIGHTING_MODES.filter((mode) => standaloneGarage || mode !== 'blue').map((mode) => (
+        <button
+          key={mode}
+          type="button"
+          disabled={waiting}
+          aria-pressed={mode === active}
+          onClick={() => select(mode)}
+        >
+          {LIGHTING_LABELS[mode]}
+        </button>
+      ))}
     </div>
   );
 }

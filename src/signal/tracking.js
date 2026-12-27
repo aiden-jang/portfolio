@@ -35,31 +35,30 @@ export async function loadCar(index, onProgress) {
   return scene;
 }
 
-// The same camera makes the closing dolly, opens the inspector and returns to the parked view.
 export function track(camera, box, state) {
   const { phone, w, h } = box;
-  const { car, travel, inspect, yaw, lift, zoom, match } = state;
+  const { car, travel, match } = state;
   const aspect = w / h;
   const wide = Math.max(1, aspect / 2);
-  const general = Math.max(inspect, car === 0 ? match : 1);
+  const general = car === 0 ? match : 1;
   const depart = ease(travel, 0, 0.6);
   const framing = mix(general, 1, depart);
   const closeX = phone ? 0.57 : 0.768,
     closeY = phone ? 0.598 : 0.588;
-  const composition = inspect > 0 ? mix(phone ? 0.5 : 0.645, 0.5, inspect) : phone ? 0.5 : 0.645;
+  const composition = phone ? 0.5 : 0.645;
   const across = mix(closeX, composition, framing);
-  const down = mix(closeY, mix(phone ? 0.598 : 0.56, 0.525, inspect), framing);
+  const down = mix(closeY, phone ? 0.598 : 0.56, framing);
   const cx = mix(across, 0.5, ease(travel, 0.06, 0.76));
   const cy = mix(down, phone ? 0.695 : 0.721, ease(travel, 0.08, 0.92));
   // Move the eye and target on independent rails. The lens gently widens as the skyline enters.
   const pan = ease(travel, 0.03, 0.93);
-  const angle = mix(2.635, 1.565, pan) + yaw * inspect;
+  const angle = mix(2.635, 1.565, pan);
   const nearDistance = mix(1.46, 7.95, general);
-  const distance = nearDistance * Math.pow(21.55 / nearDistance, travel) * Math.pow(zoom, inspect);
-  const pitch = mix(0.077, mix(0.112, lift, inspect), framing);
+  const distance = nearDistance * Math.pow(21.55 / nearDistance, travel);
+  const pitch = mix(0.077, 0.112, framing);
   const elevation = mix(pitch, 0.032, travel);
   const compact = phone ? 0.39 : 0.76;
-  const portrait = phone ? mix(0.636, 0.708, inspect) : mix(0.904, 1.02, inspect) * wide;
+  const portrait = phone ? 0.636 : 0.904 * wide;
   const end = phone ? 0.335 : Math.min(0.95, 0.865 * wide);
   const focal = mix(mix(compact, portrait, framing), end, ease(travel, 0.4, 1));
   aim.set(0.635 * (1 - framing), mix(0.654, 0.554, framing), -2.18 * (1 - framing));

@@ -66,14 +66,17 @@ function onRail(raw, still) {
     still ||
     now - wheelTime > 345 ||
     Math.abs(gap) < 0.00055 ||
-    Math.abs(gap) > 0.48 ||
+    Math.abs(gap) > 0.56 ||
     scrollY > work.offsetTop * 1.05
   ) {
     return (played = raw);
   }
   if (delta > 90) delta = 16;
-  const k = 1 - Math.exp(-Math.max(4, delta) / 54);
-  played = raw - Math.max(-0.136, Math.min(0.136, gap * (1 - k)));
+  // Let large wheel steps carry through the lamp without lagging behind a reversal.
+  const lamp = ramp(raw, 0.48, 0.75) * (1 - ramp(raw, 0.86, 1));
+  const lag = 0.136 + 0.062 * lamp;
+  const follow = Math.exp(-Math.max(4, delta) / (54 + 13 * lamp));
+  played = raw - Math.max(-lag, Math.min(lag, gap * follow));
   queue();
   return played;
 }

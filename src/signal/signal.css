@@ -266,7 +266,7 @@
       padding: clamp(28px, 7vw, 65px) 0 max(42px, 9svh);
     }
     [data-look='c'] .site .works.tracking .source .editor {
-      font-size: 3.18vw;
+      font-size: 3.43vw;
     }
     [data-look='c'] .site .works.tracking .source .editor .linecode {
       padding: clamp(28px, 8.5vw, 60px) 0;

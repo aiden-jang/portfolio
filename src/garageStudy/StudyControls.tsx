@@ -1,3 +1,6 @@
+import { standaloneGarage } from '../garagePage/standalone';
+import { LIGHTING_LABELS } from '../lighting';
+import { useStudioPreset } from './useStudioPreset';
 import { useTour } from '../garageStudio/studioTour';
 import { useCompactStudio } from '../garageStudio/useCompactStudio';
 import { StudioToolDialog } from '../garageStudio/StudioToolDialog';
@@ -101,10 +104,12 @@ export function StudioCarMenu({
   const free = useGarageExhibit((state) => state.exhibit === 'free');
   const camera = useGarageStudy((state) => state.camera);
   const carDetails = free && chapter === 'walk';
+  const active = useStudioPreset();
+  const menu = standaloneGarage && carDetails ? LIGHTING_LABELS[active] : 'Studio';
   return (
     <StudioToolDialog
-      title={compact ? 'Studio' : 'Car details'}
-      triggerLabel={compact ? 'Studio menu' : undefined}
+      title={compact ? menu : 'Car details'}
+      triggerLabel={compact ? menu + ' menu' : undefined}
       icon="chevron"
       triggerClass="studio-rail-trigger"
       panelClass="studio-rail-menu"

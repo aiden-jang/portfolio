@@ -59,9 +59,9 @@ for (const [i, project] of projectDestinations.entries()) {
   archive.append(a);
 }
 export const cars = [
-  { name: 'Ferrari F40', model: 'ferrari-f120-f40.glb' },
-  { name: 'Porsche 911 GT3 RS', model: 'porsche-992-gt3-rs.glb' },
-  { name: 'Corvette C8.R', model: 'corvette-c8r-tf-sport.glb' },
+  { id: 0, name: 'Ferrari F40', model: 'ferrari-f120-f40.glb' },
+  { id: 18, name: 'Porsche 911 GT3 RS', model: 'porsche-992-gt3-rs.glb' },
+  { id: 20, name: 'Corvette C8.R', model: 'corvette-c8r-tf-sport.glb' },
 ] as const;
 const licenses = document.querySelector('.licenses')!;
 for (const car of cars) {

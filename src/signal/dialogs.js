@@ -1,5 +1,5 @@
 import { initialStory, reduced } from './opening.js';
-import { enterRoom, exitRoom, pauseForLayer } from './cinema.js';
+import { pauseForLayer } from './cinema.js';
 import { readStory, closeStory } from './stories.js';
 export function dialogs(navigate, queue) {
   const q = (s) => document.querySelector(s),
@@ -45,23 +45,18 @@ export function dialogs(navigate, queue) {
     hideMenu();
   };
   q('.credit').onclick = () => q('#credits').showModal();
-  async function show(key, el, push = true) {
+  function show(key, el, push = true) {
     if (layer || leaving) return;
     origin = { el, y: window.scrollY };
-    if (key === 'garage') {
-      if (!(await enterRoom())) return;
-    } else {
-      pauseForLayer(true);
-      readStory(key);
-    }
+    pauseForLayer(true);
+    readStory(key);
     layer = key;
     if (push) history.pushState({ key }, '', '#' + key);
   }
   async function dismiss() {
     if (!layer || leaving) return;
     leaving = true;
-    if (layer === 'garage') await exitRoom();
-    else await closeStory();
+    await closeStory();
     origin.el.focus({ preventScroll: true });
     window.scrollTo(0, origin.y);
     pauseForLayer(false);
@@ -72,21 +67,18 @@ export function dialogs(navigate, queue) {
   function back() {
     if (!leaving && layer) history.back();
   }
-  for (const dialog of all('#story,#viewer'))
-    dialog.oncancel = (e) => {
-      e.preventDefault();
-      back();
-    };
+  q('#story').oncancel = (e) => {
+    e.preventDefault();
+    back();
+  };
   window.addEventListener('popstate', (e) => {
     const key = e.state?.key;
     if (!key) dismiss();
-    else if (!layer)
-      show(key, key === 'garage' ? q('#inspect') : q('[data-story="' + key + '"]'), false);
+    else if (!layer) show(key, q('[data-story="' + key + '"]'), false);
   });
   if (initialStory) {
     history.replaceState(null, '', location.pathname + location.search);
-    const origin =
-      initialStory === 'garage' ? q('#inspect') : q('[data-story="' + initialStory + '"]');
+    const origin = q('[data-story="' + initialStory + '"]');
     show(initialStory, origin);
   }
   document.addEventListener('click', async (e) => {
@@ -96,7 +88,6 @@ export function dialogs(navigate, queue) {
       if (menu.open) await hideMenu();
       navigate(b.dataset.go);
     } else if (b.hasAttribute('data-return')) back();
-    else if (b.id === 'inspect') show('garage', b);
     else if (b.dataset.story) show(b.dataset.story, b);
     else if (b.hasAttribute('data-undo')) {
       queue();

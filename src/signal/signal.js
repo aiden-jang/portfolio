@@ -208,12 +208,13 @@ export function signal(queue, auto) {
   if (
     !auto &&
     now < release &&
-    Math.abs(raw - soft) < 0.34 &&
+    Math.abs(raw - soft) < 0.46 &&
     Math.abs(raw - soft) > 0.0008 &&
     raw > 0 &&
     raw < 1
   ) {
-    soft = raw - (raw - soft) * Math.exp(-dt / 54);
+    const gap = (raw - soft) * Math.exp(-dt / 60);
+    soft = raw - Math.max(-0.19, Math.min(0.19, gap));
     queue();
   } else soft = raw;
   const p = soft < 0.001 ? 0 : soft > 0.999 ? 1 : soft;

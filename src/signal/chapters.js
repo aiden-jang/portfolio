@@ -1,3 +1,4 @@
+import { restoreVisit } from '../garagePage/visit';
 import { section, reduced as mobile } from './opening.js';
 const one = (s) => document.querySelector(s);
 const nav = one('.siteNav');
@@ -59,6 +60,10 @@ function travel(reverse = false) {
   run = requestAnimationFrame(step);
 }
 export const playingMove = () => !!run;
+const restoreGarage = () => restoreVisit(one('#inspect'), one('.garage'));
+addEventListener('pageshow', (event) => {
+  if (event.persisted) restoreGarage();
+});
 export function startFrom(stops) {
   getStops = stops;
   if (!section) return;
@@ -73,6 +78,7 @@ export function startFrom(stops) {
   ]).then(() => {
     if (started) return;
     go();
+    if (section === 'garage') restoreGarage();
     if (section === 'move' && !mobile.matches) {
       const start = performance.now();
       function when() {

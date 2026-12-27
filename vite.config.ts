@@ -37,6 +37,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         portfolio: resolve(__dirname, 'index.html'),
+        garage: resolve(__dirname, 'garage/index.html'),
         signal: resolve(__dirname, 'signal/index.html'),
         cases: resolve(__dirname, 'case-template.html'),
         personal: resolve(__dirname, 'personal-template.html'),

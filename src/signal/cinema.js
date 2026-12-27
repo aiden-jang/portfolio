@@ -7,8 +7,7 @@ const q = (s) => document.querySelector(s);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const film = q('#film'),
   final = q('#finale'),
-  intro = q('.open'),
-  viewer = q('#viewer');
+  intro = q('.open');
 const box = { x: 0, y: 0, w: 0, h: 0, current: false, phone: false };
 let studio,
   setup,
@@ -52,8 +51,7 @@ function display() {
 let early = false,
   slowFrames = 0,
   lightPass = false;
-const garage = garageControls({ load, refresh, unavailable: () => failed, ready: () => !!studio });
-export const { enterRoom, exitRoom } = garage;
+const garage = garageControls({ load, refresh, unavailable: () => failed });
 const edit = timeline();
 const filmHost = film.parentNode;
 function load() {
@@ -75,7 +73,6 @@ function load() {
         playing = false;
         display();
         q('[data-toggle]').hidden = true;
-        q('#inspect').textContent = 'Visit Garage ↗';
       });
   return setup;
 }
@@ -132,14 +129,14 @@ function prepareAhead() {
 function paint(now, stillFrame = false) {
   scheduled = 0;
   if (document.hidden || !active || !studio) return;
-  const isOpening = hero && !garage.opened;
-  if (!isOpening && !garage.opened && (!near || reduced.matches)) return;
+  const isOpening = hero;
+  if (!isOpening && (!near || reduced.matches)) return;
   if (isOpening && early) return;
   if (isOpening && !playing && !film.classList.contains('ready') && !matchPose && reduced.matches)
     return;
   if (!dirty && (!isOpening || !playing)) return;
   dirty = false;
-  const target = garage.opened ? viewer.querySelector('canvas') : isOpening ? film : final;
+  const target = isOpening ? film : final;
   const w = target.clientWidth,
     h = target.clientHeight;
   if (!w || !h) return;
@@ -227,7 +224,7 @@ export function syncCinema(showHero, showFinal, progress, pose) {
     clearTimeout(quietFrame);
     if (pose && studio && !early && !pose.automatic && pose.t < 0.6)
       quietFrame = setTimeout(() => {
-        if (pose === matchPose && hero && active && !garage.opened && !document.hidden) {
+        if (pose === matchPose && hero && active && !document.hidden) {
           dirty = true;
           paint(performance.now(), true);
         }
@@ -252,10 +249,10 @@ export function syncCinema(showHero, showFinal, progress, pose) {
   if (garage.travel(progress)) dirty = true;
   if (!studio && !failed && ((hero && (playing || (pose && !early))) || (near && !reduced.matches)))
     load();
-  if (hero && studio && pose && active && !document.hidden && !garage.opened) {
+  if (hero && studio && pose && active && !document.hidden) {
     if (scheduled) cancelAnimationFrame(scheduled);
     paint(performance.now());
-  } else if (hero || near || garage.opened) start();
+  } else if (hero || near) start();
 }
 export function pauseForLayer(value) {
   active = !value;

@@ -125,7 +125,7 @@ export function createWideShots(renderer, model, city, river, environment) {
     renderer.setViewport(0, 0, w, h);
     renderer.clear();
     renderer.render(scene, camera);
-    if (ferrari && state.travel === 0 && state.inspect === 0 && state.match === 0) {
+    if (ferrari && state.travel === 0 && state.match === 0) {
       point.set(0.55142, 0.6511, -2.18086).project(camera);
       return { x: (point.x + 1) / 2, y: (1 - point.y) / 2 };
     }

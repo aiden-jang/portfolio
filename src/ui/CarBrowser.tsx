@@ -1,3 +1,4 @@
+import { standaloneGarage } from '../garagePage/standalone';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CARS, GARAGE_INDICES } from '../config';
@@ -180,8 +181,14 @@ export function CarBrowser({
     >
       <header className="car-browser-heading">
         <div>
-          <h2 id="car-browser-title">Pick your ride.</h2>
-          {matched && <p>Keep the angle. Change the car.</p>}
+          <h2 id="car-browser-title">{standaloneGarage ? 'Choose a car' : 'Pick your ride.'}</h2>
+          {standaloneGarage ? (
+            <p>
+              {GARAGE_INDICES.length} featured · {archiveCars.length} in the archive
+            </p>
+          ) : (
+            matched && <p>Keep the angle. Change the car.</p>
+          )}
         </div>
         <button type="button" aria-label="Close car browser" onClick={onClose}>
           <ControlIcon name="close" />
@@ -214,7 +221,11 @@ export function CarBrowser({
         </details>
       </div>
       <footer className="car-browser-footer">
-        <span>Individual model licenses apply. Credits in Contact.</span>
+        <span>
+          {standaloneGarage
+            ? 'Select the artist’s name for model credits.'
+            : 'Individual model licenses apply. Credits in Contact.'}
+        </span>
         <span role="status">{error ?? (loading ? `Loading ${CARS[index].name}…` : '')}</span>
         <span className="keyboard-hint">Arrow keys to browse · Enter to choose</span>
       </footer>

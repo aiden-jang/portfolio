@@ -1,15 +1,18 @@
+import { returnPoint } from '../garagePage/visit';
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const sections = ['work', 'iodine', 'move', 'experience', 'garage', 'contact'];
 export const stories = {
   meanwhile: 'work',
   iodine: 'iodine',
   'request-batching': 'experience',
-  garage: 'garage',
 };
 const fragment = location.hash.slice(1);
 export const initialStory = Object.hasOwn(stories, fragment) ? fragment : null;
 const start = new URLSearchParams(location.search).get('start');
-export const section = stories[initialStory] || (sections.includes(start) ? start : null);
+export const section =
+  returnPoint() || fragment === 'garage'
+    ? 'garage'
+    : stories[initialStory] || (sections.includes(start) ? start : null);
 export const modelPath = '/models/ferrari-f120-f40.glb';
 let model;
 export function takeModel() {

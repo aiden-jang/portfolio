@@ -785,15 +785,20 @@ dialog p {
   background-image: var(--cv);
 }
 
-.garage[data-car='1'] {
-  --chosen: var(--rs);
+.last[data-poster='1'] {
+  --chosen: url(./assets/roof-1-wide.webp);
 }
-.garage[data-car='2'] {
-  --chosen: var(--cv);
+.last[data-poster='2'] {
+  --chosen: url(./assets/roof-2-wide.webp);
 }
-.last[data-poster='1'] .still {
-  background: var(--rs) center/contain no-repeat;
+@media (orientation: portrait) {
+  .last[data-poster='1'] {
+    --chosen: url(./assets/roof-1-tall.webp);
+  }
+  .last[data-poster='2'] {
+    --chosen: url(./assets/roof-2-tall.webp);
+  }
 }
-.last[data-poster='2'] .still {
-  background: var(--cv) center/contain no-repeat;
+.last:is([data-poster='1'], [data-poster='2']) .still {
+  background: var(--chosen) 68% center/cover no-repeat;
 }

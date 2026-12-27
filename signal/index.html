@@ -6,7 +6,36 @@
     <meta name="theme-color" content="#060b16" />
     <meta name="robots" content="noindex,nofollow" />
     <title>Signal — Aiden Jang</title>
-    <link rel="icon" href="data:," />
+    <meta
+      name="description"
+      content="Aiden Jang, full-stack engineer in New York. Explore my projects, engineering case studies and interactive 3D Garage."
+    />
+    <link rel="canonical" href="https://www.aidenjang.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Aiden Jang · Full-Stack Engineer" />
+    <meta
+      property="og:description"
+      content="Selected work, engineering case studies and a 3D car collection by Aiden Jang."
+    />
+    <meta property="og:image" content="https://www.aidenjang.com/og-f40-dusk.png" />
+    <meta property="og:image:alt" content="Aiden Jang’s Ferrari F40 at dusk" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon-after-hours.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-after-hours.png" />
+    <link
+      rel="preload"
+      as="image"
+      href="/src/signal/assets/blue-tall.webp"
+      media="(prefers-reduced-motion: no-preference) and (max-width: 720px) and (orientation: portrait)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="/src/signal/assets/blue-wide.webp"
+      media="(prefers-reduced-motion: no-preference) and (min-width: 721px), (prefers-reduced-motion: no-preference) and (orientation: landscape)"
+      fetchpriority="high"
+    />
     <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
     <script>
       if (new URLSearchParams(location.search).get('preview') !== 'signal') location.replace('/');
@@ -27,6 +56,9 @@
     >
     <div class="frame">
       <main class="site a">
+        <button type="button" class="workShortcut" data-project="meanwhile">
+          Skip to selected work
+        </button>
         <header class="siteNav">
           <button data-go="home" class="aj" aria-label="Aiden Jang, back to top">AJ</button
           ><span class="state" role="status"></span>
@@ -117,6 +149,9 @@
                     >
                   </div>
                 </div>
+                <button type="button" class="workShortcut" data-project="iodine">
+                  Next project, Iodine
+                </button>
               </article>
               <div class="optic" aria-hidden="true">
                 <canvas class="world"></canvas><canvas class="pulse"></canvas>
@@ -161,6 +196,9 @@
                     </div>
                   </div>
                 </div>
+                <button type="button" class="workShortcut" data-project="meanwhile">
+                  Previous project, meanwhile
+                </button>
               </article>
             </div>
           </section>
@@ -204,11 +242,12 @@
             <div class="carCopy">
               <h2>Ferrari F40</h2>
               <div class="carAction">
-                <button class="line" id="inspect">Open in Garage <i>↗</i></button
+                <a class="line" id="inspect" href="/garage/?car=0&amp;light=blue"
+                  >Explore Garage <i aria-hidden="true">↗</i></a
                 ><span id="loading" aria-live="polite"></span>
               </div>
             </div>
-            <div class="picker">
+            <div class="picker" role="group" aria-label="Featured cars">
               <button data-car-pick="0" aria-pressed="true" aria-label="Select Ferrari F40">
                 <span class="thumb"></span><span>F40</span></button
               ><button
@@ -261,9 +300,9 @@
         ><a data-resume target="_blank" rel="noopener">Résumé <i>↗</i></a>
       </div>
     </dialog>
-    <dialog id="credits">
+    <dialog id="credits" aria-labelledby="model-credits">
       <form method="dialog"><button>Close ×</button></form>
-      <h2>Garage credits</h2>
+      <h2 id="model-credits">Garage credits</h2>
       <div class="licenses"></div>
       <p>
         The original models have been adapted for the portfolio with new materials, lights and
@@ -275,16 +314,6 @@
       <h2 id="archiveLabel">All projects</h2>
     </dialog>
     <dialog id="story" aria-labelledby="storyTitle"></dialog>
-    <dialog id="viewer" aria-label="Interactive Garage">
-      <div class="room"></div>
-      <div class="viewNav"><button data-return>← Back</button><span></span></div>
-      <div class="orbitControls">
-        <span>Drag to orbit</span><button data-turn="-1" aria-label="Rotate left">←</button
-        ><button data-turn="1" aria-label="Rotate right">→</button
-        ><button data-zoom="-1" aria-label="Zoom out">−</button
-        ><button data-zoom="1" aria-label="Zoom in">+</button><button data-reset>Reset</button>
-      </div>
-    </dialog>
     <div id="bridge" aria-hidden="true"><canvas></canvas></div>
   </body>
 </html>

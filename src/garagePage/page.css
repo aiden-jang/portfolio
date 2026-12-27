@@ -1,0 +1,158 @@
+html[data-garage-page],
+[data-garage-page] body {
+  --color-bg: #060b16;
+  --color-neon: #ff825e;
+  background: #060b16;
+}
+.garage-arrival {
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 90px 5vw 56px;
+  background: radial-gradient(ellipse at 60% 54%, #273650, #060b16 72%);
+  color: #fff8ec;
+}
+.garage-arrival h1 {
+  font-size: clamp(32px, 7vw, 96px);
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+.garage-arrival > :first-child {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  left: 5vw;
+}
+.garage-arrival :is(a, button) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.garage-arrival > button:not(:first-child) {
+  border-bottom: 1px solid #ff8058;
+}
+.garage-arrival img {
+  width: min(640px, 76vw);
+  max-height: 43svh;
+  object-fit: contain;
+}
+[data-garage-page] .garage-studio {
+  --shell: #0d1623;
+  --ivory: #fff9ef;
+  --muted: #c4cbda;
+  --rim: #324057;
+  --viewer-text: var(--ivory);
+  --viewer-muted: var(--muted);
+  --viewer-accent: #ff8969;
+  --viewer-rule: #bfcce140;
+}
+[data-garage-page] .studio-viewer:not([data-studio-tool]) .garage-studio-title h2 {
+  letter-spacing: -0.06em;
+  font-weight: 460;
+  line-height: 1.03;
+  font-size: min(10cqw, 80px);
+}
+[data-garage-page] .studio-viewer:not([data-studio-tool]) .garage-studio-title h2 span {
+  display: inline-block;
+  transform: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+[data-garage-page] .garage-studio .studio-rail-menu .studio-preset-switch {
+  width: 100%;
+  gap: 0 14px;
+  justify-content: space-between;
+}
+[data-garage-page] .studio-rail-menu .studio-preset-switch button {
+  font-size: 14px;
+}
+[data-garage-page] .garage-arrival-thumbnail {
+  background: radial-gradient(ellipse at 50% 46%, #16253c 0%, #050b16 72%);
+}
+[data-garage-page] .studio-return:focus:not(:focus-visible) {
+  outline: none;
+}
+@media (max-width: 767px), (max-height: 550px) and (orientation: landscape) {
+  [data-garage-page] .studio-viewer:not([data-studio-tool]) .garage-studio-title h2 {
+    font-size: min(9.3vw, 44px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root) {
+    animation-duration: 0.36s;
+  }
+  ::view-transition-new(root) {
+    animation-duration: 0.42s;
+  }
+}
+
+[data-garage-page] .garage-blue-frame {
+  background: #091221;
+}
+[data-garage-page] .garage-arrival-thumbnail img {
+  mask-image: radial-gradient(ellipse, #000 46%, transparent 73%);
+}
+[data-garage-page] .garage-studio .studio-rail-menu,
+[data-garage-page] .car-browser {
+  background: #0b1422;
+  color: #fff9ef;
+  border: 1px solid #bfcce140;
+  border-radius: 8px;
+  --color-neon: #ff8969;
+}
+[data-garage-page] .car-browser :is(header, footer) {
+  background: #0b1422;
+  border-color: #bfcce140;
+}
+[data-garage-page] .car-browser-heading h2 {
+  letter-spacing: -0.055em;
+  font-weight: 460;
+}
+[data-garage-page] .car-browser-card a {
+  display: block;
+  min-height: 28px;
+  font-size: 12px;
+  color: #c1ccdf;
+}
+[data-garage-page] .car-browser-card a:is(:hover, :focus-visible) {
+  color: #fff9ef;
+}
+[data-garage-page] .car-browser .car-option[aria-pressed='true'] {
+  border-color: #ff8969;
+}
+@media (hover: none), (max-width: 767px) {
+  [data-garage-page] .car-browser .keyboard-hint {
+    display: none;
+  }
+  [data-garage-page] .car-browser-card a {
+    min-height: 40px;
+    padding-top: 6px;
+  }
+}
+
+[data-garage-page] .studio-scene-status[data-load-failed='true']:not(.studio-matched-status) {
+  inset: auto auto max(112px, 16svh) 50%;
+  transform: translateX(-50%);
+  width: min(90vw, 480px);
+  justify-content: space-between;
+  gap: 18px;
+  padding: 10px 18px;
+  background: #0b1422ed;
+  border: 1px solid #bfcce140;
+}
+[data-garage-page] .studio-scene-status[data-load-failed='true'] button {
+  color: #ff997a;
+  min-height: 44px;
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  [data-garage-page] .studio-scene-status[data-load-failed='true']:not(.studio-matched-status) {
+    bottom: 65px;
+    padding-block: 0;
+  }
+}

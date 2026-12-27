@@ -71,6 +71,9 @@ function reading(index) {
   }
 }
 reportButtons.forEach((b, i) => b.addEventListener('click', () => reading(i)));
+for (const button of document.querySelectorAll('[data-project]')) {
+  button.onclick = () => jump(button.dataset.project);
+}
 one('.indexLink').onclick = () => {
   projects.querySelectorAll('img[data-src]').forEach((im) => {
     im.src = im.dataset.src;
