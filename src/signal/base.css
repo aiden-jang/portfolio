@@ -72,6 +72,16 @@ figure {
 i {
   font-style: normal;
 }
+#summary {
+  padding: 8vw;
+  line-height: 1.8;
+}
+#summary a {
+  text-decoration: underline;
+}
+#summary + .frame {
+  display: none;
+}
 .frame {
   width: 100%;
 }

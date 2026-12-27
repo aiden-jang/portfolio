@@ -146,12 +146,15 @@ to derive visibility from actual section positions.
 
 ## Portfolio navigation
 
-The home header links to Experience, Projects and Contact on the same page.
-Projects lands on `#sec-work` and remains highlighted through `#sec-more-work`.
-The link above meanwhile. opens `/work/#projects-heading`. Both pages share the
-Human and Agent controls and Markdown profile. On the homepage, `#agent` keeps
-the current scene mounted and inactive so Human can restore the reading position.
-The Work index still supports `/work/#agent`.
+The homepage loads Signal from `index.html` and `src/signal/main.js`. Work, Experience,
+Garage and Contact are scroll destinations. The three featured cars stay in the
+page. Explore Garage opens `/garage/` with the selected car and lighting. Back
+restores the selection, scroll position and keyboard focus. A direct Garage
+visit returns to `/?start=garage`.
+
+The Work index retains the Human and Agent views and Markdown profile.
+Saved scene parameters, story links and older project and section anchors
+open the previous reader at `/classic/`. The Work index supports `/work/#agent`.
 
 ## Projects and dialogs
 
@@ -166,7 +169,7 @@ open-source projects or the employer case studies.
 `src/ui/personalRoutes.ts` maps project IDs to pages under `/cases/` and to
 the relevant demonstration. Vite renders the initial page and its social
 metadata at build time. The personal pages use a separate browser entry so
-opening a shared link does not load the garage. The homepage keeps the
+opening a shared link does not load the garage. The classic reader keeps the
 `#work/` links for quick notes and screenshot inspection. Sharing from those
 notes uses the project’s canonical URL. `legacyProjectLink.ts` upgrades saved
 Meanwhile anchors and query parameters before navigation runs.
@@ -208,10 +211,10 @@ Use `--portfolio-header-height` for section offsets and preserve reduced motion.
 
 ## Initial HTML and search metadata
 
-`index.html` includes an HTML introduction, experience and contact links inside
-`#root`. This is readable before JavaScript loads and when JavaScript is disabled.
-`src/main.tsx` mounts the React app with `createRoot`, replacing that introduction;
-the page is not server-rendered or hydrated.
+`index.html` includes native navigation, work, résumé and contact links until
+Signal initializes. The classic React app and generated case pages use
+`classic/index.html` for their initial HTML. The case builder replaces the
+classic summary with the appropriate reader before writing the page.
 
 The HTML head owns canonical, social and structured profile metadata. Employer
 information is omitted from the structured profile and excluded from snippets with

@@ -8,9 +8,7 @@ import { portfolioIcons } from './scripts/portfolio-icons';
 function servePageAliases(server: ViteDevServer | PreviewServer) {
   const pageAliases: Connect.NextHandleFunction = (request, _response, next) => {
     const url = new URL(request.url ?? '/', 'http://localhost');
-    if (url.pathname === '/' && url.searchParams.get('preview') === 'signal') {
-      request.url = '/signal/index.html' + url.search;
-    } else if (/^\/work\/?$/.test(url.pathname) && url.searchParams.get('story') === 'dinner') {
+    if (/^\/work\/?$/.test(url.pathname) && url.searchParams.get('story') === 'dinner') {
       request.url = '/work/dinner/index.html' + url.search;
     }
     next();
@@ -38,6 +36,7 @@ export default defineConfig({
       input: {
         portfolio: resolve(__dirname, 'index.html'),
         garage: resolve(__dirname, 'garage/index.html'),
+        classic: resolve(__dirname, 'classic/index.html'),
         signal: resolve(__dirname, 'signal/index.html'),
         cases: resolve(__dirname, 'case-template.html'),
         personal: resolve(__dirname, 'personal-template.html'),

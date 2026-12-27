@@ -49,6 +49,7 @@ async function loadFeaturedCaseEntry() {
 }
 
 export function casePreviews(): Plugin {
+  const classic = fileURLToPath(new URL('../classic/index.html', import.meta.url));
   const pages = [
     { template: 'case-template.html', entry: '/src/cases.tsx', ids: storyIds },
     { template: 'personal-template.html', entry: '/src/personal.tsx', ids: personalIds },
@@ -64,7 +65,7 @@ export function casePreviews(): Plugin {
     enforce: 'pre',
     transformIndexHtml: {
       order: 'pre',
-      async handler(html, context) {
+      async handler(_html, context) {
         if (!context.server) return;
         const { pathname } = new URL(context.originalUrl ?? context.path, 'http://localhost');
         const personal = personalAtPath(pathname);
@@ -72,7 +73,10 @@ export function casePreviews(): Plugin {
         if (!id) return;
         const entry = await context.server.ssrLoadModule('/scripts/featured-case-entry.tsx');
         return casePage(
-          html.replace('/src/main.tsx', personal ? '/src/personal.tsx' : '/src/cases.tsx'),
+          readFileSync(classic, 'utf8').replace(
+            '/src/main.tsx',
+            personal ? '/src/personal.tsx' : '/src/cases.tsx',
+          ),
           id,
           entry.featuredCaseEntry,
         );
@@ -84,9 +88,8 @@ export function casePreviews(): Plugin {
     load(id) {
       const entry = templates.get(id);
       if (!entry) return;
-      const source = fileURLToPath(new URL('../index.html', import.meta.url));
-      this.addWatchFile(source);
-      return readFileSync(source, 'utf8').replace('/src/main.tsx', entry);
+      this.addWatchFile(classic);
+      return readFileSync(classic, 'utf8').replace('/src/main.tsx', entry);
     },
     generateBundle: {
       order: 'post',

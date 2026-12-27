@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-const preview = '/?preview=signal';
 for (const [width, height] of [
   [1440, 900],
   [390, 844],
@@ -13,7 +12,7 @@ for (const [width, height] of [
     page.on('request', (request) => {
       if (request.url().endsWith('.glb')) cars++;
     });
-    await page.goto(preview);
+    await page.goto('/');
     await expect(page.locator('.identity h1')).toHaveText('Aiden Jang');
     await expect(page.locator('.state')).toHaveText('Reduced motion');
     await expect(page.locator('.open .controls [data-go=work]')).toBeVisible();
@@ -52,16 +51,25 @@ for (const [width, height] of [
     expect(errors).toEqual([]);
   });
 }
-test('Signal is opt-in and does not load on the public homepage', async ({ page }) => {
+test('the public homepage opens Signal and defers the collection to Explore Garage', async ({
+  page,
+}) => {
   const requests: string[] = [];
   page.on('request', (request) => requests.push(request.url()));
-  await page.goto('/signal/');
-  await expect(page).toHaveURL('/');
-  await expect(page.locator('.openingTrack')).toHaveCount(0);
-  requests.length = 0;
   await page.goto('/');
-  await expect(page.locator('.openingTrack')).toHaveCount(0);
-  expect(requests.filter((url) => url.includes('/assets/signal-'))).toEqual([]);
+  await expect(page.locator('.openingTrack')).toHaveCount(1);
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
+    'href',
+    'https://www.aidenjang.com/',
+  );
+  await expect(page.locator('meta[name=robots][content*=noindex]')).toHaveCount(0);
+  await expect(page.locator('#inspect')).toHaveAttribute('href', /^\/garage\/\?car=0/);
+  await expect(page.locator('.garage-studio')).toHaveCount(0);
+  expect(requests.filter((url) => /\/assets\/(?:GarageStudio|garage|classic)-/.test(url))).toEqual(
+    [],
+  );
+  await page.goto('/?preview=signal&start=garage');
+  await expect(page.locator('#inspect')).toBeInViewport();
 });
 test('Signal keeps work and contact available when WebGL is unavailable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -73,7 +81,7 @@ test('Signal keeps work and contact available when WebGL is unavailable', async 
       },
     });
   });
-  await page.goto(preview);
+  await page.goto('/');
   await expect(page.locator('.open')).toHaveClass(/unavailable/);
   await page.locator('.open .controls [data-go=work]').click();
   await expect(page.locator('#meanTitle')).toBeInViewport();

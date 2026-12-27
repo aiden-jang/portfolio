@@ -53,5 +53,5 @@ export function acceptVisit() {
 
 export function backToSignal() {
   if (history.state?.fromSignal && history.length > 1) history.back();
-  else location.replace('/?preview=signal&start=garage');
+  else location.replace('/?start=garage');
 }

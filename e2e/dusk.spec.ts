@@ -10,7 +10,7 @@ for (const [width, height] of [
       if (r.url().includes('.glb')) models.push(r.url());
     });
     await page.setViewportSize({ width, height });
-    await page.goto('/?utm_source=portfolio');
+    await page.goto('/classic/?utm_source=portfolio');
     const hero = page.locator('#home');
     await expect(hero.getByRole('heading', { name: 'Aiden Jang' })).toBeVisible();
     await expect(hero.getByRole('button', { name: 'Play F40 film' })).toBeVisible();
@@ -30,7 +30,7 @@ for (const [width, height] of [
       );
     }
     await page.screenshot({ path: info.outputPath('work.jpg') });
-    await page.goto('/#contact');
+    await page.goto('/classic/#contact');
     await expect(page.locator('#contact a[href^="mailto:"]')).toBeInViewport();
     await page.getByRole('link', { name: 'Back to top' }).click();
     await expect(hero).toBeInViewport();
@@ -40,7 +40,7 @@ for (const [width, height] of [
 
 test('failed scene loading leaves the poster and contact usable', async ({ page }) => {
   await page.route('**/ferrari-f120-f40.glb', (route) => route.abort());
-  await page.goto('/');
+  await page.goto('/classic/');
   const hero = page.locator('#home');
   await hero.getByRole('button', { name: 'Play F40 film' }).click();
   await expect(hero.getByRole('button')).toHaveCount(0);
@@ -71,7 +71,7 @@ test('the F40 runs all six shots and settles on the rooftop', async ({
   const time = new Date('2026-01-01T12:00:00Z');
   await page.clock.install({ time });
   await page.clock.pauseAt(new Date(time.getTime() + 60000));
-  await page.goto('/');
+  await page.goto('/classic/');
   const hero = page.locator('#home');
   await expect(hero.locator('canvas')).toBeVisible({ timeout: 60000 });
   await hero.getByRole('button', { name: 'Pause F40 film' }).click();

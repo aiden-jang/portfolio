@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const entry = '/?preview=signal&start=garage';
+const entry = '/?start=garage';
 
 async function leaveSignal(page: Page) {
   await page.goto(entry);
@@ -112,7 +112,7 @@ test('keyboard visitors can visit both work chapters without a wheel', async ({ 
       },
     });
   });
-  await page.goto('/?preview=signal');
+  await page.goto('/');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Skip to selected work' })).toBeFocused({
     timeout: 3000,

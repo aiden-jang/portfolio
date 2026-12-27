@@ -9,17 +9,6 @@
   ],
   "rewrites": [
     {
-      "source": "/",
-      "has": [
-        {
-          "type": "query",
-          "key": "preview",
-          "value": "signal"
-        }
-      ],
-      "destination": "/signal/index.html"
-    },
-    {
       "source": "/work/",
       "has": [
         {

@@ -8,7 +8,9 @@ export const stories = {
 };
 const fragment = location.hash.slice(1);
 export const initialStory = Object.hasOwn(stories, fragment) ? fragment : null;
-const start = new URLSearchParams(location.search).get('start');
+const start =
+  new URLSearchParams(location.search).get('start') ||
+  (fragment === 'selected-work' ? 'work' : fragment);
 export const section =
   returnPoint() || fragment === 'garage'
     ? 'garage'

@@ -100,8 +100,8 @@ function WorkIndex() {
           <NavigationLinks>
             <a href="#experience">Experience</a>
             <a href="#projects-heading">Projects</a>
-            <a href="/?garage=studio">Garage</a>
-            <a href="/#sec-contact">Contact</a>
+            <a href="/garage/">Garage</a>
+            <a href="/#contact">Contact</a>
           </NavigationLinks>
           <ResumeButton inline />
           <PortfolioFormat agent={agent} />

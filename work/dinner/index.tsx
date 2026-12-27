@@ -149,7 +149,7 @@ function DinnerExhibit() {
             >
               Project notes <Icon name="arrow" />
             </a>
-            <a className="contact" href="/#sec-contact" aria-label="Contact" title="Contact">
+            <a className="contact" href="/#contact" aria-label="Contact" title="Contact">
               <Icon name="mail" />
             </a>
           </div>

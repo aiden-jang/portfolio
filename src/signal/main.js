@@ -17,6 +17,7 @@ import { opening } from './continuity.js';
 import { signal, stops } from './signal.js';
 import { sequel } from './sequel.js';
 import { captureReturn, syncCinema } from './cinema.js';
+document.getElementById('summary')?.remove();
 const q = (s) => document.querySelector(s);
 const all = (s) => Array.from(document.querySelectorAll(s));
 

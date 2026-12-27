@@ -49,9 +49,9 @@ for (const file of files.filter((file) => /\.(tsx?|css)$/.test(file) && file.inc
 
 const html = readFileSync(join(root, 'index.html'), 'utf8');
 const canonical = /rel="canonical" href="([^"]+)"/.exec(html)?.[1];
+const sitemap = readFileSync(join(root, 'public/sitemap.xml'), 'utf8');
 if (!canonical) issues.push('index.html has no canonical URL');
 else {
-  const sitemap = readFileSync(join(root, 'public/sitemap.xml'), 'utf8');
   const robots = readFileSync(join(root, 'public/robots.txt'), 'utf8');
   if (!sitemap.includes(`<loc>${canonical}</loc>`))
     issues.push('sitemap and canonical URL disagree');
@@ -63,7 +63,13 @@ else {
 }
 for (const match of html.matchAll(/(?:href|src)="(\/[^"#]+)"/g)) {
   const owner = join(root, 'index.html');
-  const path = match[1];
+  const path = new URL(match[1], canonical).pathname;
+  if (/^\/cases\/[\w-]+\/$/.test(path)) {
+    if (!sitemap.includes('<loc>' + new URL(path, canonical).href + '</loc>'))
+      issues.push('Unknown case page ' + path);
+    requireFile(join(root, 'classic/index.html'), owner);
+    continue;
+  }
   const file = path.endsWith('/')
     ? join(root, path, 'index.html')
     : join(root, path.startsWith('/src/') ? '' : 'public', path);

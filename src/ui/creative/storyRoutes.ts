@@ -51,6 +51,7 @@ export function storyAtLocation({ pathname, search }: Pick<Location, 'pathname' 
 }
 
 export function portfolioPath(path: string) {
+  if (path === '/classic/' || path === '/classic/index.html') return '/';
   const match = caseRoute(path);
   return match ? path.slice(0, match.index + 1) : path;
 }

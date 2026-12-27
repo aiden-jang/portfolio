@@ -3,7 +3,7 @@ import { DEFAULT_CAR_INDEX } from '../src/cars';
 import { DEFAULT_LIGHTING } from '../src/lighting';
 
 test('only the default showroom entry requests an early Corvette image', async ({ page }) => {
-  await page.route('**/assets/portfolio-*.js', (route) => route.abort());
+  await page.route('**/assets/classic-*.js', (route) => route.abort());
   const requested: string[] = [];
   page.on('request', (request) => {
     if (request.url().includes('/showroom/corvette/after-hours-')) requested.push(request.url());
