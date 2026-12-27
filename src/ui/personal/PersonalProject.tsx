@@ -81,7 +81,7 @@ export function PersonalProject({ id, initialUrl }: { id: PersonalId; initialUrl
   const item = WORK_ITEMS.find((entry) => workId(entry) === id)!;
   const name = projectName(id);
   const story = projects[id];
-  const back = !initialUrl && workOrigin() ? indexHref() : '/work/#row-' + id;
+  const back = !initialUrl && workOrigin() ? indexHref() : '/#projects/' + id;
   const url = new URL(personalHref(id), initialUrl ?? location.href).href;
   const links = [...(item.link ? [item.link] : []), ...(item.links ?? [])];
   return (
@@ -93,7 +93,7 @@ export function PersonalProject({ id, initialUrl }: { id: PersonalId; initialUrl
       <nav className="pp-nav" aria-label="Project navigation">
         <div className="pp-shell">
           <a className="pp-back" href={back} onClick={followWorkIndex}>
-            <ControlIcon name="arrow" /> Work
+            <ControlIcon name="arrow" /> Projects
           </a>
           <strong>{name}</strong>
           <ShareProject key={id} url={url} />
@@ -145,7 +145,7 @@ export function PersonalProject({ id, initialUrl }: { id: PersonalId; initialUrl
         </div>
         <footer className="pp-footer">
           <a className="pp-back" href={back} onClick={followWorkIndex}>
-            <ControlIcon name="arrow" /> All work
+            <ControlIcon name="arrow" /> All projects
           </a>
           <a
             className="pp-play"

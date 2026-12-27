@@ -3,13 +3,36 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#141513" />
+    <meta name="theme-color" content="#060b16" />
     <link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon-after-hours.svg" sizes="any" />
     <link rel="mask-icon" href="/pinned-tab.svg" color="#526c83" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-after-hours.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <title>Work · Aiden Jang</title>
+    <title>Projects · Aiden Jang</title>
+    <meta name="robots" content="noindex,follow" />
+    <style>
+      html {
+        background: #060b16;
+        color: #fff9f1;
+        font: 16px/1.55 system-ui;
+      }
+      .index-page a {
+        color: inherit;
+      }
+      #work-root > main {
+        padding-block: 1em;
+        animation: show-links 0s 0.55s backwards;
+      }
+      @keyframes show-links {
+        from {
+          visibility: hidden;
+        }
+      }
+      #work-root > main li {
+        margin-block: 0.65em;
+      }
+    </style>
     <meta
       name="description"
       content="Engineering case studies and playable demos from Aiden Jang’s software portfolio."
@@ -17,7 +40,7 @@
     <link rel="canonical" href="https://www.aidenjang.com/work/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Aiden Jang" />
-    <meta property="og:title" content="Work · Aiden Jang" />
+    <meta property="og:title" content="Projects · Aiden Jang" />
     <meta
       property="og:description"
       content="Engineering case studies and playable demos from Aiden Jang’s software portfolio."
@@ -34,7 +57,7 @@
       content="Aiden Jang’s selected work with Pacific earthquake markers from meanwhile. and a highlighted .trim() edit in Iodine."
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Work · Aiden Jang" />
+    <meta name="twitter:title" content="Projects · Aiden Jang" />
     <meta
       name="twitter:description"
       content="Engineering case studies and playable demos from Aiden Jang’s software portfolio."
@@ -66,9 +89,7 @@
             <a href="/#contact">Contact</a>
           </nav>
         </header>
-        <header class="index-masthead">
-          <h1>Work <span class="title-script">index</span></h1>
-        </header>
+        <h1>Aiden Jang</h1>
         <h2 id="experience">Experience</h2>
         <ul>
           <li>

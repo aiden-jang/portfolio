@@ -117,7 +117,7 @@ it('prioritizes the garage in the showroom and portfolio actions when reading', 
     useAppStore.setState({ sectionIndex: 2 });
     const list = build();
     expect(list.slice(0, 4).map(({ label }) => label)).toEqual([
-      'Work index',
+      'All projects',
       'Experience',
       'Résumé',
       'Copy email',

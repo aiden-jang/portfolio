@@ -37,8 +37,10 @@ export function AboutReel() {
     let wantsPlayback = !reduced.matches && !saveData();
     let attempt = 0;
     let resumeTime = 0;
+    let reloadSource = false;
 
     function setSource() {
+      reloadSource = false;
       const format = size.matches ? 'phone' : 'desktop';
       player.src = media[format].video;
       setFormat(format);
@@ -54,7 +56,7 @@ export function AboutReel() {
     async function play() {
       if (!wantsPlayback || !visible || document.hidden || !player.paused) return;
       const ticket = ++attempt;
-      if (!player.src || player.error) {
+      if (!player.src || player.error || reloadSource) {
         setSource();
         setPhase('loading');
       } else if (player.ended) {
@@ -67,7 +69,8 @@ export function AboutReel() {
         if (ticket !== attempt) return;
         wantsPlayback = false;
         const blocked = error instanceof DOMException && error.name === 'NotAllowedError';
-        setPhase(blocked ? 'ready' : 'error');
+        if (blocked) setPhase('ready');
+        else failed();
       }
     }
 
@@ -116,6 +119,9 @@ export function AboutReel() {
       setPhase('ended');
     }
     function failed() {
+      // play() may reject before the browser sets player.error. Retry from a fresh source.
+      ++attempt;
+      reloadSource = true;
       wantsPlayback = false;
       // WebKit can leave paused false after a media error.
       player.pause();

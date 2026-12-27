@@ -93,31 +93,27 @@ for (const [width, height] of [
       );
       await expect(favorite).toHaveAttribute('aria-pressed', 'true');
       await expect(notes).toBeFocused();
-      await page.getByRole('link', { name: '← Work index' }).click();
-      await expect(page).toHaveURL(/\/work\/#project-wherever$/);
+      await page.getByRole('link', { name: '← All projects' }).click();
+      await expect(page).toHaveURL(/\/#projects\/wherever$/);
       await expect(origin).toBeFocused();
     });
     test('Work index and browser history restore the selected engineering row', async ({
       page,
     }) => {
-      await page.goto('/work/');
-      const resume = page.getByRole('link', { name: /Résumé/ });
+      await page.goto('/work/#experience');
+      await expect(page).toHaveURL('/#experience');
+      const open = page.getByRole('button', { name: 'Engineering work', exact: true });
+      await expect(open).toBeInViewport();
+      await expect(page.locator('.rows .role')).toHaveCount(2);
+      await open.click();
+      const experience = page.getByRole('dialog', { name: 'Engineering work' });
+      const resume = experience.getByRole('link', { name: /Résumé/ });
       await expect(resume).toHaveCount(1);
-      await expect(resume).toBeInViewport({ ratio: 1 });
       await expect(resume).toHaveAttribute('href', '/Aiden_Jang_Resume.pdf');
       await expect(resume).toHaveAttribute('target', '_blank');
-      if (width < 600) await page.getByRole('button', { name: 'Navigation menu' }).click();
-      await page.getByRole('link', { name: 'Experience', exact: true }).click();
-      await expect(page.getByRole('heading', { name: 'Experience', exact: true })).toBeInViewport();
-      if (width < 600) await page.getByRole('button', { name: 'Navigation menu' }).click();
-      await page
-        .getByRole('navigation', { name: 'Portfolio' })
-        .getByRole('link', { name: 'Projects' })
-        .click();
-      await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeInViewport();
-      if (width < 600) await page.getByRole('button', { name: 'Navigation menu' }).click();
-      await page.getByRole('link', { name: 'Experience', exact: true }).click();
-      const experience = page.getByRole('region', { name: 'Experience', exact: true });
+      await experience.getByRole('button', { name: 'Projects', exact: true }).click();
+      await expect(page.getByRole('heading', { name: /^Projects/ })).toBeInViewport();
+      await page.getByRole('button', { name: 'Engineering', exact: true }).click();
       const rows = experience.locator('a.experience-outcome');
       await expect(rows).toHaveCount(10);
       const first = rows.filter({ hasText: 'Publisher platform' });
@@ -126,7 +122,7 @@ for (const [width, height] of [
       const preview = experience.locator('.engineering-preview');
       await expect(preview).toBeVisible();
       const panel = (await preview.boundingBox())!;
-      const timeline = (await experience.locator('.experience-history').boundingBox())!;
+      const timeline = (await experience.locator('#engineeringTitle').boundingBox())!;
       expect(timeline.y + timeline.height).toBeLessThan(panel.y);
       const row = experience.locator('a.experience-outcome[href="/cases/native-ads/"]');
       if (width > 1100) {
@@ -149,7 +145,7 @@ for (const [width, height] of [
       const position = (await row.boundingBox())!.y;
       await row.click();
       await expect(page).toHaveURL(/\/cases\/native-ads\/$/);
-      await expect(page.locator('.creative-case-nav a')).toHaveText('Work index');
+      await expect(page.locator('.creative-case-nav a')).toHaveText('Engineering');
       for (const slug of [
         'request-batching',
         'publisher-platform',
@@ -176,8 +172,11 @@ for (const [width, height] of [
       await expect(commit).toBeFocused();
       await expect(outcome).toContainText('All three moved to the destination account together');
       await expect(migration.getByRole('button', { name: 'Run again' })).toBeFocused();
-      await page.locator('.creative-case-footer').getByRole('link', { name: 'Work index' }).click();
-      await expect(page).toHaveURL(/\/work\/#experience$/);
+      await page
+        .locator('.creative-case-footer')
+        .getByRole('link', { name: 'Engineering' })
+        .click();
+      await expect(page).toHaveURL(/\/#engineering$/);
       await expect(row).toBeFocused();
       await expect
         .poll(async () => Math.abs((await row.boundingBox())!.y - position))
@@ -187,6 +186,7 @@ for (const [width, height] of [
       await page.goBack();
       await expect(row).toBeFocused();
       await expect(row).toHaveAttribute('data-selected', 'true');
+      await page.getByRole('button', { name: 'Projects', exact: true }).click();
       const selection = page.getByRole('button', { name: 'Preview Shared sign-in' });
       await selection.click();
       const signIn = page.getByRole('link', { name: 'Project notes for Shared sign-in' });

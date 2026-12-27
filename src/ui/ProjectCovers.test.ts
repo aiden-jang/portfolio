@@ -45,7 +45,7 @@ it.each([
   render();
   const selector = 'button[data-work-row="' + id + '"]';
   click(selector);
-  expect(location.hash).toBe('#project-' + id);
+  expect(location.hash).toBe('#projects/' + id);
   expect(find(selector).getAttribute('aria-pressed')).toBe('true');
   expect(find('.cover-stage').dataset.id).toBe(id);
   expect(find('.cover-read').getAttribute('href')).toBe(

@@ -30,9 +30,9 @@ for (const [width, height] of [
     await page.keyboard.press('Escape');
     await expect(page.locator('#story')).not.toBeVisible();
     await page.locator('.indexLink').click();
-    await expect(page.locator('#allProjects a')).toHaveCount(9);
-    if (width >= 940) await expect(page.locator('#allProjects .proofShot img')).toBeVisible();
-    await page.locator('[data-jump=iodine]').click();
+    await expect(page.locator('#allProjects .index-project')).toHaveCount(9);
+    await expect(page.locator('#allProjects .preview-world img')).toBeVisible();
+    await page.locator('[data-work-row=demo-iodine]').click();
     await expect(page.locator('#iodTitle')).toBeInViewport();
     await page.locator('.undo').click();
     await expect(page.locator('.editor mark')).toBeHidden();

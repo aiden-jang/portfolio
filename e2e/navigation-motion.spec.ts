@@ -61,7 +61,7 @@ test('Back from the project index returns to the same project on a phone', async
   await page.getByRole('link', { name: 'Projects', exact: true }).click();
   await expect(page).toHaveURL(/#sec-work$/);
   await page.getByRole('link', { name: 'View all projects' }).click();
-  await expect(page).toHaveURL(/\/work\/#projects-heading$/);
+  await expect(page).toHaveURL(/\/#projects$/);
   await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeInViewport();
   await page.goBack();
   await expect(page.locator('#project-meanwhile h3')).toBeInViewport();

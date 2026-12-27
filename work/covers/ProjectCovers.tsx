@@ -55,7 +55,10 @@ function Stage({ project }: { project: Cover }) {
       aria-label="Project preview"
       aria-live="polite"
       onKeyDown={(event) => {
-        if (event.key === 'Escape' && active) setActive(false);
+        if (event.key === 'Escape' && active) {
+          event.preventDefault();
+          setActive(false);
+        }
       }}
     >
       <div
@@ -118,7 +121,7 @@ export function ProjectCovers() {
       const index = coverIndex(location.hash);
       if (index < 0) return;
       setSelected(index);
-      if (location.hash.startsWith('#project-'))
+      if (location.hash.startsWith('#projects/') && !history.state?.workIndexPlace)
         section.current?.scrollIntoView({ behavior: 'instant' });
     }
     followAnchor();
@@ -129,11 +132,15 @@ export function ProjectCovers() {
     const next = (index + covers.length) % covers.length;
     setSelected(next);
     const id = covers[next].id;
-    history.replaceState({ ...history.state, workIndexPlace: undefined }, '', '#project-' + id);
+    history.replaceState({ ...history.state, workIndexPlace: undefined }, '', '#projects/' + id);
     const host = section.current;
     if (!host) return;
     const stage = host.querySelector('.cover-art')!;
-    if (stage.getBoundingClientRect().top < 0) host.scrollIntoView({ block: 'start' });
+    if (
+      stage.getBoundingClientRect().top < 64 ||
+      stage.getBoundingClientRect().bottom > innerHeight
+    )
+      host.scrollIntoView?.({ block: 'start' });
     if (focus) host.querySelector<HTMLButtonElement>('[data-work-row="' + id + '"]')?.focus();
   }
   function navigate(event: KeyboardEvent<HTMLButtonElement>, index: number) {

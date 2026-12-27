@@ -1,16 +1,8 @@
-import { offset } from '../src/signal/projects/strand';
+import { requestTraces } from '../src/signal/projects/strand';
 
 // Sample the canvas curves at build time so a cold link has artwork before scripts arrive.
 export function requestFrame() {
-  const paths = Array.from({ length: 60 }, (_, i) => {
-    const t = (i / 59) * 2 - 1;
-    return (
-      'M' +
-      Array.from({ length: 22 }, (_, n) =>
-        [n * 55, Math.round(480 + offset(n / 21, t))].join(','),
-      ).join(' ')
-    );
-  }).join('');
+  const paths = requestTraces();
   return `<svg class="project-first" viewBox="0 0 1500 960" preserveAspectRatio="none" aria-hidden="true">
   <defs>
     <linearGradient id="flow-light"><stop stop-color="#909fff"/><stop offset=".6" stop-color="#ff5e31"/><stop offset=".9" stop-color="#ff7a3b"/><stop offset="1" stop-color="#ffcea4"/></linearGradient>

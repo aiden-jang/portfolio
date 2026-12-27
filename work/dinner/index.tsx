@@ -106,8 +106,8 @@ function DinnerExhibit() {
               className="back-link"
               href={indexHref()}
               onClick={followWorkIndex}
-              aria-label="← Work index"
-              title="Work index"
+              aria-label="← All projects"
+              title="All projects"
             >
               <Icon name="back" />
             </a>

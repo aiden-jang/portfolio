@@ -43,7 +43,7 @@ it('keeps direct navigation and evidence available before the app loads', () => 
     page.innerHTML = renderToStaticMarkup(createElement(PersonalProject, { id, initialUrl }));
     const link = (selector: string) => page.content.querySelector(selector)?.getAttribute('href');
     expect(page.content.querySelector('h1')?.textContent).toBeTruthy();
-    expect(link('nav a')).toBe('/work/#row-' + id);
+    expect(link('nav a')).toBe('/#projects/' + id);
     expect(link('.pp-play')).toBe(playableHref(id) ?? '/cases/worth/');
     expect(link('.pp-screens a')).toMatch(/^\/projects\//);
     expect(link('[target=_blank]')).toMatch(/^https:\/\//);
@@ -123,7 +123,7 @@ it('shares only the page URL and retains the original index row for Back', async
     '/cases/shared-sign-in/?visit=private#detail',
   );
   render('platform');
-  expect(host.querySelector('nav a')?.getAttribute('href')).toBe('/work/#row-iguess');
+  expect(host.querySelector('nav a')?.getAttribute('href')).toBe('/#projects/iguess');
   const share = host.querySelector<HTMLButtonElement>('nav button')!;
   const link = host.querySelector<HTMLInputElement>('nav input')!;
   await act(async () => share.click());

@@ -14,9 +14,13 @@
         )
           document.documentElement.dataset.chapterEntry = '';
         const scene = ['car', 'paint', 'light', 'garage', 'story', 'exhibit', 'clean'];
-        const saved = /^#(agent$|sec-|work\/|project-|row-)/.test(location.hash);
+        const saved = /^#(agent$|sec-|work\/|project-|row-)/;
+        addEventListener('hashchange', () => {
+          if (location.pathname === '/' && saved.test(location.hash))
+            location.replace('/classic/' + location.search + location.hash);
+        });
         if (
-          saved ||
+          saved.test(location.hash) ||
           scene.some((key) => params.has(key)) ||
           (params.has('preview') && params.get('preview') !== 'signal')
         )
@@ -297,8 +301,12 @@
         </div>
         <section data-key="experience" tabindex="-1" class="xp">
           <div class="sectionLine">
-            <span class="label">Experience</span
-            ><a data-resume target="_blank" rel="noopener">Résumé <i>↗</i></a>
+            <span class="label">Experience</span>
+            <div class="experience-actions">
+              <button class="engineering-link" aria-label="Engineering work" aria-haspopup="dialog">
+                Engineering work <i aria-hidden="true">↗</i></button
+              ><a data-resume target="_blank" rel="noopener">Résumé <i>↗</i></a>
+            </div>
           </div>
           <div class="metric">
             <svg
@@ -406,9 +414,21 @@
         camera framing.
       </p>
     </dialog>
-    <dialog id="allProjects" aria-labelledby="archiveLabel">
-      <form method="dialog"><button>Close ×</button></form>
-      <h2 id="archiveLabel">All projects</h2>
+    <dialog id="allProjects" aria-label="All projects" autofocus>
+      <div class="collection-head">
+        <nav aria-label="Browse work">
+          <button data-collection="projects">Projects</button
+          ><button data-collection="engineering">Engineering</button
+          ><button data-collection="about">About</button>
+        </nav>
+        <button type="button" class="collection-close" aria-label="Close">
+          <span>Close</span
+          ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20">
+            <path stroke="currentColor" stroke-width="1.5" d="M3 3l14 14M17 3L3 17" />
+          </svg>
+        </button>
+      </div>
+      <div id="collection-body"><p role="status">Loading…</p></div>
     </dialog>
     <dialog id="story" aria-labelledby="storyTitle"></dialog>
     <div id="bridge" aria-hidden="true"><canvas></canvas></div>

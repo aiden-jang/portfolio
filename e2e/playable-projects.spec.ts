@@ -47,7 +47,7 @@ for (const width of [390, 1440]) {
       await page.locator('#sill').click();
       await expect(page.locator('#reply')).toContainText(note);
       await page.getByRole('link', { name: 'Back to projects' }).click();
-      await expect(page).toHaveURL(/\/work\/#project-bloomnote$/);
+      await expect(page).toHaveURL(/\/#projects\/bloomnote$/);
       await expect(cover).toBeFocused();
     });
 

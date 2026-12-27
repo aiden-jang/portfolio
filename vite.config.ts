@@ -1,4 +1,5 @@
 import { defineConfig, type Connect, type PreviewServer, type ViteDevServer } from 'vite';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -25,6 +26,15 @@ export default defineConfig({
     casePreviews(),
     projectPages(),
     portfolioIcons(),
+    {
+      name: 'signal-page-transitions',
+      transformIndexHtml(_html, { path }) {
+        if (path !== '/index.html' && !path.startsWith('/work/')) return;
+        // Chromium can decide whether to animate before an external stylesheet arrives.
+        const css = readFileSync(new URL('./src/ui/page-transition.css', import.meta.url), 'utf8');
+        return [{ tag: 'style', children: css, injectTo: 'head-prepend' }];
+      },
+    },
     {
       name: 'page-aliases',
       configureServer: servePageAliases,

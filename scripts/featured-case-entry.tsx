@@ -38,11 +38,12 @@ export function featuredCaseEntry(id: CaseId, url: string) {
       const params = new URLSearchParams(location.search);
       const row = params.get('indexRow') || history.state?.workOrigin?.row;
       if (typeof row === 'string' && /^[\\w-]+$/.test(row)) {
-        const work = '/work/#row-' + encodeURIComponent(row);
+        const engineering = !/^(?:meanwhile|iodine)$/.test(row);
+        const work = (engineering ? '/#engineering/' : '/#projects/') + encodeURIComponent(row);
         const back = document.querySelector('.creative-case-nav a');
         back.href = work;
-        back.lastChild.textContent = ' Work index';
-        const index = document.querySelector('.creative-case-footer a[href="/work/"]');
+        back.lastChild.textContent = engineering ? ' Engineering' : ' Projects';
+        const index = document.querySelector('.creative-case-footer a[href="/#projects"],.creative-case-footer a[href="/#engineering"]');
         if (index) index.href = work;
       }
       const restored = document.getElementById('restored-edit');

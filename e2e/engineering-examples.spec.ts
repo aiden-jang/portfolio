@@ -4,7 +4,7 @@ for (const width of [1440, 390, 320]) {
   test(`engineering examples preserve their work index origin at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 });
     await page.emulateMedia({ reducedMotion: width === 320 ? 'reduce' : 'no-preference' });
-    await page.goto('/work/#experience');
+    await page.goto('/#engineering');
     const row = page.locator('.experience-outcome[href="/cases/sales-pricing/"]');
     await row.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await row.focus();
@@ -36,7 +36,7 @@ for (const width of [1440, 390, 320]) {
     await demo.getByRole('button', { name: '09:45' }).click();
     await expect(demo.locator('code b')).toHaveText('active');
     await checkFit();
-    await page.locator('.creative-case-footer').getByRole('link', { name: 'Work index' }).click();
+    await page.locator('.creative-case-footer').getByRole('link', { name: 'Engineering' }).click();
     await expect(row).toBeFocused();
     await expect.poll(async () => Math.abs((await row.boundingBox())!.y - top)).toBeLessThan(2);
   });
@@ -44,12 +44,12 @@ for (const width of [1440, 390, 320]) {
 
 test('returning to a phone preview keeps keyboard focus on screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/work/#experience');
+  await page.goto('/#engineering');
   await page.getByRole('button', { name: 'Previous preview' }).click();
   const preview = page.locator('.engineering-preview');
   await expect(preview).toHaveAttribute('href', '/cases/native-ads/');
   await preview.press('Enter');
-  await page.locator('.creative-case-nav').getByRole('link', { name: 'Work index' }).click();
+  await page.locator('.creative-case-nav').getByRole('link', { name: 'Engineering' }).click();
   await expect(preview).toBeFocused();
   await expect(preview).toBeInViewport();
   await expect(preview).toHaveAttribute('href', '/cases/native-ads/');
@@ -60,14 +60,14 @@ test('the Playwright demo stays interactive after the desktop Work transition', 
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/work/#experience');
+  await page.goto('/#engineering');
   const row = page.locator('.experience-outcome[href="/cases/playwright/"]');
   await row.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await row.press('Enter');
   const demo = page.locator('#demo');
   await demo.getByRole('button', { name: 'Repair test' }).click();
   await expect(demo.getByText('Test passed', { exact: true })).toBeVisible();
-  await page.locator('.creative-case-nav').getByRole('link', { name: 'Work index' }).click();
+  await page.locator('.creative-case-nav').getByRole('link', { name: 'Engineering' }).click();
   await expect(row).toBeFocused();
   await expect(row).toBeInViewport();
 });

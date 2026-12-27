@@ -95,7 +95,7 @@ test('shared pages publish their own cards without JavaScript', async ({ page })
       }
       await expect(page.locator(personal ? '.pp-next' : '.creative-case-next a')).toBeVisible();
       if (personal) {
-        await expect(page.locator('.pp-nav a')).toHaveAttribute('href', /^\/work\/#row-/);
+        await expect(page.locator('.pp-nav a')).toHaveAttribute('href', /^\/#projects\//);
         await expect(page.locator('#demo button[data-answer]').first()).toBeDisabled();
       }
       await expect(metadata.locator('meta[property="og:url"]')).toHaveAttribute(

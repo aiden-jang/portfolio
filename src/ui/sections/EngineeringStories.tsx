@@ -41,12 +41,14 @@ function art(id: EngineeringId) {
   return '/cases/art/' + caseSlugs[id] + '.svg';
 }
 
-export function EngineeringStories({ indexRoles }: { indexRoles?: ReactNode }) {
-  const work = indexRoles !== undefined;
+export function EngineeringStories({ requestArt }: { requestArt?: ReactNode }) {
+  const work = requestArt !== undefined;
   const ids = work ? workOrder : homeOrder;
   const [active, select] = useState(() => {
     const place = work && typeof history !== 'undefined' && history.state?.workIndexPlace;
-    return place?.preview && isEngineeringId(place.row) ? (place.row as EngineeringId) : ids[0];
+    const saved =
+      place?.row ?? (typeof location !== 'undefined' ? location.hash.split('/')[1] : null);
+    return work && saved && isEngineeringId(saved) ? (saved as EngineeringId) : ids[0];
   });
   const openEvidence = useContext(OpenEvidence);
   const [expanded, expand] = useState<EngineeringId>();
@@ -151,14 +153,7 @@ export function EngineeringStories({ indexRoles }: { indexRoles?: ReactNode }) {
       </span>
       {active === batchingStory ? (
         <span className="preview-wave" aria-hidden="true">
-          {Array.from({ length: 38 }, (_, i) => (
-            <i
-              key={i}
-              style={{
-                height: (i > 30 ? 12 : Math.round(12 + ((i * 43) % 81) * (1 - i / 42))) + '%',
-              }}
-            />
-          ))}
+          {requestArt}
         </span>
       ) : (
         <span className="engineering-art">
@@ -197,7 +192,6 @@ export function EngineeringStories({ indexRoles }: { indexRoles?: ReactNode }) {
   return (
     <div className="index-history">
       <div className="index-roles">
-        {indexRoles}
         <div className="index-preview-stage">
           {poster}
           <div className="preview-steps">

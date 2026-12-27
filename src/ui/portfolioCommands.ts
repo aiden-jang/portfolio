@@ -74,10 +74,10 @@ export function portfolioCommands({ onSection, setNotice }: CommandOptions): Com
     {
       group: 'Portfolio',
       id: 'work-index',
-      label: 'Work index',
+      label: 'All projects',
       hint: projectDestinations.length + ' projects →',
       keywords: 'projects portfolio browse',
-      run: () => location.assign('/work/'),
+      run: () => location.assign('/#projects'),
     },
     {
       group: 'Portfolio',

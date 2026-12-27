@@ -1,5 +1,6 @@
 import { useLayoutEffect, type MouseEvent } from 'react';
 
+import { collectionLink, type Collection } from './collectionLinks';
 import { nextWorkState, visit, workOrigin } from './readingOrigin';
 export { acceptWorkOrigin, nextWorkState, workOrigin } from './readingOrigin';
 
@@ -43,9 +44,8 @@ export function followRelatedStory(event: MouseEvent<HTMLAnchorElement>) {
   visit(event.currentTarget.href, origin);
 }
 
-export function indexHref() {
-  const origin = workOrigin();
-  return origin ? '/work/#row-' + encodeURIComponent(origin.row) : '/work/';
+export function indexHref(fallback: Collection = 'projects') {
+  return collectionLink(workOrigin()?.row, fallback);
 }
 
 export function returnToWorkIndex() {
@@ -73,11 +73,12 @@ export function followWorkIndex(event: MouseEvent<HTMLAnchorElement>) {
 }
 
 function takeReturningDemo() {
-  if (location.pathname !== '/work/') return;
+  if (location.pathname !== '/work/' && !location.hash.startsWith('#projects/')) return;
   try {
     const row = sessionStorage.getItem(returningDemo);
     if (row) sessionStorage.removeItem(returningDemo);
-    if (row && row === location.hash.replace(/^#project-/, 'demo-')) return { row, top: 48 };
+    if (row && row === location.hash.replace(/^#(?:project-|projects\/)/, 'demo-'))
+      return { row, top: 48 };
   } catch {
     // History and direct row links work without tab storage.
   }
@@ -88,9 +89,15 @@ export function useWorkIndexReturn() {
     let frame = 0;
     let active = true;
     function restore(demo?: ReadingPlace) {
-      const anchor = /^#row-([\w-]+)$/.exec(location.hash);
+      const anchor = /^#(?:row-|engineering\/|projects\/)([\w-]+)$/.exec(location.hash);
       const place: ReadingPlace | undefined =
-        history.state?.workIndexPlace ?? (anchor ? { row: anchor[1], top: 48 } : demo);
+        history.state?.workIndexPlace ??
+        demo ??
+        (anchor &&
+        (!location.hash.startsWith('#projects/') ||
+          /^(?:demo-|cover-|notes-|meanwhile|iodine)/.test(anchor[1]))
+          ? { row: anchor[1], top: 90 }
+          : undefined);
       if (!active || !place || typeof place.row !== 'string' || !Number.isFinite(place.top)) return;
       const rowId =
         place.row === 'migration-proof'
@@ -105,7 +112,8 @@ export function useWorkIndexReturn() {
       if (details) details.open = true;
       const align = () => {
         if (!active) return;
-        window.scrollBy({
+        const scroller = row.closest('dialog') ?? window;
+        scroller.scrollBy({
           top: (preview || row).getBoundingClientRect().top - place.top,
           behavior: 'instant',
         });
@@ -122,7 +130,12 @@ export function useWorkIndexReturn() {
     // WebKit can restore the selected project without its most recent history state.
     const onReturn = () => {
       const demo = takeReturningDemo();
-      if (!demo && !history.state?.workIndexPlace && !location.hash.startsWith('#row-')) return;
+      if (
+        !demo &&
+        !history.state?.workIndexPlace &&
+        !/^#(?:row-|engineering\/|projects\/)/.test(location.hash)
+      )
+        return;
       restore(demo);
       void document.fonts.ready.then(() => restore(demo));
     };

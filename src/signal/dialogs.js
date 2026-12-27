@@ -1,4 +1,5 @@
 import { initialStory, projectReturn, reduced } from './opening.js';
+import './collection.js';
 import { pauseForLayer } from './cinema.js';
 import { prepareStory, readStory, closeStory } from './stories.js';
 export function dialogs(navigate, queue) {

@@ -36,7 +36,7 @@ export function Studio() {
   const [draft, setDraft] = useState(openDraft);
   const previous = useRef(index);
   const { name, project, page: Page } = scenes[index];
-  const returnURL = workOrigin() ? indexHref() : '/work/#row-' + (project || 'mrrp');
+  const returnURL = workOrigin() ? indexHref() : '/#projects/' + (project || 'mrrp');
 
   useEffect(() => keepDraft(draft), [draft]);
   useEffect(() => {

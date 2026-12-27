@@ -34,9 +34,12 @@ test('phone navigation reaches Experience and the complete project index', async
   await expect(page).toHaveURL(/#sec-work$/);
   await expect(page.locator('#project-meanwhile h3')).toBeInViewport();
   await page.getByRole('link', { name: 'View all projects' }).tap();
-  await expect(page).toHaveURL(/\/work\/#projects-heading$/);
-  await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeInViewport();
-  await expect(page.getByRole('heading', { name: 'meanwhile.', exact: true })).toBeInViewport();
+  await expect(page).toHaveURL(/\/#projects$/);
+  const collection = page.getByRole('dialog');
+  await expect(collection.getByRole('heading', { name: 'Projects', exact: true })).toBeInViewport();
+  await expect(
+    collection.getByRole('heading', { name: 'meanwhile.', exact: true }),
+  ).toBeInViewport();
   await page.goBack();
   await expect(page.locator('#project-meanwhile h3')).toBeInViewport();
   await page.goBack();

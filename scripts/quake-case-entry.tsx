@@ -8,12 +8,12 @@ import { signalSections } from '../src/ui/creative/storyRoutes';
 
 export function quakeCaseEntry() {
   const page = renderToStaticMarkup(
-    <CasePageFrame id="meanwhile" backLabel="Work index" backHref="/work/">
+    <CasePageFrame id="meanwhile" backLabel="Projects" backHref="/#projects">
       <QuakeCaseOpening agency="USGS" />
       <QuakeWalkthrough />
       <NextCase id="meanwhile" href="/cases/request-batching/" />
       <footer className="creative-case-footer">
-        <a href="/work/">Work index</a>
+        <a href="/#projects">Projects</a>
         <a href="/">Portfolio home</a>
       </footer>
     </CasePageFrame>,
@@ -28,7 +28,7 @@ export function quakeCaseEntry() {
       const row = params.get('indexRow') || history.state?.workOrigin?.row;
       const back = document.querySelector('.creative-case-nav a');
       if (typeof row === 'string' && /^[\\w-]+$/.test(row)) {
-        back.href = '/work/#row-' + encodeURIComponent(row);
+        back.href = '/#projects/' + encodeURIComponent(row);
       } else {
         back.href = '/${signalSections.meanwhile}';
         back.lastChild.textContent = ' Portfolio';

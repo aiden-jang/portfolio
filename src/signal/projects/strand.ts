@@ -8,3 +8,15 @@ export function offset(f: number, t: number) {
     t * (1 - f) * 60
   );
 }
+
+export function requestTraces() {
+  return Array.from({ length: 60 }, (_, i) => {
+    const t = (i / 59) * 2 - 1;
+    return (
+      'M' +
+      Array.from({ length: 22 }, (_, n) =>
+        [n * 55, Math.round(480 + offset(n / 21, t))].join(','),
+      ).join(' ')
+    );
+  }).join('');
+}

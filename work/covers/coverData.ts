@@ -56,6 +56,8 @@ export const covers = projectDestinations
 export type Cover = (typeof covers)[number];
 
 export function coverIndex(anchor: string) {
-  const id = anchor.replace(/^#(?:row-|project-)/, '').replace(/^(?:demo|cover|notes)-/, '');
+  const id = anchor
+    .replace(/^#(?:row-|project-|projects\/)/, '')
+    .replace(/^(?:demo|cover|notes)-/, '');
   return covers.findIndex((project) => project.id === id);
 }

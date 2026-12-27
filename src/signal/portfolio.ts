@@ -1,4 +1,4 @@
-import { projectDestinations } from '../data/projectDestinations';
+import { WORK_INDEX_PROJECTS } from '../data/workIndexProjects';
 import { contactEmail, resumeHref, SOCIAL_LINKS } from '../data/contact';
 import { ROLES } from '../data/experience';
 import credits from '../data/carCredits.json';
@@ -52,31 +52,10 @@ for (const { company, roles, progression } of ROLES) {
   rows.append(details);
 }
 
-const archive = document.querySelector('#allProjects')!;
-document.querySelector('.indexLink sup')!.textContent = String(projectDestinations.length).padStart(
+document.querySelector('.indexLink sup')!.textContent = String(WORK_INDEX_PROJECTS.length).padStart(
   2,
   '0',
 );
-for (const [i, project] of projectDestinations.entries()) {
-  const a = project.featured ? document.createElement('a') : link('', project.external);
-  if (project.featured) {
-    a.href = '#' + project.id;
-    a.dataset.jump = project.id;
-  }
-  const number = document.createElement('small');
-  number.textContent = String(i + 1).padStart(2, '0');
-  const thumb = new Image();
-  thumb.alt = '';
-  thumb.dataset.src = '/projects/' + project.image;
-  const title = document.createElement('strong');
-  title.textContent = project.title;
-  const subtitle = document.createElement('span');
-  subtitle.textContent = project.description;
-  const arrow = document.createElement('i');
-  arrow.textContent = '↗';
-  a.append(number, thumb, title, subtitle, arrow);
-  archive.append(a);
-}
 export const cars = [
   { id: 0, name: 'Ferrari F40', model: 'ferrari-f120-f40.glb' },
   { id: 18, name: 'Porsche 911 GT3 RS', model: 'porsche-992-gt3-rs.glb' },

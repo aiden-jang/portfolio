@@ -596,68 +596,6 @@
   margin-top: 1em;
   text-align: right;
 }
-#allProjects {
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  inset: 0;
-  background: radial-gradient(ellipse 55% 66% at 82% 0%, #13233c, transparent), #060e1b;
-  padding: clamp(33px, 5vw, 110px) var(--pad);
-  overscroll-behavior: contain;
-}
-#allProjects form {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-}
-#allProjects form button {
-  font-size: clamp(16px, 1.2vw, 22px);
-  padding: 10px;
-  background: #08101e;
-}
-#allProjects h2 {
-  font: 465 clamp(39px, 6vw, 126px)/1 Geist;
-  letter-spacing: -0.077em;
-  margin-bottom: 0.53em;
-}
-#allProjects a {
-  display: grid;
-  grid-template-columns: 3% 9% 29% 1fr 4%;
-  align-items: center;
-  gap: 2.65%;
-  padding: clamp(10px, 1vw, 18px) 0;
-  border-top: 1px solid #c2cfee34;
-  text-decoration: none;
-  letter-spacing: -0.02em;
-}
-#allProjects img {
-  width: 100%;
-  aspect-ratio: 1.86;
-  object-fit: cover;
-  background: #131e35;
-}
-#allProjects a strong {
-  font: 455 clamp(24px, 2.3vw, 42px)/1.06 Geist;
-  letter-spacing: -0.052em;
-}
-#allProjects a small {
-  font: 420 13px Mono;
-  color: #a6b7cf;
-}
-#allProjects a span {
-  font-size: clamp(15px, 1.18vw, 23px);
-  color: #c2ccdb;
-  line-height: 1.35;
-}
-#allProjects a i {
-  font-size: 1.35em;
-  text-align: right;
-}
-#allProjects a:hover :is(i, strong) {
-  color: #ffa28a;
-}
 @media (min-width: 721px) and (max-width: 899px) {
   .works .readings {
     gap: 8px;
@@ -913,38 +851,6 @@
   }
   [data-look='c'] .site .works .editor :is(.file, .status) {
     padding-inline: 0;
-  }
-  #allProjects {
-    padding: 28px 5.5vw;
-  }
-  #allProjects h2 {
-    font-size: 10vw;
-    line-height: 1.1;
-    margin-bottom: 9vw;
-  }
-  #allProjects a {
-    grid-template-columns: 20% 1fr 8%;
-    gap: 1.65vw 4vw;
-    padding: 16px 0;
-  }
-  #allProjects a img {
-    grid-column: 1;
-    grid-row: 1/3;
-    aspect-ratio: 1.26;
-  }
-  #allProjects a strong {
-    font-size: 22px;
-  }
-  #allProjects a span {
-    font-size: 13px;
-    grid-column: 2;
-  }
-  #allProjects a i {
-    grid-column: 3;
-    grid-row: 1/3;
-  }
-  #allProjects a small {
-    display: none;
   }
   #story .storyIntro h2 {
     font-size: 14vw;

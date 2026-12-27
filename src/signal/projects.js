@@ -10,7 +10,6 @@ planet.dataset.px = x;
 planet.dataset.py = y;
 planet.style.setProperty('--x', x * 100 + '%');
 planet.style.setProperty('--y', y * 100 + '%');
-const projects = one('#allProjects');
 {
   const sky = document.createElement('canvas');
   sky.className = 'dust';
@@ -69,19 +68,3 @@ reportButtons.forEach((b, i) => b.addEventListener('click', () => reading(i)));
 for (const button of document.querySelectorAll('[data-project]')) {
   button.onclick = () => jump(button.dataset.project);
 }
-one('.indexLink').onclick = () => {
-  projects.querySelectorAll('img[data-src]').forEach((im) => {
-    im.src = im.dataset.src;
-    delete im.dataset.src;
-  });
-  projects.showModal();
-  projects.scrollTop = 0;
-};
-projects.querySelectorAll('[data-jump]').forEach(
-  (a) =>
-    (a.onclick = (e) => {
-      e.preventDefault();
-      projects.close();
-      jump(a.dataset.jump);
-    }),
-);

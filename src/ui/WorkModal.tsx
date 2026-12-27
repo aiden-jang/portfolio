@@ -45,7 +45,7 @@ export function WorkModal({ item, onClose, onPrevious, onNext }: Props) {
             ×
           </button>
           <a href={indexHref()} onClick={followWorkIndex} className="work-modal-index">
-            Work index
+            All projects
           </a>
           <h3 id="work-modal-title" className="work-modal-title">
             {item.displayTitle ?? item.title}

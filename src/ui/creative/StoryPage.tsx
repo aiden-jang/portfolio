@@ -55,7 +55,8 @@ function ProjectCase({
   const item = WORK_ITEMS.find((candidate) => workId(candidate) === id)!;
   const story = stories[id];
   const { pathname, origin, search } = initialUrl ?? location;
-  const workIndex = initialUrl ? '/work/' : indexHref();
+  const workIndex = initialUrl ? '/#projects' : indexHref('projects');
+  const collectionLabel = workIndex.startsWith('/#engineering') ? 'Engineering' : 'Projects';
   const fromProject = !initialUrl && history.state?.fromProject;
   const fromIndex = !initialUrl && Boolean(workOrigin());
   const root = portfolioPath(pathname);
@@ -106,7 +107,7 @@ function ProjectCase({
     <IodineSession.Provider value={{ phase, setPhase }}>
       <CasePageFrame
         id={id}
-        backLabel={fromProject ? 'Overview' : fromIndex ? 'Work index' : 'Portfolio'}
+        backLabel={fromProject ? 'Overview' : fromIndex ? collectionLabel : 'Portfolio'}
         backHref={fromProject ? '/work/' + id + '/' : fromIndex ? workIndex : root + section}
         onBack={
           fromProject
@@ -151,7 +152,7 @@ function ProjectCase({
             <ControlIcon name="arrow" /> Portfolio
           </a>
           <a href={workIndex} onClick={followWorkIndex}>
-            Work index
+            {collectionLabel}
           </a>
           <a href={root + signalSections.contact}>Contact Aiden</a>
         </footer>

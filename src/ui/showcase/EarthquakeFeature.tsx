@@ -101,7 +101,7 @@ export function EarthquakeFeature({ item, preview }: Props) {
       <div className="earthquake-feature" data-study-pin>
         <h3>{item.shortName}</h3>
         {!comparing && (
-          <a className="project-index-link" href="/work/#projects-heading">
+          <a className="project-index-link" href="/#projects">
             View all projects <span aria-hidden="true">↗</span>
           </a>
         )}

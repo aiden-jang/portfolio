@@ -11,6 +11,7 @@ acceptWorkOrigin();
 renderProject(root, root.dataset.case);
 const index = root.querySelector('.all-work');
 index.href = indexHref();
+if (index.hash.startsWith('#engineering')) index.firstChild.textContent = 'Engineering ';
 index.addEventListener('click', followWorkIndex);
 root.querySelector('.project-next').addEventListener('click', followRelatedStory);
 

@@ -45,7 +45,7 @@ const scrollText = ['How matching works', 'How Undo works', 'Inside the API'];
 function header(i: number) {
   return `<header class="project-bar">
     <a class="project-return" href="${entry(i)}">${back} ${i === 2 ? 'Experience' : 'Portfolio'}</a>
-    <a class="all-work" href="/work/">All projects ${grid}</a>
+    <a class="all-work" href="/#projects">All projects ${grid}</a>
  </header>`;
 }
 function visual(i: number, poster: string) {

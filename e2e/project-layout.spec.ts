@@ -52,12 +52,10 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
       }
     }
     await browse.click();
-    await expect(page).toHaveURL(/\/work\/#projects-heading$/);
+    await expect(page).toHaveURL(/\/#projects$/);
     await expect(page.getByRole('button', { name: 'Preview Shared sign-in' })).toBeVisible();
     await expect(page.locator('.index-project')).toHaveCount(9);
-    await expect(
-      page.locator('#experience a.experience-outcome[href="/work/request-batching/"]'),
-    ).toContainText('120 requests became one');
+    await expect(page.getByRole('button', { name: 'Engineering', exact: true })).toBeVisible();
     for (const path of ['/work/request-batching/', '/cases/request-batching/']) {
       await expect(page.locator('.index-catalog a[href="' + path + '"]')).toHaveCount(0);
     }
@@ -134,17 +132,17 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
         await expect(cards.nth(3)).toBeInViewport({ ratio: 1 });
       }
     }
-    expect(
-      await projects.evaluate((heading) =>
-        Boolean(
-          document.querySelector('#experience')!.compareDocumentPosition(heading) &
-          Node.DOCUMENT_POSITION_FOLLOWING,
-        ),
-      ),
-    ).toBe(true);
+    await page.getByRole('button', { name: 'Engineering', exact: true }).click();
+    await expect(page.locator('.experience-outcome[href="/work/request-batching/"]')).toContainText(
+      '120 requests became one',
+    );
+    await expect(page.locator('.experience-outcome')).toHaveCount(10);
     const indexOverflow = await page.evaluate(() => {
-      const root = document.documentElement;
-      return root.scrollWidth - root.clientWidth;
+      const root = document.querySelector('#allProjects')!;
+      return Math.max(
+        root.scrollWidth - root.clientWidth,
+        document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
     });
     expect(indexOverflow).toBeLessThanOrEqual(1);
   });
@@ -167,7 +165,7 @@ test('Work previews respond to hover, keyboard focus and Escape without changing
   await page.keyboard.press('Escape');
   await expect(editor).toBeFocused();
   await expect(editor).toContainText('Agent edit');
-  await expect(page).toHaveURL(/\/work\/#projects-heading$/);
+  await expect(page).toHaveURL(/\/#projects$/);
 });
 
 test.describe('Work previews on a phone', () => {
@@ -209,7 +207,7 @@ test('featured case studies name the next story and keep the return links togeth
     const engineering = slug === 'request-batching';
     await expect(links).toHaveText([
       'Portfolio',
-      'Work index',
+      engineering ? 'Engineering' : 'Projects',
       'Contact Aiden',
       ...(engineering ? ['Résumé'] : []),
     ]);

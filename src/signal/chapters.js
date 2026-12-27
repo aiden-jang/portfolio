@@ -111,6 +111,16 @@ function positionChapter() {
     }
   });
 }
+// Fragment-only navigation reuses this document and doesn't run startFrom again.
+addEventListener('hashchange', () => {
+  if (!getStops || location.pathname !== '/') return;
+  const chapter = location.hash.slice(1);
+  if (['work', 'experience', 'garage', 'contact'].includes(chapter)) {
+    const section = one('[data-key="' + chapter + '"]');
+    const rect = section.getBoundingClientRect();
+    if (rect.bottom <= 0 || rect.top >= innerHeight) scrollTo(0, position(chapter));
+  }
+});
 export function jump(which) {
   stop();
   const target = which === 'meanwhile' ? 'work' : 'iodine';

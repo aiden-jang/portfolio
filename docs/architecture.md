@@ -152,13 +152,17 @@ page. Explore Garage opens `/garage/` with the selected car and lighting. Back
 restores the selection, scroll position and keyboard focus. A direct Garage
 visit returns to `/?start=garage`.
 
-The Work index retains the Human and Agent views and Markdown profile.
-Saved scene parameters, story links and older project and section anchors
-open the previous reader at `/classic/`. The Work index supports `/work/#agent`.
+The Signal dialog opens Projects at `/#projects`, Engineering at `/#engineering`
+and the About reel at `/#about`. The collection loads on demand, pauses the film
+while open and returns focus to its launcher. Old `/work/` bookmarks use
+`location.replace` to reach these views or the Experience chapter. The Markdown
+profile remains separate at `/work/#agent`. The entry also includes a directory
+of native links for browsers without JavaScript. Saved scene parameters,
+story links and older homepage anchors still open the reader at `/classic/`.
 
 ## Projects and dialogs
 
-The Work index leads with meanwhile. and Iodine. `ProjectCovers` pairs each
+The Projects view leads with meanwhile. and Iodine. `ProjectCovers` pairs each
 personal project with an interactive preview, a link to its standalone page and
 a separate external destination. The selected cover travels in the URL. When
 returning from a project, `workIndexNavigation` restores the original control
@@ -205,7 +209,7 @@ its parent’s lock and returns focus to its trigger when closed.
 ## Styles
 
 `src/index.css` defines the shared tokens, fonts and focus styles. The homepage,
-case studies, Work index and standalone demos load their own styles from their
+case studies, Signal collection and standalone demos load their own styles from their
 entry modules. Keep component styles with the components that import them.
 Use `--portfolio-header-height` for section offsets and preserve reduced motion.
 
@@ -222,7 +226,7 @@ information is omitted from the structured profile and excluded from snippets wi
 
 At build time, `scripts/case-previews.ts` generates a static page for each case
 study at `/cases/<slug>/`. [The sitemap](../public/sitemap.xml) lists these pages,
-the homepage, the Work index, the creative studio and the dinner table. Keep
+the homepage, the Signal gallery, the creative studio and the dinner table. Keep
 [robots.txt](../public/robots.txt), the sitemap and canonical URLs consistent
 with `https://www.aidenjang.com/`.
 

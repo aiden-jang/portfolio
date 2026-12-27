@@ -41,7 +41,7 @@ test('a blocked clipboard still offers a clean link and a way back to the chosen
     Object.defineProperty(navigator, 'clipboard', { value: undefined }),
   );
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/work/#experience');
+  await page.goto('/#engineering');
   const row = page.locator('a.experience-outcome[href="/cases/playwright/"]');
   await row.focus();
   const poster = page.locator('a[data-preview="agentic-ai-playwright-framework"]');
@@ -55,7 +55,7 @@ test('a blocked clipboard still offers a clean link and a way back to the chosen
   await expect(evidence).toHaveValue(page.url());
   await nav.getByRole('button', { name: 'Close' }).click();
   await expect(evidence).toHaveCount(0);
-  await nav.getByRole('link', { name: 'Work index' }).click();
+  await nav.getByRole('link', { name: 'Engineering' }).click();
   await expect(row).toBeFocused();
   await expect(row).toBeInViewport();
 });

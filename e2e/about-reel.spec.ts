@@ -33,7 +33,16 @@ for (const [width, format, videoWidth] of [
       .poll(() => poster.evaluate((img: HTMLImageElement) => img.currentSrc))
       .toContain(`reel-${format}.jpg`);
 
-    await page.route(`**/reel-${format}.mp4`, (route) => route.abort(), { times: 1 });
+    // Native WebKit video requests can bypass page.route. Make only the first source undecodable.
+    await video.evaluate((player: HTMLVideoElement) => {
+      player.addEventListener(
+        'loadstart',
+        () => {
+          player.src = 'data:video/mp4,invalid';
+        },
+        { once: true },
+      );
+    });
     await reel.getByRole('button', { name: 'Play reel' }).press('Enter');
     const retry = reel.getByRole('button', { name: 'Retry reel' });
     await expect(retry).toBeVisible();
@@ -65,9 +74,8 @@ for (const [width, format, videoWidth] of [
       .poll(() => video.evaluate((player: HTMLVideoElement) => player.currentTime))
       .toBeLessThan(5);
     await expect(video).toHaveJSProperty('paused', false);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await expect(video).not.toBeInViewport();
-    await expect(video).toHaveJSProperty('paused', true);
+    await page.getByRole('button', { name: 'Projects', exact: true }).click();
+    await expect(video).toHaveCount(0);
   });
 }
 
@@ -82,9 +90,12 @@ test('the reel keeps playing at the viewport edge and resumes after leaving it',
   await expect(video).toHaveJSProperty('paused', false);
   await expect(video).toHaveJSProperty('loop', true);
 
+  // Provide scrolling space on both sides at this viewport, independent of the reel layout.
+  await page.addStyleTag({ content: '.collection-about {padding-block:110vh}' });
+  await video.scrollIntoViewIfNeeded();
   const scrollToVisibleHeight = (height: number) =>
     video.evaluate((player, height) => {
-      scrollBy({
+      player.closest('dialog')!.scrollBy({
         top: player.getBoundingClientRect().top - innerHeight + height,
         behavior: 'instant',
       });

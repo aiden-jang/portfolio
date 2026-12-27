@@ -120,7 +120,8 @@ export function WorkPreview({ id }: { id: 'meanwhile' | 'iodine' }) {
         setState(active ? 'idle' : 'pinned');
       }}
       onKeyDown={(event) => {
-        if (event.key === 'Escape') {
+        if (event.key === 'Escape' && active) {
+          event.preventDefault();
           clearHover();
           setState('idle');
         }

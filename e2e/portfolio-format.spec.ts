@@ -4,12 +4,12 @@ for (const width of [320, 390, 1024, 1440]) {
   test('Work profile format and navigation at ' + width + 'px', async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/work/');
+    const agentLink = page.getByRole('link', { name: 'Agent', exact: true });
+    await agentLink.press('Enter');
     const format = page.getByRole('group', { name: 'Portfolio format' });
     const human = format.getByRole('link', { name: 'Human' });
     const agent = format.getByRole('link', { name: 'Agent' });
-    await expect(human).toHaveAttribute('aria-current', 'page');
     await expect(agent).toBeInViewport({ ratio: 1 });
-    await agent.press('Enter');
     await expect(agent).toHaveAttribute('aria-current', 'page');
     const profile = page.locator('main pre');
     await expect(profile).toContainText('Iodine (open-source contribution)');
@@ -25,7 +25,7 @@ for (const width of [320, 390, 1024, 1440]) {
       await profile.textContent(),
     );
     await human.click();
-    await expect(page.locator('main h1')).toHaveText('Work index');
+    await expect(page.locator('.identity h1')).toHaveText('Aiden Jang');
     await page.goBack();
     await expect(profile).toBeVisible();
     await page.evaluate(() => {

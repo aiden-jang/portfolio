@@ -28,7 +28,7 @@ function render(work = false, open: OpenEvidenceLink | null = null) {
       createElement(
         OpenEvidence.Provider,
         { value: open },
-        createElement(EngineeringStories, { indexRoles: work ? 'Work index' : undefined }),
+        createElement(EngineeringStories, { requestArt: work ? 'Request traces' : undefined }),
       ),
     ),
   );

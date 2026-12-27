@@ -123,7 +123,7 @@ function Work() {
     <section className="dusk-work" id="selected-work">
       <div className="dusk-work-head">
         <h2>Selected work</h2>
-        <a href="/work/">
+        <a href="/#projects">
           All projects <span aria-hidden="true">↗</span>
         </a>
       </div>

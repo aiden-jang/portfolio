@@ -113,7 +113,8 @@ export function EngineeringPage({
   const { pathname, origin } = initialUrl ?? location;
   const root = portfolioPath(pathname);
   const href = evidenceHref(id, undefined, pathname);
-  const workIndex = initialUrl ? '/work/' : indexHref();
+  const workIndex = initialUrl ? '/#engineering' : indexHref('engineering');
+  const collectionLabel = workIndex.startsWith('/#engineering') ? 'Engineering' : 'Projects';
   const fromSearch = !initialUrl && returnToPortfolio && history.state?.caseSearch;
   const fromIndex = !fromSearch && !initialUrl && !!workOrigin();
   const title = id === batchingStory ? stories[id].title : engineeringTitles[id];
@@ -132,7 +133,7 @@ export function EngineeringPage({
       : fromSearch
         ? 'Search'
         : fromIndex
-          ? 'Work index'
+          ? collectionLabel
           : 'Experience';
   const next = evidenceHref(story.next, undefined, pathname);
   useEffect(() => {
@@ -228,7 +229,7 @@ export function EngineeringPage({
             <ControlIcon name="arrow" /> Portfolio
           </a>
           <a href={workIndex} onClick={followWorkIndex}>
-            Work index
+            {collectionLabel}
           </a>
           <a href={root + signalSections.contact}>Contact Aiden</a>
           <a href={resumeHref}>Résumé</a>

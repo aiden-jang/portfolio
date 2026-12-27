@@ -1,0 +1,194 @@
+.experience-actions,
+.engineering-link,
+.collection-head,
+.collection-head nav,
+.collection-close {
+  display: flex;
+  align-items: center;
+}
+.experience-actions {
+  gap: clamp(10px, 3.6vw, 35px);
+}
+.engineering-link {
+  gap: 0.42em;
+  min-height: 44px;
+  font-size: clamp(14px, 1.11vw, 21px);
+  font-weight: 440;
+  white-space: nowrap;
+}
+.engineering-link i {
+  color: #ff8066;
+}
+@media (max-width: 460px) {
+  .experience-actions {
+    gap: 14px;
+  }
+  .site .xp .experience-actions :is(a, button) {
+    font-size: 13px;
+    gap: 0.2em;
+  }
+}
+@media (max-width: 360px) {
+  .experience-actions {
+    gap: 10px;
+  }
+  .site .xp .experience-actions :is(a, button) {
+    font-size: 12px;
+  }
+  .experience-actions i {
+    display: none;
+  }
+  .site .xp .sectionLine .label {
+    font-size: 10px;
+    letter-spacing: 0.02em;
+  }
+}
+#allProjects {
+  --index-secondary: #b3c1d7;
+  --index-rule: #b7caff32;
+  --color-line: var(--index-rule);
+  --color-fg: #fff9f0;
+  --color-muted: var(--index-secondary);
+  --font-display: Geist, sans-serif;
+  --font-mono: Mono, monospace;
+  --edge: max(5.5vw, (100vw - 1570px) / 2);
+  --bar: calc(clamp(66px, 6.1vw, 96px) + env(safe-area-inset-top));
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: var(--bar);
+  background: radial-gradient(ellipse 77% 90svh at 91% -18svh, #172e51, transparent), #060c18;
+  color: var(--color-fg);
+  font:
+    440 16px/1.32 Geist,
+    sans-serif;
+  letter-spacing: -0.024em;
+}
+#allProjects::backdrop {
+  background: #060c18db;
+}
+#allProjects a {
+  text-decoration: none;
+}
+#allProjects a:hover,
+#allProjects button:hover {
+  opacity: 1;
+}
+#allProjects .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.collection-head {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  padding: env(safe-area-inset-top) var(--edge) 0;
+  justify-content: space-between;
+  height: var(--bar);
+  background: #060c18f5;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  font-size: clamp(14px, 1.15vw, 19px);
+  color: var(--index-secondary);
+}
+.collection-head::after {
+  content: '';
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: 0;
+  height: 1px;
+  background: var(--index-rule);
+}
+.collection-head nav {
+  gap: clamp(16px, 2.65vw, 48px);
+}
+.collection-head button {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  min-height: 44px;
+  transition: color 0.2s;
+}
+.collection-head button:is(:hover, [aria-pressed='true']),
+.collection-close {
+  color: #fff9f0;
+}
+.collection-head button[aria-pressed='true']:before {
+  content: '';
+  position: absolute;
+  left: -13px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff7355;
+}
+.collection-close {
+  gap: 12px;
+  min-width: 44px;
+  justify-content: flex-end;
+}
+#allProjects .collection-close:hover {
+  color: #ff997e;
+}
+#collection-body > p {
+  padding: 10vh var(--edge);
+  color: var(--index-secondary);
+}
+#collection-body > p a {
+  text-decoration: underline;
+}
+@media (max-width: 600px) {
+  .collection-head nav {
+    padding-left: 10px;
+    gap: clamp(20px, 6.5vw, 32px);
+  }
+  .collection-close span {
+    display: none;
+  }
+  .collection-head button[aria-pressed='true']:before {
+    width: 5px;
+    height: 5px;
+    left: -12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #allProjects[open] {
+    animation: collectionIn 0.32s cubic-bezier(0.2, 0.74, 0.28, 1);
+  }
+  .collection-view {
+    animation: pageIn 0.4s cubic-bezier(0.2, 0.74, 0.28, 1);
+  }
+}
+@keyframes collectionIn {
+  from {
+    opacity: 0;
+    clip-path: inset(5% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+}
+@keyframes pageIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #allProjects * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
