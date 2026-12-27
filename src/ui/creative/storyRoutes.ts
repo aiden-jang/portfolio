@@ -1,3 +1,11 @@
+// The bare project hashes open a reader. These destinations show the homepage chapters.
+export const signalSections = {
+  meanwhile: '?start=work',
+  iodine: '?start=iodine',
+  experience: '#experience',
+  contact: '#contact',
+} as const;
+
 export const caseSlugs = {
   meanwhile: 'meanwhile',
   iodine: 'iodine',

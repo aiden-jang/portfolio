@@ -6,6 +6,8 @@
     <script>
       {
         const params = new URLSearchParams(location.search);
+        if (history.state?.signalReturn || location.hash || params.has('start'))
+          document.documentElement.dataset.chapterEntry = '';
         const scene = ['car', 'paint', 'light', 'garage', 'story', 'exhibit', 'clean'];
         const saved = /^#(agent$|sec-|work\/|project-|row-)/.test(location.hash);
         if (

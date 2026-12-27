@@ -19,6 +19,7 @@ import './quake-walkthrough.css';
 import {
   evidenceHref,
   portfolioPath,
+  signalSections,
   storyHref,
   type StoryId,
   type FeaturedStory,
@@ -78,7 +79,7 @@ function ProjectCase({
     setShare('idle');
   }, [browserUrl, shareUrl]);
   const next = evidenceHref(story.next, undefined, pathname);
-  const section = id === 'iodine' ? '#project-iodine' : '#project-meanwhile';
+  const section = signalSections[id];
   const returnClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
     if (!returnToPortfolio || !plainClick(event)) return;
     event.preventDefault();
@@ -140,7 +141,7 @@ function ProjectCase({
           <a href={workIndex} onClick={followWorkIndex}>
             Work index
           </a>
-          <a href={root + '#sec-contact'}>Contact Aiden</a>
+          <a href={root + signalSections.contact}>Contact Aiden</a>
         </footer>
       </CasePageFrame>
     </IodineSession.Provider>

@@ -160,8 +160,7 @@ addEventListener('pageshow', queue);
 reduced.addEventListener('change', queue);
 new ResizeObserver(queue).observe(q('main'));
 history.scrollRestoration = 'manual';
-startFrom(stops);
-scrollFrame();
+startFrom(stops, scrollFrame);
 
 let anim = 0;
 function stop() {

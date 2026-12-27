@@ -27,9 +27,15 @@ export function nextWorkState() {
 
 function visit(href: string, origin: WorkOrigin) {
   const url = new URL(href, location.href);
-  const ticket = crypto.randomUUID();
+  // Signal chapters use browser Back. Only readers need a ticket to find the index.
+  if (url.pathname === '/' && url.searchParams.has('start')) {
+    location.assign(url.href);
+    return;
+  }
   url.searchParams.set('indexRow', origin.row);
   try {
+    // randomUUID requires a secure context, which a private HTTP preview lacks.
+    const ticket = crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(4)).join('-');
     sessionStorage.setItem(pendingWork, JSON.stringify({ ticket, ...origin }));
     url.searchParams.set('visit', ticket);
   } catch {

@@ -4,6 +4,7 @@ import { NextCase } from '../src/ui/creative/NextCase';
 import { CasePageFrame } from '../src/ui/creative/CasePageFrame';
 import { QuakeCaseOpening } from '../src/ui/creative/QuakeCaseOpening';
 import { QuakeWalkthrough } from '../src/ui/creative/QuakeWalkthrough';
+import { signalSections } from '../src/ui/creative/storyRoutes';
 
 export function quakeCaseEntry() {
   const page = renderToStaticMarkup(
@@ -29,7 +30,7 @@ export function quakeCaseEntry() {
       if (typeof row === 'string' && /^[\\w-]+$/.test(row)) {
         back.href = '/work/#row-' + encodeURIComponent(row);
       } else {
-        back.href = '/#project-meanwhile';
+        back.href = '/${signalSections.meanwhile}';
         back.lastChild.textContent = ' Portfolio';
       }
       if (params.get('agency') !== 'EMSC') return;

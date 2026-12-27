@@ -19,7 +19,11 @@ test('legacy engineering bookmarks open canonical pages with shareable links', a
     const nav = reader.locator('.creative-case-nav');
     await expect(nav.getByRole('link', { name: 'Experience', exact: true })).toHaveAttribute(
       'href',
-      '/#sec-experience',
+      '/#experience',
+    );
+    await expect(reader.getByRole('link', { name: 'Contact Aiden' })).toHaveAttribute(
+      'href',
+      '/#contact',
     );
     await nav.getByRole('button', { name: 'Share' }).click();
     await expect(nav.getByRole('button', { name: 'Link copied' })).toBeVisible();

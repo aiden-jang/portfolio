@@ -74,9 +74,9 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
     }
     await expect(
       page.getByRole('link', { name: 'Explore globe — meanwhile.', exact: true }),
-    ).toHaveAttribute('href', '/#project-meanwhile');
+    ).toHaveAttribute('href', '/?start=work');
     const undo = page.getByRole('link', { name: 'Undo an edit — Iodine', exact: true });
-    await expect(undo).toHaveAttribute('href', '/#project-iodine');
+    await expect(undo).toHaveAttribute('href', '/?start=iodine');
     expect((await undo.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     const projects = page.getByRole('heading', { name: 'Projects', exact: true });
     await expect(projects).toBeInViewport({ ratio: 1 });

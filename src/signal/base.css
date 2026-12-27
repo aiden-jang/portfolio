@@ -82,6 +82,14 @@ i {
 #summary + .frame {
   display: none;
 }
+/* Keep the chapter in layout during WebKit's page transition, before its scroll is restored. */
+[data-chapter-entry] #summary {
+  display: none;
+}
+[data-chapter-entry] #summary + .frame {
+  display: block;
+  visibility: hidden;
+}
 .frame {
   width: 100%;
 }
@@ -795,20 +803,21 @@ dialog p {
   background-image: var(--cv);
 }
 
-.last[data-poster='1'] {
+/* Keep the selected car behind the canvas throughout its fade from still to 3D. */
+.last:has(.garage[data-car='1']) {
   --chosen: url(./assets/roof-1-wide.webp);
 }
-.last[data-poster='2'] {
+.last:has(.garage[data-car='2']) {
   --chosen: url(./assets/roof-2-wide.webp);
 }
 @media (orientation: portrait) {
-  .last[data-poster='1'] {
+  .last:has(.garage[data-car='1']) {
     --chosen: url(./assets/roof-1-tall.webp);
   }
-  .last[data-poster='2'] {
+  .last:has(.garage[data-car='2']) {
     --chosen: url(./assets/roof-2-tall.webp);
   }
 }
-.last:is([data-poster='1'], [data-poster='2']) .still {
+.last:has(.garage:not([data-car='0'])) .still {
   background: var(--chosen) 68% center/cover no-repeat;
 }

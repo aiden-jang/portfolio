@@ -1,4 +1,4 @@
-import { restoreVisit } from '../garagePage/visit';
+import { restoreVisit, returnPoint } from '../garagePage/visit';
 import { section, reduced as mobile } from './opening.js';
 const one = (s) => document.querySelector(s);
 const nav = one('.siteNav');
@@ -64,9 +64,18 @@ const restoreGarage = () => restoreVisit(one('#inspect'), one('.garage'));
 addEventListener('pageshow', (event) => {
   if (event.persisted) restoreGarage();
 });
-export function startFrom(stops) {
+export function startFrom(stops, render) {
   getStops = stops;
-  if (!section) return;
+  const start = () => {
+    if (section) positionChapter();
+    render();
+  };
+  // On a cold history return WebKit can crash forcing layout during module evaluation.
+  // Position and render together on the first frame, before the hero can paint.
+  if (returnPoint()) requestAnimationFrame(start);
+  else start();
+}
+function positionChapter() {
   const go = () => {
     if (!started) scrollTo(0, position(section));
   };

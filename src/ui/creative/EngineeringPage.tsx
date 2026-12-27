@@ -20,7 +20,13 @@ import { stories } from './caseStories';
 import { batchingStory } from './evidenceNavigation';
 import { NextCase } from './NextCase';
 import { RequestComparison } from './RequestComparison';
-import { evidenceHref, portfolioPath, type EngineeringId, type FeaturedStory } from './storyRoutes';
+import {
+  evidenceHref,
+  portfolioPath,
+  signalSections,
+  type EngineeringId,
+  type FeaturedStory,
+} from './storyRoutes';
 import './engineering-page.css';
 
 type Props = {
@@ -131,7 +137,7 @@ export function EngineeringPage({
   const fromSearch = !initialUrl && returnToPortfolio && history.state?.caseSearch;
   const fromIndex = !fromSearch && !initialUrl && !!workOrigin();
   const title = id === batchingStory ? stories[id].title : engineeringTitles[id];
-  const back = previous?.href ?? (fromIndex ? workIndex : root + '#sec-experience');
+  const back = previous?.href ?? (fromIndex ? workIndex : root + signalSections.experience);
   const backLabel = previous
     ? previous.id === 'meanwhile'
       ? 'Meanwhile'
@@ -226,7 +232,7 @@ export function EngineeringPage({
         )}
         <footer className="creative-case-footer">
           <a
-            href={root + '#sec-experience'}
+            href={root + signalSections.experience}
             onClick={(e) => {
               if (returnToPortfolio && plainClick(e)) {
                 e.preventDefault();
@@ -239,7 +245,7 @@ export function EngineeringPage({
           <a href={workIndex} onClick={followWorkIndex}>
             Work index
           </a>
-          <a href={root + '#sec-contact'}>Contact Aiden</a>
+          <a href={root + signalSections.contact}>Contact Aiden</a>
           <a href={resumeHref}>Résumé</a>
         </footer>
       </main>
