@@ -54,3 +54,20 @@ test('returning to a phone preview keeps keyboard focus on screen', async ({ pag
   await expect(preview).toBeInViewport();
   await expect(preview).toHaveAttribute('href', '/cases/native-ads/');
 });
+
+test('the Playwright demo stays interactive after the desktop Work transition', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/work/#experience');
+  const row = page.locator('.experience-outcome[href="/cases/playwright/"]');
+  await row.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await row.press('Enter');
+  const demo = page.locator('#demo');
+  await demo.getByRole('button', { name: 'Repair test' }).click();
+  await expect(demo.getByText('Test passed', { exact: true })).toBeVisible();
+  await page.locator('.creative-case-nav').getByRole('link', { name: 'Work index' }).click();
+  await expect(row).toBeFocused();
+  await expect(row).toBeInViewport();
+});

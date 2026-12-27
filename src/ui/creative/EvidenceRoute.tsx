@@ -166,6 +166,8 @@ export function EvidenceRoute({
       restoration: history.scrollRestoration,
       frame,
     };
+    // Set this on the entry Back will restore, before WebKit can queue a jump to its section hash.
+    history.scrollRestoration = 'manual';
     history.pushState(
       { ...nextWorkState(), portfolioEvidence: id, caseDepth: 1, caseSearch },
       '',

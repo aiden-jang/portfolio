@@ -67,7 +67,10 @@ test('shared pages publish their own cards without JavaScript', async ({ page })
     }
     const personal = Object.values(personalSlugs).some((slug) => path === '/cases/' + slug + '/');
     if (personal || engineeringCases.some(([, slug]) => path === '/cases/' + slug + '/')) {
+      await expect(page.locator('#demo')).toBeVisible();
       if (path === '/cases/liveslides/') {
+        await expect(page.getByRole('img', { name: /Upload redirected/ })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Request fresh URL' })).toBeDisabled();
         await expect(
           page.getByRole('heading', { name: 'Retrying a redirected upload.' }),
         ).toBeVisible();
@@ -78,15 +81,17 @@ test('shared pages publish their own cards without JavaScript', async ({ page })
           page.getByRole('heading', { name: 'Keep the active ad serving' }),
         ).toBeVisible();
       } else if (path === '/cases/sales-pricing/') {
+        await expect(page.locator('#demo output')).toHaveText('$800');
+        await expect(page.getByRole('button', { name: 'CPM' })).toBeDisabled();
         await expect(page.getByRole('heading', { name: 'Reporting export' })).toBeVisible();
         await expect(page.getByRole('heading', { name: 'October rollout' })).toBeVisible();
       } else if (path === '/cases/cerberus/') {
+        await expect(page.locator('#demo code b')).toHaveText('paused');
+        await expect(page.getByRole('button', { name: '09:45' })).toBeDisabled();
         await expect(
           page.getByRole('heading', { name: 'Reuse snapshots across scans' }),
         ).toBeVisible();
         await expect(page.getByRole('heading', { name: 'LiveSlides in practice' })).toBeVisible();
-      } else {
-        await expect(page.locator('#demo')).toBeVisible();
       }
       await expect(page.locator(personal ? '.pp-next' : '.creative-case-next a')).toBeVisible();
       if (personal) {

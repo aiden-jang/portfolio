@@ -48,6 +48,10 @@ for (const [width, height] of [
     await expect(page).toHaveURL(/\/garage\//);
     await page.goBack();
     await expectReturn(page, offset);
+    await page.goForward();
+    await expect(page).toHaveURL(/\/garage\/\?.*car=18/);
+    await page.goBack();
+    await expectReturn(page, offset);
     expect(errors).toEqual([]);
   });
 }

@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { garageDownloadSignal } from '../garagePage/standalone';
 import { CARS, F40_INDEX, THEMES } from '../config';
 import { prefersReducedMotion } from '../hooks/reducedMotion';
 import { smoothTowards } from '../math';
@@ -111,18 +112,19 @@ export function Car() {
     setCarLoading(true);
     if (spec.drs && requestedWing) useAppStore.setState({ drsOpen: true });
     useAppStore.getState().setCarLoadError(null);
-    let cancelled = false;
     const controller = new AbortController();
+    const signal = garageDownloadSignal(controller.signal);
+    if (signal.aborted) return;
     let prefetchTimer = 0;
     let readyFrame = 0;
 
     reportCarDownload(carIndex, null);
-    void prepare(carIndex, modelFile, controller.signal, (percent) => {
-      if (!cancelled) reportCarDownload(carIndex, percent);
+    void prepare(carIndex, modelFile, signal, (percent) => {
+      if (!signal.aborted) reportCarDownload(carIndex, percent);
     }).then(
       (car) => {
         if (!car) return;
-        if (cancelled) {
+        if (signal.aborted) {
           discardCarModel(car);
           return;
         }
@@ -165,17 +167,17 @@ export function Car() {
         invalidate();
         readyFrame = requestAnimationFrame(() => {
           readyFrame = requestAnimationFrame(() => {
-            if (!cancelled) setCarLoading(false, carIndex);
+            if (!signal.aborted) setCarLoading(false, carIndex);
           });
         });
 
         if (!refs.introArmed) armIntro();
 
         if (useGarageStudio.getState().active)
-          prefetchTimer = scheduleCompanionPrefetch(spec.file, controller.signal);
+          prefetchTimer = scheduleCompanionPrefetch(spec.file, signal);
       },
       (err) => {
-        if (cancelled) return;
+        if (signal.aborted) return;
         setCarLoading(false);
         setHasBodyMaterial(!!refs.bodyMaterial);
         useAppStore
@@ -186,7 +188,6 @@ export function Car() {
     );
 
     return () => {
-      cancelled = true;
       controller.abort();
       window.clearTimeout(prefetchTimer);
       cancelAnimationFrame(readyFrame);

@@ -56,14 +56,16 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
     await expect(page.getByRole('button', { name: 'Preview Shared sign-in' })).toBeVisible();
     await expect(page.locator('.index-project')).toHaveCount(9);
     await expect(
-      page.locator('#experience a.experience-outcome[href="/cases/request-batching/"]'),
+      page.locator('#experience a.experience-outcome[href="/work/request-batching/"]'),
     ).toContainText('120 requests became one');
-    await expect(page.locator('.index-catalog a[href="/cases/request-batching/"]')).toHaveCount(0);
+    for (const path of ['/work/request-batching/', '/cases/request-batching/']) {
+      await expect(page.locator('.index-catalog a[href="' + path + '"]')).toHaveCount(0);
+    }
     await expect(page.getByRole('link', { name: /^(120 calls → 1|F40 study)/ })).toHaveCount(0);
     await page.mouse.move(0, 0);
     for (const [title, destination, preview] of [
-      ['meanwhile.', '/cases/meanwhile/', 'Locate quake'],
-      ['Iodine', '/cases/iodine/', 'Undo change'],
+      ['meanwhile.', '/work/meanwhile/', 'Locate quake'],
+      ['Iodine', '/work/iodine/', 'Undo change'],
     ]) {
       await expect(
         page.getByRole('button', { name: preview + ' — ' + title, exact: true }),

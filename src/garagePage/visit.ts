@@ -30,9 +30,12 @@ export function restoreVisit(link: HTMLAnchorElement, garage: HTMLElement) {
     : scrollY + garage.getBoundingClientRect().top + point.offset * innerHeight;
   scrollTo(0, y);
   link.focus({ preventScroll: true });
-  const other = { ...history.state };
-  delete other.signalReturn;
-  history.replaceState(other, '');
+  // Forward can reopen the Garage. Keep this entry resumable until the visitor moves on.
+  return () => {
+    const other = { ...history.state };
+    delete other.signalReturn;
+    history.replaceState(other, '');
+  };
 }
 
 // Only the tab that followed the portfolio link should navigate back in history.

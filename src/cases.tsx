@@ -20,8 +20,24 @@ if (!root || !story) throw new Error('Missing case study');
 acceptWorkOrigin();
 document.body.dataset.theme = readOpeningTheme();
 
-createRoot(root).render(
-  <StrictMode>
-    <EvidenceRoute initialStory={story} />
-  </StrictMode>,
-);
+const mount = () => {
+  createRoot(root).render(
+    <StrictMode>
+      <EvidenceRoute initialStory={story} />
+    </StrictMode>,
+  );
+};
+
+// WebKit can crash if React replaces the captured case while the Work reveal is running.
+// The transition becomes available at pagereveal, just before the first animation frame.
+const page: Document & { readonly activeViewTransition?: ViewTransition | null } = document;
+if (
+  'activeViewTransition' in page &&
+  matchMedia('(prefers-reduced-motion: no-preference)').matches
+) {
+  requestAnimationFrame(() => {
+    const transition = page.activeViewTransition;
+    if (transition) void transition.finished.then(mount, mount);
+    else mount();
+  });
+} else mount();

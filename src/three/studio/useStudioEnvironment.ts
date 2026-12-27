@@ -1,3 +1,4 @@
+import { garageDownloadSignal } from '../../garagePage/standalone';
 import { useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import { PMREMGenerator, type Texture, type WebGLRenderer } from 'three';
@@ -17,15 +18,20 @@ export function useStudioEnvironment(renderer: WebGLRenderer) {
     const cache = maps.current;
     const blendCache = blends.current;
     const controller = new AbortController();
+    const signal = garageDownloadSignal(controller.signal);
+    if (signal.aborted) {
+      pending.current = false;
+      return;
+    }
     pending.current = true;
     const timeout = window.setTimeout(() => {
       controller.abort();
       pending.current = false;
       invalidate();
     }, 4000);
-    void loadBakedAfterHours(controller.signal)
+    void loadBakedAfterHours(signal)
       .then((map) => {
-        if (controller.signal.aborted || renderer.getContext().isContextLost()) {
+        if (signal.aborted || renderer.getContext().isContextLost()) {
           map.dispose();
           return;
         }

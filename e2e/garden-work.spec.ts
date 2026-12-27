@@ -143,7 +143,7 @@ for (const [width, height] of [
           (await rows.last().getAttribute('href')) as string,
         );
         await experience.getByRole('button', { name: 'Next preview' }).tap();
-        await expect(preview).toHaveAttribute('href', '/cases/request-batching/');
+        await expect(preview).toHaveAttribute('href', '/work/request-batching/');
       }
       await row.evaluate((el) => el.scrollIntoView({ block: 'center' }));
       const position = (await row.boundingBox())!.y;
@@ -209,7 +209,13 @@ test('a failed Work entry still offers experience, résumé and email', async ({
     page.goto('/work/'),
   ]);
   await expect(page.getByRole('heading', { name: 'Experience' })).toBeVisible();
-  for (const slug of ['request-batching', ...engineeringCases.map(([, slug]) => slug)]) {
+  for (const slug of ['meanwhile', 'iodine', 'request-batching']) {
+    await expect(page.locator('a[href="/work/' + slug + '/"]')).toBeVisible();
+    const walkthrough = page.locator('a[href="/cases/' + slug + '/"]');
+    await expect(walkthrough).toBeVisible();
+    await expect(walkthrough).toHaveText('Full walkthrough');
+  }
+  for (const [, slug] of engineeringCases) {
     await expect(page.locator('a[href="/cases/' + slug + '/"]')).toBeVisible();
   }
   await expect(page.getByRole('link', { name: 'Résumé' })).toHaveAttribute(

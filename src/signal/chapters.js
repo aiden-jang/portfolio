@@ -2,6 +2,7 @@ import { restoreVisit, returnPoint } from '../garagePage/visit';
 import { section, reduced as mobile } from './opening.js';
 const one = (s) => document.querySelector(s);
 const nav = one('.siteNav');
+let clearGarageReturn;
 let run = 0,
   started = false,
   getStops;
@@ -26,9 +27,13 @@ function stop() {
 for (const kind of ['wheel', 'pointerdown', 'touchstart', 'keydown'])
   addEventListener(
     kind,
-    () => {
+    (event) => {
       stop();
       started = true;
+      if (clearGarageReturn && !event.altKey && !event.metaKey && !event.ctrlKey) {
+        clearGarageReturn();
+        clearGarageReturn = undefined;
+      }
     },
     { passive: true },
   );
@@ -60,7 +65,9 @@ function travel(reverse = false) {
   run = requestAnimationFrame(step);
 }
 export const playingMove = () => !!run;
-const restoreGarage = () => restoreVisit(one('#inspect'), one('.garage'));
+function restoreGarage() {
+  clearGarageReturn = restoreVisit(one('#inspect'), one('.garage'));
+}
 addEventListener('pageshow', (event) => {
   if (event.persisted) restoreGarage();
 });

@@ -1,12 +1,5 @@
 import { resumeHref } from '../../data/contact';
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useState,
-  type CSSProperties,
-  type MouseEventHandler,
-} from 'react';
+import { useEffect, useState, type CSSProperties, type MouseEventHandler } from 'react';
 import { copyText } from '../../browserSharing';
 import { engineeringCases } from '../../data/engineeringCases';
 import { engineeringTitles } from '../../data/engineeringTitles';
@@ -27,6 +20,9 @@ import {
   type EngineeringId,
   type FeaturedStory,
 } from './storyRoutes';
+import ExportHistory from './ExportHistory';
+import SponsorshipPrice from './SponsorshipPrice';
+import UploadRecovery from './UploadRecovery';
 import './engineering-page.css';
 
 type Props = {
@@ -37,24 +33,11 @@ type Props = {
   onNextCase?: MouseEventHandler<HTMLAnchorElement>;
 };
 
-function loadExample(load: () => Promise<{ default: () => React.JSX.Element }>) {
-  return lazy(() =>
-    load().catch(() => ({
-      default: () => <p role="status">The example couldn’t load. Reload the page to try again.</p>,
-    })),
-  );
-}
-
+// Keep the example in the first frame so a page transition never captures an empty panel.
 const examples = {
-  cerberus: { title: 'Export history', Component: loadExample(() => import('./ExportHistory')) },
-  liveslides: {
-    title: 'Upload recovery',
-    Component: loadExample(() => import('./UploadRecovery')),
-  },
-  'sales-pricing': {
-    title: 'Sponsorship pricing',
-    Component: loadExample(() => import('./SponsorshipPrice')),
-  },
+  cerberus: { title: 'Export history', Component: ExportHistory },
+  liveslides: { title: 'Upload recovery', Component: UploadRecovery },
+  'sales-pricing': { title: 'Sponsorship pricing', Component: SponsorshipPrice },
 };
 
 function Demo({ id, interactive }: { id: EngineeringId; interactive: boolean }) {
@@ -62,7 +45,6 @@ function Demo({ id, interactive }: { id: EngineeringId; interactive: boolean }) 
     case 'cerberus':
     case 'liveslides':
     case 'sales-pricing': {
-      if (!interactive) return null;
       const { title, Component } = examples[id];
       return (
         <section className="case-example" aria-label={title}>
@@ -71,9 +53,7 @@ function Demo({ id, interactive }: { id: EngineeringId; interactive: boolean }) 
             <span>Illustrative example</span>
           </div>
           <div className="play">
-            <Suspense fallback={<p role="status">Loading example…</p>}>
-              <Component />
-            </Suspense>
+            <Component />
           </div>
         </section>
       );
