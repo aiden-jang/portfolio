@@ -39,7 +39,7 @@ const notify = () => {
   dirty = true;
   window.dispatchEvent(new Event('scroll'));
 };
-const warm = prepareLens(world, notify);
+export const warmLens = prepareLens(world, notify);
 function invalidate() {
   lastWidth = 0;
   notify();
@@ -201,7 +201,7 @@ export function signal(queue, auto) {
   }
   const { w, h, sy, sx, tx, ty, ride, stick, phone, radius } = g;
   const raw = clip((scrollY - work.offsetTop + stick) / ride);
-  if (!tried && scrollY > work.offsetTop - h * 0.78) warm();
+  if (!tried && scrollY > work.offsetTop - h * 0.78) warmLens();
   const now = performance.now(),
     dt = Math.min(50, now - lastTime);
   lastTime = now;

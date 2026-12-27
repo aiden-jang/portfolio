@@ -1,5 +1,6 @@
 import { kamchatkaExample } from '../data/kamchatkaExample';
 import { section, reduced } from './opening.js';
+import { progressive } from './pacing.js';
 import { jump } from './chapters.js';
 const one = (s) => document.querySelector(s);
 const orbit = one('.works .orbit'),
@@ -36,7 +37,8 @@ const projects = one('#allProjects');
     import('./globe.js')
       .then((m) => m.drawEarth(planet.querySelector('canvas')))
       .catch(() => planet.classList.add('fallback'));
-  if (section || reduced.matches) paint();
+  // The 950 ms fallback can land inside the first shot on a fast device.
+  if (section || reduced.matches || progressive) paint();
   else {
     const prefetch = () => {
       removeEventListener('scroll', prefetch);

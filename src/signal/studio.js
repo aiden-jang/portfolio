@@ -1,4 +1,4 @@
-import { checkpoint, preview } from './pacing.js';
+import { checkpoint, preview, progressive } from './pacing.js';
 import { takeModel, modelPath } from './opening.js';
 import { sharePrograms } from './scene.js';
 import * as T from 'three';
@@ -11,22 +11,21 @@ import { createWideShots } from './wide.js';
 const V = T.Vector3;
 const mix = (a, b, u) => a + (b - a) * u;
 import { bakedSky } from './sky.js';
-export async function studio(canvas) {
-  const renderer = new T.WebGLRenderer({
-    canvas,
-    antialias: true,
-    alpha: true,
-    preserveDrawingBuffer: true,
-    powerPreference: 'high-performance',
-  });
-  renderer.outputColorSpace = T.LinearSRGBColorSpace;
-  renderer.autoClear = false;
-  renderer.setClearColor(0, 0);
+export async function studio(canvas, onAssetsReady) {
+  const buildRenderer = () =>
+    new T.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+      preserveDrawingBuffer: true,
+      powerPreference: 'high-performance',
+    });
+  const initial = progressive ? null : buildRenderer();
 
   const loader = new T.TextureLoader();
   const gltfLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const modelSource = takeModel();
-  const [gltf, city, river, environment] = await Promise.all([
+  const [gltf, city, river, environment, renderer] = await Promise.all([
     Promise.resolve(modelSource).then(async (bytes) => {
       if (preview) await checkpoint();
       return bytes
@@ -36,7 +35,14 @@ export async function studio(canvas) {
     loader.loadAsync('/dusk/terrace.webp'),
     loader.loadAsync('/dusk/bank.webp'),
     bakedSky(T),
+    // Let the decoder and texture requests get underway before context creation.
+    initial ?? checkpoint().then(buildRenderer),
   ]);
+  // The globe can download while the car's materials compile.
+  onAssetsReady?.();
+  renderer.outputColorSpace = T.LinearSRGBColorSpace;
+  renderer.autoClear = false;
+  renderer.setClearColor(0, 0);
   if (preview) await checkpoint();
   for (const map of [city, river]) {
     map.colorSpace = T.SRGBColorSpace;
@@ -132,7 +138,11 @@ export async function studio(canvas) {
     return (macroTask = renderer.compileAsync(visible, camera, scene));
   }
   if (preview) await checkpoint();
-  await wide.prepare();
+  const wideReady = wide.prepare();
+  if (progressive && renderer.extensions.has('KHR_parallel_shader_compile')) {
+    // Issue all program links together. Never draw an unprepared close-up over the film.
+    await Promise.all([wideReady, prepareMacro(), passes[0].compile(renderer, camera)]);
+  } else await wideReady;
   return {
     draw,
     prepareMacro,

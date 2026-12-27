@@ -1,11 +1,17 @@
 import reflection from './assets/reflections.bin?url';
+let pending;
+export function requestSky() {
+  pending ??= fetch(reflection).catch(() => null);
+}
 // The binary stores a gzip-compressed, delta-coded linear RGB16F map in six planes.
 export async function bakedSky(T) {
   const w = 384,
     h = 512,
     count = w * h;
-  const response = await fetch(reflection);
-  if (!response.ok) throw new Error('Missing sky reflection');
+  const download = pending || fetch(reflection);
+  pending = undefined;
+  const response = await download;
+  if (!response?.ok) throw new Error('Missing sky reflection');
   const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
   const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
   if (bytes.length !== count * 6) throw new Error('Incomplete sky reflection');

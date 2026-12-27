@@ -284,6 +284,7 @@ export function focusPass() {
     renderer.render(pass, camera);
     renderer.setScissorTest(false);
   }
+  renderDetail.compile = (renderer, camera) => renderer.compileAsync(pass, camera);
   renderDetail.reserve = (renderer, w, h) => {
     color.setSize(w, h);
     renderer.initRenderTarget(color);

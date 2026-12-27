@@ -1,4 +1,5 @@
-import { checkpoint, preview } from './pacing.js';
+import { checkpoint, preview, progressive } from './pacing.js';
+import { warmLens } from './signal.js';
 import { reduced } from './opening.js';
 import { canvas, renderScale } from './surface.js';
 import { warm } from './warm.js';
@@ -34,7 +35,7 @@ function prepareWarm(engine) {
 export async function loadStudio() {
   const mod = await import('./studio.js');
   if (preview) await checkpoint();
-  const engine = await mod.studio(canvas);
+  const engine = await mod.studio(canvas, progressive ? warmLens : undefined);
   if (!reduced.matches) {
     try {
       await prepareWarm(engine);

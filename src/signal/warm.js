@@ -1,7 +1,7 @@
-import { checkpoint, preview } from './pacing.js';
+import { checkpoint, preview, progressive } from './pacing.js';
 import { timeline } from './edit.js';
 
-// Wait for the last small render without a pixel readback or gl.finish().
+// Wait for the last hidden render without a pixel readback or gl.finish().
 // A frame boundary also lets the browser present the poster and
 // handle input between groups of shader and texture uploads.
 function drain(gl, signal) {
@@ -55,15 +55,23 @@ export async function warm(engine, { phone, w, h, canvas, signal }, progress) {
   ];
   // Drawing the real lens once also uploads its unique geometry and material maps.
   if (preview) samples.push([at('taillight'), 0]);
+  if (progressive) samples.push([at('rooftop'), 0]);
   const frames = [box];
   try {
     engine.resize(box.w, box.h);
     for (const [index, [shot, t]] of samples.entries()) {
       if (preview) await checkpoint();
       if (signal?.aborted) return false;
+      const opening = progressive && index === samples.length - 1;
+      if (opening) {
+        // Let the GPU allocate and fill the real rooftop surface before the film clock starts.
+        box.w = w;
+        box.h = h;
+        engine.resize(w, h);
+      }
       box.angle = shot.name;
       const pose = t ? { t, x: phone ? 0.495 : 0.62, y: 0.52, automatic: true } : null;
-      engine.draw(shot.id, 0.5, frames, 0, pose);
+      engine.draw(shot.id, opening ? 0 : 0.5, frames, 0, pose);
       if (index === samples.length - 1) {
         if (preview) engine.reserveFocus(phone, w, h);
         await drain(gl, signal);
@@ -73,6 +81,6 @@ export async function warm(engine, { phone, w, h, canvas, signal }, progress) {
     }
     return true;
   } finally {
-    engine.resize(w, h);
+    if (!progressive || canvas?.width !== w || canvas.height !== h) engine.resize(w, h);
   }
 }
