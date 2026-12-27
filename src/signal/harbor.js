@@ -98,7 +98,9 @@ export function atAnchor(renderer, scene, camera, site, variant) {
   });
 
   const picker =
-    city && new URLSearchParams(location.search).get('compare') === '1'
+    import.meta.env.MODE !== 'production' &&
+    city &&
+    new URLSearchParams(location.search).get('compare') === '1'
       ? comparison(city.uniforms.illuminated, () => {
           if (paused) draw();
         })

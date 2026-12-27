@@ -1,9 +1,13 @@
-// Comparison builds only. The public homepage keeps its original settings.
-export const safari = import.meta.env.MODE === 'safari';
+// Production uses the approved Safari playback and waterfront settings.
+export const safari = import.meta.env.MODE === 'safari' || import.meta.env.MODE === 'production';
 export const progressive = safari || import.meta.env.MODE === 'progressive';
 export const preview = progressive || import.meta.env.MODE === 'motion';
 export let meter;
-if (progressive && new URLSearchParams(location.search).get('meter') === '1') {
+if (
+  import.meta.env.MODE !== 'production' &&
+  progressive &&
+  new URLSearchParams(location.search).get('meter') === '1'
+) {
   import('./meter.js').then(({ monitor }) => {
     meter = monitor(safari ? 'B+' : 'B');
   });

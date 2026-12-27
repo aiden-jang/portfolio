@@ -96,7 +96,10 @@ export function createWideShots(
   }
   const railing = waterfront.set.getObjectByName('railing');
   const apron = waterfront.set.getObjectByName('apron');
-  const variant = safari && new URLSearchParams(location.search).get('contact');
+  const variant =
+    import.meta.env.MODE === 'production'
+      ? 'night-plus'
+      : safari && new URLSearchParams(location.search).get('contact');
   const animated = variant === 'river' || variant === 'night' || variant === 'night-plus';
   let alternate, harbor, pending;
   function rest() {
