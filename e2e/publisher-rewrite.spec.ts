@@ -46,7 +46,8 @@ for (const viewport of [
       .locator('.creative-case-nav')
       .getByRole('link', { name: 'Experience', exact: true })
       .click();
-    await expect(page).toHaveURL(/#sec-experience$/);
+    await expect(page).toHaveURL('/#experience');
+    await expect(page.locator('.xp .rows')).toBeInViewport();
     await expect(reader).toHaveCount(0);
   });
 }
