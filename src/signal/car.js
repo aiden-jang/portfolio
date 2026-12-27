@@ -103,7 +103,7 @@ export function makeCar(model, city, refined) {
   });
   if (refined) polish(model);
   car.add(model);
-  fitLenses(car, true);
+  const lenses = fitLenses(car, true);
   const halo = bloomMaterial(refined);
   const lamps = new T.Group();
   for (const side of [-1, 1]) {
@@ -128,5 +128,5 @@ export function makeCar(model, city, refined) {
     lamps.visible = on;
     for (const red of bulbs) red.intensity = on ? 0.019 : 0;
   }
-  return { car, halo, lamps, paint, tail };
+  return { car, halo, lamps, lenses, paint, tail };
 }

@@ -77,16 +77,22 @@ export function trace(p, g, x, y, r, line, fold, lock, ghost) {
         beam(c, x, y, rr, Math.PI, 1.25, '#ffad87', field * 0.66, a - 0.51, a - 0.45);
       }
     }
-    for (let j = 0; j < 96; j++) {
-      const a = (j * TAU) / 96;
-      const inner = radius * 1.16,
-        outer = inner + (j % 8 ? 2.3 : 7) * small;
-      c.globalAlpha = field * (j % 8 ? 0.19 : 0.47);
-      c.lineWidth = 0.8;
-      c.strokeStyle = '#ffd4b7';
+    // The ticks never overlap. One path per opacity avoids 96 separate strokes.
+    const inner = radius * 1.16;
+    c.lineWidth = 0.8;
+    c.strokeStyle = '#ffd4b7';
+    for (const major of [false, true]) {
+      const outer = inner + (major ? 7 : 2.3) * small;
+      c.globalAlpha = field * (major ? 0.47 : 0.19);
       c.beginPath();
-      c.moveTo(x + Math.cos(a) * inner, y + Math.sin(a) * inner);
-      c.lineTo(x + Math.cos(a) * outer, y + Math.sin(a) * outer);
+      for (let j = 0; j < 96; j++) {
+        if ((j % 8 === 0) !== major) continue;
+        const a = (j * TAU) / 96,
+          dx = Math.cos(a),
+          dy = Math.sin(a);
+        c.moveTo(x + dx * inner, y + dy * inner);
+        c.lineTo(x + dx * outer, y + dy * outer);
+      }
       c.stroke();
     }
   }

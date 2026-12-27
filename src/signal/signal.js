@@ -258,7 +258,7 @@ export function signal(queue, auto) {
     y = line - r;
   const ink = ease(p, 0.341, 0.632),
     depart = ease(p, 0.478, 0.69);
-  if (p < 0.63 && render) {
+  if (p > 0.065 && p < 0.627 && render) {
     live = render(w, h, g.glscale, x, y, radius * zoom, focus, ink);
   } else if (!render) live = false;
   const blend = live ? ease(p, 0.065, 0.219) : 0;
@@ -270,13 +270,14 @@ export function signal(queue, auto) {
   }
   fade(planet, (1 - blend) * (1 - ease(p, 0.29, 0.55)));
   fade(pulse, ease(p, 0.017, 0.12) * (1 - ease(p, 0.923, 0.98)));
-  trace(p, g, x, y, r, line, depart, lock, ease(p, 0.12, 0.295));
+  if (p > 0.017 && p < 0.98) trace(p, g, x, y, r, line, depart, lock, ease(p, 0.12, 0.295));
   // Work from the live inline box, so the underline sits on the glyphs at any
   // screen width, font setting or zoom. The text itself stays selectable.
   const present = ease(p, 0.554, 0.743),
     enter = ease(p, 0.756, 0.984);
   source.classList.toggle('on', p > 0.535);
   fade(source, present);
+  if (p <= 0.535) return { p, active: false };
   set(source, 'breath', ease(p, 0.58, 0.93));
   set(source, 'chrome', 0.16 * ease(p, 0.855, 0.954));
   set(source, 'row', enter);

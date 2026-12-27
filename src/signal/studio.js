@@ -85,6 +85,8 @@ export async function studio(canvas, onAssetsReady) {
     if (!polished) {
       polished = detailScene(model, city, environment, true);
       sharePrograms(polished);
+      polished.updateMatrixWorld(true);
+      polished.matrixWorldAutoUpdate = false;
     }
     return polished;
   }
@@ -99,7 +101,6 @@ export async function studio(canvas, onAssetsReady) {
     if (id !== 4) return wide.renderWide(id, t, boxes, orbit, pose);
     closeUp();
     renderer.setScissorTest(false);
-    renderer.clear();
     // Keep the lamp close-up at cruising speed right through both cuts.
     const slide = t + 0.035 * t * (1 - t);
     for (const box of boxes) {

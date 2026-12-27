@@ -76,7 +76,7 @@ export async function warm(engine, { phone, w, h, canvas, signal }, progress, on
         engine.draw(shot.id, opening ? 0 : 0.5, frames, 0, pose);
       } else {
         // Upload the waterfront textures even if the visitor never stops between sections.
-        engine.finale(box, { car: 0, model: null, travel: 0, match: 0 });
+        engine.finale(box, { car: 0, model: null, travel: 0, match: 0 }, true);
       }
       if (index === samples.length - 1) {
         if (opening) onOpening?.();

@@ -15,12 +15,17 @@ function set(node, values) {
 const scene = q('.openingTrack');
 
 const playControls = q('.open .controls');
+let released = false;
 
 const d = (px) => px + 'px';
 // The film and its physical push-in use the same canvas. The first overlap
 // with the next section happens only once the frame is entirely prismatic glass.
 export function opening({ s, w, span, phone, still, intro }) {
+  // Past the handoff every active transform is neutral. Avoid reading layout
+  // while the globe and editor are changing under the same sticky parent.
   const t = still ? 0 : intro;
+  if (t === 1 && released) return null;
+  released = t === 1;
   const release = phone ? 0.932 : 0.945;
   const reveal = still ? 1 : ramp(t, 0.733, 0.865);
   const land = still ? 1 : ramp(t, 0.803, release);
@@ -51,20 +56,22 @@ export function opening({ s, w, span, phone, still, intro }) {
   const releaseY =
     mix(anchorY, endY, phase * phase * (3 - 2 * phase)) + bridgeSpan * phase * phase * (1 - phase);
   const shiftY = still || t >= release ? 0 : releaseY - naturalY;
-  const leaving = 0;
-  set(planet, {
-    globeX: d((anchorX - naturalX) * (1 - land)),
-    globeY: d(shiftY - leaving * (phone ? 9 : 18)),
-    size: still ? 1 : 1 + 0.153 * (1 - ramp(t, 0.718, release)),
-    surface: reveal,
-    halo: still ? 1 : ramp(t, 0.732, 0.863),
-    rings: still ? 1 : ramp(t, 0.796, 0.92),
-    point: still ? 1 : ramp(t, 0.748, 0.799),
-    beacon: 1 + (still ? 0 : 0.54 * (1 - ramp(t, 0.765, 0.841))),
-    rimStrength: leaving * 0.65,
-  });
+  // The Work layer is fully transparent until the end of the push.
+  // Leave its masked artwork stationary until it can contribute pixels.
+  if (still || t > 0.698)
+    set(planet, {
+      globeX: d((anchorX - naturalX) * (1 - land)),
+      globeY: d(shiftY),
+      size: still ? 1 : 1 + 0.153 * (1 - ramp(t, 0.718, release)),
+      surface: reveal,
+      halo: still ? 1 : ramp(t, 0.732, 0.863),
+      rings: still ? 1 : ramp(t, 0.796, 0.92),
+      point: still ? 1 : ramp(t, 0.748, 0.799),
+      beacon: 1 + (still ? 0 : 0.54 * (1 - ramp(t, 0.765, 0.841))),
+      rimStrength: 0,
+    });
   set(scene, {
-    titleLift: d(still ? 0 : Math.min(0, shiftY)),
+    titleLift: d(still || t <= 0.698 ? 0 : Math.min(0, shiftY)),
     sheetOn: still ? 1 : ramp(t, 0.789, 0.861),
     readyWork: still ? 1 : ramp(t, 0.698, 0.744),
     indexOn: still ? 1 : ramp(t, 0.812, 0.9),

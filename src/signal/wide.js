@@ -31,9 +31,7 @@ export function createWideShots(
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(30, 1, 0.085, 420);
   const mirror = new T.PerspectiveCamera();
-  // The two lighting versions have different reflection resolutions.
-  // Keep their buffers separate to avoid reallocating every comparison frame.
-  const maps = Array.from({ length: 4 }, () => new T.WebGLRenderTarget(1, 1));
+  const maps = [new T.WebGLRenderTarget(), new T.WebGLRenderTarget()];
   const rooftop = locationSet(false, city, river);
   const waterfront = locationSet(true, river);
 
@@ -53,6 +51,7 @@ export function createWideShots(
       const lamp = lights[i],
         source = (nose ? front : rear)[i];
       lamp.position.copy(source.position);
+      lamp.updateMatrixWorld();
       lamp.color.copy(source.color);
       lamp.distance = source.distance;
       lamp.intensity = nose || back ? source.intensity : 0;
@@ -68,10 +67,14 @@ export function createWideShots(
   const ambient = new T.HemisphereLight(0xa0baff, 0x361a25, 0.13);
   scene.add(fresh.car, rooftop.set, waterfront.set, key, sky, low, ambient);
 
+  // Only the camera, lamp positions, backdrop orientation and selected car
+  // change. Reuse all other world transforms in the mirror and main passes.
+  scene.updateMatrixWorld(true);
+  scene.matrixWorldAutoUpdate = false;
   sharePrograms(scene);
-  function reflection(rect, id, refined, post) {
-    const map = maps[2 * Number(refined) + Number(rect.phone)];
-    const density = refined ? 0.35 : 0.46;
+  function reflection(rect, id, post) {
+    const map = maps[Number(rect.phone)];
+    const density = 0.35;
     map.setSize(Math.ceil(density * rect.w), Math.ceil(density * rect.h));
     // Reflect the eye and its pitch below y=0. The same parked model is rendered twice.
     mirror.copy(camera);
@@ -101,7 +104,18 @@ export function createWideShots(
       ? 'night-plus'
       : safari && new URLSearchParams(location.search).get('contact');
   const animated = variant === 'river' || variant === 'night' || variant === 'night-plus';
-  let alternate, harbor, pending;
+  let alternate, harbor, pending, loading;
+  function prepareHarbor() {
+    loading ??= import('./harbor.js')
+      .then(({ atAnchor }) => {
+        harbor = atAnchor(renderer, scene, camera, waterfront, variant);
+      })
+      .catch((error) => {
+        loading = null;
+        console.warn('Keeping the still waterfront', error);
+      });
+    return loading;
+  }
   function rest() {
     if (!pending) return;
     pending = null;
@@ -110,9 +124,8 @@ export function createWideShots(
   async function settle({ w, h }) {
     const ticket = (pending = {});
     try {
-      const { atAnchor } = await import('./harbor.js');
-      if (ticket !== pending) return;
-      harbor ??= atAnchor(renderer, scene, camera, waterfront, variant);
+      if (!harbor) await prepareHarbor();
+      if (ticket !== pending || !harbor) return;
       harbor.play(w, h);
     } catch (error) {
       if (ticket !== pending) return;
@@ -120,7 +133,7 @@ export function createWideShots(
       console.warn('Keeping the still waterfront', error);
     }
   }
-  function finale(box, state) {
+  function finale(box, state, warming = false) {
     rest();
     const { w, h } = box;
     camera.near = 0.085;
@@ -135,11 +148,13 @@ export function createWideShots(
       if (alternate) {
         sharePrograms(alternate);
         scene.add(alternate);
+        alternate.updateMatrixWorld(true);
       }
     }
     if (alternate) alternate.visible = !ferrari;
 
     fresh.car.visible = ferrari;
+    fresh.lenses.visible = true;
     lightCar(true, false);
     fresh.paint.uniforms.profile.value = 5;
 
@@ -157,7 +172,11 @@ export function createWideShots(
     renderer.setViewport(0, 0, w, h);
     renderer.clear();
     renderer.render(scene, camera);
-    if (safari && animated && state.travel === 1) void settle(box);
+    // Start the download on the first real Garage frame, never during hero warmup.
+    if (safari && animated && !warming) {
+      if (state.travel === 1) void settle(box);
+      else if (!loading) void prepareHarbor();
+    }
     if (ferrari && state.travel === 0 && state.match === 0) {
       point.set(0.55142, 0.6511, -2.18086).project(camera);
       return { x: (point.x + 1) / 2, y: (1 - point.y) / 2 };
@@ -180,36 +199,37 @@ export function createWideShots(
               ? 53
               : 90
           : 141.5;
-    rooftop.set.rotation.y = angle(yaw);
-    rooftop.set.updateMatrixWorld(true);
-    rooftop.uniforms.localFrame.value.copy(rooftop.set.matrixWorld).invert();
+    if (rooftop.set.rotation.y !== angle(yaw)) {
+      rooftop.set.rotation.y = angle(yaw);
+      rooftop.set.updateMatrixWorld(true);
+      rooftop.uniforms.localFrame.value.copy(rooftop.set.matrixWorld).invert();
+    }
     rooftop.set.visible = !isRiver;
     waterfront.set.visible = isRiver;
     waterfront.uniforms.time.value = 7 * t;
     renderer.setRenderTarget(null);
     renderer.setScissorTest(false);
     // The focus pass writes every pixel of the viewport.
-    if (!preview || !insert) renderer.clear();
+    if (!insert && (!pose || pose.t <= 0.096)) renderer.clear();
     for (const box of boxes) {
       const { phone, x, y, w, h } = box;
-      const revised = true;
-      const rig = fresh;
       const frame = framing(camera, t, phone, id, box.source?.aspect || w / h, orbit, box, pose);
       const p = pose?.t || 0;
       const close = T.MathUtils.smoothstep(p, 0.125, 0.505);
 
-      fresh.car.visible = revised;
+      fresh.car.visible = true;
+      // The body occludes the rear optics in both front views.
+      fresh.lenses.visible = !!pose || !(id === 2 || box.angle === 'lights');
       const lampsOn = id === 1 && box.angle === 'lights';
       const profile = id !== 1 ? id : lampsOn ? 6 : box.angle === 'overhead' ? 7 : 1;
       fresh.paint.uniforms.profile.value = profile;
       lightCar(id === 0 || id === 3, id === 2 || lampsOn);
-      rig.halo.opacity =
-        (id === 3 ? (revised ? 0.28 : 0.42) : isRiver ? 0 : 0.92) *
-        (1 - T.MathUtils.smoothstep(p, 0.125, 0.435));
-      scene.environmentIntensity = revised ? (id === 1 ? 0.229 : 0.216) : isRiver ? 0.214 : 0.198;
-      key.intensity = revised ? (id === 2 ? 0.81 : 0.52) : isRiver ? 0.63 : 0.48;
-      sky.intensity = revised ? (id === 1 ? 0.97 : 0.88) : isRiver ? 0.98 : 0.83;
-      rooftop.uniforms.revised.value = Number(revised);
+      fresh.halo.opacity =
+        (id === 3 ? 0.28 : isRiver ? 0 : 0.92) * (1 - T.MathUtils.smoothstep(p, 0.125, 0.435));
+      scene.environmentIntensity = id === 1 ? 0.229 : 0.216;
+      key.intensity = id === 2 ? 0.81 : 0.52;
+      sky.intensity = id === 1 ? 0.97 : 0.88;
+      rooftop.uniforms.revised.value = 1;
       rooftop.uniforms.profile.value = profile;
       if (pose) {
         scene.environmentIntensity = lerp(scene.environmentIntensity, 0.114, close);
@@ -218,37 +238,19 @@ export function createWideShots(
         low.intensity = lerp(low.intensity, 0.11, close);
         // At macro distance the apron is entirely outside the frustum.
         const depth = insert ? 1 : T.MathUtils.smoothstep(p, 0.096, 0.342);
-        if (p < (phone ? 0.452 : 0.327)) reflection(box, lampsOn ? 2 : id, revised, depth > 0);
+        if (p < (phone ? 0.452 : 0.327)) reflection(box, lampsOn ? 2 : id, depth > 0);
         if (depth > 0) {
           const aperture = lerp(id === 1 ? 0.42 : id === 3 ? 0.54 : 0.3, 0.95, close);
-          focus[Number(phone)](
-            renderer,
-            scene,
-            camera,
-            box,
-            frame.focus,
-            aperture,
-            revised,
-            depth,
-            p,
-          );
+          focus[Number(phone)](renderer, scene, camera, box, frame.focus, aperture, true, depth, p);
         } else {
           renderer.setViewport(x, y, w, h);
           renderer.render(scene, camera);
         }
         return frame;
       }
-      if (!isRiver) reflection(box, lampsOn ? 2 : id, revised, insert);
+      if (!isRiver) reflection(box, lampsOn ? 2 : id, insert);
       if (insert) {
-        focus[Number(phone)](
-          renderer,
-          scene,
-          camera,
-          box,
-          frame.focus,
-          id === 1 ? 0.42 : 0.54,
-          revised,
-        );
+        focus[Number(phone)](renderer, scene, camera, box, frame.focus, 0.54, true);
         continue;
       }
       renderer.setViewport(x, y, w, h);

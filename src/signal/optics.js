@@ -244,14 +244,22 @@ function fitLamp(scene, inner) {
   assembly.add(stud);
   scene.add(assembly);
 }
+// Every camera sees the same physical lenses. Clones share the geometry
+// and shader materials, including the full prism grid used by the macro shot.
+let assembly;
 export function fitLenses(scene, bothSides = false) {
-  const pair = new T.Group();
-  fitLamp(pair, false);
-  fitLamp(pair, true);
-  scene.add(pair);
-  if (bothSides) {
-    const twin = pair.clone(true);
-    twin.scale.x = -1;
-    scene.add(twin);
+  if (!assembly) {
+    assembly = new T.Group();
+    fitLamp(assembly, false);
+    fitLamp(assembly, true);
   }
+  const lenses = new T.Group();
+  lenses.add(assembly.clone());
+  if (bothSides) {
+    const twin = assembly.clone();
+    twin.scale.x = -1;
+    lenses.add(twin);
+  }
+  scene.add(lenses);
+  return lenses;
 }

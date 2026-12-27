@@ -194,7 +194,8 @@ export function focusPass() {
         float coc=circle(v)*strength;
         vec3 base=textureLod(picture,v,0.).rgb;
         vec3 col=base;
-        if(coc>.34){
+        // With full diffusion the spill replaces the entire depth gather.
+        if(coc>.34 && dolly<.736){
           vec2 d=vec2(1.,0.);
           float weight=1.;
           float level=max(0.,log2(max(1.,coc*.31)));

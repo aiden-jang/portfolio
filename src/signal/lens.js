@@ -71,6 +71,8 @@ export async function makeLens(surface) {
     /AppleWebKit/.test(navigator.userAgent) &&
     (!/Chrome|Chromium|Edg\//.test(navigator.userAgent) ||
       /iP(hone|ad|od)/.test(navigator.userAgent));
+  // WebKit can drop a WebGL layer inside the sticky stack. Keep its visible
+  // canvas fixed and replace its opaque pixels in a single copy.
   const canvas = fixed ? document.createElement('canvas') : surface;
   const front = fixed ? surface.getContext('2d', { alpha: false }) : null;
   const maps = await Promise.all(
@@ -138,21 +140,20 @@ export async function makeLens(surface) {
     if (canvas.width !== W || canvas.height !== H) {
       canvas.width = W;
       canvas.height = H;
+      gl.viewport(0, 0, W, H);
+      if (front) {
+        surface.width = W;
+        surface.height = H;
+        front.globalCompositeOperation = 'copy';
+      }
     }
-    gl.viewport(0, 0, W, H);
     gl.uniform2f(view, W, H);
     gl.uniform2f(origin, x * d, y * d);
     gl.uniform1f(radius, r * d);
     gl.uniform1f(approach, t);
     gl.uniform1f(dusk, fade);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (fixed) {
-      if (surface.width !== W || surface.height !== H) {
-        surface.width = W;
-        surface.height = H;
-      }
-      front.drawImage(canvas, 0, 0);
-    }
+    front?.drawImage(canvas, 0, 0);
     return true;
   };
   draw(8, 8, 1, 4, 4, 6, 0.1, 0);
