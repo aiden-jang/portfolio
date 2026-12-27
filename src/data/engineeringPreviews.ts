@@ -23,8 +23,7 @@ export const previews = {
     label: 'Publisher platform',
     detail: '45,000+ active newsletters',
     title: 'Migrating sponsorship inventory',
-    summary:
-      'I moved sponsorship inventory from line items to campaigns while keeping live targeting intact.',
+    summary: 'Shared inventory lives on the campaign. Line items keep their own targeting rules.',
     action: 'Trace an inventory edit',
     accent: '#a3e9d7',
   },
@@ -33,7 +32,7 @@ export const previews = {
     detail: 'Up to 35 newsletters',
     title: 'One campaign, up to 35 newsletters',
     summary:
-      'I expanded targeting from one newsletter to 35 and added a share-of-voice check for each one.',
+      'A share-of-voice check limits how much ad space a sponsor can book in each newsletter.',
     action: 'See the safeguards',
     accent: '#ffca91',
   },
@@ -41,8 +40,7 @@ export const previews = {
     label: 'Sales Pricing',
     detail: 'Separating price from delivery',
     title: 'Designing pricing for sponsorships',
-    summary:
-      'I designed how to price sponsorships independently of ad delivery and led the October 2026 rollout.',
+    summary: 'Compare a flat fee, a price per newsletter drop and CPM on the same schedule.',
     action: 'Compare prices',
     accent: '#ffd5aa',
   },
@@ -51,7 +49,7 @@ export const previews = {
     detail: 'Recovering a redirected upload',
     title: 'Integrating LiveClicker',
     summary:
-      'I built the Django APIs for GIF previews and fixed uploads that stalled after a redirect.',
+      'A fresh upload URL lets a redirected image reach the GIF preview before the deadline.',
     action: 'Replay the redirect',
     accent: '#d0c4f1',
   },
@@ -59,8 +57,7 @@ export const previews = {
     label: 'Cerberus',
     detail: 'Tracing a missing ad',
     title: 'Tracing XML changes and ad serving',
-    summary:
-      'I built Cerberus so engineers could compare exported campaign settings with the results of an ad delivery test.',
+    summary: 'Compare the campaign settings in an XML export with the ad server’s decision.',
     action: 'Trace the change',
     accent: '#b8e4ef',
   },
@@ -68,8 +65,7 @@ export const previews = {
     label: 'Publisher migrations',
     detail: '13 account migrations',
     title: 'Moving accounts safely',
-    summary:
-      'I migrated 13 accounts. If any step failed, inventory, campaigns and permissions rolled back together.',
+    summary: 'If a transfer fails, inventory, campaigns and permissions all roll back together.',
     action: 'Run a migration',
     accent: '#acedd3',
   },
@@ -77,8 +73,7 @@ export const previews = {
     label: 'Playwright',
     detail: 'Automated test repair',
     title: 'Tests that adapt',
-    summary:
-      'I built our first automated tests with Playwright agents. Try breaking a test by changing a button label.',
+    summary: 'Change a button label and see which parts of a Playwright test an agent can repair.',
     action: 'Repair a test',
     accent: '#ffb982',
   },
@@ -86,8 +81,7 @@ export const previews = {
     label: 'Creative Mapping',
     detail: 'Newsletter ad placements',
     title: 'Choosing where ads go',
-    summary:
-      'I built the editor, API and database schema that let publishers choose where each ad appears in a newsletter.',
+    summary: 'A placement rule determines where an ad appears in a newsletter.',
     action: 'Move an ad',
     accent: '#ffcb88',
   },
@@ -95,8 +89,7 @@ export const previews = {
     label: 'Native ads',
     detail: 'Google Ad Manager targeting',
     title: 'A rule across the river',
-    summary:
-      'I connected Google Ad Manager to our XML delivery system. See how the same newsletter serves different ads across state lines.',
+    summary: 'See how Google Ad Manager changes what readers see on either side of the Hudson.',
     action: 'Switch locations',
     accent: '#99e6df',
   },

@@ -133,7 +133,7 @@ for (const [width, height] of [
       name: 'Compare the Kamchatka reports',
       exact: true,
     });
-    const story = page.getByRole('link', { name: 'How I matched the reports' });
+    const story = page.getByRole('link', { name: 'How matching works' });
     await expect(inspect).toHaveCount(1, { timeout: 5000 });
     await expect(page.locator('.earthquake-record')).toContainText('Radar by RainViewer');
     await expect(inspect).toBeInViewport({ ratio: 1 });

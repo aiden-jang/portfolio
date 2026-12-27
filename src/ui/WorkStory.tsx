@@ -27,7 +27,7 @@ export function WorkStory({ item }: { item: WorkDetail }) {
     <div className="work-story-overview">
       <div>
         <section>
-          <Heading>{item.contribution ? 'My contribution' : 'The brief'}</Heading>
+          <Heading>{item.contribution ? 'Open-source contribution' : 'The brief'}</Heading>
           <p>{item.contribution ? projectStory?.built : (story?.problem ?? item.summary)}</p>
         </section>
         {decision && (

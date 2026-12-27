@@ -22,8 +22,8 @@ for (const width of [1440, 390]) {
   test('Garage notes show real frames and return focus at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/#sec-about');
-    const trigger = page.getByRole('button', { name: 'How I built this Garage' });
-    const notes = page.getByRole('dialog', { name: 'How I built the Garage' });
+    const trigger = page.getByRole('button', { name: 'Inside the Garage' });
+    const notes = page.getByRole('dialog', { name: 'Inside the Garage' });
     await trigger.click();
     await notes.getByRole('button', { name: 'Show frame 13' }).click();
     await expect(notes.locator('output')).toHaveText('13 / 13');

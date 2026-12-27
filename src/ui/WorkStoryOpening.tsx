@@ -25,8 +25,8 @@ export function WorkStoryOpening({ item }: { item: WorkDetail }) {
           Keep both readings.
         </h4>
         <p>
-          I built the matching logic so two agencies can report the same quake without losing either
-          source’s measurements.
+          USGS and EMSC can disagree on depth. The globe matches their reports by time, distance and
+          magnitude.
         </p>
         <EarthquakeMatch />
       </section>
@@ -41,8 +41,8 @@ export function WorkStoryOpening({ item }: { item: WorkDetail }) {
           Recoverable edits.
         </h4>
         <p>
-          I built scoped terminal approvals and Undo that tells the agent what changed when a file
-          is restored. I also made file paths in agent replies and tool results clickable.
+          Iodine limits approvals to specific commands and paths. Undo restores the file and
+          notifies the agent. File paths in replies and tool results open in the editor.
         </p>
         <IodineContribution reader />
       </section>

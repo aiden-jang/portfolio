@@ -9,7 +9,7 @@ const chapters = {
   receive: {
     label: 'Receive',
     title: ['Two agencies.', 'Two reports.'],
-    text: `I poll USGS and listen for EMSC updates over a WebSocket. The reported origin times differ by just ${event.difference.seconds} seconds.`,
+    text: `The globe polls USGS and receives EMSC updates over a WebSocket. The reported origin times differ by ${event.difference.seconds} seconds.`,
   },
   match: {
     label: 'Match',
@@ -19,7 +19,7 @@ const chapters = {
   retain: {
     label: 'Retain',
     title: ['Two depths.', 'Both kept.'],
-    text: `The depth estimates differ by ${depthGap} km. I keep both readings on one event so you can check each agency’s estimate.`,
+    text: `The estimates differ by ${depthGap} km. Both readings stay attached to one quake, each with its source.`,
   },
 };
 
@@ -128,7 +128,7 @@ export function QuakeWalkthrough() {
   }, [reduced]);
 
   return (
-    <section className="quake-walk" ref={ref} aria-label="How I match earthquake reports">
+    <section className="quake-walk" ref={ref} aria-label="How earthquake matching works">
       <div className="quake-stage">
         <div className="quake-lessons">
           {steps.map((step) => {

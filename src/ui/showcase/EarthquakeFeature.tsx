@@ -166,12 +166,12 @@ export function EarthquakeFeature({ item, preview }: Props) {
             )}
             <a
               href={evidenceHref('meanwhile', { agency })}
-              aria-label={comparing ? undefined : 'How I matched the reports'}
+              aria-label={comparing ? undefined : 'How matching works'}
               onClick={(event) =>
                 openEvidence?.(event, 'meanwhile', () => globeFrame.current?.capture())
               }
             >
-              {comparing ? 'Case study' : 'How I matched them'} <ControlIcon name="arrow" />
+              {comparing ? 'Case study' : 'How matching works'} <ControlIcon name="arrow" />
             </a>
           </div>
         </div>

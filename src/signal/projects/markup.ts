@@ -41,7 +41,7 @@ function vignette(i: number) {
     '<canvas class="project-tail" width="1200" height="760"></canvas>',
   ][i];
 }
-const scrollText = ['How I matched them', 'How Undo works', 'Inside the API'];
+const scrollText = ['How matching works', 'How Undo works', 'Inside the API'];
 function header(i: number) {
   return `<header class="project-bar">
     <a class="project-return" href="${entry(i)}">${back} ${i === 2 ? 'Experience' : 'Portfolio'}</a>
@@ -80,7 +80,7 @@ function action(i: number) {
 }
 function footLink(i: number) {
   if (i === 0) return link(globe, 'Live globe');
-  if (i === 1) return link(commits, 'My commits');
+  if (i === 1) return link(commits, 'View commits');
   return link(resumeHref, 'Résumé');
 }
 function hero(i: number, poster: string) {
@@ -103,27 +103,27 @@ function evidence(i: number) {
     [
       `Off Kamchatka &nbsp; / &nbsp; ${quake.date}`,
       'One quake.<br><em>Two depths.</em>',
-      `The reports differ by ${quake.difference.kilometres} km in location and ${quake.difference.seconds} seconds in time. I linked the reports and kept both depth estimates.`,
+      `The reported epicenters are ${quake.difference.kilometres} km apart and the origin times differ by ${quake.difference.seconds} seconds. One marker preserves both depth estimates.`,
       detail(
         'How the feeds stay in sync',
-        `<p>I poll USGS and listen for EMSC updates over a WebSocket. If the socket drops, USGS keeps updating while I retry EMSC at longer intervals. The globe shows which feeds are available.</p>`,
+        `<p>The globe polls USGS and receives EMSC updates over a WebSocket. If the socket drops, USGS updates continue. The globe shows which feeds are available and waits a little longer between retries.</p>`,
       ),
       link(globe, 'Explore the globe') + link(quake.report, 'USGS report'),
     ],
     [
       'Iodine &nbsp; / &nbsp; Agent edits',
       'Undoing an edit<br><em>the agent made.</em>',
-      'I added file snapshots to Iodine. Undo restores the file and sends <code>edit_reverted</code> so the agent knows to read it again.',
+      'Undo restores a snapshot from before the AI edit. An <code>edit_reverted</code> message tells the agent to read the file again.',
       detail(
         'What if you edited the file too?',
         `<p>If the file has changed since the agent’s edit, Iodine warns you before restoring the snapshot. That gives you a chance to keep your own changes.</p>`,
       ),
-      link(snapshot, 'Snapshot code') + link(commits, 'My commits'),
+      link(snapshot, 'Snapshot code') + link(commits, 'View commits'),
     ],
     [
       'Ad Slot Details &nbsp; / &nbsp; Zeta Global',
       'One request.<br><em>All the line items.</em>',
-      'The browser used to fetch each linked line item separately. I moved that work into a Django REST endpoint that joins the records and returns them together.',
+      'The browser used to fetch each line item separately. A Django REST endpoint now joins the records and returns them in one response.',
       detail(
         'What the numbers measure',
         `<p>The illustration uses 120 line items to represent a large slot. The reduction is in browser requests for those items. Page load time and database queries are separate measurements.</p>`,

@@ -1,5 +1,5 @@
 export const engineeringTitles = {
-  'sponsorships-audience-extension-blackout-periods': 'Leading Direct Sold Sponsorships',
+  'sponsorships-audience-extension-blackout-periods': 'Direct Sold Sponsorships',
   'sales-pricing': 'Designing pricing for sponsorships',
   liveslides: 'Integrating LiveClicker into newsletter ads',
   cerberus: 'Cerberus for XML and ad-serving investigations',

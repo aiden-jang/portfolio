@@ -54,7 +54,7 @@ export function BatchingSpread({ lane }: { lane: RefObject<HTMLDivElement> }) {
           href={evidenceHref(batchingStory, undefined)}
           onClick={(event) => open?.(event, batchingStory)}
         >
-          How I batched the requests <ControlIcon name="arrow" />
+          How batching works <ControlIcon name="arrow" />
         </a>
       </figcaption>
       <div className="batch-graphic" aria-hidden="true">

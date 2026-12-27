@@ -14,11 +14,11 @@ export const WORK_ITEMS: WorkDetail[] = [
     title: 'A platform of shipped side projects',
     displayTitle: 'Shared sign-in',
     context: 'Personal platform',
-    summary: 'I built one sign-in service for my apps and a shared library for checking sessions.',
+    summary: 'A single sign-in service and a shared library for checking sessions across apps.',
     body: [
       'The accounts service handles identity for the apps on aidenjang.com. It runs on Cloudflare Workers, with D1 and Durable Objects supporting storage and rate limits.',
       'Apps forward the shared session cookie to /auth/me through @aidenjang/auth-client, without accessing the identity database. The service supports email and password, Google sign-in and passkeys.',
-      'Each app pins an SDK version and decides which actions require a session. A contract change gets a version bump rather than silently changing every app.',
+      'Each app pins a version of the SDK and decides which actions require a session. Changes to the shared interface ship in a new version.',
     ],
     stack: [
       'Cloudflare Workers',
@@ -39,11 +39,11 @@ export const WORK_ITEMS: WorkDetail[] = [
     title: 'meanwhile. — the planet, live',
     context: 'Side project',
     summary:
-      'I built a live globe for natural events, matching differing earthquake reports while keeping their source details visible.',
+      'A live globe for natural events. One earthquake can have two depth estimates, each with its own source.',
     body: [
       'The globe brings earthquakes, storms, volcanoes, wildfires, floods and aurora into one view. Hover for a summary, pin an event, or share a link that restores the camera and filters.',
-      'USGS polling and EMSC WebSockets report the same earthquakes with different identifiers, times, locations and magnitude scales. I built reconciliation that groups those reports while keeping their source readings visible.',
-      'The interface distinguishes source counts from matched events and labels incomplete time windows and accelerated wavefront playback. A moving globe should not imply more certainty than the feeds provide.',
+      'USGS and EMSC often assign different identifiers, times and locations to the same quake. The globe matches likely pairs and preserves the readings and magnitude scales from both agencies.',
+      'The globe lists source reports and matched events separately. It also flags gaps in coverage and labels accelerated playback.',
     ],
     stack: ['Three.js', 'WebGL', 'TypeScript', 'React', 'WebSockets', 'Cloudflare'],
     mark: 'meanwhile',
@@ -51,8 +51,7 @@ export const WORK_ITEMS: WorkDetail[] = [
     shortName: 'meanwhile.',
     tagline: 'The planet, live.',
     moment: 'wanting to know what the planet is up to without a news cycle attached',
-    principle:
-      'Keep source readings visible when agencies disagree. The globe is a way to explore the data, not smooth over its differences.',
+    principle: 'Keep the original readings visible so people can compare the agencies’ estimates.',
     link: { label: 'Open meanwhile.', url: 'https://meanwhile.aidenjang.com' },
     links: [
       {
@@ -66,10 +65,10 @@ export const WORK_ITEMS: WorkDetail[] = [
     title: 'worth: keep your own taste',
     context: 'Side project',
     summary:
-      'I built a personal archive with ranked collections, revisit history and workout logs. The calls are Favorite, Meh and Not again.',
+      'A private archive for ranked collections, return visits and workout logs. A quick verdict can be Favorite, Meh or Not again.',
     body: [
-      'Collections hold things you try; activities hold dated records such as gym sessions. Rankings, calls, notes and photos answer different questions, so I kept them separate.',
-      'A Cloudflare Worker serves the React app and API, with D1 storing records and small photos. Private routes verify the accounts session. Shared rankings are fixed snapshots: they expire after seven days and can be revoked, with notes, dates, history and photos excluded.',
+      'Collections hold things you try. Activities track dated events such as gym sessions. Each entry can have its own verdict, ranking, notes and photos.',
+      'A Cloudflare Worker serves the React app and API. D1 stores entries and small photos. Private routes verify the session with Accounts. Shared rankings omit notes, dates, photos and history. Links expire after seven days and can be revoked earlier.',
       'The archive starts empty. Search, exports, photo-inclusive backups and validated restore make records easier to find and take elsewhere.',
     ],
     stack: ['React', 'TypeScript', 'Cloudflare Workers', 'D1', 'Hono'],
@@ -78,16 +77,16 @@ export const WORK_ITEMS: WorkDetail[] = [
     tagline: 'Keep the good stuff. Meh is also a valid answer.',
     moment: 'remembering whether something deserves another go',
     principle:
-      'A personal opinion can stay small: Favorite, Meh, or Not again. Ranking and revisits add context without turning taste into a public score.',
+      'A quick verdict records how something felt. A ranking shows where it stands, and past visits show how that changed.',
     link: { label: 'Open worth', url: 'https://worth.aidenjang.com' },
   },
   {
     title: 'iguess: real-time draw-and-guess vs an AI',
     context: 'Side project',
     summary:
-      'I built five drawing-game modes on one turn and scoring engine, with live rooms and AI players.',
+      'A live drawing game where the AI can take a turn, make a bad guess and lose to your friends.',
     body: [
-      'The engine handles turns, scoring and phases; mode-specific rules plug into a shared interface. Classic play, AI guessing, AI drawing, team battles and duels use the same engine.',
+      'Five modes share one engine for turns, scoring and phases. Classic play, AI guessing, AI drawing, team battles and duels each supply their own rules.',
       'One Durable Object owns each room’s WebSocket state and stroke log. An AI Worker rasterizes strokes and tries available vision providers, with a mock provider as a fallback. The Worker reports an error if no provider succeeds.',
       'Server-side rate limits, room and connection caps, and an AI-spend budget bound the workload. Reconnecting players can recover their identity and score within a grace window.',
     ],
@@ -105,14 +104,14 @@ export const WORK_ITEMS: WorkDetail[] = [
     tagline: 'Pictionary vs. a robot.',
     moment: 'turning a bad doodle into a tiny event',
     principle:
-      'The AI plays by the same rules, gets a score, and is allowed to be gloriously wrong. It is part of the game, not a feature bolted onto the side.',
+      'The AI follows the same rules as everyone else. It can score a point or miss a simple sketch.',
     link: { label: 'Play iguess', url: 'https://iguess.aidenjang.com' },
   },
   {
     title: 'owewell: split bills, settle up',
     context: 'Side project',
     summary:
-      'I built shared expense editing and settlement suggestions, storing money as whole cents in both the app and API.',
+      'A group can edit the same bill, split it down to the last cent and see who owes whom.',
     body: [
       'Groups can split expenses evenly, by shares or by exact amounts. A Durable Object syncs changes, while integer cents keep the arithmetic consistent between the API and interface.',
       'Settlement suggestions match debtors with creditors to produce a short payment list. Payment links carry the amount into supported payment apps.',
@@ -130,7 +129,7 @@ export const WORK_ITEMS: WorkDetail[] = [
     title: 'wherever: group restaurant picking',
     context: 'Side project',
     summary:
-      'I built restaurant voting that updates for everyone in the room and keeps going when the host leaves.',
+      'A group votes on nearby restaurants in real time. Dinner plans survive even if the host leaves.',
     body: [
       'People join a room and swipe on nearby restaurants from Google Places. In the default majority mode, a restaurant wins once enough people vote for it. The app can be installed on a phone.',
       'One Durable Object owns the votes and WebSocket session. It replaces a departed host after a grace period, and scheduled cleanup removes stale sessions.',
@@ -140,17 +139,15 @@ export const WORK_ITEMS: WorkDetail[] = [
     shortName: 'wherever',
     tagline: 'Swipe. Eat. No arguing.',
     moment: 'escaping the group-chat decision spiral',
-    principle:
-      'Majority is intentional: one person can have a preference without holding dinner hostage.',
+    principle: 'A majority lets the group pick dinner while one friend is still deciding.',
     link: { label: 'Open wherever', url: 'https://wherever.aidenjang.com' },
   },
   {
     title: 'bloomnote: write a note, grow a garden',
     context: 'Side project',
-    summary:
-      'I built the note composer, the service that chooses flowers and the illustrated garden the recipient opens.',
+    summary: 'A personal note becomes an illustrated garden that opens with a link.',
     body: [
-      'The model chooses real flower species and gives each a meaning drawn from the note. Those choices become the garden’s colors and shapes; a link opens the recipient view.',
+      'The model pairs real flower species with meanings drawn from the note. Those choices shape the garden, which the recipient opens through a link.',
       'Generation uses structured function calling and streams progress over server-sent events. Requests have a timeout and retry handling, and flower data is validated before use. Generation failures are reported to the sender.',
     ],
     stack: ['Cloudflare Workers', 'LLM', 'TypeScript', 'React'],
@@ -158,28 +155,25 @@ export const WORK_ITEMS: WorkDetail[] = [
     shortName: 'bloomnote',
     tagline: 'A note, then a garden.',
     moment: 'making a specific feeling feel kept',
-    principle:
-      'The note is the design brief, so the generated garden answers the person instead of producing greeting-card filler.',
+    principle: 'A detail from the note gives each flower its meaning.',
     link: { label: 'Open bloomnote', url: 'https://bloomnote.aidenjang.com' },
   },
   {
     title: 'mrrp: a cat that belongs to exactly two people',
     context: 'Side project',
-    summary:
-      'I designed and built a two-person room with a pixel cat, mood check-ins and notes that wait for the recipient.',
+    summary: 'Two people share a room with a pixel cat, check in and leave notes for each other.',
     body: [
-      'A room has two seats, enforced by its Durable Object. One person’s check-ins shape the cat’s behavior; the other can leave something for her or sit with her. Joining does not require an account.',
-      'I left out hunger, streaks, decay and read receipts. A low mood brings the cat closer instead of making her another thing to look after. Missing a day does not create a debt to the app.',
+      'A Durable Object reserves two seats per room. One person’s check-ins shape the cat’s behavior. The other can leave a note or sit with her. Neither needs an account.',
+      'On a hard day, Bean sits closer. There are no read receipts, streaks or penalties for missing a day.',
       'Notes advance when the recipient reads them, with a daily limit based on their local time. The room also uses their clock for its light and daily routines.',
-      'The cat and room are hand-authored pixel art rendered on canvas. The app installs to a home screen and caches its shell for offline opening; live room updates still need a connection.',
+      'The room and cat use hand-drawn pixel art on a canvas. The app caches its shell so it can open offline. Live room updates need a connection.',
     ],
     stack: ['Cloudflare Workers', 'Durable Objects', 'React', 'Canvas', 'TypeScript', 'PWA'],
     mark: 'mrrp',
     shortName: 'mrrp',
-    tagline: 'One of you is the cat.',
+    tagline: 'A room for two, with Bean.',
     moment: 'being close without needing to perform closeness',
-    principle:
-      'There are no streaks, guilt, or read receipts. The cat responds to a hard day, so nobody has to pretend they are fine just to keep the app happy.',
+    principle: 'Notes wait for their recipient. There’s no deadline to reply.',
     link: { label: 'Make a room', url: 'https://mrrp.aidenjang.com' },
   },
   ...ENGINEERING_WORK,
@@ -191,11 +185,11 @@ export const WORK_ITEMS: WorkDetail[] = [
     tagline: 'Keep the human in control of the agent.',
     context: 'Open source · Contributor',
     summary:
-      'I built scoped terminal approvals, agent edit recovery, and clickable file paths for Iodine, an open-source TypeScript IDE.',
+      'Open-source contributions to Iodine, a TypeScript IDE, cover terminal approvals, Undo for AI edits and links from agent replies to source files.',
     body: [
-      'I built scoped command approvals, normalization and local embedding suggestions for similar commands. I also tightened rule matching around command signatures and hidden paths.',
-      'I added file snapshots and an undo flow that warns if the file changed since the agent edited it. After reverting, Iodine tells the agent that its edit was undone.',
-      'I turned file paths in assistant replies and tool results into editor links. When a path includes a line number, the editor opens at that line.',
+      'Local embeddings suggest similar commands. Approval rules check the command signature and path, including hidden paths, before reusing a decision.',
+      'Iodine saves a snapshot before an agent edit. Undo warns about newer changes, restores the file and tells the agent that its edit was reverted.',
+      'File paths in assistant replies and tool results open in the editor. A line number takes the reader straight to that line.',
     ],
     stack: ['TypeScript', 'React', 'Node.js', 'Local embeddings', 'Open source'],
     link: {

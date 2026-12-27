@@ -94,7 +94,7 @@ for (const width of [2560, 1440, 1024, 768, 390, 375, 320]) {
     });
     expect(summaryClear, 'The request animation must leave the summary readable').toBe(true);
     await expect(page.locator('.request-handoff')).toHaveCount(0);
-    const lead = section.getByRole('link', { name: 'How I batched the requests', exact: true });
+    const lead = section.getByRole('link', { name: 'How batching works', exact: true });
     await expect(lead).toBeVisible();
     await lead.click();
     await expect(page).toHaveURL(/request-batching/);

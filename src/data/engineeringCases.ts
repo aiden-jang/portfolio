@@ -21,9 +21,12 @@ export const engineeringCases = {
     area: 'API performance',
     headline: ['One request for', 'the whole ad slot.'],
     intro:
-      'Opening a large ad slot took about 120 requests. I changed the API to return all linked line items in one response.',
+      'A large ad slot could trigger about 120 API calls. One request now returns every linked line item.',
     notes: [
-      ['The change', 'I replaced a separate request for each line item with a batched endpoint.'],
+      [
+        'The change',
+        'A Django REST endpoint joins the line items on the server. The browser used to fetch each record separately.',
+      ],
       ['The result', requestBatch.result],
     ],
     tint: '#9fe6d4',
@@ -37,23 +40,23 @@ export const engineeringCases = {
     area: 'Live data migration',
     headline: ['Shared inventory,', 'local overrides.'],
     intro:
-      'I moved shared sponsorship inventory from line items to the campaign on a live ad platform serving 45,000+ active newsletters and recording over 20 billion total impressions per month.',
+      'The migration kept campaigns live on a platform with 45,000+ active newsletters and over 20 billion monthly impressions.',
     notes: [
       [
-        'What I owned',
-        'I led the React campaign wizard refactor, wired inventory edits to the campaign API, and built the Django serializer changes and PostgreSQL backfill.',
+        'Engineering role',
+        'Frontend lead for the React campaign wizard, with responsibility for the campaign API integration, Django serializers and PostgreSQL backfill.',
       ],
       [
         'Keeping existing campaigns intact',
-        'The campaign held the shared inventory. The Django API copied it into line items that inherited it and preserved existing line-item inventory overrides. Targeted Sends was configured on each line item. The ad-serving export kept reading the same line-item records.',
+        'The Django API copies shared inventory to line items that inherit it. Overrides and Targeted Sends stay on each line item, so the ad export can keep reading the same records.',
       ],
       [
         'Testing dry run and rollback',
-        'I tested that a dry run left the database unchanged and that rolling back a backfill preserved inventory edits made after the run.',
+        'Tests confirmed that a dry run left the database unchanged and that a rollback preserved inventory edits made after the backfill.',
       ],
       [
         'Platform context',
-        'Another engineer and I had moved the live backend from PHP to Django REST and PostgreSQL in six months. The sponsorship inventory migration came later, when campaigns needed shared inventory across multiple line items.',
+        'Two engineers migrated the live backend from PHP to Django REST and PostgreSQL in six months. Shared campaign inventory came later, as sponsorships grew to cover multiple line items.',
       ],
     ],
     tint: '#a3e9d7',
@@ -67,27 +70,27 @@ export const engineeringCases = {
     area: 'Direct sold advertising',
     headline: ['One booking.', '35 newsletters.'],
     intro:
-      'I led major parts of Direct Sold Sponsorships from technical design through production.',
+      'Publishers can split a budget across line items, schedule ads and set a price for the whole campaign.',
     notes: [
       [
         'The Washington Post inventory change',
-        'The Washington Post asked for more control over inventory and targeted sends. Its sponsorships were projected to serve millions of impressions a week. I traced the impact on ad exports and built a proof of concept. In the shipped design, line items inherited shared inventory from the campaign, existing inventory overrides stayed in place, and Targeted Sends was configured per line item. Before implementation, I scoped the backfill, dry run, and rollback so we could protect existing campaigns.',
+        'The Washington Post needed finer control over inventory and targeted sends for sponsorships expected to reach millions of impressions a week. A prototype traced the effect on ad exports. The final design shares inventory across a campaign while preserving each line item’s overrides and Targeted Sends settings.',
       ],
       [
         'Multi-newsletter targeting',
-        'I expanded targeting from one newsletter to up to 35 and added share-of-voice safeguards for each newsletter.',
+        'Targeting grew from one newsletter per campaign to 35. Each newsletter has its own share-of-voice check.',
       ],
       [
-        'Multiple line items',
-        'I led the frontend refactor that let users allocate budgets across multiple line items in a single campaign.',
+        'Campaign budgets',
+        'Frontend lead for the campaign editor redesign. Publishers can now allocate a separate share of the budget to each line item.',
       ],
       [
         'Creative Scheduling',
-        'I shipped Creative Scheduling across React, Django, and the ad-serving export while preserving saved schedules for older API clients.',
+        'The React editor, Django API and ad export share the schedule. Older API clients can still use saved schedules.',
       ],
       [
         'Sales Pricing',
-        'I led the Sales Pricing rollout and exported the fields the Reporting team needed, keeping commercial terms separate from ad delivery.',
+        'The pricing rollout added the fields the Reporting team needed while keeping commercial terms separate from ad delivery.',
       ],
     ],
     tint: '#ffca91',
@@ -100,24 +103,23 @@ export const engineeringCases = {
     company: 'Zeta Global',
     area: 'Sponsorship pricing',
     headline: ['One schedule.', 'Three prices.'],
-    intro:
-      'I wrote the technical design for Sponsorship Sales Pricing, scoped the create and edit work for teammates, and led the October 2026 rollout.',
+    intro: 'Sales can change how a sponsorship is priced without changing when or how the ad runs.',
     notes: [
       [
         'Separate pricing from delivery',
-        'Sales needed to record flat fees, cost per newsletter drop, and CPM. I designed a separate pricing model so commercial terms could be recorded while the existing settings continued to control ad delivery.',
+        'A separate model records flat fees, cost per newsletter drop or CPM. Existing delivery settings still control the ad schedule.',
       ],
       [
-        'Scope the work for the team',
-        'I broke the design into campaign API changes and React create and edit flows. Teammates built those pieces from the design, and I took the workflow through rollout.',
+        'Engineering role',
+        'Technical design and rollout lead for Sales Pricing. Teammates implemented the campaign API changes and the React forms for creating and editing prices.',
       ],
       [
         'Reporting export',
-        'I worked with the Reporting team to identify the pricing fields they needed and added those fields to the export so they could use them in their reports.',
+        'The Reporting team helped select the pricing fields. The export now includes those fields alongside the campaign data.',
       ],
       [
         'October rollout',
-        'The team shipped the create and edit flows in October. I removed the UI rollout flag check after general availability.',
+        'The create and edit forms shipped in October 2026. The team removed the rollout flag from the interface after general availability.',
       ],
     ],
     tint: '#ffd5aa',
@@ -131,19 +133,19 @@ export const engineeringCases = {
     area: 'Vendor integration',
     headline: ['Retrying a', 'redirected upload.'],
     intro:
-      'I led the technical design for integrating LiveClicker’s LiveSlides feature into our newsletter ad platform and built the Django APIs for GIF generation and preview.',
+      'LiveSlides turns a set of images into an animated newsletter ad. Publishers can preview the GIF while the current ad keeps running.',
     notes: [
       [
         'From source images to preview',
-        'The Django API uploads source images to LiveClicker and requests an animated preview. I designed the creative enhancement model and evaluated per-slide links and downstream ad delivery.',
+        'The Django API uploads the source images to LiveClicker and requests a GIF. The engineering role covered technical design and both the generation and preview APIs.',
       ],
       [
         'Recovering from upload redirects',
-        'An image upload could fail when LiveClicker’s signed URL redirected to a different storage region. I changed the shared client to request a fresh upload URL and retry within a single time budget. I added tests for successful recovery, repeated redirects, and an expired deadline.',
+        'A signed upload URL could redirect to another storage region. The client now asks for a fresh URL and retries within the original deadline. Tests cover recovery, repeated redirects and timeouts.',
       ],
       [
         'Keep the active ad serving',
-        'The preview API generates a GIF for the publisher to inspect while the existing ad keeps serving. If the save fails, the publisher can retry.',
+        'If a save fails, the publisher can try again while the original ad continues to run.',
       ],
       [
         'Validation',
@@ -161,23 +163,23 @@ export const engineeringCases = {
     area: 'Engineering tooling',
     headline: ['The ad vanished', 'between exports.'],
     intro:
-      'I built Cerberus in React and Node.js to bring XML exports and ad-serving debug output into one place. Engineers can follow a campaign from its exported settings to the result of an ad-serving test.',
+      'Cerberus puts campaign settings beside the ad server’s decision. Engineers can trace a missing ad from an XML export to a test request.',
     notes: [
       [
         'Trace what changed',
-        'Cerberus lets me inspect an entity and its related definitions in SSP and DSP exports from Stage or Production. I can compare the start and end of a time range or step through the exports to see changes that were later reverted.',
+        'Compare SSP and DSP exports from Stage or Production. Stepping through the intervening versions reveals changes that a comparison of the first and last files would miss.',
       ],
       [
         'Reuse snapshots across scans',
-        'I built the history scanner to extract the requested entity and its related definitions from compressed exports. It saves compact snapshots keyed by export version, entity, and parent context, so overlapping searches can skip decompressing exports they have already scanned.',
+        'The scanner extracts an entity and its related definitions from compressed exports. Each snapshot records the export version, entity and parent context. Overlapping searches reuse those snapshots without decompressing the same files again.',
       ],
       [
         'Debug the serving decision',
-        'I added SSP test requests that show the selected creative or a no-ad result, along with the targeting and auction details reported by the ad server. Cerberus links those details to the raw response so I can check the evidence behind the result.',
+        'The SSP test shows a selected creative or a no-ad result. Targeting and auction details link to the raw response so engineers can check the evidence for that decision.',
       ],
       [
         'LiveSlides in practice',
-        'I used Cerberus to capture debug output while checking whether LiveSlides GIFs kept their animation through ad delivery.',
+        'During LiveSlides testing, Cerberus captured the debug output used to check whether GIFs kept their animation through ad delivery.',
       ],
     ],
     tint: '#b8e4ef',
@@ -191,15 +193,15 @@ export const engineeringCases = {
     area: 'Data migrations',
     headline: ['Moving a', 'publisher safely.'],
     intro:
-      'I moved inventory, campaigns and permissions together. If one step failed, the entire transfer rolled back.',
+      'Across 13 publisher migrations, inventory, campaigns and permissions moved together. A failure at any step rolled back the entire transfer.',
     notes: [
       [
         'The cost of a partial move',
-        'An account could end up with its campaigns in one place and its permissions in another. I wrapped the changes in a single transaction.',
+        'Moving campaigns without their permissions could leave an account split across two publishers. A single transaction keeps all three steps together.',
       ],
       [
         'From script to production',
-        'I wrote and ran the migration scripts for publishers including BuzzFeed and Dotdash Meredith. Try interrupting the example at each step.',
+        'The migrations included BuzzFeed and Dotdash Meredith. Interrupt the example at any step to see what rolls back.',
       ],
     ],
     tint: '#acedd3',
@@ -213,7 +215,7 @@ export const engineeringCases = {
     area: 'Test automation',
     headline: ['A test the agent', 'should leave red.'],
     intro:
-      'I built our first automated tests with Playwright agents that plan, write and repair them.',
+      'Playwright agents plan, write and repair the platform’s first automated tests. A broken feature should still fail the test.',
     notes: [
       [
         'From spec to test',
@@ -235,15 +237,15 @@ export const engineeringCases = {
     area: 'Creative Mapping v2',
     headline: ['Placing an ad', 'in a newsletter.'],
     intro:
-      'I built the editor, API and database schema that let publishers choose where each ad appears in a newsletter.',
+      'Publishers choose which ads can run in each part of a newsletter, from the top banner to a slot inside a story.',
     notes: [
       [
         'The publisher’s choice',
-        'Publisher operations teams needed to map a creative to eligible placements. I built an Angular editor to make those choices explicit.',
+        'An Angular editor lets publisher operations teams assign a creative to eligible placements.',
       ],
       [
         'From editor to delivery',
-        'I designed the MySQL schema and REST API. The saved placement rules feed the XML pipeline that serves the ad.',
+        'A REST API saves the placement rules in MySQL. The XML pipeline reads those rules when serving the ad.',
       ],
     ],
     tint: '#ffcb88',
@@ -257,11 +259,11 @@ export const engineeringCases = {
     area: 'Google Ad Manager',
     headline: ['The New Jersey', 'edition.'],
     intro:
-      'I connected Google Ad Manager to our XML delivery system so publishers could choose where native ads appear.',
+      'Google Ad Manager uses placement and location rules to decide which readers see a native ad in the newsletter.',
     notes: [
       [
         'An ad that belongs in the story',
-        'A native placement needs the right slot and an eligible reader. I built the endpoints that let publishers configure both.',
+        'The publisher configures the slot and its audience through the API. The XML export carries both rules into ad delivery.',
       ],
       [
         'A reader across the river',

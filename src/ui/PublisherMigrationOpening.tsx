@@ -72,8 +72,7 @@ export function PublisherMigrationOpening() {
           </div>
         </div>
         <p className="migration-intro">
-          I wrote scripts that moved inventory, campaigns and permissions between publisher accounts
-          in one transaction.
+          One transaction moves inventory, campaigns and permissions between publisher accounts.
         </p>
       </div>
       <figure className="migration-figure" onKeyDown={chooseAction}>

@@ -77,27 +77,27 @@ const previews: Record<CaseId, Preview> = {
   },
   iodine: {
     description:
-      'Scoped terminal approvals, agent edit recovery and clickable file paths in Iodine.',
+      'Open-source contributions to Iodine include Undo for AI edits, scoped terminal approvals and clickable file paths.',
     alt: 'Undo an agent edit. Iodine’s recovery example shows name.trim() and Undo edit.',
   },
   'sponsorships-audience-extension-blackout-periods': {
     description:
-      'How I led multi-newsletter targeting, campaign budgets, creative scheduling, and sales pricing for Direct Sold Sponsorships.',
+      'A single sponsorship reaches up to 35 newsletters with individual targeting checks, a shared budget and scheduled ads.',
     alt: 'A sponsorship calendar shows scheduled placements around a blackout day.',
   },
   'sales-pricing': {
     description:
-      'How I led Sponsorship Sales Pricing, scoped the API and UI work, and provided the export fields Reporting needed.',
+      'Sponsorship Sales Pricing supports flat fees, cost per drop and CPM while keeping commercial terms separate from ad delivery.',
     alt: 'Sponsorship Sales Pricing flowing from commercial terms to the Reporting export.',
   },
   liveslides: {
     description:
-      'How I integrated LiveClicker into newsletter ads and made redirected image uploads recover safely.',
+      'LiveClicker turns images into animated newsletter ads. If an upload redirects, the client retries with a fresh URL.',
     alt: 'LiveSlides GIF generation and creative preview, with illustrated video frames.',
   },
   cerberus: {
     description:
-      'How I built Cerberus to trace XML export changes, reuse investigation snapshots, and debug ad serving.',
+      'Cerberus links XML export history to ad-serving tests so engineers can trace a missing ad and reuse earlier scans.',
     alt: 'A Cerberus illustration connects XML exports, entity history, and an ad-serving test.',
   },
   'google-ad-manager-native-integration': {
@@ -107,7 +107,7 @@ const previews: Record<CaseId, Preview> = {
   },
   'monolith-django-rest-react-rewrite': {
     description:
-      'How I moved sponsorship inventory across React, Django REST, and PostgreSQL while keeping live campaign targeting and the ad export intact.',
+      'Sponsorship inventory moves to the campaign while line items keep their targeting and the ad export keeps working.',
     image: '/projects/sponsorship-inventory-share.jpg',
     alt: 'Sponsorship inventory migration across the campaign editor, API, and database.',
   },
@@ -118,7 +118,7 @@ const previews: Record<CaseId, Preview> = {
   },
   'publisher-account-migrations': {
     description:
-      'How I moved 13 publisher accounts using transactions that roll back inventory, campaigns and permissions together.',
+      '13 publisher migrations, each with one transaction to move inventory, campaigns and permissions together.',
     alt: 'An arrow shows a failed migration rolling back to the source account.',
   },
   'agentic-ai-playwright-framework': {

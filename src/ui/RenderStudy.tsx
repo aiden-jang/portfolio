@@ -81,7 +81,7 @@ export function RenderStudy() {
             : 'A matte finish brings the bodywork into focus.'}
         </p>
         <details className="render-study-notes">
-          <summary>How I built it</summary>
+          <summary>Behind the render</summary>
           <div>
             <p>
               The floor renders a second view of the car for the reflection. It fades with distance

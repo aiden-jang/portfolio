@@ -99,7 +99,7 @@ export function PersonalDemo({ id }: { id: PersonalId }) {
       if (session === 'Expired')
         return 'The session expired. Sign in again to use ' + apps[choice] + '.';
       if (session === 'Unavailable')
-        return 'Accounts is unavailable. We can’t verify the session for ' + apps[choice] + ' yet.';
+        return 'Accounts is unavailable. It can’t verify the session for ' + apps[choice] + ' yet.';
     }
     return choice < 0 ? initial : feedback(choice);
   }

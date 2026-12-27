@@ -17,7 +17,7 @@ export const WORK_INDEX_PROJECTS: WorkIndexProject[] = [
   {
     id: 'iodine',
     title: 'Iodine',
-    description: 'I added undo for agent edits to this open-source IDE.',
+    description: 'Undo for AI edits in an open-source code editor.',
     image: 'iodine-work-cover.webp',
     action: 'Undo an edit',
   },

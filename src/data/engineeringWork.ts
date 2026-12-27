@@ -10,11 +10,11 @@ export const ENGINEERING_WORK: WorkDetail[] = [
     context: 'Zeta Global · 2024–present',
     showByline: true,
     summary:
-      'I moved sponsorship inventory to the campaign across the React wizard, Django API, and PostgreSQL, keeping line-item inventory available to the ad-serving export.',
+      'Campaigns now share inventory across line items. Existing overrides and ad exports still work.',
     body: [
-      'The old wizard created a placeholder line item to hold campaign inventory. I refactored the React workflow and its save logic so a campaign could hold inventory and the wizard could create the first real line item on save.',
+      'The old React wizard needed a placeholder line item to hold inventory. The new wizard saves inventory on the campaign and creates the first real line item on save.',
       'The API copied campaign inventory to line items that inherited it. Items with their own inventory kept their settings, and existing ad-serving exports continued to read line-item records.',
-      'The backfill dry run uses a transaction and rolls it back. The rollback removes rows inserted by the selected run and skips campaigns edited afterward. I tested that a dry run leaves data unchanged, a second run makes no changes, and rollback preserves later edits.',
+      'A dry run rolls back the transaction. Tests check that it leaves no changes, that a second run adds no rows and that rollback skips campaigns edited after the backfill.',
     ],
     stack: ['Django', 'Python', 'REST', 'PostgreSQL', 'React', 'TypeScript'],
   },
@@ -24,10 +24,10 @@ export const ENGINEERING_WORK: WorkDetail[] = [
     displayTitle: 'Tests that adapt to a changing UI',
     context: 'Zeta Global',
     showByline: true,
-    summary: 'I built the platform’s first automated tests using Playwright agents.',
+    summary: 'Playwright agents plan, write and repair tests for a changing interface.',
     body: [
       'A planner turns a feature specification into scenarios. A generator writes runnable Playwright specs, and a repair stage updates selectors and waits when the interface changes.',
-      'I started it as a research project for a platform without automated tests. It became the first automated coverage and continued running after the frontend moved into a monorepo during the Angular-to-React migration.',
+      'A research prototype became the platform’s first automated test suite. It kept running after the frontend moved into a monorepo during the Angular-to-React migration.',
     ],
     stack: ['Playwright', 'TypeScript', 'Claude API', 'Node.js'],
   },
@@ -37,7 +37,7 @@ export const ENGINEERING_WORK: WorkDetail[] = [
     context: 'Zeta Global',
     summary: requestBatch.summary,
     body: [
-      'The page fetched each linked line item separately. I replaced those requests with one batched endpoint returning the joined data the interface needs.',
+      'A Django REST endpoint joins the records on the server. The browser receives the data it needs in a single response.',
       'The change removed repeated round-trips on a page used daily by ad operations and clients.',
     ],
     stack: ['Django', 'REST', 'React', 'TypeScript', 'PostgreSQL'],
@@ -46,14 +46,14 @@ export const ENGINEERING_WORK: WorkDetail[] = [
     slug: 'sponsorships-audience-extension-blackout-periods',
     title: 'Direct Sold Sponsorships',
     navigationTitle: 'Sponsorships',
-    displayTitle: 'Leading Direct Sold Sponsorships',
+    displayTitle: 'Direct Sold Sponsorships',
     context: 'Zeta Global',
     summary:
-      'I led major parts of Direct Sold Sponsorships from technical design through production. I expanded targeting to up to 35 newsletters and led the workflow that lets users budget across multiple line items.',
+      'One campaign can reach up to 35 newsletters and split its budget across multiple line items.',
     body: [
-      'I expanded targeting from one newsletter to up to 35 and added share-of-voice safeguards for each newsletter. I led the frontend refactor that let users allocate budgets across multiple line items in a single campaign.',
-      'I shipped Creative Scheduling across React, Django, and the ad-serving export while preserving saved schedules for older API clients. I led the Sales Pricing rollout and exported the fields the Reporting team needed, keeping commercial terms separate from ad delivery.',
-      'I also built Django REST APIs and React interfaces for Audience Extension and Blackout Periods.',
+      'Each newsletter has a separate share-of-voice check. The frontend work focused on dividing a campaign budget across its line items.',
+      'Creative Scheduling carries saved schedules through React, Django and the ad export, including for older API clients. Sales Pricing makes commercial terms available to Reporting without changing delivery.',
+      'React interfaces and Django REST APIs also support Audience Extension and Blackout Periods.',
     ],
     stack: ['Django', 'REST', 'PostgreSQL', 'React', 'TypeScript'],
   },
@@ -61,12 +61,11 @@ export const ENGINEERING_WORK: WorkDetail[] = [
     title: 'Sales Pricing',
     displayTitle: 'Designing pricing for sponsorships',
     context: 'Zeta Global',
-    summary:
-      'I wrote the technical design for Sponsorship Sales Pricing, scoped the create and edit work for teammates, and led the October 2026 rollout.',
+    summary: 'Sales teams can price the same schedule three ways without changing how the ads run.',
     body: [
-      'Sales needed to record flat fees, cost per newsletter drop, and CPM. I designed a separate pricing model so commercial terms could be recorded while the existing settings continued to control ad delivery.',
-      'I broke the design into campaign API changes and React create and edit flows. Teammates built those pieces from the design, and I took the workflow through rollout.',
-      'I worked with the Reporting team to identify the pricing fields they needed and added those fields to the export so they could use them in their reports. The team shipped the create and edit flows in October. I removed the UI rollout flag check after general availability.',
+      'A separate pricing model records flat fees, cost per newsletter drop and CPM. The existing settings still control delivery.',
+      'The technical design split implementation between the campaign API and the React forms for creating and editing prices. Teammates built those pieces against the same model.',
+      'The export includes the pricing fields selected with Reporting. The team released both forms in October 2026 and removed the rollout flag after general availability.',
     ],
     stack: ['React', 'TypeScript', 'Django', 'REST'],
   },
@@ -75,10 +74,10 @@ export const ENGINEERING_WORK: WorkDetail[] = [
     displayTitle: 'Integrating LiveClicker into newsletter ads',
     context: 'Zeta Global',
     summary:
-      'I led the technical design for integrating LiveClicker’s LiveSlides feature into our newsletter ad platform and built the Django APIs for GIF generation and preview.',
+      'Publishers can turn images into a LiveSlides GIF and preview the animation before replacing a live newsletter ad.',
     body: [
-      'An image upload could fail when LiveClicker’s signed URL redirected to a different storage region. I changed the shared client to request a fresh upload URL and retry within a single time budget. I added tests for successful recovery, repeated redirects, and an expired deadline.',
-      'I implemented the generation and preview APIs so a publisher could generate and inspect a GIF while the existing ad kept serving. A failed save leaves the publisher free to retry.',
+      'A signed upload URL can redirect to another storage region. The client requests a fresh URL and retries within the original deadline. Tests cover recovery, repeated redirects and timeout.',
+      'The Django APIs use a shared model for creative enhancements. Design work included evaluating links on individual slides and checking how the GIF travels through ad delivery.',
       'The team completed end-to-end testing by December 2, 2026, ahead of the full rollout.',
     ],
     stack: ['Django', 'Python', 'REST'],
@@ -88,7 +87,7 @@ export const ENGINEERING_WORK: WorkDetail[] = [
     displayTitle: 'Tracing XML changes and ad serving',
     context: 'Zeta Global',
     summary:
-      'I built an internal tool to trace changes across SSP and DSP XML exports and debug SSP ad serving in Stage and Production.',
+      'Cerberus traces changes across SSP and DSP XML exports and shows how the SSP handled a test request in Stage or Production.',
     body: [
       'For a line item, the history scanner follows its creatives, assets, and targeted sections in each export. Reusing cached snapshots avoids rescanning shared exports for the same entity and parent context.',
       'The history view flags unreadable exports as gaps. Engineers can save checks for exact field values and run them against newer exports.',
@@ -101,10 +100,9 @@ export const ENGINEERING_WORK: WorkDetail[] = [
     navigationTitle: 'Creative mapping',
     context: 'LiveIntent · 2023–2024',
     showByline: true,
-    summary:
-      'I built the editor, API and database schema that let publishers choose where each ad appears.',
+    summary: 'An editor for choosing where ads can appear in a newsletter.',
     body: [
-      'I designed the MySQL schema, built the REST API and delivered the Angular editor that publisher operations uses to map creatives to ad placements. Those rules feed the XML ad-serving pipeline.',
+      'Publisher operations teams map creatives to placements in Angular. A REST API stores the rules in MySQL for the XML ad-serving pipeline.',
       'Related work included third-party demand controls, publisher migrations and a search-endpoint performance fix.',
     ],
     stack: ['MySQL', 'PHP', 'REST', 'Angular', 'TypeScript', 'XML'],
@@ -115,9 +113,9 @@ export const ENGINEERING_WORK: WorkDetail[] = [
     context: 'LiveIntent · 2022–2023',
     showByline: true,
     summary:
-      'I built the endpoints and location targeting that connect native ad slots to Google Ad Manager.',
+      'Google Ad Manager serves native ads according to the reader’s location and the publisher’s placement rules.',
     body: [
-      'I built the endpoints, geo-targeting and Native Ad Slot support connecting Google Ad Manager to the XML ad-serving pipeline.',
+      'The publisher configures the native slot and its geographic targeting through the API. The XML export carries both settings into ad delivery.',
     ],
     stack: ['REST', 'XML', 'PHP', 'Google Ad Manager'],
   },
@@ -126,9 +124,9 @@ export const ENGINEERING_WORK: WorkDetail[] = [
     showByline: true,
     navigationTitle: 'Migrations',
     context: 'LiveIntent · 2023–2024',
-    summary: 'Ran 13 publisher migrations, including BuzzFeed and Dotdash Meredith.',
+    summary: '13 publisher account migrations, including BuzzFeed and Dotdash Meredith.',
     body: [
-      'I wrote transactional scripts to move inventory, campaigns and permissions between publisher accounts. The migrations included BuzzFeed and Dotdash Meredith.',
+      'A transaction moves inventory, campaigns and permissions to the new account. If any step fails, all three changes roll back.',
     ],
     stack: ['SQL', 'MySQL', 'Data migrations'],
   },

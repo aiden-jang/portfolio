@@ -146,7 +146,7 @@ function Work() {
           Experience <span aria-hidden="true">↗</span>
         </a>
         <a href="/work/#agent">
-          Ask about my work <span aria-hidden="true">↗</span>
+          Ask about a project <span aria-hidden="true">↗</span>
         </a>
       </div>
     </section>

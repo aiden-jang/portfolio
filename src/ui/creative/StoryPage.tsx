@@ -125,7 +125,7 @@ function ProjectCase({
           <QuakeCaseOpening agency={agency} onSelect={setAgency} frame={frame} />
         ) : (
           <IodineCaseOpening
-            role="I also contributed scoped terminal approvals and clickable file paths."
+            role={story.role}
             restored={phase === 'restored'}
             onToggleEdit={() => setPhase(phase === 'restored' ? 'edited' : 'restored')}
           />

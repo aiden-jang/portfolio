@@ -196,7 +196,7 @@ for (const width of [1440, 390]) {
       await accessible(page);
 
       await page.emulateMedia({ reducedMotion: 'no-preference' });
-      const story = page.getByRole('link', { name: 'How I matched the reports' });
+      const story = page.getByRole('link', { name: 'How matching works' });
       await story.click();
       await expect(
         page.getByRole('heading', { name: 'One earthquake. Two depths.' }),

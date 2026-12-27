@@ -53,7 +53,7 @@ for (const viewport of [
       ).toBeInViewport({ ratio: 1 });
       const description = summary.locator('p');
       await expect(description).toHaveText(
-        'I batched the line items so a large ad slot loads in one API call instead of about 120.',
+        'A large ad slot used to take about 120 API calls to load its line items. Now it takes one.',
       );
       await expect(description).toBeInViewport({ ratio: 1 });
     };

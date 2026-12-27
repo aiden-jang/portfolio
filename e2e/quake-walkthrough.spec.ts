@@ -7,7 +7,7 @@ test('the matching walkthrough leaves case selection, keyboard focus and history
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto(path);
-  const walk = page.getByRole('region', { name: 'How I match earthquake reports' });
+  const walk = page.getByRole('region', { name: 'How earthquake matching works' });
   const depth = page.getByRole('button', { name: 'EMSC 71.0 km', exact: true });
   await expect(depth).toBeEnabled();
   const length = await page.evaluate(() => history.length);
@@ -51,7 +51,7 @@ test.describe('static matching walkthrough', () => {
   test.use({ javaScriptEnabled: false });
   test('shows both estimates and the source record without the app', async ({ page }) => {
     await page.goto('/cases/meanwhile/');
-    const walk = page.getByRole('region', { name: 'How I match earthquake reports' });
+    const walk = page.getByRole('region', { name: 'How earthquake matching works' });
     await expect(
       walk.getByRole('img', { name: /12:38:03.466 UTC.*12:38:05.020 UTC/ }),
     ).toBeVisible();

@@ -25,7 +25,7 @@ for (const [width, height] of [
       await page.screenshot({ path: test.info().outputPath(`projects-${width}.png`) });
       await page.evaluate(() => (location.hash = 'f40-study'));
       await expect(
-        page.getByRole('heading', { name: 'I built this garage for the cars I love.' }),
+        page.getByRole('heading', { name: 'The F40, from clay to paint.' }),
       ).toBeInViewport();
       await page.screenshot({ path: test.info().outputPath(`about-${width}.png`) });
     }

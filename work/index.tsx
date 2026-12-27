@@ -145,8 +145,8 @@ function WorkIndex() {
               <h2>Aiden Jang</h2>
               <p>Software engineer in New York.</p>
               <p className="index-bio">
-                I made three apps for dinner with friends. One picks a spot, one splits the bill,
-                and one remembers what to order again.
+                Three apps for dinner with friends. One picks a spot, one splits the bill, and one
+                remembers what to order again.
               </p>
             </div>
             <AboutReel />

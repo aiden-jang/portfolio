@@ -3,7 +3,7 @@ export const stories = {
   meanwhile: {
     label: 'meanwhile.',
     title: 'One earthquake. Two depths.',
-    role: 'I matched reports from USGS and EMSC so both depth estimates stay attached to the same earthquake.',
+    role: 'Reports from USGS and EMSC share one marker on the globe. Each keeps its own depth estimate.',
     next: 'ad-slot-details-120-1-api-call',
     nextLabel: 'Ad Slot Details',
     nextMetric: '120 → 1',
@@ -13,23 +13,21 @@ export const stories = {
   iodine: {
     label: 'iodine',
     title: 'What happens after Undo?',
-    role: 'I contributed scoped terminal approvals, edit recovery and clickable file paths to the open-source IDE.',
+    role: 'Contributions to this open-source IDE also include scoped terminal approvals and clickable file paths.',
     next: 'publisher-account-migrations',
     nextLabel: 'Publisher migrations',
     nextMetric: '13',
     nextUnit: 'account migrations',
-    nextDetail:
-      'I ran 13 migrations. See how a failed transfer rolls back without leaving a partial move.',
+    nextDetail: 'Interrupt a publisher transfer to see how the entire transaction rolls back.',
   },
   'ad-slot-details-120-1-api-call': {
     label: 'Ad Slot Details',
     title: requestBatch.title,
-    role: 'Opening a large ad slot took about 120 requests. I changed the API to return all linked line items in one response.',
+    role: 'A large ad slot once needed about 120 API calls. One response now contains every linked line item.',
     next: 'monolith-django-rest-react-rewrite',
     nextLabel: 'Sponsorship inventory migration',
     nextMetric: '45,000+',
     nextUnit: 'newsletters served',
-    nextDetail:
-      'Trace how I moved sponsorship inventory to the campaign while existing ad exports kept working.',
+    nextDetail: 'Follow a change to campaign inventory from the editor to the live ad export.',
   },
 } as const;

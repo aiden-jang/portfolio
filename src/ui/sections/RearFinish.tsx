@@ -236,7 +236,7 @@ export function RearFinish() {
             >
               <div className="scroll-film">
                 <div className="film-heading">
-                  <h3 id="finish-study-title">I built this garage for the cars I love.</h3>
+                  <h3 id="finish-study-title">The F40, from clay to paint.</h3>
                   <GarageNotes />
                 </div>
                 <div className="scroll-film-range">

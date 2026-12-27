@@ -71,7 +71,7 @@ export function IodinePresentation() {
             <span className="editor-caret" aria-hidden="true" />
           </h3>
           <p className="undo-intro">
-            I built <em>Undo</em> for AI edits. It restores the file and tells the agent.
+            <em>Undo</em> restores the file and tells the AI agent what changed.
           </p>
           <a
             href={href}

@@ -15,16 +15,15 @@ export const projects: Record<PersonalId, PersonalStory> = {
     tone: '255,185,204',
     category: 'Illustrated notes',
     headline: ['A garden', 'for a friend.'],
-    intro:
-      'I built a way to send a note as a garden. Each flower has a meaning drawn from something you wrote.',
+    intro: 'Each flower in the garden takes its meaning from a line in a personal note.',
     notes: [
       [
         'How a note becomes a flower',
-        'I ask the model to choose real flower species and connect each choice to a line in the note. The species give the garden its colors and shapes.',
+        'The model pairs a line from the note with a real flower species. Each species gives the garden a distinct shape and color.',
       ],
       [
         'What the sender sees',
-        'I stream progress while the garden grows. The service checks the flower data before drawing it and lets the sender know if the request fails.',
+        'The sender can follow progress as the garden grows. The service checks each flower before drawing it and reports any errors.',
       ],
     ],
     action: 'Plant a flower',
@@ -34,16 +33,15 @@ export const projects: Record<PersonalId, PersonalStory> = {
     tone: '199,181,255',
     category: 'Drawing game',
     headline: ['Can you beat', 'the guesser?'],
-    intro:
-      'I built a drawing game where an AI can take a turn, make a bad guess and lose to your friends.',
+    intro: 'The AI takes a turn at the board. It can draw, guess and lose just like everyone else.',
     notes: [
       [
         'Five ways to play',
-        'I wrote one engine for turns and scoring. Classic play, AI drawing, AI guessing, team battles and duels plug their own rules into it.',
+        'Classic rounds, AI drawing, AI guessing, team battles and duels share one engine for turns and scoring. Each mode supplies its own rules.',
       ],
       [
         'The drawing in motion',
-        'I store the strokes in the room as players draw. A separate Worker turns them into an image for the AI to guess from.',
+        'The room records each stroke as it happens. A separate Worker turns those strokes into an image the AI can guess from.',
       ],
     ],
     action: 'Draw a round',
@@ -54,11 +52,11 @@ export const projects: Record<PersonalId, PersonalStory> = {
     category: 'A shared room',
     headline: ['A room', 'for two.'],
     intro:
-      'I made a room for two people and a pixel cat named Bean. On a hard day, she sits a little closer.',
+      'Two people share a room with Bean, a pixel cat. On a hard day, she sits a little closer.',
     notes: [
       [
         'A room for two',
-        'I built each room around two seats. One person checks in with Bean and the other can sit with her or leave a note to find later.',
+        'One person checks in with Bean. The other can sit with her or leave a note for later.',
       ],
       [
         'A day away',
@@ -72,12 +70,11 @@ export const projects: Record<PersonalId, PersonalStory> = {
     tone: '255,173,146',
     category: 'Group dining',
     headline: ['Pizza or', 'tacos?'],
-    intro:
-      'I built a way to pick dinner together. Everyone swipes on nearby restaurants, and the first place with a majority wins.',
+    intro: 'Everyone swipes on nearby restaurants. The first place with a majority wins.',
     notes: [
       [
         'Why a majority?',
-        'I made a majority the default so a group can pick a place even if one friend keeps swiping. Restaurant options come from Google Places.',
+        'The group can pick a place even if one friend is still swiping. Google Places supplies nearby options.',
       ],
       [
         'If the host leaves',
@@ -92,15 +89,15 @@ export const projects: Record<PersonalId, PersonalStory> = {
     category: 'Shared expenses',
     headline: ['The extra', 'cent.'],
     intro:
-      'I built owewell so friends can split dinner without an account. Try dividing $48.01 and see where the last cent goes.',
+      'Split a bill without an account. Try dividing $48.01 between friends and see where the last cent goes.',
     notes: [
       [
         'Whole cents',
-        'I store and send every amount as a whole number of cents. That keeps the interface and the API in agreement across equal splits, shares and exact amounts.',
+        'The app and API both use whole cents. The totals agree whether friends split evenly, by shares or by exact amounts.',
       ],
       [
         'Fewer payments',
-        'I match people who owe money with those who covered the bill. Everyone sees a short list of transfers with payment links that include the amount.',
+        'The app pairs people who owe money with those who covered the bill. Each payment link includes the amount due.',
       ],
     ],
     action: 'Split a bill',
@@ -111,15 +108,15 @@ export const projects: Record<PersonalId, PersonalStory> = {
     category: 'Personal archive',
     headline: ['The corner', 'slice.'],
     intro:
-      'I built a private archive for the things I try. A quick call captures how I felt, and a ranking tells me where it stands.',
+      'A private archive for the things you try. Rank the slices in your neighborhood and remember which one to order again.',
     notes: [
       [
         'A call and a ranking',
-        'A dish can be a favorite without taking first place. I kept calls separate from rankings and gave revisits their own history.',
+        'A slice can be a favorite without taking first place. The verdict stays separate from the ranking, and each visit gets its own entry.',
       ],
       [
         'What friends can see',
-        'A shared list is a snapshot. I leave out the notes, photos, dates and history. The link expires in seven days, and the owner can revoke it sooner.',
+        'A shared list shows a snapshot of the ranking. Notes, photos, dates and past visits stay private. The link expires after seven days, and the owner can revoke it sooner.',
       ],
     ],
     action: 'Save a favorite',
@@ -130,7 +127,7 @@ export const projects: Record<PersonalId, PersonalStory> = {
     category: 'Accounts',
     headline: ['When sign-in', 'goes offline.'],
     intro:
-      'I built a sign-in service for my apps and a small library each app uses to check a session.',
+      'One account works across four apps. An outage and an expired session need different responses.',
     notes: [
       [
         'One place to sign in',
@@ -138,7 +135,7 @@ export const projects: Record<PersonalId, PersonalStory> = {
       ],
       [
         'What each app decides',
-        'Each app decides which actions need a session and pins a version of the library. I can update the shared interface while the apps adopt it at their own pace.',
+        'Each app decides when to require a session and pins its own version of the library. That lets the apps adopt updates on separate schedules.',
       ],
     ],
     action: 'Explore worth',

@@ -39,7 +39,7 @@ for (const [width, height] of [
     await expect(page.locator('.status')).toContainText('edit_reverted');
     await page.locator('.undo').click();
     await expect(page.locator('.editor mark')).toBeVisible();
-    await page.getByRole('button', { name: /Building Undo.*Iodine case study/i }).click();
+    await page.getByRole('button', { name: /How Undo works.*Iodine case study/i }).click();
     await page.reload();
     await expect(page.locator('#story')).toBeVisible();
     await page.goBack();

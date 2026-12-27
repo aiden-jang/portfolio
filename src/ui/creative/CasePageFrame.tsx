@@ -50,19 +50,19 @@ export function CasePageFrame({ id, backLabel, backHref, onBack, children }: Pro
           </h1>
           {id === 'iodine' ? (
             <p className="iodine-contribution">
-              I added undo to Iodine. Restoring the file also tells the agent its edit was reverted.{' '}
+              Iodine saves a snapshot before the AI agent edits a file.{' '}
               <a
                 href={WORK_ITEMS.find((item) => item.mark === 'iodine')?.link?.url}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                My commits ↗
+                View commits ↗
               </a>
             </p>
           ) : (
             <p>
-              The reported origin times were {kamchatkaExample.difference.seconds} seconds apart. I
-              linked the reports and kept both depth estimates.
+              The reported origin times differ by {kamchatkaExample.difference.seconds} seconds. The
+              globe pairs the reports and keeps both depth estimates.
             </p>
           )}
         </header>

@@ -7,17 +7,17 @@ import './publisher-rewrite-opening.css';
 const layers = [
   {
     title: 'React + TypeScript',
-    work: 'The wizard sets shared inventory on the campaign and Targeted Sends per line item.',
+    work: 'The editor sets inventory for the campaign.',
     status: 'The wizard sends the selected inventory to the campaign API.',
   },
   {
     title: 'Django REST',
-    work: 'I wired the API to copy campaign inventory onto line items that inherit it.',
+    work: 'Line items inherit it or keep their overrides.',
     status: 'The API copies inventory to inheriting line items and keeps explicit overrides.',
   },
   {
     title: 'PostgreSQL',
-    work: 'I added campaign inventory storage and wrote a backfill with a dry run and rollback.',
+    work: 'The backfill supports dry runs and rollback.',
     status:
       'PostgreSQL stores campaign inventory. The export still reads the existing line-item records.',
   },
@@ -90,9 +90,8 @@ export function PublisherRewriteOpening() {
     >
       <h2>{legacy ? 'Inventory on the line item' : 'From campaign editor to ad export'}</h2>
       <p className="rewrite-intro">
-        I moved shared inventory to the campaign. Line items inherited it or kept their existing
-        inventory overrides. Targeted Sends was configured per line item, and the ad export kept
-        reading line-item records.
+        The campaign holds shared inventory. Line items inherit it or keep their own overrides.
+        Targeted Sends stays on each line item, and the ad export still reads the same records.
       </p>
       <div
         className="rewrite-switch"

@@ -23,7 +23,7 @@ export function GarageNotes() {
           setOpen(true);
         }}
       >
-        How I built this Garage <ControlIcon name="arrow" />
+        Inside the Garage <ControlIcon name="arrow" />
       </button>
       {open && createPortal(<BuildNote onDismiss={dismiss} />, document.body)}
     </>
@@ -41,7 +41,7 @@ function BuildNote({ onDismiss }: { onDismiss: () => void }) {
       className="garage-notes"
       onClose={onDismiss}
       ref={dialog}
-      aria-label="How I built the Garage"
+      aria-label="Inside the Garage"
     >
       <button
         className="garage-notes-close"
@@ -56,8 +56,8 @@ function BuildNote({ onDismiss }: { onDismiss: () => void }) {
         frame <em>right.</em>
       </h2>
       <p>
-        I wanted the car to be there as soon as you arrived. I start with a still, then hand the
-        same shot to a lighter Corvette model.
+        The opening shot starts with a still. A lightweight 3D Corvette takes its place at the same
+        camera angle.
       </p>
       <img
         alt="Corvette in the opening light"
@@ -79,7 +79,7 @@ function BuildNote({ onDismiss }: { onDismiss: () => void }) {
       </p>
       <h3>Closing on the F40</h3>
       <p>
-        I kept the rear wing in place across 13 frames. Choose a frame to see where the paint starts
+        The rear wing stays in place across 13 frames. Choose a frame to see where the paint starts
         catching the light.
       </p>
       <figure className="garage-frames">

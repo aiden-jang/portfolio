@@ -164,7 +164,7 @@ test('Behind the render switches finishes and returns focus to Garage @garage-de
   );
   await study.getByRole('button', { name: 'Clay' }).click();
   await expect(study.getByRole('button', { name: 'Clay' })).toHaveAttribute('aria-pressed', 'true');
-  await study.getByText('How I built it', { exact: true }).click();
+  await study.getByText('Behind the render', { exact: true }).click();
   await expect(study.getByText(/The floor renders a second view/)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(study).toHaveCount(0);
@@ -184,7 +184,7 @@ for (const [width, height] of [
     await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
     await page.goto('/#sec-about', { waitUntil: 'domcontentloaded' });
     const study = page.getByRole('figure', {
-      name: 'I built this garage for the cars I love.',
+      name: 'The F40, from clay to paint.',
     });
     const slider = study.getByRole('slider', { name: 'Ferrari finish' });
     await slider.scrollIntoViewIfNeeded();

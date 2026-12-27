@@ -64,8 +64,7 @@ export const PREVIEWS: Record<string, ProductPreview> = {
   iodine: {
     image: '/projects/iodine.png',
     description:
-      'An open-source IDE with an AI agent. My contributions make command approvals reusable and agent edits reversible.',
-    caption:
-      'Editor overview. Approval and undo changes are documented in my GitHub contributions.',
+      'Contributions to this open-source IDE let developers reuse command approvals and undo AI edits.',
+    caption: 'The Iodine editor with the agent conversation and terminal open.',
   },
 };
