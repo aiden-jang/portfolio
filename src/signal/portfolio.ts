@@ -18,21 +18,40 @@ for (const { label, url } of SOCIAL_LINKS)
   document.querySelector('.social')!.append(link(label + ' ↗', url));
 for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-resume]')) a.href = resumeHref;
 
+function cell(text: string, className: string) {
+  const span = document.createElement('span');
+  span.className = className;
+  span.textContent = text;
+  return span;
+}
+
 const rows = document.querySelector('.rows')!;
-for (const { company, roles } of ROLES)
-  for (const { title, period } of roles) {
-    const row = document.createElement('div');
-    for (const [tag, label] of [
-      ['b', company],
-      ['span', title],
-      ['time', period.replace('–', ' – ').replace('present', 'Now')],
-    ]) {
-      const cell = document.createElement(tag);
-      cell.textContent = label;
-      row.append(cell);
-    }
+for (const { company, roles, progression } of ROLES) {
+  const current = roles[0];
+  const first = roles[roles.length - 1];
+  const period = first.period.split('–')[0] + '–' + current.period.split('–')[1];
+  const row = document.createElement(roles.length > 1 ? 'summary' : 'div');
+  row.className = 'role';
+  row.append(
+    cell(company, 'company'),
+    cell(progression ?? current.title, 'position'),
+    cell(period.replace('present', 'Now'), 'years'),
+  );
+  if (roles.length === 1) {
     rows.append(row);
+    continue;
   }
+  const details = document.createElement('details');
+  details.append(row);
+  for (const { title, period } of roles) {
+    const entry = document.createElement('div');
+    entry.className = 'roleYear';
+    entry.append(cell(title, 'position'), cell(period, 'years'));
+    details.append(entry);
+  }
+  rows.append(details);
+}
+
 const archive = document.querySelector('#allProjects')!;
 document.querySelector('.indexLink sup')!.textContent = String(projectDestinations.length).padStart(
   2,

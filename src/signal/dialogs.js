@@ -96,7 +96,7 @@ export function dialogs(navigate, queue) {
         editor.classList.toggle('restored', undo);
         editor.querySelector('.status span').textContent = undo
           ? 'Agent notified · edit_reverted'
-          : 'Recorded edit';
+          : '';
         if (!reduced.matches)
           editor.querySelector('.editrow').animate(
             [

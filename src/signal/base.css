@@ -306,6 +306,11 @@ dialog p {
   font-size: 9.7vw;
   margin-left: -0.048em;
 }
+.identity p i {
+  color: #ff8061;
+  font: inherit;
+  margin-inline: 0.08em;
+}
 .site .identity p {
   margin-top: 1.4vw;
   color: inherit;
@@ -353,7 +358,6 @@ dialog p {
   border: none;
   padding: 0;
 }
-.copy p,
 .metric p,
 .xpSpread p {
   margin: 1.8vw 0 2.5vw;
@@ -382,9 +386,6 @@ dialog p {
 }
 .orbit .copy {
   width: 40vw;
-}
-.orbit .copy p {
-  max-width: 32vw;
 }
 .planet {
   position: absolute;
@@ -602,25 +603,6 @@ dialog p {
   color: #ff7658;
   mask-image: linear-gradient(90deg, transparent, black 55%);
 }
-.rows > div {
-  display: grid;
-  grid-template-columns: 34% 1fr auto;
-  align-items: center;
-  padding: 2.05vw 0;
-  border-top: 1px solid var(--rule);
-}
-.rows > div:last-child {
-  border-bottom: 1px solid var(--rule);
-}
-.rows b {
-  font-size: 2.22vw;
-  font-weight: 480;
-  letter-spacing: -0.04em;
-}
-.rows span,
-.rows time {
-  color: var(--light);
-}
 .site .garage {
   height: 48vw;
   padding-top: 3vw;
@@ -700,7 +682,6 @@ dialog p {
   .a .copy {
     width: auto;
   }
-  .site .copy p,
   .xp p {
     max-width: 84vw;
     width: auto;
@@ -769,17 +750,6 @@ dialog p {
   }
   .xp {
     padding-bottom: 16vw;
-  }
-  .rows > div {
-    grid-template-columns: 1fr auto;
-    padding: 4.2vw 0;
-    row-gap: 1vw;
-  }
-  .rows b {
-    font-size: 5.6vw;
-  }
-  .rows span {
-    grid-area: 2 / 1 / 3 / 3;
   }
 }
 .state {

@@ -182,9 +182,6 @@
   fill: #c4ebff;
   filter: drop-shadow(0 0 7px #6cbaff);
 }
-.site .rows:after {
-  display: none;
-}
 .site .stream {
   right: -2.3vw;
   width: 50vw;

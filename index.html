@@ -169,11 +169,11 @@
             <div class="identity">
               <h1>Aiden Jang</h1>
               <p>
-                <span>Full-stack engineer in New York.</span>
+                <span>Full-stack engineer <i aria-hidden="true">·</i> NYC</span>
               </p>
             </div>
             <div class="controls">
-              <button data-go="work">Selected work ↓</button
+              <button data-go="work" aria-label="Selected work">Work ↓</button
               ><span class="loadingCue" aria-hidden="true"><i></i>Loading 3D</span
               ><button data-toggle aria-label="Pause film" class="filmControl" disabled>
                 <span></span></button
@@ -194,22 +194,21 @@
                 <div class="planet">
                   <div class="sphere"><canvas aria-hidden="true"></canvas></div>
                   <i></i><i></i><i></i>
-                  <div class="geo" aria-hidden="true">
-                    <b></b><small>Kamchatka</small><span>53.024° N &nbsp;159.711° E</span>
-                  </div>
+                  <div class="geo" aria-hidden="true"><b></b><small>Kamchatka</small></div>
                   <div class="scale" aria-hidden="true">
                     <span>90°</span><span>60°</span><span>30°</span><span>0°</span>
                   </div>
                 </div>
                 <div class="copy">
-                  <span class="label"><b>01</b> Personal project</span>
+                  <span class="label"><b>01</b> Earthquake tracker</span>
                   <h2 id="meanTitle">meanwhile<span>.</span></h2>
-                  <p>
-                    I built a globe that matches earthquake reports across agencies. For one quake
-                    off Kamchatka, their depth estimates differed by 16.3 km.
-                  </p>
                   <div class="detailLinks">
-                    <button data-story="meanwhile" class="line">How I matched them <i>↗</i></button
+                    <button
+                      data-story="meanwhile"
+                      class="line"
+                      aria-label="Matching reports, Meanwhile case study"
+                    >
+                      Matching reports <i aria-hidden="true">↗</i></button
                     ><a href="https://meanwhile.aidenjang.com" target="_blank" rel="noopener"
                       >Live globe <i>↗</i></a
                     >
@@ -217,8 +216,12 @@
                 </div>
                 <div class="readings">
                   <div class="event">
-                    <strong>Kamchatka <i>·</i> M5.8</strong
-                    ><small>17 Aug 2026 &nbsp; / &nbsp; 12:38 UTC</small>
+                    <strong><span class="srOnly">Kamchatka, </span>M5.8</strong>
+                    <small
+                      ><time datetime="2026-08-17T12:38:03.466Z"
+                        >17 Aug 2026<span class="srOnly"> at 12:38 UTC</span></time
+                      ></small
+                    >
                   </div>
                   <div class="sounding" role="group" aria-label="Compare recorded depths">
                     <button data-report="0" aria-pressed="true">USGS</button
@@ -237,15 +240,15 @@
               </div>
               <article data-key="iodine" class="source" aria-labelledby="iodTitle">
                 <div class="copy">
-                  <span class="label"><b>02</b> Open-source contribution</span>
+                  <span class="label"><b>02</b> Open-source AI code editor</span>
                   <h2 id="iodTitle">Iodine</h2>
-                  <p>
-                    I added undo to an open-source code editor. When you undo an AI edit, Iodine
-                    restores the file and lets the agent know.
-                  </p>
                   <div class="detailLinks">
-                    <button data-story="iodine" class="line">
-                      Inside the contribution <i>↗</i></button
+                    <button
+                      data-story="iodine"
+                      class="line"
+                      aria-label="Building Undo, Iodine case study"
+                    >
+                      Building Undo <i aria-hidden="true">↗</i></button
                     ><a
                       href="https://github.com/hyunwookshin/iodine/commits/main/?author=aiden-jang"
                       target="_blank"
@@ -270,7 +273,7 @@
                       ><span class="num">3</span><span>}</span>
                     </div>
                     <div class="status">
-                      <span aria-live="polite">Recorded edit</span
+                      <span aria-live="polite"></span
                       ><button type="button" class="undo" data-undo>↶ &nbsp; Undo edit</button>
                     </div>
                   </div>
@@ -299,13 +302,17 @@
             </svg>
             <div>
               <h2>120 <i>→</i> 1</h2>
-              <p>I batched about 120 API calls into a single request to load an ad slot.</p>
-              <button data-story="request-batching" class="line">
-                Read the case study <i>↗</i>
+              <p>API requests per ad slot.</p>
+              <button
+                data-story="request-batching"
+                class="line"
+                aria-label="Case study, Ad Slot Details"
+              >
+                Case study <i aria-hidden="true">↗</i>
               </button>
             </div>
           </div>
-          <div class="rows" data-nosnippet></div>
+          <div class="rows" role="group" aria-label="Employment history" data-nosnippet></div>
         </section>
         <div class="last">
           <div class="stage">
@@ -316,7 +323,8 @@
           </div>
           <section data-key="garage" tabindex="-1" class="garage" data-car="0">
             <div class="sectionLine">
-              <span class="label">Garage</span><button class="credit">Model credits ↗</button>
+              <span class="label">Garage</span
+              ><button class="credit" aria-label="Model credits">Credits ↗</button>
             </div>
             <div class="carCopy">
               <h2>Ferrari F40</h2>
@@ -346,7 +354,7 @@
               <div class="social"></div>
             </div>
             <div class="controls">
-              <span>New York, NY</span><button data-go="home">Back to top ↑</button>
+              <button data-go="home" aria-label="Back to top">Top ↑</button>
             </div>
           </footer>
         </div>

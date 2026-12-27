@@ -2,22 +2,21 @@
 .site .xp {
   --detail: clamp(11px, 0.87vw, 16px);
   --soft: #c1cee1;
-  padding-bottom: clamp(76px, 9vw, 187px);
+  padding-bottom: clamp(58px, 7.5svh, 145px);
   background: linear-gradient(180deg, #060d19, #060b16 90%);
 }
 .site .xp > .sectionLine {
   height: clamp(60px, 5vw, 90px);
   min-height: 0;
 }
-.site .xp .sectionLine .label,
-.site .xp .rows time {
+.site .xp .sectionLine .label {
   font:
     420 var(--detail)/1.35 Mono,
     monospace;
   letter-spacing: 0.065em;
 }
 .site .xp .sectionLine a {
-  display: inline-flex;
+  display: none;
   align-items: center;
   min-height: 44px;
   gap: 0.45em;
@@ -25,7 +24,7 @@
 }
 .site .xp .metric {
   isolation: isolate;
-  padding-block: clamp(36px, 4.1vw, 90px) clamp(64px, 7.8vw, 145px);
+  padding-block: clamp(30px, 4.35svh, 82px) clamp(44px, 7.2svh, 108px);
 }
 .site .xp .metric:before {
   content: '';
@@ -51,9 +50,9 @@
   color: var(--soft);
   width: 33vw;
   max-width: 26em;
-  margin: clamp(16px, 1.7vw, 37px) 0 clamp(17px, 1.88vw, 36px);
-  font: 405 clamp(16px, 1.42vw, 27px)/1.48 Geist;
-  letter-spacing: -0.021em;
+  margin: clamp(16px, 1.7vw, 37px) 0 clamp(10px, 1.3vw, 26px);
+  font: 405 clamp(18px, 1.58vw, 31px)/1.48 Geist;
+  letter-spacing: -0.029em;
 }
 .site .xp .metric .line {
   font-size: clamp(15px, 1.19vw, 23px);
@@ -91,21 +90,107 @@
   stroke-dashoffset: calc(125 - 125 * var(--outbound, 0));
   opacity: 0.61;
 }
-.site .xp .rows > div {
-  padding-block: clamp(24px, 2.58vw, 52px);
+.xp .rows {
+  position: relative;
+  z-index: 1;
+  --column: 34%;
+  --row-pad: clamp(20px, 2vw, 45px);
+  border-bottom: 1px solid var(--rule);
+  font:
+    415 clamp(15px, 1.25vw, 24px)/1.4 Geist,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.025em;
+  color: #c3ccdd;
 }
-.site .xp .rows b {
-  font: 465 clamp(24px, 2.37vw, 48px)/1.1 Geist;
-  letter-spacing: -0.05em;
+.rows .role,
+.rows .roleYear {
+  display: grid;
+  grid-template-columns: var(--column) 1fr auto;
+  align-items: center;
+  padding: var(--row-pad) 0;
+  border-top: 1px solid var(--rule);
 }
-.site .xp .rows span {
-  color: #c2cde0;
-  font-size: clamp(15px, 1.25vw, 25px);
-  font-weight: 415;
+.rows .company {
+  color: #faf7ef;
+  font:
+    460 clamp(23px, 2.27vw, 48px)/1.13 Geist,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.055em;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
 }
-.site .xp .rows time {
-  color: #b6c3d7;
+.rows .years {
+  font:
+    420 var(--detail)/1.4 Mono,
+    monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #c3cee0;
 }
+.rows summary {
+  cursor: pointer;
+  list-style: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.rows summary::-webkit-details-marker {
+  display: none;
+}
+.rows summary:focus-visible {
+  outline: 2px solid #ff8264;
+  outline-offset: 2px;
+}
+.rows summary .company:after {
+  content: '';
+  width: 0.38em;
+  aspect-ratio: 1;
+  margin: 0 0 0.06em 0.04em;
+  display: inline-block;
+  background:
+    linear-gradient(currentColor, currentColor) center/100% 1.35px no-repeat,
+    linear-gradient(currentColor, currentColor) center/1.35px 100% no-repeat;
+  color: #ff8464;
+}
+.rows details[open] .company:after {
+  transform: rotate(45deg);
+}
+.rows details[open] summary .position {
+  visibility: hidden;
+}
+.rows .roleYear {
+  margin-left: var(--column);
+  padding: 0 0 1.2em;
+  border-top: 0;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+}
+@media (hover: hover) {
+  .rows summary:hover .company {
+    color: #ffddd0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rows summary .company:after {
+    transition: transform 0.26s;
+  }
+  .rows details[open] .roleYear {
+    animation: showRoles 0.32s ease-out;
+  }
+  @keyframes showRoles {
+    from {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
 #connections #head {
   r: 2.9px;
   fill: #ffd1a1;
@@ -120,24 +205,40 @@
 #connections #traveller {
   display: none;
 }
+@media (min-height: 551px) {
+  .site .xp {
+    min-height: calc(100svh - var(--nav));
+  }
+}
+@media (min-width: 721px) and (min-height: 740px) and (max-aspect-ratio: 3/2) {
+  .site .xp .metric {
+    padding-block: 8svh 10svh;
+  }
+  .xp .rows {
+    --row-pad: 3.5svh;
+  }
+}
 @media (max-width: 720px) {
   .site .xp {
     --detail: 10.5px;
-    padding-bottom: 20vw;
+    padding-bottom: clamp(50px, 14vw, 95px);
   }
   .site .xp > .sectionLine {
     height: 52px;
   }
+  .site .xp .sectionLine a {
+    display: inline-flex;
+  }
   .site .xp .metric {
-    padding: 7vw 0 11vw;
+    padding: clamp(18px, 5vw, 38px) 0 clamp(24px, 7.8vw, 60px);
   }
   .site .xp .metric h2 {
     font-size: 21vw;
   }
   .site .xp .metric p {
     font-size: clamp(16px, 4.2vw, 20px);
-    line-height: 1.4;
-    margin: 15px 0 11px;
+    line-height: 1.35;
+    margin: 14px 0 10px;
     width: 100%;
     max-width: 25em;
   }
@@ -148,7 +249,7 @@
   .site .xp .metric .stream {
     width: 100%;
     height: clamp(106px, 34vw, 225px);
-    margin: 11vw 0 0;
+    margin: clamp(20px, 7vw, 50px) 0 0;
     top: auto;
     right: auto;
     transform: none;
@@ -158,18 +259,121 @@
       radial-gradient(ellipse 70% 31% at 50% 73%, #9a44321c, transparent),
       radial-gradient(ellipse 63% 65% at 50% 55%, #2c487427, transparent);
   }
-  .site .xp .rows > div {
-    padding-block: clamp(19px, 5.95vw, 32px);
-    row-gap: 0.52em;
-  }
-  .site .xp .rows b {
-    font-size: clamp(22px, 6vw, 34px);
-  }
-  .site .xp .rows span {
+  .xp .rows {
+    --row-pad: clamp(14px, 4.3vw, 25px);
+    --detail: clamp(10px, 2.7vw, 14px);
     font-size: clamp(15px, 3.8vw, 20px);
+  }
+  .rows .company {
+    font-size: clamp(22px, 6vw, 34px);
   }
   #connections :is(#lampTrace, #editTrace) {
     stroke-width: 1.08;
+  }
+}
+@media (max-width: 720px) and (orientation: portrait), (max-width: 559px) {
+  .xp .rows {
+    --column: 0%;
+  }
+  .rows .role {
+    grid-template-columns: 1fr auto;
+    row-gap: 0.35em;
+  }
+  .rows .position {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .rows .roleYear .position {
+    grid-area: auto;
+  }
+  .rows details[open] summary .position {
+    display: none;
+  }
+}
+@media (max-width: 363px) {
+  .rows .roleYear {
+    font-size: 13px;
+  }
+}
+@media (max-width: 720px) and (max-height: 730px) and (orientation: portrait) {
+  .site .xp .metric {
+    padding: clamp(9px, 2.2svh, 16px) 0 3.5svh;
+  }
+  .site .xp .metric .stream {
+    margin-top: 2.8svh;
+    height: min(34vw, 20svh);
+  }
+  .xp .rows {
+    --row-pad: clamp(10px, 2svh, 14px);
+  }
+}
+@media (max-width: 720px) and (max-height: 620px) and (orientation: portrait) {
+  .site .xp .metric h2 {
+    font-size: min(20.5vw, 11.8svh);
+  }
+  .site .xp .metric p {
+    margin: 10px 0 6px;
+  }
+  .site .xp .metric .stream {
+    margin-top: 2.4svh;
+    height: 18svh;
+  }
+  .xp .rows {
+    --row-pad: 10px;
+  }
+}
+@media (max-width: 720px) and (min-height: 745px) and (orientation: portrait) {
+  .site .xp .metric {
+    padding-top: clamp(20px, calc(16svh - 25vw), 65px);
+    padding-bottom: clamp(29px, calc(16svh - 23vw), 74px);
+  }
+  .site .xp .metric .stream {
+    margin-top: clamp(27px, calc(17svh - 25vw), 62px);
+  }
+  .xp .rows {
+    --row-pad: clamp(18px, 2.65svh, 31px);
+  }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .site .xp .metric .stream {
+    max-height: 42svh;
+  }
+}
+@media (min-width: 560px) and (max-width: 720px) and (orientation: landscape) {
+  .site .xp .metric {
+    padding: 5svh 0 9svh;
+  }
+  .site .xp .metric h2 {
+    font-size: 12vw;
+  }
+  .site .xp .metric p {
+    font-size: 15px;
+    width: 40vw;
+    margin: 14px 0 6px;
+  }
+  .site .xp .metric .line {
+    font-size: 14px;
+  }
+  .site .xp .metric .stream {
+    position: absolute;
+    left: auto;
+    right: 0;
+    width: 47%;
+    top: 47%;
+    height: 19vw;
+    margin: 0;
+    transform: translateY(-50%);
+  }
+  .site .xp .metric:before {
+    background: radial-gradient(ellipse 52% 69% at 75% 45%, #c444321f, transparent);
+  }
+  .xp .rows {
+    --column: 31%;
+    --row-pad: 16px;
+    font-size: 14px;
+  }
+  .rows .company {
+    font-size: 21px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

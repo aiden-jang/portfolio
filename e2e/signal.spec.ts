@@ -20,7 +20,7 @@ for (const [width, height] of [
     await expect(page.locator('#meanTitle')).toBeInViewport();
     await page.getByRole('button', { name: 'EMSC', exact: true }).click();
     await expect(page.locator('.sounding output span')).toHaveText('71.0');
-    await page.locator('[data-story=meanwhile]').click();
+    await page.getByRole('button', { name: /Matching reports.*Meanwhile case study/i }).click();
     await expect(page.locator('#story')).toBeVisible();
     await expect(page).toHaveURL(/#meanwhile$/);
     await page.keyboard.press('Escape');
@@ -34,7 +34,7 @@ for (const [width, height] of [
     await expect(page.locator('.status')).toContainText('edit_reverted');
     await page.locator('.undo').click();
     await expect(page.locator('.editor mark')).toBeVisible();
-    await page.locator('[data-story=iodine]').click();
+    await page.getByRole('button', { name: /Building Undo.*Iodine case study/i }).click();
     await page.reload();
     await expect(page.locator('#story')).toBeVisible();
     await page.goBack();
@@ -50,6 +50,30 @@ for (const [width, height] of [
     expect(cars).toBe(0);
     expect(errors).toEqual([]);
   });
+
+  test(
+    'Experience keeps role history accessible by keyboard at ' + width + 'px',
+    async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/#experience');
+      const history = page.getByRole('group', { name: 'Employment history' });
+      await expect(history).toBeInViewport();
+      await expect(history).toHaveAttribute('data-nosnippet');
+      await expect(history.getByText('Zeta Global')).toBeVisible();
+      const summary = history.locator('summary');
+      await expect(summary).toContainText('LiveIntent');
+      const firstRole = history.getByText('Associate Software Engineer', { exact: true });
+      await expect(firstRole).toBeHidden();
+      await summary.press('Enter');
+      await expect(firstRole).toBeVisible();
+      await expect(history.getByText('2022–2023')).toBeVisible();
+      await expect(history.getByText('2023–2024')).toBeVisible();
+      await summary.press('Space');
+      await expect(firstRole).toBeHidden();
+      await expect(summary).toBeFocused();
+      await expect(page.locator('a[data-resume]:visible')).toHaveCount(1);
+    },
+  );
 }
 test('the public homepage opens Signal and defers the collection to Explore Garage', async ({
   page,

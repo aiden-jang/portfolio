@@ -285,12 +285,6 @@ canvas.ready {
   padding-top: 1px;
   background: linear-gradient(#060d19, #060b16 78%);
 }
-.rows > div {
-  transition: background 0.35s;
-}
-.rows > div:hover {
-  background: #abc7ff06;
-}
 .last {
   position: relative;
   isolation: isolate;
@@ -447,12 +441,8 @@ canvas.ready {
   justify-content: center;
   margin-top: 1.35vw;
 }
-.end .controls > span {
-  font-size: 0.92em;
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  color: #ecf2ffcf;
+.end [data-go='home'] {
+  margin-left: auto;
 }
 .end .controls {
   bottom: max(4svh, env(safe-area-inset-bottom));
@@ -653,7 +643,6 @@ dialog a.line {
   .source {
     height: 60vw;
   }
-  .orbit .copy p,
   .a .metric p {
     max-width: 39vw;
     width: 39vw;
@@ -755,8 +744,7 @@ dialog a.line {
   .source .undo {
     font-size: 1em;
   }
-  .a .metric p,
-  .site .orbit .copy p {
+  .a .metric p {
     width: auto;
     max-width: 84vw;
   }
@@ -815,9 +803,6 @@ dialog a.line {
   .social {
     margin-top: 4vw;
     gap: 8vw;
-  }
-  .end .controls > span {
-    display: none;
   }
   #bridge {
     background-image: linear-gradient(#0a1834b5, #060b16c9), var(--p0);
@@ -948,11 +933,6 @@ dialog a.line {
   }
 }
 
-.end .controls > span {
-  display: block;
-  position: static;
-  transform: none;
-}
 .siteNav.away:before {
   background: linear-gradient(#040b1af5 0%, #040b1ac4 49%, transparent);
   backdrop-filter: blur(12px);
@@ -996,9 +976,6 @@ body .filmControl[hidden] {
   }
   .site .garage:not([data-car='0']) h2 {
     max-width: 88vw;
-  }
-  .site .end .controls > span {
-    font-size: 14px;
   }
   .site .last {
     --screen: max(100dvh, 540px);
@@ -1057,22 +1034,6 @@ body .filmControl[hidden] {
 }
 .identity p {
   opacity: var(--bioFade, 1);
-}
-.rows {
-  position: relative;
-}
-.rows:after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  height: 1px;
-  width: 100%;
-  background: linear-gradient(90deg, transparent 24%, #ed4732aa 70%, #ff9972);
-  transform-origin: left;
-  transform: scaleX(var(--trace, 0));
-  opacity: var(--gleam, 0);
-  box-shadow: 0 0 18px #ff62484a;
 }
 .stage {
   opacity: var(--ignition, 1);

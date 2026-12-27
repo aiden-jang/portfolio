@@ -12,9 +12,6 @@
   }
 }
 
-.end .controls:has(.waterComparison) > span {
-  display: none;
-}
 .waterComparison {
   display: flex;
   border: 1px solid #d7e4ff44;

@@ -49,18 +49,11 @@ const projects = one('#allProjects');
     addEventListener('scroll', prefetch, { passive: true, once: true });
   }
 }
-const reports = kamchatkaExample.sources.map((r) => [
-  r.depthKm.toFixed(1),
-  r.lat.toFixed(3) + '° N',
-  r.lon.toFixed(3) + '° E',
-]);
 const reportButtons = document.querySelectorAll('[data-report]');
 function reading(index) {
-  const [depth, lat, lon] = reports[index];
   reportButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
-  one('.geo span').textContent = lat + '  ' + lon;
   const out = one('.sounding output span');
-  out.textContent = depth;
+  out.textContent = kamchatkaExample.sources[index].depthKm.toFixed(1);
   if (!reduced.matches) {
     out.animate(
       [
