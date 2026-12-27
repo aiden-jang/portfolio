@@ -100,7 +100,7 @@ const buildings =
     #include <colorspace_fragment>
   }
 `;
-const water =
+const water = (glints = '') =>
   common +
   `
   uniform float time;
@@ -120,6 +120,7 @@ const water =
     vec3 col=texture2D(plate,uv).rgb;
     vec3 reflected=texture2D(plate,vec2(mirrored(u+.006*ripple),.246+.018*abs(chop))).rgb;
     col=col*(1.+ripple*.21+chop*.28)+reflected*vec3(.102,.073,.057)*max(0.,.12+ripple+chop);
+    ${glints}
     col*=1.-.5*smoothstep(.91,1.08,u);
     gl_FragColor=vec4(col,1.);
     #include <colorspace_fragment>
@@ -190,6 +191,7 @@ export function locationSet(isRiver, plate, sidePlate = plate) {
     set.add(object);
     return object;
   }
+  let background;
   if (isRiver) {
     const skyline = new T.Mesh(
       new T.CylinderGeometry(215, 215, 640, 144, 1, true),
@@ -226,7 +228,8 @@ export function locationSet(isRiver, plate, sidePlate = plate) {
     const apron = plane(440, 45, pavement, -0.001, -22.5 - boundary, true);
     apron.name = 'apron';
     apron.visible = false;
-    plane(460, 212, water, -0.64, -110, true);
+    const river = plane(460, 212, water(), -0.64, -110, true);
+    background = { river, water };
   } else {
     plane(86, 0.965, barrier, 0.4825, -5.3, false);
     const edge = new T.Mesh(
@@ -252,5 +255,5 @@ export function locationSet(isRiver, plate, sidePlate = plate) {
     cap.position.set(0, 0.964, 12.09);
     set.add(cap);
   }
-  return { set, uniforms };
+  return { set, uniforms, background };
 }

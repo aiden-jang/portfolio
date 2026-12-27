@@ -210,6 +210,7 @@ function paint(now, stillFrame = false) {
   if (!target.classList.contains('ready')) target.classList.add('ready');
 }
 function refresh() {
+  studio?.rest();
   dirty = true;
   start();
 }
@@ -241,6 +242,7 @@ export function syncCinema(showHero, showFinal, progress, pose) {
     dirty = true;
   }
   if (near !== showFinal) {
+    if (!showFinal) studio?.rest();
     dirty = true;
     near = showFinal;
   }

@@ -149,6 +149,7 @@ export async function studio(canvas, onAssetsReady) {
     prepareMacro,
     reserveFocus: (phone, w, h) => passes[Number(phone)].reserve(renderer, w, h),
     finale: wide.finale,
+    rest: wide.rest,
     resize: (w, h) => renderer.setSize(w, h, false),
   };
 }

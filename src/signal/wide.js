@@ -1,4 +1,4 @@
-import { preview } from './pacing.js';
+import { preview, safari } from './pacing.js';
 import { makeCar } from './car.js';
 import { framing } from './framing.js';
 import { sharePrograms } from './scene.js';
@@ -96,8 +96,29 @@ export function createWideShots(
   }
   const railing = waterfront.set.getObjectByName('railing');
   const apron = waterfront.set.getObjectByName('apron');
-  let alternate;
+  const variant = safari && new URLSearchParams(location.search).get('contact');
+  const animated = variant === 'river' || variant === 'night';
+  let alternate, harbor, pending;
+  function rest() {
+    if (!pending) return;
+    pending = null;
+    harbor?.stop();
+  }
+  async function settle({ w, h }) {
+    const ticket = (pending = {});
+    try {
+      const { atAnchor } = await import('./harbor.js');
+      if (ticket !== pending) return;
+      harbor ??= atAnchor(renderer, scene, camera, waterfront, variant === 'night');
+      harbor.play(w, h);
+    } catch (error) {
+      if (ticket !== pending) return;
+      rest();
+      console.warn('Keeping the still waterfront', error);
+    }
+  }
   function finale(box, state) {
+    rest();
     const { w, h } = box;
     camera.near = 0.085;
     const framing = track(camera, box, state);
@@ -122,7 +143,8 @@ export function createWideShots(
     fresh.halo.opacity = 0.17 + 0.31 * framing;
     rooftop.set.visible = false;
     waterfront.set.visible = true;
-    waterfront.uniforms.time.value = state.travel * 6;
+    // Carry the river phase through a reverse scroll instead of restarting its waves.
+    waterfront.uniforms.time.value = state.travel * 6 + (harbor ? harbor.time.value - 6 : 0);
     scene.environmentIntensity = ferrari ? 0.15 + 0.067 * framing : 0.43;
     sky.intensity = 0.77 + 0.25 * framing;
     low.intensity = 0.21;
@@ -132,12 +154,14 @@ export function createWideShots(
     renderer.setViewport(0, 0, w, h);
     renderer.clear();
     renderer.render(scene, camera);
+    if (safari && animated && state.travel === 1) void settle(box);
     if (ferrari && state.travel === 0 && state.match === 0) {
       point.set(0.55142, 0.6511, -2.18086).project(camera);
       return { x: (point.x + 1) / 2, y: (1 - point.y) / 2 };
     }
   }
   function renderWide(id, t, boxes, orbit, pose) {
+    rest();
     if (alternate) alternate.visible = false;
     low.intensity = 0.19;
     const isRiver = id === 5;
@@ -244,5 +268,5 @@ export function createWideShots(
     }
     return renderer.compileAsync(list, camera, scene);
   }
-  return { renderWide, finale, prepare };
+  return { renderWide, finale, prepare, rest };
 }
