@@ -1,4 +1,4 @@
-import { checkpoint, preview, progressive } from './pacing.js';
+import { checkpoint, preview, progressive, safari } from './pacing.js';
 import { timeline } from './edit.js';
 
 // Wait for the last hidden render without a pixel readback or gl.finish().
@@ -32,7 +32,7 @@ function drain(gl, signal) {
 
 // The caller owns the hidden canvas until this resolves. Use the actual
 // renderer throughout, so its programs, vertex buffers and textures survive.
-export async function warm(engine, { phone, w, h, canvas, signal }, progress) {
+export async function warm(engine, { phone, w, h, canvas, signal }, progress, onOpening) {
   if (signal?.aborted) return false;
   const gl = canvas?.getContext('webgl2');
   const scale = Math.min(1, 160 / Math.max(w, h));
@@ -55,6 +55,7 @@ export async function warm(engine, { phone, w, h, canvas, signal }, progress) {
   ];
   // Drawing the real lens once also uploads its unique geometry and material maps.
   if (preview) samples.push([at('taillight'), 0]);
+  if (safari) samples.push([null, 0]);
   if (progressive) samples.push([at('rooftop'), 0]);
   const frames = [box];
   try {
@@ -69,10 +70,16 @@ export async function warm(engine, { phone, w, h, canvas, signal }, progress) {
         box.h = h;
         engine.resize(w, h);
       }
-      box.angle = shot.name;
-      const pose = t ? { t, x: phone ? 0.495 : 0.62, y: 0.52, automatic: true } : null;
-      engine.draw(shot.id, opening ? 0 : 0.5, frames, 0, pose);
+      if (shot) {
+        box.angle = shot.name;
+        const pose = t ? { t, x: phone ? 0.495 : 0.62, y: 0.52, automatic: true } : null;
+        engine.draw(shot.id, opening ? 0 : 0.5, frames, 0, pose);
+      } else {
+        // Upload the waterfront textures even if the visitor never stops between sections.
+        engine.finale(box, { car: 0, model: null, travel: 0, match: 0 });
+      }
       if (index === samples.length - 1) {
+        if (opening) onOpening?.();
         if (preview) engine.reserveFocus(phone, w, h);
         await drain(gl, signal);
       }

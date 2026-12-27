@@ -1,7 +1,7 @@
-import { checkpoint, preview, progressive } from './pacing.js';
+import { checkpoint, preview, progressive, safari } from './pacing.js';
 import { warmLens } from './signal.js';
 import { reduced } from './opening.js';
-import { canvas, renderScale } from './surface.js';
+import { buffered, canvas, publish, renderScale } from './surface.js';
 import { warm } from './warm.js';
 const q = (s) => document.querySelector(s),
   intro = q('.open'),
@@ -23,13 +23,37 @@ export function frameSize() {
   if (intro.dataset.tall !== String(phone)) intro.dataset.tall = String(phone);
   return phone;
 }
-function prepareWarm(engine) {
+// Schedule from film time, so a hidden tab, scroll or pause cannot outrun
+// the edit. The current shot and its scroll path are warm before first use.
+export function prepareAhead(studio, time, playing, matchPose) {
+  if (time < 2450 || intro.dataset.macro || !playing || matchPose) return;
+  intro.dataset.macro = 'starting';
+  studio.prepareMacro().then(
+    () => (intro.dataset.macro = 'ready'),
+    () => (intro.dataset.macro = 'on-demand'),
+  );
+}
+
+let primed;
+export function openingReady(box) {
+  return primed && primed.w === box.w && primed.h === box.h && primed.phone === box.phone;
+}
+
+async function prepareWarm(engine) {
   const phone = frameSize();
   const w = film.clientWidth || innerWidth,
     h = film.clientHeight || innerHeight;
   const density = renderScale(w, h, true);
   const size = { phone, w: Math.round(w * density), h: Math.round(h * density), canvas };
-  return warm(engine, size, (n) => (intro.dataset.warm = Math.round(n * 100)));
+  // WebKit can discard its WebGL drawing buffer as soon as this task ends.
+  const show = buffered ? () => publish(film, size.w, size.h) : undefined;
+  const complete = await warm(
+    engine,
+    size,
+    (n) => (intro.dataset.warm = Math.round(n * 100)),
+    show,
+  );
+  if (safari && complete) primed = size;
 }
 
 export async function loadStudio() {

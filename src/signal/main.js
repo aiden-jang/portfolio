@@ -1,4 +1,4 @@
-import { navigation, preview } from './pacing.js';
+import { navigation, preview, safari } from './pacing.js';
 import { dialogs } from './dialogs.js';
 import './base.css';
 import './motion.css';
@@ -82,6 +82,22 @@ function onRail(raw, still) {
   queue();
   return played;
 }
+let waterfront = false;
+let previous = 0,
+  lastMove = 0;
+function waterfrontProgress(value) {
+  const now = performance.now(),
+    dt = now - lastMove;
+  lastMove = now;
+  const gap = previous - value;
+  // Smooth short touch steps without extending a jump or holding either endpoint.
+  if (value > 0 && value < 1 && dt < 70 && Math.abs(gap) > 0.001 && Math.abs(gap) < 0.14) {
+    value += gap * Math.exp(-dt / 32);
+    queue();
+  }
+  previous = value;
+  return value;
+}
 function scrollFrame() {
   requested = 0;
   const h = window.innerHeight,
@@ -92,7 +108,8 @@ function scrollFrame() {
   const span = work.offsetTop;
   const intro = onRail(clamp(scrollY / span), still);
   const tail = last.getBoundingClientRect();
-  const travel = clamp(-tail.top / Math.max(1, tail.height - h));
+  const raw = clamp(-tail.top / Math.max(1, tail.height - h));
+  const travel = safari && phone && !still ? waterfrontProgress(raw) : raw;
   const current =
     travel > 0.56
       ? 'contact'
@@ -114,9 +131,15 @@ function scrollFrame() {
   }
 
   if (work.inert !== (!still && intro < 0.83)) work.inert = !still && intro < 0.83;
-  const pose = opening({ s, w, h, span, phone, still, intro });
-  const bridge = signal(queue, autoRail || playingMove());
-  sequel({ w, h, phone, still, tail, active: bridge.active });
+  const atWater = safari && !still && tail.top <= 0 && intro === 1;
+  let pose = null;
+  // Settle the earlier sections once, then avoid measuring offscreen artwork on every swipe.
+  if (!atWater || !waterfront) {
+    pose = opening({ s, w, h, span, phone, still, intro });
+    const bridge = signal(queue, autoRail || playingMove());
+    sequel({ w, h, phone, still, tail, active: bridge.active });
+  }
+  waterfront = atWater;
 
   const scene = still ? 0 : ramp(travel, 0.04, 0.97);
   const approach = still ? 1 : clamp(1 - tail.top / h);
@@ -218,6 +241,7 @@ async function navigate(key) {
     cover.cancel();
     await clear.finished;
     bridge.classList.remove('crossing');
+    if (safari) stillFrame.width = 1;
     await sky.finished;
     focus();
     return;

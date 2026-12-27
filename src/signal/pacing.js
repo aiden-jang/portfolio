@@ -1,6 +1,13 @@
-// Keep both comparison builds independent from the public homepage.
-export const progressive = import.meta.env.MODE === 'progressive';
+// Comparison builds only. The public homepage keeps its original settings.
+export const safari = import.meta.env.MODE === 'safari';
+export const progressive = safari || import.meta.env.MODE === 'progressive';
 export const preview = progressive || import.meta.env.MODE === 'motion';
+export let meter;
+if (progressive && new URLSearchParams(location.search).get('meter') === '1') {
+  import('./meter.js').then(({ monitor }) => {
+    meter = monitor(safari ? 'B+' : 'B');
+  });
+}
 let navigating = false;
 let resumeAt = 0;
 

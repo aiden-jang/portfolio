@@ -1,6 +1,6 @@
 import { rememberVisit, returnPoint } from '../garagePage/visit';
 import { cars } from './portfolio';
-import { canvas, currentSurface, fixedSurfaces } from './surface.js';
+import { buffered, canvas, currentSurface, fixedSurfaces } from './surface.js';
 import { reduced } from './opening.js';
 const names = cars.map((car) => car.name);
 const final = document.querySelector('#finale');
@@ -97,9 +97,10 @@ export function garageControls({ load, refresh, unavailable }) {
         refresh();
         return;
       }
-      const cover = canvas.cloneNode();
+      const source = buffered ? final : canvas;
+      const cover = source.cloneNode();
       cover.removeAttribute('id');
-      cover.getContext('2d').drawImage(canvas, 0, 0);
+      cover.getContext('2d').drawImage(source, 0, 0);
       if (fixedSurfaces) final.after(cover);
       else canvas.after(cover);
       makeSelection(n);
@@ -112,6 +113,7 @@ export function garageControls({ load, refresh, unavailable }) {
         easing: 'ease-in-out',
       }).finished;
       cover.remove();
+      if (buffered) cover.width = 1;
       if (!n) await move(680, (u) => (cam.match = 1 - u));
       else cam.match = 0;
     } catch (error) {

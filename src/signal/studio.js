@@ -1,4 +1,5 @@
 import { checkpoint, preview, progressive } from './pacing.js';
+import { buffered } from './surface.js';
 import { takeModel, modelPath } from './opening.js';
 import { sharePrograms } from './scene.js';
 import * as T from 'three';
@@ -17,7 +18,7 @@ export async function studio(canvas, onAssetsReady) {
       canvas,
       antialias: true,
       alpha: true,
-      preserveDrawingBuffer: true,
+      preserveDrawingBuffer: !buffered,
       powerPreference: 'high-performance',
     });
   const initial = progressive ? null : buildRenderer();

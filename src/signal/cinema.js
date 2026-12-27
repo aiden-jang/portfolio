@@ -1,8 +1,8 @@
-import { checkpoint, preview } from './pacing.js';
+import { checkpoint, preview, meter } from './pacing.js';
 import { reduced, section } from './opening.js';
-import { canvas, currentSurface, renderScale, present, publish, snapshot } from './surface.js';
+import * as surface from './surface.js';
 import { garageControls } from './garage.js';
-import { loadStudio, setShot, status3D, frameSize } from './startup.js';
+import { loadStudio, setShot, status3D, frameSize, openingReady, prepareAhead } from './startup.js';
 import { timeline } from './edit.js';
 const q = (s) => document.querySelector(s);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -27,7 +27,7 @@ let active = true,
 let matchPose = null,
   quietFrame = 0;
 export function captureReturn(target, visible) {
-  snapshot(
+  surface.snapshot(
     target,
     final,
     (!preview || visible) && final.classList.contains('ready') && !reduced.matches,
@@ -112,25 +112,17 @@ function watchBudget(now) {
     if (slowFrames >= 4) lightPass = true;
   });
 }
-// Schedule from film time, so a hidden tab, scroll or pause cannot outrun
-// the edit. The current shot and its scroll path are warm before first use.
-function prepareAhead() {
-  if (time < 2450 || intro.dataset.macro || !playing || matchPose) return;
-  intro.dataset.macro = 'starting';
-  studio.prepareMacro().then(
-    () => (intro.dataset.macro = 'ready'),
-    () => (intro.dataset.macro = 'on-demand'),
-  );
-}
 // Once the film is fully obscured, use a pause in scrolling to draw the
 // first waterfront frame at its final size. A reversal cancels the handoff.
 let staging = false;
+let stageHeight = 0;
 async function stageGarage() {
-  if (staging || !studio || currentSurface() === final || reduced.matches) return;
+  if (staging || !studio || surface.currentSurface() === final || reduced.matches) return;
   staging = true;
   await checkpoint();
   staging = false;
-  if (!hero && !near && !scheduled && currentSurface() !== final) paint(performance.now(), true);
+  if (!hero && !near && !scheduled && surface.currentSurface() !== final)
+    paint(performance.now(), true);
 }
 function paint(now, stillFrame = false) {
   scheduled = 0;
@@ -144,9 +136,10 @@ function paint(now, stillFrame = false) {
   dirty = false;
   const target = isOpening ? film : final;
   const w = target.clientWidth,
-    h = target.clientHeight;
+    h = surface.buffered && !isOpening ? target.parentElement.clientHeight : target.clientHeight;
   if (!w || !h) return;
-  present(target);
+  const first = !surface.currentSurface();
+  surface.present(target);
   let shot = 0,
     fraction = 0;
   if (isOpening) {
@@ -175,15 +168,17 @@ function paint(now, stillFrame = false) {
       slowFrames = 0;
     }
   }
-  const scale = renderScale(w, h, isOpening, rate);
+  const scale = surface.renderScale(w, h, isOpening, rate);
   box.moving = !stillFrame && isOpening && (!!matchPose || playing);
   box.light = !!matchPose && lightPass;
   box.phone = innerWidth <= 720 && h > w;
   box.w = Math.round(w * scale);
   box.h = Math.round(h * scale);
-  if (canvas.width !== box.w || canvas.height !== box.h) studio.resize(box.w, box.h);
+  surface.fitStudio(studio, box, target, scale);
+  const primed =
+    first && isOpening && !matchPose && shot === 0 && fraction === 0 && openingReady(box);
   if (isOpening) {
-    const shotFrame = studio.draw(shot, fraction, [box], 0, matchPose);
+    const shotFrame = primed ? null : studio.draw(shot, fraction, [box], 0, matchPose);
     if (matchPose && shotFrame) {
       if (!stillFrame) watchBudget(now);
       film.dataset.x = shotFrame.x;
@@ -200,16 +195,18 @@ function paint(now, stillFrame = false) {
     }
     if (playing && !matchPose) start();
   } else {
+    stageHeight = h;
     const lamp = studio.finale(box, garage.cam);
     if (lamp) {
       final.dataset.lampX = lamp.x;
       final.dataset.lampY = lamp.y;
     }
   }
-  publish(target, box.w, box.h);
-  if (isOpening) prepareAhead();
+  if (!primed) surface.publish(target, box.w, box.h);
+  if (isOpening) prepareAhead(studio, time, playing, matchPose);
+  meter?.(isOpening, playing && !matchPose && !stillFrame, time, garage.cam.travel);
   if (isOpening && last && performance.now() - last > 350) last = performance.now();
-  if (!canvas.classList.contains('ready')) canvas.classList.add('ready');
+  if (!surface.canvas.classList.contains('ready')) surface.canvas.classList.add('ready');
   if (!target.classList.contains('ready')) target.classList.add('ready');
 }
 function refresh() {
@@ -247,7 +244,10 @@ export function syncCinema(showHero, showFinal, progress, pose) {
     dirty = true;
     near = showFinal;
   }
-  const moved = garage.travel(progress);
+  // A toolbar resize and a scroll can land together. Draw their combined pose once.
+  const moved =
+    garage.travel(progress) ||
+    (surface.buffered && near && stageHeight !== final.parentElement.clientHeight);
   if (moved) dirty = true;
   if (preview && !hero && !near) stageGarage();
   if (!studio && !failed && ((hero && (playing || (pose && !early))) || (near && !reduced.matches)))
@@ -259,7 +259,6 @@ export function syncCinema(showHero, showFinal, progress, pose) {
 }
 export function pauseForLayer(value) {
   active = !value;
-
   last = 0;
   refresh();
 }
@@ -279,7 +278,7 @@ reduced.addEventListener('change', () => {
   playing = !reduced.matches;
   if (!playing) {
     film.classList.remove('ready');
-    canvas.classList.remove('ready');
+    surface.canvas.classList.remove('ready');
     time = 0;
     delete intro.dataset.cut;
   }
