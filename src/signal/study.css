@@ -1,0 +1,73 @@
+/* A small pair of lamps replaces the pause icon until the first live frame. */
+.loadingCue {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .open[data-ready='no']:not(.unavailable) .filmControl {
+    visibility: hidden;
+  }
+  .open.unavailable .loadingCue {
+    display: none;
+  }
+  .open[data-ready='no']:not(.unavailable) .loadingCue {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.67em;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 44px;
+    white-space: nowrap;
+    color: #f4eee7;
+    font:
+      440 clamp(12px, 1.03vw, 17px)/1 Geist,
+      Arial,
+      sans-serif;
+    letter-spacing: -0.025em;
+    text-shadow: 0 1px 7px #000b;
+  }
+  .loadingCue i {
+    display: flex;
+    gap: 3px;
+  }
+  .loadingCue i:before,
+  .loadingCue i:after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ff7458;
+    box-shadow: 0 0 7px #ff482cac;
+    animation: pilot 1.37s ease-in-out infinite alternate;
+  }
+  .loadingCue i:after {
+    animation-delay: -0.36s;
+  }
+  @keyframes pilot {
+    0% {
+      opacity: 0.27;
+    }
+    85%,
+    100% {
+      opacity: 1;
+    }
+  }
+}
+@media (max-width: 385px) {
+  .open[data-ready='no']:not(.unavailable) .loadingCue {
+    font-size: 11px;
+    gap: 5px;
+    left: 53%;
+  }
+  .loadingCue i:before,
+  .loadingCue i:after {
+    width: 5px;
+    height: 5px;
+  }
+}
+@media (max-width: 345px) {
+  .open .controls {
+    font-size: 13px;
+  }
+}

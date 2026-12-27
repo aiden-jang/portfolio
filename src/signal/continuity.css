@@ -1,0 +1,369 @@
+/* The first two sections share one photographic background. */
+.openingTrack {
+  position: relative;
+  isolation: isolate;
+}
+.openingTrack .open {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+}
+.openingTrack .film {
+  transform-origin: 50% 74%;
+  pointer-events: none;
+}
+.openingTrack .shade {
+  opacity: var(--shadeLift, 1);
+}
+.openingTrack .film:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: var(--prox, 0);
+  background: radial-gradient(
+    ellipse at var(--cx, 59%) var(--cy, 52%),
+    transparent 19%,
+    #04091930 56%,
+    #040a1c94 94%
+  );
+}
+.openingTrack .film:not(:has(.ready)) {
+  opacity: calc(var(--lightness, 1) * var(--shadeLift, 1));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .openingTrack .open {
+    margin-bottom: calc(var(--screen) * 0.46);
+  }
+  @media (max-width: 720px) {
+    .openingTrack .open {
+      margin-bottom: calc(var(--screen) * 0.33);
+    }
+  }
+}
+.openingTrack .works {
+  background: linear-gradient(transparent 0%, transparent 27%, #080f1d 57%, #060d19);
+}
+.openingTrack .open:after {
+  z-index: -1;
+  opacity: var(--shade, 1);
+}
+.openingTrack .identity {
+  transform-origin: 0 0;
+  transform: translate3d(0, var(--linger, 0), 0) scale(var(--heading, 1));
+}
+.identity p {
+  pointer-events: none;
+}
+.openingTrack .works > .sectionLine {
+  opacity: var(--indexOn, 1);
+  position: relative;
+  z-index: 3;
+}
+.openingTrack .orbit .copy {
+  opacity: var(--readOn, 1);
+  transform: translate3d(0, var(--textY, 0px), 0);
+}
+.openingTrack .orbit .planet {
+  transform: translate3d(var(--globeX, 0), var(--globeY, 0), 0) scale(var(--size, 1));
+  transform-origin: 33% 37%;
+  opacity: 1;
+}
+.orbit .planet:before {
+  opacity: var(--halo, 1);
+}
+.orbit .sphere {
+  opacity: var(--surface, 1);
+  box-shadow:
+    inset 1vw 1vw 3.2vw #71c3ff61,
+    inset -5vw -5vw 6vw #010717dc,
+    -0.25vw -0.19vw 0.48vw #7bcaffb0,
+    0 0 5vw #4276cc54;
+}
+.orbit .planet:after,
+.orbit .planet i:nth-child(2),
+.orbit .planet i:nth-child(3) {
+  opacity: var(--rings, 1);
+}
+.orbit .planet i:nth-child(4) {
+  opacity: var(--point, 1);
+}
+.orbit .planet i:nth-child(4):before,
+.orbit .planet i:nth-child(4):after {
+  translate: -50% -50%;
+  width: clamp(6px, 0.55vw, 12px);
+  height: auto;
+  box-sizing: border-box;
+}
+.orbit .planet i:nth-child(4):before {
+  background: #ff9271;
+  box-shadow:
+    0 0 5px #ff6a43,
+    0 0 0 0.55vw #ff50284a,
+    0 0 0 1.45vw #ff502820,
+    0 0 2vw #ff4a21;
+  transform: scale(var(--beacon, 1));
+  transition: none;
+}
+.orbit .planet i:nth-child(4):after {
+  border-color: #ff825b;
+}
+.orbit .planet .sphere:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow:
+    inset 1.1vw 1.5vw 2.4vw #0a223a,
+    inset 0.35vw 0.25vw 0.75vw #81c2ff;
+  opacity: var(--rimStrength, 0);
+}
+.orbit .planet .sphere:before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid #b8dcffb8;
+  border-radius: 50%;
+  mask-image: linear-gradient(40deg, black, transparent 48%);
+  opacity: var(--rimStrength, 0);
+}
+.source .editor:before {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    #74bfff70 31%,
+    #e7f9ff 50%,
+    #74bfff70 63%,
+    transparent 100%
+  );
+  width: 37%;
+  transform: translateX(var(--gleamX, 130%));
+  box-shadow: 0 0 12px #86c5ff58;
+  mask-image: linear-gradient(90deg, transparent, #fff 34%, #fff 66%, transparent);
+}
+.source .editor mark {
+  position: relative;
+}
+.registration {
+  display: block;
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.originMark {
+  bottom: -1px;
+  right: 0;
+}
+.edgeMark {
+  top: 0;
+  right: 2%;
+}
+#connections {
+  position: absolute;
+  pointer-events: none;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  z-index: 4;
+  fill: none;
+}
+#connections path {
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#connections circle {
+  opacity: 0;
+  fill: #ff8b61;
+  filter: drop-shadow(0 0 5px #ff4824);
+}
+#connections #traveller {
+  fill: #c4ebff;
+  filter: drop-shadow(0 0 7px #6cbaff);
+}
+.site .rows:after {
+  display: none;
+}
+.site .stream {
+  right: -2.3vw;
+  width: 50vw;
+  mask-image: none;
+}
+.metric .stream path {
+  transition: none;
+  stroke-dashoffset: var(--inkFlow, 1);
+}
+.metric .stream circle {
+  transition: none;
+  opacity: var(--merge, 0);
+}
+.site .metric h2 i {
+  transition: color 0.4s;
+  color: color-mix(in srgb, #ff583e var(--heat, 100%), #d4a397);
+}
+#bridge {
+  background: #050b17;
+  overflow: hidden;
+  z-index: 11;
+}
+#bridge canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+#bridge canvas[hidden] {
+  display: none;
+}
+#bridge:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#060b16bf, transparent 40%, transparent 76%, #030a18db);
+}
+#bridge.poster {
+  background: var(--d5) center/cover;
+}
+@media (max-width: 720px) {
+  .openingTrack .works {
+    background: linear-gradient(transparent 17%, #070e1c 45%, #060d19);
+  }
+  .orbit .sphere {
+    box-shadow:
+      inset 1vw 1vw 5vw #71c3ff61,
+      inset -9vw -7vw 14vw #010717de,
+      -0.25vw -0.19vw 1vw #7bcaffb0,
+      0 0 8vw #4276cc54;
+  }
+  #bridge.poster {
+    background-image: var(--p5);
+  }
+  .site .metric .stream {
+    width: 88vw;
+    margin: 6vw 0 0;
+    right: auto;
+    mask-image: none;
+  }
+  #connections path {
+    stroke-width: 1;
+  }
+  .orbit .planet i:nth-child(4):before {
+    box-shadow:
+      0 0 4px #ff7148,
+      0 0 0 1.1vw #ff502847,
+      0 0 0 3vw #ff50282a,
+      0 0 5vw #ff5329;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .openingTrack .open {
+    position: relative;
+  }
+  .openingTrack .works {
+    background: #050b17;
+  }
+  #connections {
+    display: none;
+  }
+  .metric .stream path {
+    stroke-dashoffset: 0;
+  }
+  .metric .stream circle {
+    opacity: 1;
+  }
+}
+.stage .wash:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at var(--sparkX, 75%) var(--sparkY, 57%),
+    #fffbb6ad,
+    #ff573d72 3%,
+    #f537181c 11%,
+    transparent 23%
+  );
+  opacity: var(--spark, 0);
+  mix-blend-mode: screen;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .openingTrack .open .controls {
+    transform: translateY(calc((1 - var(--labels, 1)) * -10px));
+  }
+}
+
+.openingTrack .works > .sectionLine:has(:focus-visible),
+.openingTrack .orbit .copy:has(:focus-visible) {
+  opacity: 1;
+}
+
+/* Keep the backdrop blur and the long page's SVG out of the moving scene. */
+.siteNav.filming.away:before {
+  backdrop-filter: none;
+  mask-image: none;
+  background: linear-gradient(#040b1ae8 0%, #040b1a99 49%, transparent);
+}
+.siteNav.filming ~ #connections {
+  visibility: hidden;
+}
+.openingTrack .film {
+  contain: paint;
+}
+.openingTrack .works {
+  opacity: var(--readyWork, 1);
+}
+.openingTrack .works:has(:focus-visible) {
+  opacity: 1;
+}
+
+/* A single gentle response once the glass has resolved into the map. */
+@media (prefers-reduced-motion: no-preference) {
+  .openingTrack .works.ping .planet i:nth-child(4):after {
+    animation: quietPulse 1.68s cubic-bezier(0.23, 0.56, 0.24, 1) 1;
+  }
+}
+@keyframes quietPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(5);
+    opacity: 0;
+  }
+}
+
+/* Keep the gradient across the type without darkening the near headlight. */
+@media (min-width: 721px) {
+  .site.a .open[data-cut='1'][data-angle] .shade {
+    background:
+      linear-gradient(180deg, #01091b70, transparent 47%, transparent 75%, #060e1ae3),
+      radial-gradient(ellipse 68% 57% at 8% 15%, #01091bd9, transparent);
+  }
+  .site.a .open[data-cut='1'][data-angle='lights'] .shade {
+    background:
+      linear-gradient(#01091b52, transparent 45%, transparent 82%, #050c17b9),
+      radial-gradient(ellipse 59% 39% at 8% 19%, #01091bd6, transparent);
+  }
+  .site.a .open[data-cut='1'][data-angle='overhead'] .shade {
+    background:
+      linear-gradient(180deg, #01091b63, transparent 31%, transparent 78%, #060e1a9c),
+      radial-gradient(ellipse 59% 51% at 8% 19%, #01091be3, transparent);
+  }
+}
+@media (max-width: 720px) {
+  .site.a .open[data-cut='1'][data-angle='overhead'] .shade {
+    background: linear-gradient(
+      180deg,
+      #040c21df 4%,
+      #0711259e 26%,
+      transparent 43%,
+      transparent 81%,
+      #060e1be0
+    );
+  }
+}

@@ -1,0 +1,72 @@
+
+  uniform sampler2D reflection;
+  uniform vec4 region;
+  uniform vec2 pixel;
+  uniform vec4 leftStreak;
+  uniform vec4 rightStreak;
+
+  float pool(vec2 screen,vec4 light,vec2 perturb){
+    vec2 direction=light.zw-light.xy;
+    float t=dot(screen-light.xy,direction)/max(.00001,dot(direction,direction));
+    float lateral=(screen.x-light.x-t*direction.x)/pixel.x*pixel.y;
+    float strength=smoothstep(.008,.23,t)*(1.-smoothstep(1.02,1.8,t));
+    float axis=abs(lateral+.016*perturb.x);
+    float w=.038+.030*clamp(t,0.,1.);
+    return strength*(.76*exp(-axis*axis/(w*w))+.24*exp(-axis*axis/(w*w*4.8)));
+  }
+  void main(){
+    float d=mix(8.85,21.55,river);
+    float deckDepth=place.z>3.?3.+1.6*(1.-exp(-(place.z-3.)/1.6)):place.z;
+    float zoom=d/max(.4,d-(river>.5?min(12.,place.z):deckDepth));
+    float u=mix(.586,.479,river)+place.x*zoom/mix(7.21,19.93,river);
+    float v=mix(.501,.242,river)-mix(.958/3.97,1.24/10.65,river)*zoom;
+    v=min(mix(.337,.129,river),v);
+    if(v<.008)v=.008+min(.11,.008-v);
+    vec3 col=texture2D(plate,vec2(mirrored(u),v)).rgb;
+    vec2 p=place.xz;
+    float aggregate=noise(p*vec2(3.9,6.7))-.5;
+    float fine=noise(p*vec2(31.,53.))-.5;
+    float fleck=noise(p*vec2(63.,85.))-.5;
+    float puddle=noise(p*vec2(1.24,1.89));
+    col*=1.+aggregate*.26+fine*.27+fleck*.22;
+    col+=vec3(.0012,.0028,.0061)*(.5+aggregate)*puddle;
+    if(river<.5){
+      vec2 screen=(gl_FragCoord.xy-region.xy)/region.zw;
+      vec2 pert=vec2(aggregate+.6*fine,noise(p*vec2(6.5,17.))-.5+fleck*.81);
+      float wet=clamp(.43+puddle*.27+fine*.48+fleck*.30,0.,1.);
+      vec2 blur=vec2(.012,.025)*(1.4-.8*wet);
+      vec2 uv=vec2(screen.x,1.-screen.y)+blur*pert;
+      vec4 sampleSum=vec4(0.);
+      for(int i=-3;i<=3;i++){
+        vec2 tap=uv+blur*vec2(.073,.28)*float(i);
+        sampleSum+=texture2D(reflection,clamp(tap,vec2(.001),vec2(.999)));
+      }
+      vec4 reflected=sampleSum/7.;
+      col=mix(col,reflected.rgb,.28*wet*reflected.a);
+      float streaks=pool(screen,leftStreak,pert)+pool(screen,rightStreak,pert);
+      float cracks=noise(p*vec2(11.,24.))-.5;
+      float roughness=max(.01,.43+1.3*fine+.85*fleck+.65*cracks);
+      col+=vec3(.62,.024,.008)*streaks*wet*(.17+.87*roughness)*float(profile==0.||profile==3.);
+      if(revised>.5){
+        vec2 flow=vec2(.012*pert.x,.053*(pert.y+aggregate));
+        vec4 lowRef=texture2D(reflection,clamp(vec2(screen.x,1.-screen.y)+flow,vec2(0.),vec2(1.)));
+        col=mix(col,lowRef.rgb*vec3(.66,.75,.94),.29*wet*lowRef.a);
+        float pools=pool(screen,leftStreak,pert*.65)+pool(screen,rightStreak,pert*.65);
+        float streakMask=.39+.52*wet+.32*aggregate+.25*fleck;
+        if(profile==0.)col+=vec3(.35,.037,.012)*pools*streakMask*roughness;
+        if(profile==2.)col+=vec3(.28,.147,.072)*pools*streakMask*roughness;
+        if(profile==6.)col+=vec3(.56,.294,.127)*pools*streakMask*roughness;
+        col+=vec3(.0025,.005,.010)*wet*(.58+aggregate);
+      }
+    }
+    // Contact shadows are fixed to the tyre patches and the underside of the car.
+    vec2 foot=max(abs(world.xz)-vec2(.71,1.81),vec2(0.));
+    float shade=.83*gaussian(foot,vec2(.43,.48))+.23*gaussian(foot,vec2(.8,.83));
+    vec2 tire=vec2(abs(world.x)-.802,world.z);
+    shade+=.86*gaussian(tire-vec2(0.,1.14),vec2(.26,.29));
+    shade+=.97*gaussian(tire+vec2(0.,1.32),vec2(.26,.30));
+    shade+=.16*exp(-pow(abs(place.z+mix(5.3,4.6,river))/.36,2.));
+    col=mix(col,vec3(.0004,.0006,.0013),min(.985,shade));
+    gl_FragColor=vec4(col,1.);
+    #include <colorspace_fragment>
+  }

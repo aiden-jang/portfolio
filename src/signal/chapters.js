@@ -1,0 +1,99 @@
+import { section, reduced as mobile } from './opening.js';
+const one = (s) => document.querySelector(s);
+const nav = one('.siteNav');
+let run = 0,
+  started = false,
+  getStops;
+function targets() {
+  return getStops();
+}
+function position(key) {
+  if (key === 'work' || key === 'move') return targets().first;
+  if (key === 'iodine') return targets().end;
+  if (key === 'contact') return document.documentElement.scrollHeight - innerHeight;
+  const target = one('[data-key="' + key + '"]');
+  return target
+    ? scrollY + target.getBoundingClientRect().top - (key === 'experience' ? nav.offsetHeight : 0)
+    : 0;
+}
+function stop() {
+  if (run) {
+    cancelAnimationFrame(run);
+    run = 0;
+  }
+}
+for (const kind of ['wheel', 'pointerdown', 'touchstart', 'keydown'])
+  addEventListener(
+    kind,
+    () => {
+      stop();
+      started = true;
+    },
+    { passive: true },
+  );
+mobile.addEventListener('change', stop);
+function travel(reverse = false) {
+  stop();
+  const { end, first } = targets();
+  const start = reverse ? end : first,
+    finish = reverse ? first : end;
+  if (mobile.matches) return scrollTo(0, finish);
+  scrollTo(0, start);
+  const duration = innerWidth <= 720 ? 2670 : 3050;
+  let at = 0;
+
+  function step(now) {
+    if (!at) at = now;
+    const t = Math.min(1, Math.max(0, (now - at - 340) / duration));
+    // A short, gentle roll into the move, even speed across the match.
+    const d = 0.148,
+      u = Math.min(t, 1 - t),
+      part = (u < d ? (u * u) / (2 * d) : u - d * 0.5) / (1 - d);
+    const p = t < 0.5 ? part : 1 - part;
+    scrollTo(0, start + (finish - start) * p);
+    if (t < 1) run = requestAnimationFrame(step);
+    else {
+      run = 0;
+    }
+  }
+  run = requestAnimationFrame(step);
+}
+export const playingMove = () => !!run;
+export function startFrom(stops) {
+  getStops = stops;
+  if (!section) return;
+  const go = () => {
+    if (!started) scrollTo(0, position(section));
+  };
+  go();
+  requestAnimationFrame(go);
+  Promise.all([
+    document.fonts.ready,
+    new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  ]).then(() => {
+    if (started) return;
+    go();
+    if (section === 'move' && !mobile.matches) {
+      const start = performance.now();
+      function when() {
+        if (started) return;
+        if (
+          (one('.sphere canvas').classList.contains('painted') &&
+            performance.now() - start > 720) ||
+          performance.now() - start > 2200
+        )
+          travel();
+        else requestAnimationFrame(when);
+      }
+      requestAnimationFrame(when);
+    }
+  });
+}
+export function jump(which) {
+  stop();
+  const target = which === 'meanwhile' ? 'work' : 'iodine';
+  const to = position(target),
+    el = one('[data-story="' + which + '"]');
+  scrollTo(0, to);
+  requestAnimationFrame(() => requestAnimationFrame(() => el?.focus({ preventScroll: true })));
+}

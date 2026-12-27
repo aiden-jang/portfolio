@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const FLOOR = 424;
 
-const run = spawnSync('npx', ['vitest', 'run'], {
+const run = spawnSync(process.execPath, ['node_modules/vitest/vitest.mjs', 'run'], {
   cwd: ROOT,
   encoding: 'utf8',
   maxBuffer: 32 * 1024 * 1024,

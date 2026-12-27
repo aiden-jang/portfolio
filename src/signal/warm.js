@@ -1,0 +1,71 @@
+import { timeline } from './edit.js';
+
+// Wait for the last small render without a pixel readback or gl.finish().
+// A frame boundary also lets the browser present the poster and
+// handle input between groups of shader and texture uploads.
+function drain(gl, signal) {
+  const fence = gl?.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  if (fence) gl.flush();
+  const deadline = performance.now() + 2500;
+  return new Promise((resolve) => {
+    let pending;
+    function done() {
+      signal?.removeEventListener('abort', done);
+      cancelAnimationFrame(pending);
+      if (fence) gl.deleteSync(fence);
+      resolve();
+    }
+    function poll() {
+      if (
+        fence &&
+        performance.now() < deadline &&
+        gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED
+      ) {
+        pending = requestAnimationFrame(poll);
+      } else done();
+    }
+    pending = requestAnimationFrame(poll);
+    signal?.addEventListener('abort', done, { once: true });
+  });
+}
+
+// The caller owns the hidden canvas until this resolves. Use the actual
+// renderer throughout, so its programs, vertex buffers and textures survive.
+export async function warm(engine, { phone, w, h, canvas, signal }, progress) {
+  if (signal?.aborted) return false;
+  const gl = canvas?.getContext('webgl2');
+  const scale = Math.min(1, 160 / Math.max(w, h));
+  const box = {
+    x: 0,
+    y: 0,
+    w: Math.max(1, Math.round(w * scale)),
+    h: Math.max(1, Math.round(h * scale)),
+    phone,
+    current: false,
+    moving: true,
+  };
+  const shots = timeline().sequence;
+  // The roof, overhead and front three-quarter shots share the same programs.
+  // Cover direct lighting and mirror, headlamps, depth pass and macro optics.
+  const at = (name) => shots.find((shot) => shot.name === name);
+  const samples = [
+    [at('rooftop'), 0],
+    [at('lights'), 0.182],
+  ];
+  const frames = [box];
+  try {
+    engine.resize(box.w, box.h);
+    for (const [index, [shot, t]] of samples.entries()) {
+      if (signal?.aborted) return false;
+      box.angle = shot.name;
+      const pose = t ? { t, x: phone ? 0.495 : 0.62, y: 0.52, automatic: true } : null;
+      engine.draw(shot.id, 0.5, frames, 0, pose);
+      if (index === samples.length - 1) await drain(gl, signal);
+      if (signal?.aborted) return false;
+      progress?.((index + 1) / samples.length);
+    }
+    return true;
+  } finally {
+    engine.resize(w, h);
+  }
+}

@@ -1,0 +1,30 @@
+export const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const sections = ['work', 'iodine', 'move', 'experience', 'garage', 'contact'];
+export const stories = {
+  meanwhile: 'work',
+  iodine: 'iodine',
+  'request-batching': 'experience',
+  garage: 'garage',
+};
+const fragment = location.hash.slice(1);
+export const initialStory = Object.hasOwn(stories, fragment) ? fragment : null;
+const start = new URLSearchParams(location.search).get('start');
+export const section = stories[initialStory] || (sections.includes(start) ? start : null);
+export const modelPath = '/models/ferrari-f120-f40.glb';
+let model;
+export function takeModel() {
+  const pending = model;
+  model = null;
+  return pending;
+}
+if (!section && !reduced.matches) {
+  // Use the same response for parsing so mobile browsers never have to fetch the model twice.
+  model = fetch(modelPath)
+    .then((r) => (r.ok ? r.arrayBuffer() : null))
+    .catch(() => null);
+  for (const path of ['/dusk/terrace.webp', '/dusk/bank.webp']) {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.src = path;
+  }
+}

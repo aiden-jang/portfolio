@@ -1,0 +1,63 @@
+.open[data-medium='live'] .film canvas.ready {
+  opacity: 1;
+  transition: none;
+}
+.open[data-medium='early'] .film canvas {
+  opacity: 0;
+  transition: none;
+}
+.openingTrack .open[data-medium='early'] .film {
+  opacity: var(--early, 1);
+}
+.open[data-medium='early'] .film:after {
+  opacity: 1;
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse at var(--cx) var(--cy),
+      rgba(255, 104, 49, var(--ember, 0)),
+      transparent 9%
+    ),
+    rgba(3, 9, 21, var(--dusk, 0));
+}
+
+@media (max-width: 720px) and (orientation: landscape) {
+  .site header.siteNav nav {
+    display: none;
+  }
+  .site header.siteNav .menuKey {
+    display: flex !important;
+    gap: 10px;
+    font-size: 15px;
+  }
+  .site .siteNav .aj {
+    font-size: 28px;
+  }
+  .site .open {
+    height: 100svh;
+    min-height: 310px;
+  }
+  .site .identity {
+    top: 19%;
+  }
+  .site .identity p {
+    font-size: 14px;
+    line-height: 1.24;
+  }
+  .site .open .controls {
+    bottom: 6px;
+    font-size: 14px;
+  }
+  .site.a .open:not([data-angle]) .shade,
+  .site.a .open[data-angle='rooftop'] .shade {
+    background:
+      linear-gradient(#030d2266, transparent 49%, transparent 74%, var(--bg)),
+      linear-gradient(90deg, #01091b77, transparent 63%);
+  }
+}
+@media (max-width: 720px) and (orientation: landscape) and (prefers-reduced-motion: reduce) {
+  .site .open .film {
+    background-image: var(--d0);
+  }
+}

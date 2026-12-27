@@ -27,6 +27,11 @@ export default tseslint.config(
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
     },
   },
+  {
+    files: ['src/signal/**/*.js'],
+    extends: [js.configs.recommended],
+    languageOptions: { globals: globals.browser },
+  },
   // Node-context files: the config files and the gate scripts.
   {
     files: ['*.config.{js,ts}', 'scripts/**/*.mjs'],

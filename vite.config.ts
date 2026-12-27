@@ -5,15 +5,17 @@ import tailwindcss from '@tailwindcss/vite';
 import { casePreviews } from './scripts/case-previews';
 import { portfolioIcons } from './scripts/portfolio-icons';
 
-function serveDinnerAlias(server: ViteDevServer | PreviewServer) {
-  const legacyDinner: Connect.NextHandleFunction = (request, _response, next) => {
+function servePageAliases(server: ViteDevServer | PreviewServer) {
+  const pageAliases: Connect.NextHandleFunction = (request, _response, next) => {
     const url = new URL(request.url ?? '/', 'http://localhost');
-    if (/^\/work\/?$/.test(url.pathname) && url.searchParams.get('story') === 'dinner') {
+    if (url.pathname === '/' && url.searchParams.get('preview') === 'signal') {
+      request.url = '/signal/index.html' + url.search;
+    } else if (/^\/work\/?$/.test(url.pathname) && url.searchParams.get('story') === 'dinner') {
       request.url = '/work/dinner/index.html' + url.search;
     }
     next();
   };
-  server.middlewares.use(legacyDinner);
+  server.middlewares.use(pageAliases);
 }
 
 export default defineConfig({
@@ -24,9 +26,9 @@ export default defineConfig({
     casePreviews(),
     portfolioIcons(),
     {
-      name: 'dinner-link-alias',
-      configureServer: serveDinnerAlias,
-      configurePreviewServer: serveDinnerAlias,
+      name: 'page-aliases',
+      configureServer: servePageAliases,
+      configurePreviewServer: servePageAliases,
     },
   ],
   build: {
@@ -35,6 +37,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         portfolio: resolve(__dirname, 'index.html'),
+        signal: resolve(__dirname, 'signal/index.html'),
         cases: resolve(__dirname, 'case-template.html'),
         personal: resolve(__dirname, 'personal-template.html'),
         studio: resolve(__dirname, 'work/studio/index.html'),

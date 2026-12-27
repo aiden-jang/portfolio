@@ -1,0 +1,185 @@
+/* The burst of requests uses the same line weight and color as the edit. */
+.site .xp {
+  --detail: clamp(11px, 0.87vw, 16px);
+  --soft: #c1cee1;
+  padding-bottom: clamp(76px, 9vw, 187px);
+  background: linear-gradient(180deg, #060d19, #060b16 90%);
+}
+.site .xp > .sectionLine {
+  height: clamp(60px, 5vw, 90px);
+  min-height: 0;
+}
+.site .xp .sectionLine .label,
+.site .xp .rows time {
+  font:
+    420 var(--detail)/1.35 Mono,
+    monospace;
+  letter-spacing: 0.065em;
+}
+.site .xp .sectionLine a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.45em;
+  font-size: clamp(14px, 1.11vw, 21px);
+}
+.site .xp .metric {
+  isolation: isolate;
+  padding-block: clamp(36px, 4.1vw, 90px) clamp(64px, 7.8vw, 145px);
+}
+.site .xp .metric:before {
+  content: '';
+  position: absolute;
+  inset: -6% -5vw -3%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 43% 51% at 79% 45%, #c4443215, transparent),
+    radial-gradient(ellipse 67% 58% at 55% 48%, #304e822a, transparent);
+}
+.site .xp .metric h2 {
+  font-size: 10.9vw;
+  font-weight: 430;
+  letter-spacing: -0.08em;
+}
+.site .xp .metric h2 i {
+  font-size: 0.78em;
+  font-weight: 300;
+  transition: none;
+}
+.site .xp .metric p {
+  color: var(--soft);
+  width: 33vw;
+  max-width: 26em;
+  margin: clamp(16px, 1.7vw, 37px) 0 clamp(17px, 1.88vw, 36px);
+  font: 405 clamp(16px, 1.42vw, 27px)/1.48 Geist;
+  letter-spacing: -0.021em;
+}
+.site .xp .metric .line {
+  font-size: clamp(15px, 1.19vw, 23px);
+  font-weight: 465;
+  min-height: 42px;
+  gap: 0.5em;
+  align-items: center;
+  padding: 0;
+  border-color: #ff7253;
+}
+.site .xp .metric .line:after {
+  inset: 0;
+}
+.site .xp .metric .stream {
+  height: 22vw;
+  width: 48.5vw;
+  right: 0;
+  top: calc(50% - 1.5vw);
+  transform: translateY(-50%);
+  overflow: visible;
+  mask-image: none;
+  color: #f67758;
+  pointer-events: none;
+}
+.site .xp .stream path {
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+  stroke: url(#requestGlow) #f16a50;
+}
+.site .xp .stream circle {
+  opacity: var(--meeting, 0);
+}
+.site .xp .stream line {
+  stroke-dasharray: 125;
+  stroke-dashoffset: calc(125 - 125 * var(--outbound, 0));
+  opacity: 0.61;
+}
+.site .xp .rows > div {
+  padding-block: clamp(22px, 2.25vw, 46px);
+}
+.site .xp .rows b {
+  font: 465 clamp(24px, 2.37vw, 48px)/1.1 Geist;
+  letter-spacing: -0.05em;
+}
+.site .xp .rows span {
+  color: #c2cde0;
+  font-size: clamp(15px, 1.25vw, 25px);
+  font-weight: 415;
+}
+.site .xp .rows time {
+  color: #b6c3d7;
+}
+#connections #head {
+  r: 2.9px;
+  fill: #ffd1a1;
+  filter: drop-shadow(0 0 3px #ff4625) drop-shadow(0 0 7px #fa562e);
+}
+#connections :is(#lampTrace, #editTrace) {
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#connections #rim,
+#connections #traveller {
+  display: none;
+}
+@media (max-width: 720px) {
+  .site .xp {
+    --detail: 10.5px;
+    padding-bottom: 20vw;
+  }
+  .site .xp > .sectionLine {
+    height: 52px;
+  }
+  .site .xp .metric {
+    padding: 7vw 0 11vw;
+  }
+  .site .xp .metric h2 {
+    font-size: 21vw;
+  }
+  .site .xp .metric p {
+    font-size: clamp(16px, 4.2vw, 20px);
+    line-height: 1.4;
+    margin: 15px 0 11px;
+    width: 100%;
+    max-width: 25em;
+  }
+  .site .xp .metric .line {
+    min-height: 44px;
+    font-size: clamp(14px, 3.85vw, 19px);
+  }
+  .site .xp .metric .stream {
+    width: 100%;
+    height: clamp(106px, 34vw, 225px);
+    margin: 11vw 0 0;
+    top: auto;
+    right: auto;
+    transform: none;
+  }
+  .site .xp .metric:before {
+    background:
+      radial-gradient(ellipse 70% 31% at 50% 73%, #9a44321c, transparent),
+      radial-gradient(ellipse 63% 65% at 50% 55%, #2c487427, transparent);
+  }
+  .site .xp .rows > div {
+    padding-block: 5.3vw;
+    row-gap: 0.4em;
+  }
+  .site .xp .rows b {
+    font-size: clamp(22px, 6vw, 34px);
+  }
+  .site .xp .rows span {
+    font-size: clamp(15px, 3.8vw, 20px);
+  }
+  #connections :is(#lampTrace, #editTrace) {
+    stroke-width: 1.08;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site .xp .stream path {
+    stroke: #d25b46;
+  }
+  .site .xp .stream circle {
+    opacity: 1;
+  }
+  .site .xp .stream line {
+    stroke-dasharray: none;
+  }
+}

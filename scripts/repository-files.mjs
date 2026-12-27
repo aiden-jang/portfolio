@@ -1,5 +1,5 @@
 import { readdirSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 
 const generated = new Set([
   'node_modules',
@@ -17,7 +17,7 @@ export function repositoryFiles(root) {
       if (generated.has(entry.name) || entry.isSymbolicLink()) continue;
       const file = join(directory, entry.name);
       if (entry.isDirectory()) visit(file);
-      else files.push(relative(root, file));
+      else files.push(relative(root, file).split(sep).join('/'));
     }
   };
   visit(root);

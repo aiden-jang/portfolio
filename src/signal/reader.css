@@ -1,0 +1,590 @@
+/* A quieter continuation of Signal, with the work itself in the foreground. */
+#story,
+#allProjects {
+  --readerRule: #b2ccf734;
+  --readerDim: #bac9df;
+  --readerType: clamp(11px, 0.88vw, 16px);
+  --readerRed: #ff7457;
+  --margin: max(var(--pad), calc((100vw - 1750px) / 2));
+  --glow: #223966ab;
+  font-weight: 425;
+  letter-spacing: -0.018em;
+  background: radial-gradient(ellipse 55vw 55vh at 83% 21vh, var(--glow), transparent), #050b17;
+  scrollbar-gutter: stable;
+}
+#story[data-case='iodine'] {
+  --glow: #41304988;
+}
+#story[data-case='request-batching'] {
+  --glow: #501e2891;
+}
+#story .storyBar {
+  padding: 0 var(--margin);
+  font-size: clamp(15px, 1.17vw, 23px);
+  background: #050b17e8;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+#story .storyBar:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  inset-inline: var(--margin);
+  height: 1px;
+  background: var(--readerRule);
+}
+#story .storyBar span,
+#story .notes figcaption,
+#story .notes h3,
+#allProjects .proofLabel small {
+  color: var(--readerDim);
+  font:
+    425 var(--readerType)/1.4 Mono,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+}
+#story .storyBar span {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  text-align: right;
+}
+#story .storyBar span:before {
+  content: '';
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--readerRed);
+  box-shadow: 0 0 9px #ff6a3c77;
+}
+#story .storyHead {
+  width: auto;
+  min-height: min(65svh, 56vw);
+  margin: 0 var(--margin);
+  padding: clamp(50px, 6vw, 110px) 0;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 37fr) minmax(0, 54fr);
+  gap: 6.2%;
+}
+#story .storyIntro,
+#story .storyArt {
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+}
+#story .storyIntro h2 {
+  font:
+    450 min(6.2vw, 121px)/0.98 Geist,
+    Arial;
+  letter-spacing: -0.076em;
+  margin: 0 0 0.32em -0.046em;
+  text-wrap: balance;
+}
+#story .storyIntro h2 span {
+  color: var(--readerRed);
+}
+#story .storyIntro p,
+#story .notes p {
+  color: #c5d2e6;
+  font:
+    405 clamp(17px, 1.45vw, 28px)/1.49 Geist,
+    Arial;
+  letter-spacing: -0.023em;
+  max-width: 44ch;
+  margin: 0;
+  text-wrap: pretty;
+}
+#story .storyIntro p {
+  margin: 0 0 clamp(18px, 1.55vw, 36px);
+}
+#story .line,
+#story .storyFoot button,
+#story .revertNote a {
+  color: #fffaf2;
+  text-decoration: none;
+  font:
+    460 clamp(15px, 1.13vw, 22px) Geist,
+    Arial;
+  border-color: var(--readerRed);
+  min-height: 42px;
+  align-items: center;
+  padding: 0;
+}
+#story .storyArt {
+  display: block;
+}
+#story .storyArt .fullScreen {
+  display: block;
+  color: var(--readerDim);
+}
+#story .fullScreen img {
+  box-shadow:
+    0 1.4vw 5vw #0106108c,
+    0 0 0 1px #badcff36;
+  border: none;
+  transition: transform 0.7s var(--ease);
+  transform-origin: center;
+  cursor: zoom-in;
+}
+#story .fullScreen span {
+  font-size: clamp(14px, 1.07vw, 20px);
+  margin-top: 19px;
+}
+#story .fullScreen:is(:hover, :focus-visible) img {
+  transform: scale(1.025);
+}
+#story .fullScreen:is(:hover, :focus-visible) span,
+#story .storyBar button:hover,
+#story .storyFoot button:hover,
+#story .revertNote a:hover {
+  color: #ff9e83;
+}
+#story .notes {
+  margin: 0 var(--margin);
+  padding-bottom: max(7vh, env(safe-area-inset-bottom));
+}
+#story .notes article {
+  padding: clamp(36px, 3.6vw, 68px) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 37fr) minmax(0, 54fr);
+  gap: 6.2%;
+  border-top: 1px solid var(--readerRule);
+}
+#story .notes h3 {
+  margin-top: 0.45em;
+  color: #ff9c7d;
+  display: flex;
+  gap: 1.1em;
+  align-items: baseline;
+}
+#story .notes h3:before {
+  content: '';
+  display: inline-block;
+  width: 2.3em;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.65;
+  transform: translateY(-0.32em);
+}
+#story .notes p {
+  max-width: 52ch;
+}
+#story .notes figure {
+  margin: clamp(24px, 2vw, 36px) 0 0;
+}
+#story .notes figcaption {
+  margin: 0 0 1.2em;
+}
+#story .depthChart div {
+  color: #ebf1ff;
+  display: grid;
+  grid-template-columns: 3.3em 1fr 4.6em;
+  gap: 1.05em;
+  align-items: center;
+  font:
+    430 clamp(13px, 1.04vw, 20px)/2.3 Mono,
+    monospace;
+}
+#story .depthChart span {
+  text-align: right;
+  white-space: nowrap;
+}
+#story .depthChart b {
+  position: relative;
+  height: 1px;
+  background: #93b3dd38;
+  color: #acd5ff;
+}
+#story .depthChart div + div b {
+  color: #ff8d6f;
+}
+#story .depthChart b:before,
+#story .depthChart b:after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--extent);
+  height: 100%;
+  background: currentColor;
+}
+#story .depthChart b:after {
+  width: 0.45em;
+  height: 0.45em;
+  border-radius: 50%;
+  left: var(--extent);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0.9em currentColor;
+}
+#story .revertNote {
+  padding-left: clamp(17px, 1.5vw, 30px);
+  border-left: 1px solid var(--readerRed);
+}
+#story .revertNote blockquote {
+  margin: 0 0 0.65em;
+  font: 445 clamp(20px, 1.76vw, 34px)/1.36 Geist;
+  letter-spacing: -0.036em;
+  max-width: 36ch;
+}
+#story .revertNote a {
+  display: inline-flex;
+  color: var(--readerDim);
+}
+#story .storyFoot {
+  padding: clamp(24px, 3vw, 60px) 0 8px;
+  border-color: var(--readerRule);
+}
+#story .requestFlow {
+  margin: 0;
+}
+#story .requestFlow div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+#story .requestFlow div > * {
+  font: 425 min(6.2vw, 120px)/1 Geist;
+  letter-spacing: -0.08em;
+}
+#story .requestFlow b,
+#story .requestFlow svg {
+  color: var(--readerRed);
+}
+#story .requestFlow svg {
+  width: 100%;
+  height: auto;
+  margin-top: 1em;
+  display: block;
+  overflow: visible;
+}
+#story .requestFlow figcaption {
+  font: 420 clamp(14px, 1.13vw, 21px) Geist;
+  color: var(--readerDim);
+  margin-top: 1em;
+  text-align: right;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #story .requestFlow path {
+    stroke-dasharray: 1;
+    animation: readFlow 1.3s 0.22s var(--ease) backwards;
+  }
+  #story .requestFlow circle {
+    animation: litNode 0.45s 1s ease backwards;
+  }
+  #allProjects[open] {
+    animation: litNode 0.21s ease both;
+  }
+}
+@keyframes readFlow {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes litNode {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-width: 790px) {
+  #story .storyHead {
+    display: flex;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 28px;
+    padding: clamp(34px, 8vw, 55px) 0;
+    min-height: 0;
+  }
+  #story .storyIntro h2 {
+    font-size: min(14.7vw, 90px);
+    margin-bottom: 18px;
+  }
+  #story .storyIntro p {
+    margin-bottom: 11px;
+  }
+  #story .notes article {
+    grid-template-columns: 1fr;
+    gap: 15px;
+    padding: clamp(26px, 7.2vw, 50px) 0;
+  }
+  #story .notes h3 {
+    margin: 0;
+  }
+  #story .storyBar span {
+    font-size: 10px;
+    letter-spacing: 0.022em;
+    gap: 0.58em;
+  }
+  #story .fullScreen span {
+    margin-top: 13px;
+  }
+  #story .requestFlow div > * {
+    font-size: min(13vw, 88px);
+  }
+  #story .storyFoot {
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 370px) {
+  #story .storyBar span {
+    font-size: 9px;
+  }
+  #story .storyIntro p,
+  #story .notes p {
+    font-size: 16px;
+  }
+}
+
+/* The large-screen index follows focus. Touch layouts keep their images in the list. */
+#allProjects {
+  padding: 0 var(--margin) 7svh;
+  overflow: auto;
+  color: #fff9f1;
+}
+#allProjects .projectProof {
+  display: none;
+}
+#allProjects form {
+  top: 0;
+  background: transparent;
+  padding-block: clamp(19px, 3.7vw, 70px) 12px;
+}
+#allProjects form button {
+  background: #050b17e8;
+  font: 455 clamp(15px, 1.17vw, 22px) Geist;
+  padding: 0 0.45em;
+  min-height: 44px;
+  letter-spacing: -0.017em;
+}
+#allProjects h2 {
+  padding-top: clamp(24px, 3.7vw, 70px);
+  font-size: clamp(36px, 5.3vw, 108px);
+  margin-bottom: clamp(28px, 3.35vw, 68px);
+}
+#allProjects a {
+  color: #f5f7ff;
+  outline-offset: 1px;
+  transition: color 0.36s ease;
+}
+#allProjects a:last-child {
+  border-bottom: 1px solid var(--readerRule);
+}
+#allProjects a i {
+  color: var(--readerDim);
+  transition:
+    transform 0.45s var(--ease),
+    color 0.25s;
+}
+#allProjects a:is(:hover, :focus-visible) i {
+  transform: translate(-0.18em, 0.1em);
+  color: #ffa68c;
+}
+#allProjects a span {
+  color: var(--readerDim);
+  font-weight: 410;
+}
+@media (min-width: 940px) and (min-height: 530px) {
+  #allProjects[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    grid-template-rows: auto repeat(9, auto);
+    column-gap: 7%;
+    align-content: start;
+  }
+  #allProjects form {
+    float: none;
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    align-self: start;
+    position: sticky;
+    top: 0;
+    padding-top: clamp(25px, 3.4vw, 64px);
+  }
+  #allProjects form button {
+    background: transparent;
+  }
+  #allProjects h2 {
+    grid-column: 1;
+    grid-row: 1;
+    padding-top: clamp(25px, 3.4vw, 64px);
+    font-size: min(4.75vw, 97px);
+    margin-bottom: clamp(24px, 2.8vw, 60px);
+  }
+  #allProjects .projectProof {
+    display: block;
+    grid-column: 1;
+    grid-row: 2/11;
+    position: sticky;
+    top: 3vw;
+    align-self: start;
+  }
+  #allProjects .proofShot {
+    width: 100%;
+    aspect-ratio: 1.68;
+    max-height: 55svh;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(ellipse at 50% 60%, #192e4f7a, transparent);
+    isolation: isolate;
+  }
+  #allProjects .proofShot img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    background: transparent;
+    filter: drop-shadow(0 1vw 2vw #0003);
+  }
+  #allProjects .proofShot {
+    position: relative;
+  }
+  #allProjects .proofLabel {
+    display: flex;
+    align-items: baseline;
+    gap: 1.1em;
+    margin: clamp(18px, 1.9vw, 36px) 0 12px;
+  }
+  #allProjects .proofLabel small {
+    color: var(--readerRed);
+  }
+  #allProjects .proofLabel strong {
+    font: 445 clamp(33px, 3.4vw, 69px)/1.08 Geist;
+    letter-spacing: -0.06em;
+  }
+  #allProjects .projectProof p {
+    font: 405 clamp(16px, 1.35vw, 25px)/1.42 Geist;
+    letter-spacing: -0.023em;
+    margin: 0;
+    color: var(--readerDim);
+    max-width: 38ch;
+  }
+  #allProjects a {
+    grid-column: 2;
+    grid-template-columns: 3ch 1fr auto;
+    gap: 1.6vw;
+    padding: 0 0.22em 0 0;
+    min-height: clamp(53px, 7.9svh, 115px);
+    position: relative;
+  }
+  #allProjects a img {
+    display: none;
+  }
+  #allProjects a span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  #allProjects a:before {
+    content: '';
+    height: 1px;
+    position: absolute;
+    inset: -1px 0 auto;
+    background: linear-gradient(90deg, var(--readerRed), transparent 90%);
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 0.65s var(--ease);
+  }
+  #allProjects a.pictured:before {
+    transform: scaleX(1);
+  }
+  #allProjects a small {
+    font-size: var(--readerType);
+  }
+  #allProjects a strong {
+    font: 435 clamp(21px, 1.94vw, 39px)/1.15 Geist;
+    letter-spacing: -0.042em;
+    transition:
+      transform 0.54s var(--ease),
+      color 0.3s;
+  }
+  #allProjects a.pictured strong {
+    transform: translateX(0.28em);
+  }
+  #allProjects a.pictured :is(small, i),
+  #allProjects a:is(:focus-visible, :hover) :is(strong, i) {
+    color: #ff9f87;
+  }
+  #allProjects a i {
+    font-size: clamp(18px, 1.45vw, 28px);
+  }
+}
+@media (max-width: 939px), (max-height: 529px) {
+  #allProjects form {
+    padding-block: 0;
+    top: 12px;
+    margin-top: clamp(19px, 3.7vw, 70px);
+  }
+  #allProjects a {
+    padding-block: clamp(15px, 2.7vw, 22px);
+  }
+  #allProjects h2 {
+    padding-top: 27px;
+  }
+  #allProjects a img {
+    aspect-ratio: 1.34;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #allProjects *,
+  #allProjects a:before,
+  #story * {
+    transition: none !important;
+    animation: none !important;
+  }
+  #allProjects a.pictured strong,
+  #story .fullScreen:is(:hover, :focus-visible) img {
+    transform: none;
+  }
+}
+.site .siteNav nav {
+  gap: clamp(16px, 2vw, 38px);
+}
+@media (max-width: 880px) {
+  .site .siteNav nav {
+    gap: 14px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 720px) {
+  .site .siteNav nav {
+    display: none !important;
+  }
+  .site .siteNav .menuKey {
+    display: flex !important;
+    font-size: 15px;
+    gap: 8px;
+  }
+}
+@media (max-width: 374px) {
+  .site .siteNav .menuKey {
+    gap: 0;
+  }
+  .site .siteNav .menuKey i {
+    display: none;
+  }
+}
+
+/* The label starts above its layout box during the lamp reveal. Invisible
+   typography must never sit in the hit area for the film controls. */
+.openingTrack .works[inert],
+.openingTrack .works[inert] * {
+  pointer-events: none !important;
+}
+.site .works .orbit .copy :is(h2, p, .label) {
+  pointer-events: none !important;
+}

@@ -1,0 +1,148 @@
+/* First Light. Both frames use the first camera, including its eye level.
+   Match the perspective projection: fit width and crop about the optical axis. */
+.dawn {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site .open .film {
+    background-color: #060d1b;
+    background-image: none;
+  }
+  .dawn,
+  .dawn > * {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+  }
+  .dawn {
+    display: block;
+    isolation: isolate;
+    overflow: hidden;
+    --unlit: url(./assets/blue-wide.webp);
+    --lit: url(./assets/twilight-wide.webp);
+    --level: 62.6%;
+    --swell: 1.012;
+    background: linear-gradient(#07172e, #0c1522 56%, #040a15);
+  }
+  @media (max-width: 720px) and (orientation: portrait) {
+    .dawn {
+      --unlit: url(./assets/blue-tall.webp);
+      --lit: url(./assets/twilight-tall.webp);
+      --level: 64.7%;
+      --swell: 1.008;
+    }
+  }
+  .dawn:before,
+  .dawn .power {
+    content: '';
+    display: block;
+    position: absolute;
+    inset: 0;
+    background-image: var(--unlit);
+    background-position: 50% var(--level);
+    background-size: 100% auto;
+    background-repeat: no-repeat;
+  }
+  .dawn .power {
+    background-image: var(--lit);
+    animation: ignition 1.13s linear both;
+  }
+  .dawn .sky {
+    background: linear-gradient(179deg, #020b1a 0%, #041023fe 29%, #020b1aba 73%, #040918a8);
+    animation: expose 1.48s cubic-bezier(0.24, 0.56, 0.29, 1) both;
+  }
+  .open:not([data-medium='early']) .film:has(canvas.ready) .dawn {
+    visibility: hidden;
+  }
+  .open[data-medium='early'] .dawn {
+    animation: none;
+  }
+  .site .identity h1 {
+    animation: titleIn 0.96s cubic-bezier(0.18, 0.69, 0.24, 1) 0.065s backwards;
+  }
+  .site .identity p span {
+    display: block;
+    animation: captionIn 0.78s cubic-bezier(0.2, 0.63, 0.22, 1) 0.27s backwards;
+  }
+  .open:not([data-medium='live']) .dawn {
+    transform-origin: 57.8% var(--level);
+    animation: establish 4.6s cubic-bezier(0.18, 0.61, 0.29, 1) backwards;
+  }
+  .open[data-medium='early'] .dawn {
+    animation: none;
+  }
+  .open.arriving .film canvas.ready {
+    animation: takeover 0.2s ease-out both;
+  }
+  .open .film:has(canvas.ready) .dawn {
+    transition: visibility 0s 0.25s;
+  }
+  @keyframes prepare {
+    from {
+      opacity: 0.45;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes establish {
+    from {
+      transform: scale(var(--swell));
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+  @keyframes expose {
+    0% {
+      opacity: 0.81;
+    }
+    55% {
+      opacity: 0.19;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes ignition {
+    0%,
+    45% {
+      opacity: 0;
+    }
+    53% {
+      opacity: 0.48;
+    }
+    61%,
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes titleIn {
+    from {
+      opacity: 0.035;
+      transform: translate3d(0, 0.16em, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes captionIn {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 0.48em, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes takeover {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

@@ -1,0 +1,238 @@
+import { makeCar } from './car.js';
+import { framing } from './framing.js';
+import { sharePrograms } from './scene.js';
+import { track } from './tracking.js';
+import * as T from 'three';
+import { focusPass } from './finish.js';
+import { frontOptics } from './rosso.js';
+import { locationSet } from './location.js';
+const angle = T.MathUtils.degToRad;
+const lerp = T.MathUtils.lerp;
+const point = new T.Vector3();
+function streak(target, side, camera, front) {
+  const x = side * (front ? 0.678 : 0.639),
+    z = front ? 1.756 : -2.18;
+  point.set(x, 0, z).project(camera);
+  target.set((point.x + 1) * 0.5, (point.y + 1) * 0.5, 0, 0);
+  point.set(x, -0.654, z).project(camera);
+  target.z = (point.x + 1) * 0.5;
+  target.w = (point.y + 1) * 0.5;
+}
+
+export function createWideShots(renderer, model, city, river, environment) {
+  const scene = new T.Scene();
+  const camera = new T.PerspectiveCamera(30, 1, 0.085, 420);
+  const mirror = new T.PerspectiveCamera();
+  // The two lighting versions have different reflection resolutions.
+  // Keep their buffers separate to avoid reallocating every comparison frame.
+  const maps = Array.from({ length: 4 }, () => new T.WebGLRenderTarget(1, 1));
+  const rooftop = locationSet(false, city, river);
+  const waterfront = locationSet(true, river);
+
+  const fresh = makeCar(model, city, true);
+  const focus = [focusPass(), focusPass()];
+  const headlamps = frontOptics();
+  // Two slots, two positions. The head-on cameras light the front pair,
+  // the rooftop and wing light the rear. No cut needs both at once.
+  const lights = fresh.car.children.filter((o) => o.isPointLight);
+  const rear = lights.map((o) => o.clone());
+  const front = headlamps.children.filter((o) => o.isPointLight);
+  for (const lamp of front) headlamps.remove(lamp);
+  fresh.car.add(headlamps);
+  function lightCar(back, nose) {
+    fresh.tail(back);
+    headlamps.visible = nose;
+    for (let i = 0; i < lights.length; i++) {
+      const lamp = lights[i],
+        source = (nose ? front : rear)[i];
+      lamp.position.copy(source.position);
+      lamp.color.copy(source.color);
+      lamp.distance = source.distance;
+      lamp.intensity = nose || back ? source.intensity : 0;
+    }
+  }
+  scene.environment = environment;
+  const key = new T.DirectionalLight(0xffcfb4, 0.42);
+  key.position.set(2, 5, 4);
+  const sky = new T.DirectionalLight(0x93b3ff, 1.02);
+  sky.position.set(-3, 3, 2);
+  const low = new T.DirectionalLight(0xff9669, 0.19);
+  low.position.set(1, 0.3, -5);
+  const ambient = new T.HemisphereLight(0xa0baff, 0x361a25, 0.13);
+  scene.add(fresh.car, rooftop.set, waterfront.set, key, sky, low, ambient);
+
+  sharePrograms(scene);
+  function reflection(rect, id, refined, post) {
+    const map = maps[2 * Number(refined) + Number(rect.phone)];
+    const density = refined ? 0.35 : 0.46;
+    map.setSize(Math.ceil(density * rect.w), Math.ceil(density * rect.h));
+    // Reflect the eye and its pitch below y=0. The same parked model is rendered twice.
+    mirror.copy(camera);
+    mirror.position.y *= -1;
+    mirror.quaternion.x *= -1;
+    mirror.quaternion.z *= -1;
+    mirror.projectionMatrix.elements[9] *= -1;
+    mirror.projectionMatrixInverse.copy(mirror.projectionMatrix).invert();
+    mirror.updateMatrixWorld();
+    rooftop.set.visible = false;
+    renderer.setRenderTarget(map);
+    renderer.clear();
+    renderer.render(scene, mirror);
+    renderer.setRenderTarget(null);
+    rooftop.set.visible = true;
+    const u = rooftop.uniforms;
+    u.reflection.value = map.texture;
+    u.pixel.value.set(1 / rect.w, 1 / rect.h);
+    u.region.value.set(post ? 0 : rect.x, post ? 0 : rect.y, rect.w, rect.h);
+    streak(u.leftStreak.value, 1, camera, id === 2);
+    streak(u.rightStreak.value, -1, camera, id === 2);
+  }
+  const railing = waterfront.set.getObjectByName('railing');
+  const apron = waterfront.set.getObjectByName('apron');
+  let alternate;
+  function finale(box, state) {
+    const { w, h } = box;
+    camera.near = 0.085;
+    const framing = track(camera, box, state);
+    const ferrari = state.car === 0;
+    const reverse = camera.position.x < -0.5;
+    railing.visible = !reverse;
+    apron.visible = reverse;
+    if (alternate !== state.model) {
+      if (alternate) scene.remove(alternate);
+      alternate = state.model;
+      if (alternate) {
+        sharePrograms(alternate);
+        scene.add(alternate);
+      }
+    }
+    if (alternate) alternate.visible = !ferrari;
+
+    fresh.car.visible = ferrari;
+    lightCar(true, false);
+    fresh.paint.uniforms.profile.value = 5;
+
+    fresh.halo.opacity = 0.17 + 0.31 * framing;
+    rooftop.set.visible = false;
+    waterfront.set.visible = true;
+    waterfront.uniforms.time.value = state.travel * 6;
+    scene.environmentIntensity = ferrari ? 0.15 + 0.067 * framing : 0.43;
+    sky.intensity = 0.77 + 0.25 * framing;
+    low.intensity = 0.21;
+    key.intensity = ferrari ? 0.31 + 0.22 * framing : 0.94;
+    renderer.setRenderTarget(null);
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, w, h);
+    renderer.clear();
+    renderer.render(scene, camera);
+    if (ferrari && state.travel === 0 && state.inspect === 0 && state.match === 0) {
+      point.set(0.55142, 0.6511, -2.18086).project(camera);
+      return { x: (point.x + 1) / 2, y: (1 - point.y) / 2 };
+    }
+  }
+  function renderWide(id, t, boxes, orbit, pose) {
+    if (alternate) alternate.visible = false;
+    low.intensity = 0.19;
+    const isRiver = id === 5;
+    const insert = id === 3;
+    const testAngle = boxes[0].angle;
+    const yaw =
+      id === 2
+        ? 42
+        : id === 1
+          ? testAngle === 'lights'
+            ? 0
+            : testAngle === 'overhead'
+              ? 53
+              : 90
+          : 141.5;
+    rooftop.set.rotation.y = angle(yaw);
+    rooftop.set.updateMatrixWorld(true);
+    rooftop.uniforms.localFrame.value.copy(rooftop.set.matrixWorld).invert();
+    rooftop.set.visible = !isRiver;
+    waterfront.set.visible = isRiver;
+    waterfront.uniforms.time.value = 7 * t;
+    renderer.setRenderTarget(null);
+    renderer.setScissorTest(false);
+    renderer.clear();
+    for (const box of boxes) {
+      const { phone, x, y, w, h } = box;
+      const revised = true;
+      const rig = fresh;
+      const frame = framing(camera, t, phone, id, box.source?.aspect || w / h, orbit, box, pose);
+      const p = pose?.t || 0;
+      const close = T.MathUtils.smoothstep(p, 0.125, 0.505);
+
+      fresh.car.visible = revised;
+      const lampsOn = id === 1 && box.angle === 'lights';
+      const profile = id !== 1 ? id : lampsOn ? 6 : box.angle === 'overhead' ? 7 : 1;
+      fresh.paint.uniforms.profile.value = profile;
+      lightCar(id === 0 || id === 3, id === 2 || lampsOn);
+      rig.halo.opacity =
+        (id === 3 ? (revised ? 0.28 : 0.42) : isRiver ? 0 : 0.92) *
+        (1 - T.MathUtils.smoothstep(p, 0.125, 0.435));
+      scene.environmentIntensity = revised ? (id === 1 ? 0.229 : 0.216) : isRiver ? 0.214 : 0.198;
+      key.intensity = revised ? (id === 2 ? 0.81 : 0.52) : isRiver ? 0.63 : 0.48;
+      sky.intensity = revised ? (id === 1 ? 0.97 : 0.88) : isRiver ? 0.98 : 0.83;
+      rooftop.uniforms.revised.value = Number(revised);
+      rooftop.uniforms.profile.value = profile;
+      if (pose) {
+        scene.environmentIntensity = lerp(scene.environmentIntensity, 0.114, close);
+        sky.intensity = lerp(sky.intensity, 0.78, close);
+        key.intensity = lerp(key.intensity, 0.305, close);
+        low.intensity = lerp(low.intensity, 0.11, close);
+        // At macro distance the apron is entirely outside the frustum.
+        const depth = insert ? 1 : T.MathUtils.smoothstep(p, 0.096, 0.342);
+        if (p < (phone ? 0.452 : 0.327)) reflection(box, lampsOn ? 2 : id, revised, depth > 0);
+        if (depth > 0) {
+          const aperture = lerp(id === 1 ? 0.42 : id === 3 ? 0.54 : 0.3, 0.95, close);
+          focus[Number(phone)](
+            renderer,
+            scene,
+            camera,
+            box,
+            frame.focus,
+            aperture,
+            revised,
+            depth,
+            p,
+          );
+        } else {
+          renderer.setViewport(x, y, w, h);
+          renderer.render(scene, camera);
+        }
+        return frame;
+      }
+      if (!isRiver) reflection(box, lampsOn ? 2 : id, revised, insert);
+      if (insert) {
+        focus[Number(phone)](
+          renderer,
+          scene,
+          camera,
+          box,
+          frame.focus,
+          id === 1 ? 0.42 : 0.54,
+          revised,
+        );
+        continue;
+      }
+      renderer.setViewport(x, y, w, h);
+      renderer.setScissor(x, y, w, h);
+      renderer.setScissorTest(true);
+      renderer.render(scene, camera);
+      renderer.setScissorTest(false);
+    }
+  }
+  function prepare() {
+    // Reference only drawable surfaces without changing the scene graph.
+    const list = new T.Group();
+    for (const root of [fresh.car, rooftop.set]) {
+      root.traverse((o) => {
+        if (!o.visible || !(o.isMesh || o.isSprite)) return;
+        list.children.push(o);
+      });
+    }
+    return renderer.compileAsync(list, camera, scene);
+  }
+  return { renderWide, finale, prepare };
+}
