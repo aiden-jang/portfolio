@@ -132,10 +132,12 @@ export function EngineeringStories({ indexRoles }: { indexRoles?: ReactNode }) {
         </div>
       </div>
     );
+  const indexLink = (story: EngineeringId) =>
+    story === batchingStory ? '/work/request-batching/' : evidenceHref(story, undefined, '/');
   const poster = (
     <a
       className="engineering-preview"
-      href={evidenceHref(active, undefined, '/')}
+      href={indexLink(active)}
       data-preview={active}
       data-work-preview={active === batchingStory ? 'request-batching' : active}
       aria-label={selected.action + ' — ' + selected.label}
@@ -174,7 +176,7 @@ export function EngineeringStories({ indexRoles }: { indexRoles?: ReactNode }) {
           key={id}
           data-work-row={id === batchingStory ? 'request-batching' : id}
           data-selected={id === active || undefined}
-          href={evidenceHref(id, undefined, '/')}
+          href={indexLink(id)}
           style={appearance(id)}
           onFocus={() => select(id)}
           onPointerEnter={(event) => {

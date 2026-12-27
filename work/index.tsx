@@ -24,7 +24,7 @@ import '../src/ui/work-transition.css';
 import '../src/ui/atmosphere.css';
 
 function FeaturedEntry({ project }: { project: ProjectDestination }) {
-  const { id, title, description, reader, demo, action, external, externalLabel } = project;
+  const { id, title, description, demo, action, external, externalLabel } = project;
   if (id !== 'meanwhile' && id !== 'iodine') return null;
   return (
     <article className={'index-project index-project-' + id} data-featured>
@@ -32,7 +32,7 @@ function FeaturedEntry({ project }: { project: ProjectDestination }) {
       <div className="index-project-copy">
         <a
           className="index-project-name"
-          href={reader}
+          href={'/work/' + id + '/'}
           data-work-row={id}
           onClick={followWorkRow}
           aria-label={title + ' — Case study'}

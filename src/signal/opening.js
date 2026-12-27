@@ -10,7 +10,9 @@ export const stories = {
 };
 const fragment = location.hash.slice(1);
 export const initialStory = Object.hasOwn(stories, fragment) ? fragment : null;
+export const projectReturn = history.state?.projectReturn;
 const start =
+  stories[projectReturn?.key] ||
   new URLSearchParams(location.search).get('start') ||
   (fragment === 'selected-work' ? 'work' : fragment);
 export const section =

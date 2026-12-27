@@ -1,6 +1,6 @@
-import { initialStory, reduced } from './opening.js';
+import { initialStory, projectReturn, reduced } from './opening.js';
 import { pauseForLayer } from './cinema.js';
-import { readStory, closeStory } from './stories.js';
+import { prepareStory, readStory, closeStory } from './stories.js';
 export function dialogs(navigate, queue) {
   const q = (s) => document.querySelector(s),
     all = (s) => Array.from(document.querySelectorAll(s)),
@@ -45,15 +45,26 @@ export function dialogs(navigate, queue) {
     hideMenu();
   };
   q('.credit').onclick = () => q('#credits').showModal();
-  function show(key, el, push = true) {
-    if (layer || leaving) return;
+  let attempt = 0;
+  async function show(key, el, push = true, initial = null) {
+    if (!el || layer || leaving) return;
+    const generation = ++attempt;
+    el.setAttribute('aria-busy', 'true');
+    await prepareStory();
+    el.removeAttribute('aria-busy');
+    if (generation !== attempt || layer || leaving || menu.open) return;
     origin = { el, y: window.scrollY };
     pauseForLayer(true);
-    readStory(key);
     layer = key;
-    if (push) history.pushState({ key }, '', '#' + key);
+    if (push) {
+      const target = new URL('/work/' + key + '/', location.origin);
+      if (initial) target.search = new URL(initial).search;
+      history.pushState({ key }, '', target);
+    }
+    readStory(key, push && !initial);
   }
   async function dismiss() {
+    attempt++;
     if (!layer || leaving) return;
     leaving = true;
     await closeStory();
@@ -63,6 +74,8 @@ export function dialogs(navigate, queue) {
     layer = null;
     leaving = false;
     queue();
+    const forward = history.state?.key;
+    if (forward) show(forward, q('[data-story="' + forward + '"]'), false);
   }
   function back() {
     if (!leaving && layer) history.back();
@@ -76,10 +89,26 @@ export function dialogs(navigate, queue) {
     if (!key) dismiss();
     else if (!layer) show(key, q('[data-story="' + key + '"]'), false);
   });
+  if (projectReturn) {
+    const state = { ...history.state };
+    delete state.projectReturn;
+    history.replaceState(state, '');
+    requestAnimationFrame(() => {
+      if (projectReturn.selected && projectReturn.key === 'meanwhile')
+        q('[data-report="1"]').click();
+      if (projectReturn.selected && projectReturn.key === 'iodine')
+        q('.source [data-undo]').click();
+      q('[data-story="' + projectReturn.key + '"]')?.focus({ preventScroll: true });
+    });
+  }
   if (initialStory) {
-    history.replaceState(null, '', location.pathname + location.search);
+    const initial = location.href;
+    const base = new URL(initial);
+    base.hash = '';
+    for (const field of ['agency', 'edit', 'mode']) base.searchParams.delete(field);
+    history.replaceState(null, '', base);
     const origin = q('[data-story="' + initialStory + '"]');
-    show(initialStory, origin);
+    show(initialStory, origin, true, initial);
   }
   document.addEventListener('click', async (e) => {
     const b = e.target.closest('button');

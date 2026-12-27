@@ -9,6 +9,9 @@ test.use({ javaScriptEnabled: false });
 const routes = [
   ['/', '/', '/og-f40-dusk.png'],
   ['/work/', '/work/', '/projects/work-share-meanwhile-iodine.jpg'],
+  ['/work/meanwhile/', '/work/meanwhile/', '/projects/meanwhile-overview.jpg'],
+  ['/work/iodine/', '/work/iodine/', '/projects/iodine-overview.jpg'],
+  ['/work/request-batching/', '/work/request-batching/', '/projects/request-batching-overview.jpg'],
   ['/work/studio/', '/work/studio/', '/projects/bloomnote-share.jpg'],
   ['/work/dinner/', '/work/dinner/', '/projects/dinner-share.jpg'],
   ['/work/?story=dinner', '/work/dinner/', '/projects/dinner-share.jpg'],
@@ -37,7 +40,21 @@ test('shared pages publish their own cards without JavaScript', async ({ page })
         absolute + image,
       );
     }
-    await expect(page.locator('main h1')).toBeVisible();
+    await expect(page.locator('main:visible h1')).toBeVisible();
+    if (/^\/work\/(meanwhile|iodine|request-batching)\/$/.test(path)) {
+      await expect(metadata.locator('meta[property="og:url"]')).toHaveAttribute(
+        'content',
+        absolute + path,
+      );
+      await expect(metadata.locator('meta[name=robots][content*=noindex]')).toHaveCount(0);
+      await expect(page.locator('.project-full')).toHaveAttribute(
+        'href',
+        path.replace('/work/', '/cases/'),
+      );
+      await expect(page.locator('.project-next')).toBeVisible();
+      if (path === '/work/request-batching/')
+        await expect(page.locator('.project-first')).toBeVisible();
+    }
     if (path === '/') {
       await expect(
         page.getByRole('link', { name: 'Engineering work', exact: true }),

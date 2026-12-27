@@ -1,0 +1,611 @@
+@media (min-width: 861px) and (max-aspect-ratio: 5/4) {
+  #story .project-map {
+    --tmp: 40%;
+    --ep: 77%;
+    --probe: 36%;
+  }
+  #story .project-title p {
+    max-width: 36vw;
+  }
+  #story .project-stage {
+    left: 50%;
+  }
+  #story .project-editor {
+    font-size: 1.49vw;
+  }
+  #story .project-meter {
+    top: 52%;
+  }
+}
+@media (min-width: 861px) and (min-aspect-ratio: 2/1) {
+  #story .project-hero {
+    --art: min(1vw, 2.05svh, 19px);
+  }
+  #story .project-cinema {
+    padding-block: 12px 22px;
+  }
+  #story .project-title p {
+    font-size: min(1.75vw, 4.1svh);
+  }
+  #story .project-editor {
+    font-size: min(1.45vw, 3.25svh);
+  }
+  #story .project-map {
+    --sphere: 113vw;
+    --tmp: 35%;
+    --probe: 58%;
+  }
+}
+@media (max-width: 1050px) {
+  #story .project-title p {
+    font-size: clamp(17px, 1.97vw, 21px);
+    max-width: 34vw;
+  }
+  #story .project-editor {
+    font-size: 1.475vw;
+  }
+  #story .project-moment {
+    font-size: 10px;
+  }
+  #story .project-content {
+    grid-template-columns: 44% 50%;
+  }
+  #story .project-method h2 {
+    font-size: 4.85vw;
+  }
+}
+@media (max-width: 639px), (max-width: 860px) and (min-height: 521px) {
+  #story {
+    --pad: max(6.15vw, env(safe-area-inset-left), env(safe-area-inset-right));
+    --norm: clamp(14px, 3.71vw, 17px);
+    --meta: clamp(10px, 2.53vw, 13px);
+  }
+  #story .project-bar {
+    min-height: calc(clamp(62px, 9.4svh, 85px) + env(safe-area-inset-top));
+  }
+  #story .project-bar a,
+  #story .project-foot a {
+    gap: 0.33em;
+  }
+  #story .project-hero {
+    min-height: 100vh;
+    min-height: 100svh;
+    --art: min(1vw, 6.15px);
+  }
+  #story .project-foot {
+    min-height: calc(clamp(64px, 9.6svh, 94px) + env(safe-area-inset-bottom));
+    font-size: 0.985em;
+  }
+  #story .project-cinema {
+    display: grid;
+    grid-template-columns: 100%;
+    grid-template-rows: auto 1fr auto;
+    align-content: stretch;
+    padding: clamp(20px, 4.4svh, 58px) 0 clamp(29px, 5.3svh, 58px);
+    position: relative;
+  }
+  #story[data-case='meanwhile'] .project-cinema {
+    grid-template-rows: auto minmax(212px, 1fr) auto;
+  }
+  #story .project-title {
+    grid-row: 1;
+    align-self: start;
+  }
+  #story .project-title h1,
+  #story[data-case='meanwhile'] .project-title h1,
+  #story[data-case='request-batching'] .project-title h1 {
+    font-size: calc(19.9 * var(--art));
+    margin: 0.115em 0 0 -0.04em;
+    letter-spacing: -0.079em;
+    line-height: 1.03;
+  }
+  #story[data-case='meanwhile'] .project-title h1 {
+    font-size: calc(17.55 * var(--art));
+  }
+  #story[data-case='request-batching'] .project-title h1 {
+    font-size: calc(21 * var(--art));
+    letter-spacing: -0.065em;
+  }
+  #story .project-title p {
+    font-size: clamp(16px, 4.53vw, 23px);
+    line-height: 1.28;
+    letter-spacing: -0.032em;
+    margin-top: clamp(12px, 2.2svh, 26px);
+    max-width: 19em;
+    text-wrap: pretty;
+  }
+  #story .project-label {
+    gap: 0.85em;
+  }
+  #story .project-controls {
+    grid-row: 3;
+    margin: 0;
+  }
+  #story .project-do {
+    font-size: clamp(17px, 4.55vw, 22px);
+    min-height: 45px;
+    padding-bottom: 4px;
+  }
+  #story .project-depth {
+    --shift: 9vw;
+    gap: var(--shift);
+  }
+  #story[data-case='meanwhile'] .project-controls {
+    justify-self: stretch;
+  }
+  #story .project-depth button {
+    width: calc((100% - var(--shift)) / 2);
+    font-size: clamp(27px, 7.7vw, 45px);
+    padding-bottom: 0.38em;
+    text-align: left;
+  }
+  #story .project-depth button span {
+    font-size: clamp(11px, 2.9vw, 14px);
+    margin-bottom: 0.4em;
+  }
+  #story :is(.project-map, .project-stage, .project-wires) {
+    position: relative;
+    grid-row: 2;
+    grid-column: 1;
+    inset: auto;
+    align-self: stretch;
+  }
+  #story .project-map {
+    --ep: 59%;
+    --tmp: 37%;
+    --sphere: min(227vw, 1480px);
+    --rot: -17deg;
+    --probe: 58%;
+    margin: 0 calc(-1 * var(--pad));
+  }
+  #story .project-map:after {
+    inset: 0 0 -80px;
+    background: linear-gradient(transparent 36%, #050b1652 57%, #050b16ee 87%, var(--night));
+  }
+  #story .project-map .project-horizon {
+    mask-image: linear-gradient(transparent, #000 7%, #000 95%, transparent);
+  }
+  #story .project-origin {
+    font-size: clamp(10px, 2.66vw, 14px);
+  }
+  #story .project-place {
+    right: 3.15em;
+    top: 0.8em;
+  }
+  #story .project-reading {
+    font-size: 1.38em;
+  }
+  #story .project-pin:before {
+    inset: -1.05em;
+  }
+  #story .project-pin:after {
+    inset: -2em;
+  }
+  #story[data-case='meanwhile'] .project-sky {
+    background:
+      radial-gradient(ellipse 81% 37% at 74% 41%, #614a60, #202c50 46%, transparent 93%),
+      var(--night);
+  }
+  #story[data-case='iodine'] .project-sky {
+    background:
+      radial-gradient(
+        ellipse 83% 43% at 63% 59%,
+        #4b2b3d,
+        #242545 32%,
+        #121b36 54%,
+        transparent 90%
+      ),
+      var(--night);
+  }
+  #story[data-case='request-batching'] .project-sky {
+    background:
+      radial-gradient(ellipse 82% 40% at 84% 54%, #5a222b 0, #251a2b 43%, transparent 93%),
+      radial-gradient(ellipse 67% 40% at 21% 56%, #121b35 0%, transparent 100%), var(--night);
+  }
+  #story .project-stage {
+    min-height: min(69vw, 395px);
+    padding: 2.9svh 0 1.75svh;
+  }
+  #story .project-editor {
+    transform: none;
+    font-size: min(3.77vw, 23px);
+    line-height: 1.72;
+  }
+  #story :is(.project-file, .project-agent) {
+    min-height: 3.7em;
+    padding: 0 0.24em;
+  }
+  #story .project-code {
+    padding: 1.08em 0 1.08em 0.18em;
+  }
+  #story .project-code div:before {
+    width: 1.8em;
+  }
+  #story .project-agent {
+    font-size: 0.79em;
+  }
+  #story .project-wires {
+    margin: 0 calc(-1 * var(--pad));
+    min-height: min(55vw, 385px);
+  }
+  #story .project-flow {
+    width: 127%;
+    height: min(95%, 82vw);
+    left: -15%;
+    top: 48%;
+  }
+  #story .project-socket span {
+    top: 2.6em;
+  }
+  #story .project-meter {
+    top: 54%;
+    left: 33%;
+    font-size: clamp(11px, 2.9vw, 14px);
+  }
+  #story .project-content {
+    display: block;
+  }
+  #story .project-method {
+    padding-block: clamp(60px, 11.8vw, 115px) clamp(70px, 15vw, 125px);
+  }
+  #story .project-prose h2,
+  #story[data-case='iodine'] .project-prose h2 {
+    font-size: min(11.7vw, 78px);
+    margin: 0.49em 0;
+    letter-spacing: -0.066em;
+  }
+  #story[data-case='iodine'] .project-prose h2 {
+    font-size: min(10vw, 72px);
+  }
+  #story .project-prose p {
+    max-width: 32em;
+    font-size: clamp(16px, 4.23vw, 22px);
+  }
+  #story .project-proof {
+    margin-top: clamp(44px, 9vw, 90px);
+  }
+  #story .project-screen {
+    width: 100%;
+    margin-top: clamp(40px, 9vw, 70px);
+  }
+  #story figcaption {
+    gap: 1.1em;
+  }
+  #story .project-coords {
+    gap: 0.6em 2em;
+  }
+  #story .project-links {
+    margin-top: 1em;
+  }
+  #story .project-tech {
+    line-height: 1.75;
+  }
+  #story .project-next {
+    min-height: clamp(198px, 48vw, 320px);
+    gap: 0.6em;
+  }
+  #story .project-next strong {
+    font-size: clamp(30px, 9.45vw, 72px);
+    gap: 0.35em;
+  }
+  #story .project-next .project-mini {
+    width: 69%;
+    right: -9%;
+    opacity: 0.78;
+  }
+  #story .project-next .project-sample {
+    left: 68%;
+    font-size: clamp(11px, 2.8vw, 21px);
+  }
+  #story .project-next .project-tail {
+    width: 130%;
+  }
+  #story .project-endbar {
+    min-height: calc(86px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 639px) and (max-height: 730px),
+  (max-width: 860px) and (min-height: 521px) and (max-height: 730px) {
+  #story .project-cinema {
+    padding-block: 2.5svh 4svh;
+  }
+  #story .project-title p {
+    margin-top: 12px;
+  }
+  #story .project-stage {
+    min-height: 222px;
+    padding: 18px 0 7px;
+  }
+  #story .project-editor {
+    line-height: 1.65;
+  }
+  #story .project-code {
+    padding-block: 0.76em;
+  }
+  #story .project-map {
+    --tmp: 34%;
+    --probe: 62%;
+  }
+  #story .project-depth button span {
+    margin-bottom: 3px;
+  }
+}
+@media (max-width: 365px) {
+  #story {
+    --norm: 13px;
+  }
+  #story .project-title p {
+    font-size: 4.58vw;
+  }
+  #story .project-meter {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #story *,
+  #story *:before,
+  #story *:after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+#story .project-map:before {
+  content: '';
+  position: absolute;
+  top: calc(100% - 1px);
+  left: -30vw;
+  right: -30vw;
+  height: 115vh;
+  background: var(--night);
+  z-index: 1;
+}
+#story .project-map:after {
+  inset: 0 calc(-1 * var(--pad)) 0;
+  background: linear-gradient(transparent 32%, #050b1629 45%, #050b16a8 76%, var(--night));
+}
+#story .project-origin {
+  z-index: 2;
+}
+#story .project-reading {
+  justify-content: flex-start;
+  line-height: 1;
+}
+#story .project-reading b {
+  font-size: 0.79em;
+}
+#story .project-meter:has(span:empty) {
+  display: none;
+}
+#story .project-title h1 {
+  letter-spacing: -0.074em;
+}
+#story .project-prose em {
+  font-style: italic;
+}
+#story .project-map .project-horizon > div {
+  filter: saturate(1.24) contrast(1.05);
+}
+#story .project-editor:before {
+  background:
+    radial-gradient(ellipse closest-side at 70% 64%, #d55b242d, transparent),
+    radial-gradient(ellipse closest-side, #6760f119, transparent);
+}
+@media (min-width: 861px), (min-width: 640px) and (max-height: 520px) {
+  #story .project-map {
+    grid-area: auto;
+    --ep: 84%;
+    --tmp: 39%;
+    --sphere: min(120vw, 2370px);
+    --probe: 49%;
+  }
+  #story[data-case='meanwhile'] .project-sky {
+    background:
+      radial-gradient(
+        ellipse 48% 62% at 78% 37%,
+        #704f61 0,
+        #283053 42%,
+        #0b1327 73%,
+        transparent 100%
+      ),
+      var(--night);
+  }
+  #story .project-place {
+    right: 4.45em;
+    top: 0.2em;
+  }
+  #story .project-gap span {
+    font-size: 1.2em;
+  }
+  #story .project-wires {
+    grid-area: auto;
+  }
+  #story .project-socket span {
+    top: 3.2em;
+  }
+  #story .project-meter {
+    top: calc(48% + 2.95em);
+    font-size: 1em;
+    letter-spacing: -0.024em;
+  }
+  #story[data-case='request-batching'] .project-title h1 {
+    letter-spacing: -0.06em;
+  }
+  #story .project-arrow {
+    margin-inline: 0.08em;
+  }
+}
+@media (min-width: 861px) and (max-aspect-ratio: 5/4) {
+  #story .project-map {
+    --ep: 81%;
+    --tmp: 44%;
+    --probe: 35%;
+  }
+  #story .project-title p {
+    max-width: 35vw;
+  }
+}
+@media (max-width: 639px), (max-width: 860px) and (min-height: 521px) {
+  #story .project-map:after {
+    bottom: -1px;
+    background: linear-gradient(transparent 32%, #050b1621 55%, #050b16c9 91%, var(--night));
+  }
+  #story .project-map .project-horizon {
+    mask-image: none;
+  }
+  #story .project-depth button {
+    position: relative;
+  }
+  #story .project-pin {
+    font-size: 1.05em;
+  }
+  #story[data-case='meanwhile'] .project-title p {
+    max-width: 18.9em;
+  }
+  #story .project-map {
+    --sphere: min(203vw, 1250px);
+    --tmp: 38%;
+    --probe: 56%;
+    --rot: -15deg;
+  }
+  #story .project-place {
+    right: 3.6em;
+    top: 1.3em;
+  }
+  #story .project-meter {
+    left: 32%;
+    top: calc(48% + 1.95em);
+  }
+}
+@media (max-width: 639px) and (max-height: 730px),
+  (max-width: 860px) and (min-height: 521px) and (max-height: 730px) {
+  #story .project-map {
+    --tmp: 38%;
+    --probe: 57%;
+  }
+}
+@media (min-width: 540px) and (max-width: 860px) and (min-height: 521px) {
+  #story .project-map {
+    --sphere: min(184vw, 119svh);
+    --tmp: 40%;
+    --probe: 58%;
+  }
+  #story[data-case='meanwhile'] .project-cinema {
+    grid-template-rows: auto minmax(290px, 1fr) auto;
+  }
+}
+
+#story .project-hero {
+  background: var(--night);
+}
+#story .project-map:before,
+#story .project-map:after {
+  left: -85vw;
+  right: -85vw;
+}
+
+@media (min-width: 640px) and (max-height: 520px) {
+  #story {
+    --norm: 14px;
+    --meta: 10px;
+    --pad: max(5.3vw, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  #story .project-hero {
+    --art: min(0.87vw, 1.79svh);
+    min-height: max(330px, 100svh);
+  }
+  #story .project-bar {
+    min-height: calc(49px + env(safe-area-inset-top));
+  }
+  #story .project-cinema {
+    padding: 12px 0 16px;
+  }
+  #story .project-foot {
+    min-height: calc(50px + env(safe-area-inset-bottom));
+  }
+  #story .project-title h1 {
+    margin-top: 0.11em;
+  }
+  #story .project-title p {
+    font-size: clamp(14px, 1.85vw, 17px);
+    max-width: 34vw;
+    margin-top: 11px;
+  }
+  #story .project-controls {
+    margin-top: 14px;
+  }
+  #story .project-depth button {
+    font-size: 20px;
+    width: 95px;
+    padding-bottom: 6px;
+  }
+  #story .project-depth button span {
+    margin-bottom: 3px;
+  }
+  #story .project-do {
+    font-size: 16px;
+    min-height: 40px;
+    padding-bottom: 3px;
+  }
+  #story .project-map {
+    --sphere: 98vw;
+    --ep: 83%;
+    --tmp: 33%;
+    --probe: 60%;
+  }
+  #story .project-stage {
+    left: 50%;
+  }
+  #story .project-editor {
+    font-size: clamp(11px, 1.62vw, 14px);
+  }
+  #story .project-code {
+    padding-block: 0.8em;
+    line-height: 1.6;
+  }
+  #story .project-file,
+  #story .project-agent {
+    min-height: 3.25em;
+  }
+  #story .project-flow {
+    width: 73%;
+  }
+  #story .project-content {
+    grid-template-columns: 43% 51%;
+  }
+  #story .project-prose p {
+    font-size: 15px;
+  }
+  #story .project-prose h2,
+  #story[data-case='iodine'] .project-prose h2 {
+    font-size: 4.5vw;
+  }
+}
+
+@media (max-width: 639px) {
+  #story .project-log td {
+    font-size: clamp(10px, 2.85vw, 14px);
+  }
+  #story .project-log tbody th {
+    font-size: clamp(11px, 3.3vw, 15px);
+  }
+}
+@media (max-width: 340px) {
+  #story .project-foot {
+    font-size: 12px;
+    gap: 0.4em;
+  }
+}
+
+@media (max-width: 355px) {
+  #story .project-reading span {
+    display: none;
+  }
+  #story .project-log td {
+    padding-left: 0.35em;
+  }
+  #story .project-log tr:last-child td {
+    font-size: 18px;
+  }
+}

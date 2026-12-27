@@ -1,4 +1,6 @@
 import { navigation, preview, safari } from './pacing.js';
+import './portfolio';
+import { prepareStory } from './stories.js';
 import { dialogs } from './dialogs.js';
 import './base.css';
 import './motion.css';
@@ -10,7 +12,6 @@ import './design.css';
 import './signal.css';
 import './sequel.css';
 import './reader.css';
-import './portfolio';
 import { reduced } from './opening.js';
 import { startFrom, playingMove } from './chapters.js';
 import './projects.js';
@@ -123,6 +124,7 @@ function scrollFrame() {
   nav.classList.toggle('away', scrollY > 38);
   nav.classList.toggle('filming', !still && intro < 0.91);
   if (lastSection !== current) {
+    if (current === 'work' || current === 'experience') prepareStory();
     [...topLinks, ...all('#menu [data-go]')].forEach((link) => {
       if (link.dataset.go === current) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');

@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { casePreviews } from './scripts/case-previews';
+import { projectPages } from './scripts/project-pages';
 import { portfolioIcons } from './scripts/portfolio-icons';
 
 function servePageAliases(server: ViteDevServer | PreviewServer) {
@@ -22,6 +23,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     casePreviews(),
+    projectPages(),
     portfolioIcons(),
     {
       name: 'page-aliases',
@@ -42,6 +44,9 @@ export default defineConfig({
         personal: resolve(__dirname, 'personal-template.html'),
         studio: resolve(__dirname, 'work/studio/index.html'),
         work: resolve(__dirname, 'work/index.html'),
+        meanwhile: resolve(__dirname, 'work/meanwhile/index.html'),
+        iodine: resolve(__dirname, 'work/iodine/index.html'),
+        'request-batching': resolve(__dirname, 'work/request-batching/index.html'),
         dinner: resolve(__dirname, 'work/dinner/index.html'),
       },
     },

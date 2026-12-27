@@ -8,20 +8,20 @@ import type { FeaturedStory } from './storyRoutes';
 
 type Props = {
   id: Exclude<FeaturedStory, 'ad-slot-details-120-1-api-call'>;
-  fromIndex: boolean;
+  backLabel: string;
   backHref: string;
 
   onBack?: MouseEventHandler<HTMLAnchorElement>;
   children: ReactNode;
 };
 
-export function CasePageFrame({ id, fromIndex, backHref, onBack, children }: Props) {
+export function CasePageFrame({ id, backLabel, backHref, onBack, children }: Props) {
   const story = stories[id];
   return (
     <div className="creative-case" data-case={id} data-opening="evidence">
       <header className="creative-case-nav">
         <a href={backHref} onClick={onBack}>
-          <ControlIcon name="arrow" /> {fromIndex ? 'Work index' : 'Portfolio'}
+          <ControlIcon name="arrow" /> {backLabel}
         </a>
         <span className="case-opening-label">{story.label}</span>
         <ResumeButton inline />

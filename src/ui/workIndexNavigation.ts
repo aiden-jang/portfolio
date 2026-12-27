@@ -1,8 +1,9 @@
 import { useLayoutEffect, type MouseEvent } from 'react';
 
+import { nextWorkState, visit, workOrigin } from './readingOrigin';
+export { acceptWorkOrigin, nextWorkState, workOrigin } from './readingOrigin';
+
 type ReadingPlace = { row: string; top: number; preview?: boolean };
-type WorkOrigin = { row: string; depth: number };
-const pendingWork = 'portfolio:index-entry';
 const returningDemo = 'portfolio:returning-demo';
 
 export function plainClick(event: MouseEvent<HTMLAnchorElement>) {
@@ -14,34 +15,6 @@ export function plainClick(event: MouseEvent<HTMLAnchorElement>) {
     !event.shiftKey &&
     !event.altKey
   );
-}
-
-export function workOrigin(): WorkOrigin | undefined {
-  return history.state?.workOrigin;
-}
-
-export function nextWorkState() {
-  const origin = workOrigin();
-  return origin ? { workOrigin: { ...origin, depth: origin.depth ? origin.depth + 1 : 0 } } : {};
-}
-
-function visit(href: string, origin: WorkOrigin) {
-  const url = new URL(href, location.href);
-  // Signal chapters use browser Back. Only readers need a ticket to find the index.
-  if (url.pathname === '/' && url.searchParams.has('start')) {
-    location.assign(url.href);
-    return;
-  }
-  url.searchParams.set('indexRow', origin.row);
-  try {
-    // randomUUID requires a secure context, which a private HTTP preview lacks.
-    const ticket = crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(4)).join('-');
-    sessionStorage.setItem(pendingWork, JSON.stringify({ ticket, ...origin }));
-    url.searchParams.set('visit', ticket);
-  } catch {
-    // The row anchor still works when tab storage is disabled.
-  }
-  location.assign(url.href);
 }
 
 function openWorkRow(row: HTMLElement, href: string) {
@@ -68,25 +41,6 @@ export function followRelatedStory(event: MouseEvent<HTMLAnchorElement>) {
   if (!origin || !plainClick(event)) return;
   event.preventDefault();
   visit(event.currentTarget.href, origin);
-}
-
-export function acceptWorkOrigin() {
-  const url = new URL(location.href);
-  const row = url.searchParams.get('indexRow');
-  if (!row || !/^[\w-]+$/.test(row)) return;
-  let depth = 0;
-  try {
-    const ticket = JSON.parse(sessionStorage.getItem(pendingWork) ?? 'null');
-    if (ticket && ticket.ticket === url.searchParams.get('visit') && ticket.row === row) {
-      depth = ticket.depth;
-      sessionStorage.removeItem(pendingWork);
-    }
-  } catch {
-    // A copied link can still return to its named row.
-  }
-  url.searchParams.delete('indexRow');
-  url.searchParams.delete('visit');
-  history.replaceState({ ...history.state, workOrigin: { row, depth } }, '', url);
 }
 
 export function indexHref() {

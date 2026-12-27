@@ -8,7 +8,7 @@ import { signalSections } from '../src/ui/creative/storyRoutes';
 
 export function quakeCaseEntry() {
   const page = renderToStaticMarkup(
-    <CasePageFrame id="meanwhile" fromIndex backHref="/work/">
+    <CasePageFrame id="meanwhile" backLabel="Work index" backHref="/work/">
       <QuakeCaseOpening agency="USGS" />
       <QuakeWalkthrough />
       <NextCase id="meanwhile" href="/cases/request-batching/" />

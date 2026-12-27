@@ -22,11 +22,16 @@ for (const [width, height] of [
     await expect(page.locator('.sounding output span')).toHaveText('71.0');
     await page.getByRole('button', { name: /Matching reports.*Meanwhile case study/i }).click();
     await expect(page.locator('#story')).toBeVisible();
-    await expect(page).toHaveURL(/#meanwhile$/);
+    await expect(page).toHaveURL(/\/work\/meanwhile\/\?agency=EMSC$/);
+    const icon = page.locator('head link[rel=icon]').first();
+    expect(await icon.evaluate((el: HTMLLinkElement) => new URL(el.href).pathname)).toMatch(
+      /^\/assets\/favicon-/,
+    );
     await page.keyboard.press('Escape');
     await expect(page.locator('#story')).not.toBeVisible();
     await page.locator('.indexLink').click();
     await expect(page.locator('#allProjects a')).toHaveCount(9);
+    if (width >= 940) await expect(page.locator('#allProjects .proofShot img')).toBeVisible();
     await page.locator('[data-jump=iodine]').click();
     await expect(page.locator('#iodTitle')).toBeInViewport();
     await page.locator('.undo').click();
@@ -39,6 +44,8 @@ for (const [width, height] of [
     await expect(page.locator('#story')).toBeVisible();
     await page.goBack();
     await expect(page.locator('#story')).toBeHidden();
+    await expect(page.locator('[data-story="iodine"]')).toBeFocused();
+    await expect(page.locator('#iodTitle')).toBeInViewport();
     if (width < 720) await page.locator('.menuKey').click();
     await page
       .locator(width < 720 ? '#menu [data-go=contact]' : '.siteNav nav [data-go=contact]')
@@ -144,3 +151,100 @@ test('entering work during the F40 download keeps the approach stable and the fi
   await expect(page.locator('.open')).toHaveAttribute('data-medium', 'live');
   expect(requests).toBe(1);
 });
+
+for (const [width, height] of [
+  [1440, 900],
+  [390, 844],
+]) {
+  test('Project selections survive Back and sharing at ' + width + 'px', async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const story = page.locator('dialog#story');
+    for (const [id, section, query] of [
+      ['meanwhile', 'work', 'agency=EMSC'],
+      ['iodine', 'iodine', 'edit=restored'],
+      ['request-batching', 'experience', 'mode=batched'],
+    ]) {
+      await page.goto('/?start=' + section);
+      const opener = page.locator('[data-story="' + id + '"]');
+      await opener.click();
+      await expect(story.locator('h1')).toBeFocused();
+      await story.locator(id === 'meanwhile' ? '[data-source="1"]' : '.project-do').click();
+      await expect(story).toHaveAttribute('data-variant', 'b');
+      await expect(page).toHaveURL(
+        (url) => url.search.includes(query) && url.pathname === '/work/' + id + '/',
+      );
+      await page.goBack();
+      await expect(opener).toBeFocused();
+      if (id === 'meanwhile')
+        await expect(page.locator('[data-report="1"]')).toHaveAttribute('aria-pressed', 'true');
+      if (id === 'iodine') await expect(page.locator('.source .editor mark')).toBeHidden();
+      await page.goForward();
+      await expect(story).toBeVisible();
+      await expect(story).toHaveAttribute('data-variant', 'b');
+      await page.keyboard.press('Escape');
+      await expect(story).toBeHidden();
+      await page.goto('/work/' + id + '/?' + query);
+      await expect(page.locator('main#story')).toHaveAttribute('data-variant', 'b');
+      await page.locator('.project-scroll').click();
+      await expect(page.locator('#method')).toBeFocused();
+      await expect(page.locator('.project-full')).toHaveAttribute(
+        'href',
+        '/cases/' + id + '/' + (id === 'request-batching' ? '' : '?' + query),
+      );
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      );
+    }
+  });
+}
+test('Next Project preserves the selected work index row', async ({ page }) => {
+  await page.goto('/work/');
+  const entry = page.locator('[data-work-row="meanwhile"]');
+  await entry.click();
+  await expect(page).toHaveURL(/\/work\/meanwhile\/$/);
+  await page.locator('.project-next').click();
+  await expect(page).toHaveURL(/\/work\/iodine\/$/);
+  await page.locator('.all-work').click();
+  await expect(entry).toBeFocused();
+  await expect(entry).toBeInViewport();
+});
+
+for (const [slug, selection] of [
+  ['meanwhile', 'agency=EMSC'],
+  ['iodine', 'edit=restored'],
+  ['request-batching', 'mode=batched'],
+]) {
+  test(
+    'A shared ' + slug + ' project keeps its place across the full walkthrough',
+    async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 704 });
+      await page.goto('/?' + selection + '#' + slug);
+      const project = page.locator('#story');
+      await expect(project).toBeVisible();
+      await expect(page).toHaveURL(
+        (url) => url.pathname === '/work/' + slug + '/' && url.search.includes(selection),
+      );
+      await expect(project).toHaveAttribute('data-variant', 'b');
+      await project.locator('.project-scroll').click();
+      const details = project.locator('.project-prose details');
+      await details.locator('summary').click();
+      const more = project.locator('.project-full');
+      await more.scrollIntoViewIfNeeded();
+      const before = await more.evaluate((a) => a.getBoundingClientRect().top);
+      await more.click();
+      await expect(page.locator('.creative-case-nav a').first()).toHaveText('Overview');
+      await expect(page).toHaveURL(
+        (url) => url.pathname === '/cases/' + slug + '/' && !url.searchParams.has('visit'),
+      );
+      await page.getByRole('link', { name: 'Overview', exact: true }).click();
+      await expect(project).toHaveAttribute('data-variant', 'b');
+      await expect(details).toHaveJSProperty('open', true);
+      await expect(more).toBeInViewport();
+      await expect
+        .poll(async () =>
+          Math.abs((await more.evaluate((a) => a.getBoundingClientRect().top)) - before),
+        )
+        .toBeLessThan(6);
+    },
+  );
+}

@@ -56,6 +56,7 @@ function ProjectCase({
   const story = stories[id];
   const { pathname, origin, search } = initialUrl ?? location;
   const workIndex = initialUrl ? '/work/' : indexHref();
+  const fromProject = !initialUrl && history.state?.fromProject;
   const fromIndex = !initialUrl && Boolean(workOrigin());
   const root = portfolioPath(pathname);
   const [phase, setPhase] = useState<IodinePhase>(() =>
@@ -105,9 +106,20 @@ function ProjectCase({
     <IodineSession.Provider value={{ phase, setPhase }}>
       <CasePageFrame
         id={id}
-        fromIndex={fromIndex}
-        backHref={fromIndex ? workIndex : root + section}
-        onBack={fromIndex ? followWorkIndex : returnClick}
+        backLabel={fromProject ? 'Overview' : fromIndex ? 'Work index' : 'Portfolio'}
+        backHref={fromProject ? '/work/' + id + '/' : fromIndex ? workIndex : root + section}
+        onBack={
+          fromProject
+            ? (event) => {
+                if (plainClick(event)) {
+                  event.preventDefault();
+                  history.back();
+                }
+              }
+            : fromIndex
+              ? followWorkIndex
+              : returnClick
+        }
       >
         {id === 'meanwhile' ? (
           <QuakeCaseOpening agency={agency} onSelect={setAgency} frame={frame} />

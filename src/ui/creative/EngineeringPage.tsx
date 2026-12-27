@@ -137,25 +137,30 @@ export function EngineeringPage({
   const fromSearch = !initialUrl && returnToPortfolio && history.state?.caseSearch;
   const fromIndex = !fromSearch && !initialUrl && !!workOrigin();
   const title = id === batchingStory ? stories[id].title : engineeringTitles[id];
-  const back = previous?.href ?? (fromIndex ? workIndex : root + signalSections.experience);
-  const backLabel = previous
-    ? previous.id === 'meanwhile'
-      ? 'Meanwhile'
-      : previous.id === 'iodine'
-        ? 'Iodine'
-        : 'Ad Slot Details'
-    : fromSearch
-      ? 'Search'
-      : fromIndex
-        ? 'Work index'
-        : 'Experience';
+  const fromProject = !initialUrl && id === batchingStory && history.state?.fromProject;
+  const back = fromProject
+    ? '/work/request-batching/'
+    : (previous?.href ?? (fromIndex ? workIndex : root + signalSections.experience));
+  const backLabel = fromProject
+    ? 'Overview'
+    : previous
+      ? previous.id === 'meanwhile'
+        ? 'Meanwhile'
+        : previous.id === 'iodine'
+          ? 'Iodine'
+          : 'Ad Slot Details'
+      : fromSearch
+        ? 'Search'
+        : fromIndex
+          ? 'Work index'
+          : 'Experience';
   const next = evidenceHref(story.next, undefined, pathname);
   useEffect(() => {
     document.title = title + ' | Aiden Jang';
   }, [title]);
   const onBack: MouseEventHandler<HTMLAnchorElement> = (event) => {
     if (!plainClick(event)) return;
-    if (previous) {
+    if (previous || fromProject) {
       event.preventDefault();
       history.back();
     } else if (fromIndex) followWorkIndex(event);

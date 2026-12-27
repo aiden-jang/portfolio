@@ -6,7 +6,7 @@ import { EngineeringStories } from './EngineeringStories';
 import { OpenEvidence, type OpenEvidenceLink } from '../creative/evidenceNavigation';
 import { caseStudyLane, experience } from '../../data/workBrowsing';
 import { workId } from '../../data/workItems';
-import { storyAtLocation } from '../creative/storyRoutes';
+import { storyAtLocation, caseSlugs } from '../creative/storyRoutes';
 
 let host: HTMLElement;
 let root: Root;
@@ -39,13 +39,19 @@ function preview() {
   return host.querySelector<HTMLAnchorElement>('.engineering-preview')!;
 }
 
-it('links every engineering story directly from both indexes and retains the Work return anchor', () => {
+it('keeps every engineering story in order and opens the batching overview from Work', () => {
   const lane = caseStudyLane(experience.lead!).map(workId);
-  const readPages = (work: boolean) => render(work).map((link) => storyAtLocation(link));
-  expect(readPages(false)).toEqual([...lane.slice(1), lane[0]]);
-  expect(readPages(true)).toEqual(lane);
+  expect(render(false).map((link) => storyAtLocation(link))).toEqual([...lane.slice(1), lane[0]]);
+  const pages = render(true);
+  expect(pages.map((link) => link.pathname)).toEqual(
+    lane.map((id) => {
+      if (!(id in caseSlugs)) throw new Error('Unknown story ' + id);
+      const slug = caseSlugs[id as keyof typeof caseSlugs];
+      return (slug === 'request-batching' ? '/work/' : '/cases/') + slug + '/';
+    }),
+  );
   expect(host.querySelector('[data-work-row="request-batching"]')?.getAttribute('href')).toBe(
-    '/cases/request-batching/',
+    '/work/request-batching/',
   );
 });
 

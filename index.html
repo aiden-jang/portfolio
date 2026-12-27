@@ -6,7 +6,12 @@
     <script>
       {
         const params = new URLSearchParams(location.search);
-        if (history.state?.signalReturn || location.hash || params.has('start'))
+        if (
+          history.state?.signalReturn ||
+          history.state?.projectReturn ||
+          location.hash ||
+          params.has('start')
+        )
           document.documentElement.dataset.chapterEntry = '';
         const scene = ['car', 'paint', 'light', 'garage', 'story', 'exhibit', 'clean'];
         const saved = /^#(agent$|sec-|work\/|project-|row-)/.test(location.hash);
@@ -101,9 +106,11 @@
         ]
       }
     </script>
+    <link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon-after-hours.svg" sizes="any" />
+    <link rel="mask-icon" href="/pinned-tab.svg" color="#526c83" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-after-hours.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="icon" type="image/svg+xml" href="/favicon-after-hours.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon-after-hours.png" />
     <link
       rel="preload"
       as="image"
@@ -122,17 +129,20 @@
     <script type="module" src="/src/signal/main.js"></script>
   </head>
   <body>
-    <nav id="summary" aria-label="Portfolio navigation">
+    <main id="summary" aria-label="Portfolio overview">
       <h1>Aiden Jang</h1>
       <p>Full-stack engineer in New York.</p>
-      <a href="#summary-work">Projects</a> · <a href="#summary-contact">Contact</a> ·
+      <a href="#summary-work">Projects</a> · <a href="#summary-experience">Engineering work</a> ·
+      <a href="#summary-contact">Contact</a> ·
       <a href="/work/#agent">Agent</a>
       <h2 id="summary-work">Selected work</h2>
-      <a href="/cases/meanwhile/">meanwhile.</a> · <a href="/cases/iodine/">Iodine</a> ·
+      <a href="/work/meanwhile/">meanwhile.</a> · <a href="/work/iodine/">Iodine</a> ·
       <a href="/work/">All projects</a>
+      <h2 id="summary-experience">Engineering work</h2>
+      <a href="/work/request-batching/">Ad Slot Details</a>
       <h2 id="summary-contact">Contact</h2>
       <a href="mailto:me@aidenjang.com">Email</a> · <a href="/Aiden_Jang_Resume.pdf">Résumé</a>
-    </nav>
+    </main>
     <div class="frame">
       <main class="site a">
         <button type="button" class="workShortcut" data-project="meanwhile">

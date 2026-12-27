@@ -36,15 +36,21 @@ export function portfolioIcons(): Plugin {
         for (const icon of manifest.icons) icon.src = '/' + emit(basename(icon.src));
         emit(manifestName, JSON.stringify(manifest));
 
-        const versionLinks = (html: string) =>
+        // Signal can push a nested project URL without replacing the homepage head.
+        const versionLinks = (html: string, absolute = false) =>
           html.replace(
             /(<link\b[^>]*?\bhref=")(\/|(?:\.\.?\/)*)([^/"]+)"/g,
             (tag, before, prefix, name) =>
-              filenames.has(name) ? before + prefix + filenames.get(name) + '"' : tag,
+              filenames.has(name)
+                ? before + (absolute ? '/' : prefix) + filenames.get(name) + '"'
+                : tag,
           );
         for (const output of Object.values(bundle)) {
           if (output.type === 'asset' && output.fileName.endsWith('.html')) {
-            output.source = versionLinks(Buffer.from(output.source).toString('utf8'));
+            output.source = versionLinks(
+              Buffer.from(output.source).toString('utf8'),
+              output.fileName === 'index.html',
+            );
           }
         }
         // Vite copies the public 404 page without transforming its head.
