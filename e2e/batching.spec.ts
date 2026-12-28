@@ -22,7 +22,9 @@ for (const viewport of [
         return type.includes('webgl') ? null : Reflect.apply(get, this, [type, ...args]);
       } as typeof get;
     });
-    await page.goto(shortPhone ? '/?car=20' : '/#sec-work', { waitUntil: 'domcontentloaded' });
+    await page.goto(shortPhone ? '/classic/?car=20' : '/classic/#sec-work', {
+      waitUntil: 'domcontentloaded',
+    });
     if (shortPhone) {
       await page.evaluate(() => document.fonts.ready.then(() => {}));
     } else {

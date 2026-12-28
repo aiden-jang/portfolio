@@ -1,4 +1,16 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+async function captureStill(page: Page, path: string) {
+  try {
+    await page.screenshot({ path });
+  } catch (error) {
+    // Chromium can lose the surface during a compositor swap. Retry only that capture.
+    if (!(error instanceof Error && error.message.includes('Unable to capture screenshot')))
+      throw error;
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    await page.screenshot({ path });
+  }
+}
 
 for (const [width, height] of [
   [1440, 900],
@@ -18,8 +30,10 @@ for (const [width, height] of [
     await expect
       .poll(() => still.evaluate((img) => (img as HTMLImageElement).naturalWidth))
       .toBe(width < 500 ? 720 : 1600);
-    await page.evaluate(() => document.fonts.ready);
-    await page.screenshot({ path: info.outputPath('opening.jpg') });
+    await still.evaluate(async (img: HTMLImageElement) => {
+      await Promise.all([document.fonts.ready, img.decode()]);
+    });
+    await captureStill(page, info.outputPath('opening.jpg'));
     await expect(hero.getByRole('link', { name: 'Garage' })).toHaveAttribute('href', '/?car=0');
     await hero.getByRole('link', { name: 'Work', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Selected work' })).toBeInViewport();
@@ -29,7 +43,7 @@ for (const [width, height] of [
         '/cases/' + name.toLowerCase() + '/',
       );
     }
-    await page.screenshot({ path: info.outputPath('work.jpg') });
+    await captureStill(page, info.outputPath('work.jpg'));
     await page.goto('/classic/#contact');
     await expect(page.locator('#contact a[href^="mailto:"]')).toBeInViewport();
     await page.getByRole('link', { name: 'Back to top' }).click();

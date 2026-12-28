@@ -117,6 +117,9 @@ for (const [width, height] of [
     const progress = dinner.getByRole('group', { name: 'Dinner progress' });
     const current = progress.locator('[aria-current="step"]');
     await page.goto('/#project-mrrp');
+    await expect(page).toHaveURL(
+      (url) => url.pathname === '/classic/' && url.hash === '#project-mrrp',
+    );
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator('.studio-route')).toHaveAttribute('data-mode', 'room');
     const bean = page.getByRole('button', { name: 'Pet Bean' });
@@ -220,6 +223,8 @@ for (const [width, height] of [
     await page.evaluate(() => document.getElementById('project-worth')?.scrollIntoView());
     await expect(dinner).toHaveAttribute('data-phase', 'worth');
     await expect(dinner.getByRole('button', { name: 'Favorite', exact: true })).toBeInViewport();
-    await expect(page).toHaveURL((url) => url.pathname === '/' && url.hash === '#project-wherever');
+    await expect(page).toHaveURL(
+      (url) => url.pathname === '/classic/' && url.hash === '#project-wherever',
+    );
   });
 }

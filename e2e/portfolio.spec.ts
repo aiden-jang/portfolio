@@ -213,6 +213,10 @@ for (const width of [1440, 390]) {
       await page.goBack();
       await expect(story).toBeVisible();
       await expect(page.getByRole('dialog')).toHaveCount(0);
+      // Confirm Back restores the interactive globe before starting a new page load.
+      await expect(page.locator('.orbit-feature')).toHaveAttribute('data-globe-phase', 'ready', {
+        timeout: 60_000,
+      });
 
       await page.goto('/?preview=bloomnote:0#project-bloomnote');
       const screenshot = page.getByRole('button', {

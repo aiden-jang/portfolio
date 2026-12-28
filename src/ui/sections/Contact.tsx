@@ -68,12 +68,14 @@ function EmailActions() {
   );
 }
 function SocialLinks() {
+  // WebKit can skip implicit link stops when tabbing from the Copy email button.
   return (
     <nav className="contact-social-links" aria-label="Social profiles">
       {SOCIAL_LINKS.map(({ label, url }) => (
         <a
           key={url}
           href={url}
+          tabIndex={0}
           target="_blank"
           aria-describedby="external-link-hint"
           rel="noopener"

@@ -23,16 +23,21 @@ for (const viewport of [
         const gate = new Promise<void>((resolve) => {
           resume = resolve;
         });
-        await page.route('**/assets/portfolio-*.js', async (route) => {
+        const entry = '**/assets/classic-*.js';
+        await page.route(entry, async (route) => {
           await gate;
           await route.continue();
         });
-        await page.goto('/?car=20', { waitUntil: 'commit' });
         const initial = page.locator('#home-opening-frame');
         let firstTitle, firstImage, firstSource;
         const title = page.locator('#sec-intro h1');
         const art = page.locator('.opening-poster img');
         try {
+          // Prove the entry is blocked before comparing the poster with the hydrated app.
+          await Promise.all([
+            page.waitForRequest(entry),
+            page.goto('/classic/?car=20', { waitUntil: 'commit' }),
+          ]);
           await expect(initial).toBeVisible();
           await expect
             .poll(() => art.evaluate((el) => (el as HTMLImageElement).naturalWidth))
@@ -95,7 +100,7 @@ for (const viewport of [
       await route.continue();
     });
     try {
-      await page.goto('/?car=20', { waitUntil: 'domcontentloaded' });
+      await page.goto('/classic/?car=20', { waitUntil: 'domcontentloaded' });
       const title = page.getByRole('heading', { name: 'Aiden Jang', exact: true });
       await expect(title).toBeVisible();
       const art = page.locator('.opening-poster img');
@@ -164,7 +169,10 @@ test('Behind the render switches finishes and returns focus to Garage @garage-de
   );
   await study.getByRole('button', { name: 'Clay' }).click();
   await expect(study.getByRole('button', { name: 'Clay' })).toHaveAttribute('aria-pressed', 'true');
-  await study.getByText('Behind the render', { exact: true }).click();
+  await study
+    .locator('summary')
+    .filter({ hasText: /^Behind the render$/ })
+    .click();
   await expect(study.getByText(/The floor renders a second view/)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(study).toHaveCount(0);
