@@ -1,14 +1,10 @@
 :root {
   --d0: url(./assets/d0.webp);
   --p0: url(./assets/p0.webp);
-  --d4: url(./assets/d4.webp);
-  --p4: url(./assets/p4.webp);
-  --d5: url(./assets/d5.webp);
-  --p5: url(./assets/p5.webp);
   --earth: url(./assets/earth.webp);
   --f40: url(./assets/f40.webp);
   --rs: url(./assets/rs.webp);
-  --cv: url(./assets/cv.webp);
+  --sl: url(./assets/sl.webp);
 }
 @font-face {
   font-family: Geist;
@@ -770,24 +766,33 @@ dialog p {
   background-image: var(--rs);
 }
 [data-car-pick='2'] .thumb {
-  background-image: var(--cv);
+  background-image: var(--sl);
 }
 
-/* Keep the selected car behind the canvas throughout its fade from still to 3D. */
-.last:has(.garage[data-car='1']) {
-  --chosen: url(./assets/roof-1-wide.webp);
+/* The stage, reduced-motion sections and return to the film share the same car. */
+:root {
+  --garage-still: url(./assets/d4.webp);
+  --contact-still: url(./assets/d5.webp);
 }
-.last:has(.garage[data-car='2']) {
-  --chosen: url(./assets/roof-2-wide.webp);
+:root:has(.garage[data-car='1']) {
+  --garage-still: url(./assets/roof-1-wide.webp);
+  --contact-still: url(./assets/contact-1-wide.webp);
+}
+:root:has(.garage[data-car='2']) {
+  --garage-still: url(./assets/roof-2-wide.webp);
+  --contact-still: url(./assets/contact-2-wide.webp);
 }
 @media (orientation: portrait) {
-  .last:has(.garage[data-car='1']) {
-    --chosen: url(./assets/roof-1-tall.webp);
+  :root {
+    --garage-still: url(./assets/p4.webp);
+    --contact-still: url(./assets/p5.webp);
   }
-  .last:has(.garage[data-car='2']) {
-    --chosen: url(./assets/roof-2-tall.webp);
+  :root:has(.garage[data-car='1']) {
+    --garage-still: url(./assets/roof-1-tall.webp);
+    --contact-still: url(./assets/contact-1-tall.webp);
   }
-}
-.last:has(.garage:not([data-car='0'])) .still {
-  background: var(--chosen) 68% center/cover no-repeat;
+  :root:has(.garage[data-car='2']) {
+    --garage-still: url(./assets/roof-2-tall.webp);
+    --contact-still: url(./assets/contact-2-tall.webp);
+  }
 }

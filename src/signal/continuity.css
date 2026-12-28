@@ -220,7 +220,7 @@
   background: linear-gradient(#060b16bf, transparent 40%, transparent 76%, #030a18db);
 }
 #bridge.poster {
-  background: var(--d5) center/cover;
+  background: var(--contact-still) center/cover;
 }
 @media (max-width: 720px) {
   .openingTrack .works {
@@ -232,9 +232,6 @@
       inset -9vw -7vw 14vw #010717de,
       -0.25vw -0.19vw 1vw #7bcaffb0,
       0 0 8vw #4276cc54;
-  }
-  #bridge.poster {
-    background-image: var(--p5);
   }
   .site .metric .stream {
     width: 88vw;

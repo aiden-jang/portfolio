@@ -1,3 +1,5 @@
+  uniform vec3 lampTint;
+  uniform vec3 lampMount;
 
   uniform sampler2D reflection;
   uniform vec4 region;
@@ -67,6 +69,24 @@
     shade+=.97*gaussian(tire+vec2(0.,1.32),vec2(.26,.30));
     shade+=.16*exp(-pow(abs(place.z+mix(5.3,4.6,river))/.36,2.));
     col=mix(col,vec3(.0004,.0006,.0013),min(.985,shade));
+    // Falloff and streaks share the ground plane so the light does not follow the camera.
+    if(river>.5){
+      vec2 q=world.xz;
+      float dz=q.y-lampMount.y;
+      float r=max(0.,dz);
+      float across=abs(q.x)-(lampMount.x+.065*r);
+      float scatter=.36*aggregate+.29*fine+.25*fleck;
+      float width=.35+.27*r;
+      float pair=exp(-pow(abs(across+.08*scatter)/width,2.));
+      float head=smoothstep(-.35,.85,dz)*exp(-.53*r)*(1.-smoothstep(2.5,5.6,r));
+      float rough=clamp(.68+scatter*1.35+.28*(puddle-.5),.08,1.26);
+      float nearLamp=gaussian(vec2(across,dz-.42),vec2(.52,1.02));
+      float hot=pair*head*.37+.046*nearLamp;
+      float pull=exp(-abs(dz-.18+scatter*.45)*3.2)*exp(-abs(across)*1.43);
+      float red=gaussian(vec2(abs(q.x)-.66,q.y+2.29),vec2(.48,.85));
+      float rear=.075*red+.057*gaussian(vec2(abs(q.x)-.72,q.y+2.37),vec2(1.18,.28));
+      col+=(lampTint*(hot+.063*pull)+vec3(1.,.035,.009)*rear*lampMount.z)*rough*(1.-.84*min(1.,shade));
+    }
     gl_FragColor=vec4(col,1.);
     #include <colorspace_fragment>
   }

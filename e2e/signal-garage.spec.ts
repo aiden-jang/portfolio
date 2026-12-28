@@ -2,6 +2,50 @@ import { expect, test, type Page } from '@playwright/test';
 
 const entry = '/?start=garage';
 
+test('the featured car follows reduced-motion visitors into Contact', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const models: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('.glb')) models.push(request.url());
+  });
+  await page.goto(entry);
+  const stills = () =>
+    page
+      .locator('.last .garage, .last .end')
+      .evaluateAll((sections) =>
+        sections.map((section) => getComputedStyle(section).backgroundImage),
+      );
+  const ferrari = await stills();
+  const picker = page.getByRole('group', { name: 'Featured cars' });
+  await expect(picker.getByRole('button')).toHaveText(['F40', '911 GT3 RS', '300 SL']);
+  let previous = ferrari;
+  for (const [name, id] of [
+    ['Porsche 911 GT3 RS', 18],
+    ['Mercedes 300 SL', 1],
+    ['Ferrari F40', 0],
+  ] as const) {
+    const button = picker.getByRole('button', { name: 'Select ' + name });
+    await button.click();
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.carCopy h2')).toHaveText(name);
+    await expect(page.locator('#inspect')).toHaveAttribute(
+      'href',
+      '/garage/?car=' + id + '&light=blue',
+    );
+    const current = await stills();
+    expect(current).toHaveLength(2);
+    for (const [i, image] of current.entries()) {
+      expect(image).toContain('url(');
+      expect(image).not.toEqual(previous[i]);
+      if (id) expect(image).not.toEqual(ferrari[i]);
+    }
+    previous = current;
+  }
+  expect(previous).toEqual(ferrari);
+  expect(models).toEqual([]);
+});
+
 async function leaveSignal(page: Page) {
   await page.goto(entry);
   await page.evaluate(() => document.fonts.ready);
@@ -78,34 +122,36 @@ test('the separate Garage preserves lighting, camera and photo tools', async ({ 
   await expect(page.locator('.garage #inspect')).toBeInViewport();
 });
 
-test('a phone labels the active light and shows a matching still during loading', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.route('**/models/*.glb', (r) => r.abort());
-  const frames: string[] = [];
-  page.on('request', (r) => {
-    if (r.url().includes('garage-entry/blue-18-')) frames.push(r.url());
-  });
-  await page.goto('/garage/?car=18&light=blue');
-  const menu = page.getByRole('button', { name: /Blue Hour menu/ });
-  await expect(menu).toBeVisible({ timeout: 4500 });
-  await expect(page.locator('.garage-arrival-poster img')).toHaveJSProperty('complete', true);
-  await expect
-    .poll(() =>
+for (const car of [18, 1]) {
+  test('a phone shows the matching Blue Hour still while loading car ' + car, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.route('**/models/*.glb', (r) => r.abort());
+    const frames: string[] = [];
+    page.on('request', (r) => {
+      if (r.url().includes('garage-entry/blue-' + car + '-')) frames.push(r.url());
+    });
+    await page.goto('/garage/?car=' + car + '&light=blue');
+    const menu = page.getByRole('button', { name: /Blue Hour menu/ });
+    await expect(menu).toBeVisible({ timeout: 4500 });
+    await expect(page.locator('.garage-arrival-poster img')).toHaveJSProperty('complete', true);
+    await expect
+      .poll(() =>
+        page
+          .locator('.garage-arrival-poster img')
+          .evaluate((el) => (el as HTMLImageElement).currentSrc),
+      )
+      .toContain('blue-' + car + '-tall');
+    expect(frames).toHaveLength(1);
+    await menu.click();
+    await expect(
       page
-        .locator('.garage-arrival-poster img')
-        .evaluate((el) => (el as HTMLImageElement).currentSrc),
-    )
-    .toContain('blue-18-tall');
-  expect(frames).toHaveLength(1);
-  await menu.click();
-  await expect(
-    page.getByRole('group', { name: 'Garage lighting' }).getByRole('button', { name: 'Blue Hour' }),
-  ).toHaveAttribute('aria-pressed', 'true');
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Retry', exact: true })).toBeVisible();
-});
+        .getByRole('group', { name: 'Garage lighting' })
+        .getByRole('button', { name: 'Blue Hour' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'Retry', exact: true })).toBeVisible();
+  });
+}
 
 test('keyboard visitors can visit both work chapters without a wheel', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });

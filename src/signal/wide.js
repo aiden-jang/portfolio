@@ -7,6 +7,7 @@ import * as T from 'three';
 import { focusPass } from './finish.js';
 import { frontOptics } from './rosso.js';
 import { locationSet } from './location.js';
+import { fitLights, aimLights } from './waterfrontLights.js';
 const angle = T.MathUtils.degToRad;
 const lerp = T.MathUtils.lerp;
 const point = new T.Vector3();
@@ -37,16 +38,20 @@ export function createWideShots(
 
   const fresh = makeCar(model, city, true);
   const headlamps = frontOptics();
-  // Two slots, two positions. The head-on cameras light the front pair,
-  // the rooftop and wing light the rear. No cut needs both at once.
+  // Reuse two point lights for every shot. At the waterfront they stay at the
+  // rear while the front optics and pavement supply the headlight glow.
   const lights = fresh.car.children.filter((o) => o.isPointLight);
   const rear = lights.map((o) => o.clone());
   const front = headlamps.children.filter((o) => o.isPointLight);
   for (const lamp of front) headlamps.remove(lamp);
-  fresh.car.add(headlamps);
-  function lightCar(back, nose) {
+  const reflections = new T.Group();
+  fitLights(reflections, 0);
+  fresh.car.add(headlamps, reflections);
+  reflections.visible = false;
+  function lightCar(back, nose, atWaterfront = false) {
     fresh.tail(back);
-    headlamps.visible = nose;
+    headlamps.visible = nose || atWaterfront;
+    reflections.visible = atWaterfront;
     for (let i = 0; i < lights.length; i++) {
       const lamp = lights[i],
         source = (nose ? front : rear)[i];
@@ -155,7 +160,8 @@ export function createWideShots(
 
     fresh.car.visible = ferrari;
     fresh.lenses.visible = true;
-    lightCar(true, false);
+    lightCar(true, false, ferrari);
+    aimLights(waterfront.uniforms, state.car);
     fresh.paint.uniforms.profile.value = 5;
 
     fresh.halo.opacity = 0.17 + 0.31 * framing;

@@ -311,11 +311,11 @@ canvas.ready {
   display: block;
 }
 .stage .still {
-  background: var(--d4) center/cover;
+  background: var(--garage-still) center/cover;
   opacity: calc(1 - var(--dissolve));
 }
 .stage .horizon {
-  background: var(--d5) center/cover;
+  background: var(--contact-still) center/cover;
   opacity: var(--dissolve);
 }
 .stage .wash {
@@ -375,6 +375,7 @@ canvas.ready {
   font-size: 5.5vw;
 }
 #loading {
+  font-variant-numeric: tabular-nums;
   display: block;
   font: 12px Mono;
   letter-spacing: 0.01em;
@@ -751,12 +752,6 @@ dialog a.line {
   .site .garage {
     padding-top: calc(var(--nav) + 1vh);
   }
-  .stage .still {
-    background-image: var(--p4);
-  }
-  .stage .horizon {
-    background-image: var(--p5);
-  }
   .stage .wash {
     background: linear-gradient(
       #060b16 3%,
@@ -914,12 +909,12 @@ dialog a.line {
   .last .garage {
     background:
       linear-gradient(90deg, #060b16d9, transparent),
-      var(--d4) center/cover;
+      var(--garage-still) center/cover;
   }
   .last .end {
     background:
       linear-gradient(#060b16c9, transparent 65%, #060b16),
-      var(--d5) center/cover;
+      var(--contact-still) center/cover;
     margin: 0;
   }
   .last .hello {
@@ -929,7 +924,7 @@ dialog a.line {
   .last .garage:not([data-car='0']) {
     background:
       linear-gradient(#060b16cf, transparent 48%, transparent 68%, #060b16d9),
-      var(--chosen) 68% center/cover no-repeat;
+      var(--garage-still) 68% center/cover no-repeat;
   }
 }
 
@@ -961,6 +956,9 @@ body .filmControl[hidden] {
 .site .garage:not([data-car='0']) h2 {
   max-width: 41vw;
 }
+.site .garage[data-car='2'] h2 {
+  max-width: 49vw;
+}
 @media (max-width: 720px) {
   .storyIntro h2 {
     font-size: 14.8vw;
@@ -977,6 +975,9 @@ body .filmControl[hidden] {
   .site .garage:not([data-car='0']) h2 {
     max-width: 88vw;
   }
+  .site .garage[data-car='2'] h2 {
+    max-width: none;
+  }
   .site .last {
     --screen: max(100dvh, 540px);
   }
@@ -992,12 +993,12 @@ body .filmControl[hidden] {
   .last .garage {
     background:
       linear-gradient(#060b16b8 20%, transparent 58%, #060b16),
-      var(--p4) 50% 83% / cover;
+      var(--garage-still) 50% 83% / cover;
   }
   .last .end {
     background:
       linear-gradient(#060b16a6, transparent 65%, #060b16),
-      var(--p5) center/cover;
+      var(--contact-still) center/cover;
   }
 }
 @media (max-width: 720px) and (orientation: landscape) {
@@ -1087,6 +1088,6 @@ body .filmControl[hidden] {
   .last .garage:not([data-car='0']) {
     background:
       linear-gradient(90deg, #060b16dc, transparent 62%),
-      var(--chosen) 77% center/cover no-repeat;
+      var(--garage-still) 77% center/cover no-repeat;
   }
 }

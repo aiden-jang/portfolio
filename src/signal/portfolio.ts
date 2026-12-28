@@ -59,7 +59,7 @@ document.querySelector('.indexLink sup')!.textContent = String(WORK_INDEX_PROJEC
 export const cars = [
   { id: 0, name: 'Ferrari F40', model: 'ferrari-f120-f40.glb' },
   { id: 18, name: 'Porsche 911 GT3 RS', model: 'porsche-992-gt3-rs.glb' },
-  { id: 20, name: 'Corvette C8.R', model: 'corvette-c8r-tf-sport.glb' },
+  { id: 1, name: 'Mercedes 300 SL', model: 'mercedes-benz-w198-300-sl.glb' },
 ] as const;
 const licenses = document.querySelector('.licenses')!;
 for (const car of cars) {

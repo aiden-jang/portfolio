@@ -1,4 +1,5 @@
 import { cars } from './portfolio';
+import { prepareCar } from './waterfrontLights.js';
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -32,7 +33,7 @@ export async function loadCar(index, onProgress) {
       if (m.roughness > 0.85) m.roughness = 0.73;
     }
   });
-  return scene;
+  return prepareCar(scene, index);
 }
 
 export function track(camera, box, state) {

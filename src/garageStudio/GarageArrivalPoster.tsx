@@ -23,7 +23,7 @@ export function GarageArrivalPoster({ car }: { car: number }) {
     defaultView &&
     themeName === 'blue' &&
     light === 'night' &&
-    [0, 18, 20].includes(car)
+    [0, 1, 18, 20].includes(car)
   ) {
     const entry = '/showroom/garage-entry/blue-' + car;
     // WebKit can start the img request before React attaches the picture sources.

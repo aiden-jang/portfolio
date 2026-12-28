@@ -169,6 +169,8 @@ export function locationSet(isRiver, plate, sidePlate = plate) {
     plate: { value: plate },
     revised: { value: 0 },
     profile: { value: 0 },
+    lampTint: { value: new T.Color() },
+    lampMount: { value: new T.Vector3() },
     localFrame: { value: set.matrixWorld.clone().invert() },
     river: { value: Number(isRiver) },
     time: { value: 0 },

@@ -52,6 +52,14 @@ export function garageControls({ load, refresh, unavailable }) {
         { duration: 420 },
       );
   }
+  async function loadSelection(n) {
+    if (!n || models.has(n) || unavailable()) return;
+    const { loadCar } = await import('./tracking.js');
+    const model = await loadCar(n, (p) => {
+      status.textContent = 'Loading ' + names[n] + ' · ' + Math.round(p * 100) + '%';
+    });
+    models.set(n, model);
+  }
   async function pick(n, button, restore = false) {
     if (switching || (n === cam.car && !restore && !status.textContent)) return;
     target(n);
@@ -65,16 +73,8 @@ export function garageControls({ load, refresh, unavailable }) {
     button.setAttribute('aria-busy', 'true');
     status.textContent = 'Loading ' + names[n] + '…';
     try {
-      await load();
-      if (n && !models.has(n) && !unavailable()) {
-        const { loadCar } = await import('./tracking.js');
-        models.set(
-          n,
-          await loadCar(n, (p) => {
-            status.textContent = 'Loading ' + Math.round(p * 100) + '%';
-          }),
-        );
-      }
+      // Returning from Explore Garage can require both the renderer and a second car.
+      await Promise.all([load(), loadSelection(n)]);
       status.textContent = '';
       if (unavailable() || reduced.matches) {
         makeSelection(n);
@@ -89,7 +89,7 @@ export function garageControls({ load, refresh, unavailable }) {
         return;
       }
       delete q('.last').dataset.poster;
-      if (!before) await move(610, (u) => (cam.match = u));
+      if (!before && cam.travel < 0.96) await move(610, (u) => (cam.match = u));
       await frame();
       if (currentSurface() !== final) {
         makeSelection(n);
@@ -114,7 +114,7 @@ export function garageControls({ load, refresh, unavailable }) {
       }).finished;
       cover.remove();
       if (buffered) cover.width = 1;
-      if (!n) await move(680, (u) => (cam.match = 1 - u));
+      if (!n && cam.travel < 0.96) await move(680, (u) => (cam.match = 1 - u));
       else cam.match = 0;
     } catch (error) {
       target(cam.car);
