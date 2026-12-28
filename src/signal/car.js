@@ -55,7 +55,7 @@ export function makeCar(model, city, refined) {
       material.metalness = 0.08;
       material.onBeforeCompile = (shader) => {
         shader.uniforms.glassAngle = paint.uniforms.profile || { value: 0 };
-        shader.uniforms.cityReflection = { value: city };
+        shader.uniforms.cityReflection = paint.uniforms.city || { value: city };
         shader.vertexShader =
           'varying vec3 pane;\n' +
           shader.vertexShader.replace(
@@ -101,7 +101,7 @@ export function makeCar(model, city, refined) {
       material.envMapIntensity = 0.53;
     }
   });
-  if (refined) polish(model);
+  if (refined) polish(model, paint.uniforms);
   car.add(model);
   const lenses = fitLenses(car, true);
   const halo = bloomMaterial(refined);

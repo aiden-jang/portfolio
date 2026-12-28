@@ -122,7 +122,17 @@
       c+=vec3(.136,.196,.335)*softbox*up*shade;
       c+=vec3(.054,.092,.18)*strip(ray.z+.245,.046)*shoulder;
     }
-    if(profile==5.)c+=vec3(.65,.188,.053)*smoothstep(.70,.975,grazing)*smoothstep(.75,1.,P.y);
+    if(profile==5.){
+      vec3 image=waterfrontReflection(city,ray,P,.86);
+      float bodyRoll=ray.y+.54*(P.y-.688);
+      float edge=smoothstep(.42,.92,side);
+      float coat=.085+.13*pow(grazing,3.)+.045*edge;
+      c*=vec3(1.03,.74,.78);
+      c+=vec3(.012,.006,.011)*up;
+      c+=image*coat*(.23+.77*shade)*(1.-.28*wing);
+      c+=strip(bodyRoll-.214,.056)*vec3(.023,.051,.099)*edge;
+      c+=vec3(.55,.198,.083)*smoothstep(.70,.975,grazing)*smoothstep(.75,1.,P.y);
+    }
     float spill=spark(vec3(abs(P.x),P.yz)-vec3(.728,.655,-2.17),vec3(.139,.122,.08))+
            .78*spark(vec3(abs(P.x),P.yz)-vec3(.551,.651,-2.18),vec3(.12,.11,.08));
     float lip=strip(P.y-.51,.007)+strip(P.y-.77,.005);

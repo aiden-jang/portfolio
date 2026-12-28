@@ -1,4 +1,5 @@
 import fragmentShaderSource from './shaders/paint.glsl?raw';
+import waterfront from './shaders/waterfront.glsl?raw';
 import * as T from 'three';
 
 // Two optical layers. A pigmented base with a dielectrically coated surface.
@@ -13,7 +14,7 @@ const vertexShader = `
     gl_Position=projectionMatrix*viewMatrix*at;
   }
 `;
-const fragmentShader = fragmentShaderSource;
+const fragmentShader = waterfront + fragmentShaderSource;
 export function rosso(city) {
   return new T.ShaderMaterial({
     uniforms: { city: { value: city }, profile: { value: 0 } },
@@ -23,7 +24,7 @@ export function rosso(city) {
   });
 }
 
-export function polish(model) {
+export function polish(model, uniforms) {
   model.traverse((part) => {
     if (!part.isMesh) return;
     const m = part.material;
@@ -34,6 +35,8 @@ export function polish(model) {
       m.roughness = 0.304;
       m.envMapIntensity = 0.68;
       m.onBeforeCompile = (s) => {
+        s.uniforms.rimProfile = uniforms.profile;
+        s.uniforms.rimSky = uniforms.city;
         s.vertexShader =
           'varying vec3 rimPos;\n' +
           s.vertexShader.replace(
@@ -41,7 +44,8 @@ export function polish(model) {
             '#include <begin_vertex>\n rimPos=(modelMatrix*vec4(position,1.)).xyz;',
           );
         s.fragmentShader =
-          'varying vec3 rimPos;\n' +
+          'varying vec3 rimPos;\nuniform float rimProfile;\nuniform sampler2D rimSky;\n' +
+          waterfront +
           s.fragmentShader.replace(
             '#include <opaque_fragment>',
             `
@@ -52,6 +56,15 @@ export function polish(model) {
           outgoingLight*=cut*(.52+.48*fade)*(1.+polishLine);
           outgoingLight+=vec3(.038,.065,.098)*smoothstep(.215,.243,r)*fade*cut;
           outgoingLight+=vec3(.021,.028,.039)*cut*fade*smoothstep(.905,.962,abs(rimPos.x));
+          if(rimProfile==5.){
+            vec3 n=inverseTransformDirection(normal,viewMatrix);
+            vec3 ray=reflect(normalize(rimPos-cameraPosition),n);
+            vec3 light=waterfrontReflection(rimSky,ray,rimPos,.62);
+            float lip=smoothstep(.201,.226,r);
+            float bevel=exp(-abs(r-.219)*245.);
+            outgoingLight*=mix(.64,1.06,smoothstep(.045,.19,r));
+            outgoingLight+=(light*(.18+.44*lip)+vec3(.12,.125,.136)*bevel)*fade*cut;
+          }
           #include <opaque_fragment>`,
           );
       };

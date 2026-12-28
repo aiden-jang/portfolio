@@ -7,7 +7,7 @@ import * as T from 'three';
 import { focusPass } from './finish.js';
 import { frontOptics } from './rosso.js';
 import { locationSet } from './location.js';
-import { fitLights, aimLights } from './waterfrontLights.js';
+import { fitLights, aimLights, prepareCar } from './waterfrontLights.js';
 const angle = T.MathUtils.degToRad;
 const lerp = T.MathUtils.lerp;
 const point = new T.Vector3();
@@ -109,6 +109,7 @@ export function createWideShots(
       ? 'night-plus'
       : safari && new URLSearchParams(location.search).get('contact');
   const animated = variant === 'river' || variant === 'night' || variant === 'night-plus';
+  const rigs = new WeakMap();
   let alternate, harbor, pending, loading;
   function prepareHarbor() {
     loading ??= import('./harbor.js')
@@ -147,11 +148,17 @@ export function createWideShots(
     const reverse = camera.position.x < -0.5;
     railing.visible = !reverse;
     apron.visible = reverse;
-    if (alternate !== state.model) {
+    const { model, car } = state;
+    if (model && !rigs.has(model)) {
+      const rig = prepareCar(model, car, river);
+      sharePrograms(rig);
+      rigs.set(model, rig);
+    }
+    const next = rigs.get(model);
+    if (alternate !== next) {
       if (alternate) scene.remove(alternate);
-      alternate = state.model;
+      alternate = next;
       if (alternate) {
-        sharePrograms(alternate);
         scene.add(alternate);
         alternate.updateMatrixWorld(true);
       }
@@ -162,6 +169,7 @@ export function createWideShots(
     fresh.lenses.visible = true;
     lightCar(true, false, ferrari);
     aimLights(waterfront.uniforms, state.car);
+    fresh.paint.uniforms.city.value = river;
     fresh.paint.uniforms.profile.value = 5;
 
     fresh.halo.opacity = 0.17 + 0.31 * framing;
@@ -193,6 +201,8 @@ export function createWideShots(
     if (alternate) alternate.visible = false;
     low.intensity = 0.19;
     const isRiver = id === 5;
+    fresh.paint.uniforms.city.value = isRiver ? river : city;
+    if (isRiver) aimLights(waterfront.uniforms, 0);
     const insert = id === 3;
     const testAngle = boxes[0].angle;
     const yaw =

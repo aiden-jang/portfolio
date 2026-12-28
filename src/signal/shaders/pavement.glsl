@@ -1,5 +1,8 @@
   uniform vec3 lampTint;
   uniform vec3 lampMount;
+  uniform vec3 frontTire;
+  uniform vec3 rearTire;
+  uniform vec3 bodyBounce;
 
   uniform sampler2D reflection;
   uniform vec4 region;
@@ -16,6 +19,19 @@
     float w=.038+.030*clamp(t,0.,1.);
     return strength*(.76*exp(-axis*axis/(w*w))+.24*exp(-axis*axis/(w*w*4.8)));
   }
+  // Wheel centers and tread widths are measured on the normalized cars.
+  float waterfrontShade(vec2 road){
+    vec2 p=vec2(abs(road.x),road.y);
+    float halfWidth=max(frontTire.x,rearTire.x)-.11;
+    vec2 foot=max(abs(p)-vec2(halfWidth,1.68),vec2(0.));
+    float body=.64*gaussian(foot,vec2(.32,.45))+.24*gaussian(foot,vec2(.73,.78));
+    vec2 front=p-frontTire.xy;
+    vec2 rear=p-rearTire.xy;
+    float tread=gaussian(front,vec2(frontTire.z+.042,.139))+gaussian(rear,vec2(rearTire.z+.042,.15));
+    float occlusion=gaussian(front,vec2(.22,.37))+gaussian(rear,vec2(.26,.40));
+    return body+(.44*tread+.27*occlusion)*(1.-.52*body);
+  }
+
   void main(){
     float d=mix(8.85,21.55,river);
     float deckDepth=place.z>3.?3.+1.6*(1.-exp(-(place.z-3.)/1.6)):place.z;
@@ -61,17 +77,26 @@
         col+=vec3(.0025,.005,.010)*wet*(.58+aggregate);
       }
     }
-    // Contact shadows are fixed to the tyre patches and the underside of the car.
-    vec2 foot=max(abs(world.xz)-vec2(.71,1.81),vec2(0.));
-    float shade=.83*gaussian(foot,vec2(.43,.48))+.23*gaussian(foot,vec2(.8,.83));
-    vec2 tire=vec2(abs(world.x)-.802,world.z);
-    shade+=.86*gaussian(tire-vec2(0.,1.14),vec2(.26,.29));
-    shade+=.97*gaussian(tire+vec2(0.,1.32),vec2(.26,.30));
-    shade+=.16*exp(-pow(abs(place.z+mix(5.3,4.6,river))/.36,2.));
-    col=mix(col,vec3(.0004,.0006,.0013),min(.985,shade));
-    // Falloff and streaks share the ground plane so the light does not follow the camera.
-    if(river>.5){
+    float barrier=.16*exp(-pow(abs(place.z+mix(5.3,4.6,river))/.36,2.));
+    if(river<.5){
+      vec2 foot=max(abs(world.xz)-vec2(.71,1.81),vec2(0.));
+      float shade=.83*gaussian(foot,vec2(.43,.48))+.23*gaussian(foot,vec2(.8,.83));
+      vec2 tire=vec2(abs(world.x)-.802,world.z);
+      shade+=.86*gaussian(tire-vec2(0.,1.14),vec2(.26,.29));
+      shade+=.97*gaussian(tire+vec2(0.,1.32),vec2(.26,.30));
+      col=mix(col,vec3(.0004,.0006,.0013),min(.985,shade+barrier));
+    }else{
       vec2 q=world.xz;
+      float shade=waterfrontShade(q)+barrier;
+      col=mix(col,vec3(.0003,.0004,.0009),min(.988,shade));
+
+      // Diffuse paint bounce softens into the uneven pavement beside each sill.
+      float lateral=max(0.,abs(q.x)-.86);
+      float grain=.33*aggregate+.65*fine+.89*fleck;
+      float band=gaussian(vec2(lateral,q.y),vec2(.47,2.1))*(1.-smoothstep(1.63,2.28,abs(q.y)));
+      col+=bodyBounce*band*(.32+puddle*.39+grain*.55)*(1.-min(1.,shade));
+
+      // Falloff and streaks share the ground plane so the light does not follow the camera.
       float dz=q.y-lampMount.y;
       float r=max(0.,dz);
       float across=abs(q.x)-(lampMount.x+.065*r);
