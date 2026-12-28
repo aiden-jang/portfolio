@@ -89,9 +89,9 @@ const porscheGlass = new Set([
 function porsche(mesh) {
   const mat = mesh.material;
   if (mat.name === 'Wheel_Paint_Red_35') {
-    // The livery lives in the base color map. Keep the surface detail under the titanium finish.
+    // Remove the livery from the base color while preserving surface detail in the champagne paint.
     mat.map = null;
-    mat.color.set(0x96a1a9);
+    mat.color.set(0xd1b78d);
     mat.roughness = 0.223;
     mat.metalness = 0.41;
     mat.envMapIntensity = 1.32;
