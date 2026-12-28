@@ -565,7 +565,7 @@ dialog p {
   font-size: 0.8em;
   color: #ffeee3;
 }
-.restored mark {
+.linecode mark:empty {
   display: none;
 }
 .restored .edt:before {

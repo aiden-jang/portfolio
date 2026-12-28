@@ -58,7 +58,7 @@
   border-color: rgba(255, 137, 90, var(--underline, 1));
   box-decoration-break: clone;
 }
-.site .works .passage .editor.restored .status span {
+.site .works .passage .editor.restored .status > span {
   font: inherit;
 }
 .site .works .passage .source .status .undo {
@@ -75,9 +75,6 @@
 .site .works .passage .source .restored .edt:before {
   box-shadow: 0 0 12px #79efae80;
 }
-.site .works .passage .sounding button:after {
-  bottom: 5px;
-}
 .optic {
   display: none;
 }
@@ -93,7 +90,7 @@
   .site .works .passage .source .editor .editrow {
     font-size: 1.22em;
   }
-  .site .works .passage .source .editor.restored .status span {
+  .site .works .passage .source .editor.restored .status > span {
     font-size: 10px;
   }
   .site .works .passage .source .editor .file,
@@ -341,9 +338,6 @@
   }
   .site .works .passage .sounding {
     gap: 1.7vw;
-  }
-  .site .works .passage .sounding button {
-    min-height: 40px;
   }
   [data-look='c'] .site .works.tracking .passage .source {
     display: grid;

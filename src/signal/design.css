@@ -180,9 +180,6 @@
 .works .fallback .sphere {
   background: var(--earth) center/157% auto no-repeat;
 }
-.works .scale {
-  display: none;
-}
 .site .works .planet i:nth-child(4) {
   inset: var(--y) auto auto var(--x);
   width: 1px;
@@ -306,13 +303,6 @@
 .sounding button[aria-pressed='true'] {
   color: var(--ink);
 }
-.sounding button[aria-pressed='true']:after {
-  content: '';
-  height: 1px;
-  background: var(--em);
-  position: absolute;
-  inset: auto 0 8px;
-}
 .sounding output {
   font: 430 clamp(17px, 1.62vw, 31px)/1 Geist;
   letter-spacing: -0.045em;
@@ -379,7 +369,7 @@
   color: #ffc69c;
   border-bottom: 1px solid #ff885f;
 }
-.works .editor.restored .status span {
+.works .editor.restored .status > span {
   color: #9ad8c3;
 }
 .works .editor.restored .status {
@@ -717,7 +707,7 @@
     font-size: clamp(13px, 3.38vw, 17px);
     min-height: 47px;
   }
-  .site .works .editor.restored .status span {
+  .site .works .editor.restored .status > span {
     font-size: 10px;
   }
   .site .works .planet .geo {
@@ -857,7 +847,7 @@
   }
 }
 @media (max-width: 365px) {
-  .site .works .editor.restored .status span {
+  .site .works .editor.restored .status > span {
     font-size: 9px;
   }
   .site .works .detailLinks {

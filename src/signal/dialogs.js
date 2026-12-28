@@ -119,25 +119,5 @@ export function dialogs(navigate, queue) {
       navigate(b.dataset.go);
     } else if (b.hasAttribute('data-return')) back();
     else if (b.dataset.story) show(b.dataset.story, b);
-    else if (b.hasAttribute('data-undo')) {
-      queue();
-      const undo = !b.closest('.editor').classList.contains('restored');
-      all('.editor').forEach((editor) => {
-        editor.classList.toggle('restored', undo);
-        editor.querySelector('.status span').textContent = undo
-          ? 'Agent notified · edit_reverted'
-          : '';
-        if (!reduced.matches)
-          editor.querySelector('.editrow').animate(
-            [
-              { opacity: 0.5, translate: '0 2px' },
-              { opacity: 1, translate: '0 0' },
-            ],
-            { duration: 330, easing: 'ease-out' },
-          );
-        editor.querySelector('.edt').textContent = undo ? 'Restored' : 'Agent edit';
-        editor.querySelector('.undo').textContent = undo ? '↷  Redo edit' : '↶  Undo edit';
-      });
-    }
   });
 }

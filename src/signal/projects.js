@@ -2,6 +2,7 @@ import { kamchatkaExample } from '../data/kamchatkaExample';
 import { section, reduced } from './opening.js';
 import { progressive } from './pacing.js';
 import { jump } from './chapters.js';
+import { ease, mix } from './interpolation.js';
 const one = (s) => document.querySelector(s);
 const orbit = one('.works .orbit'),
   planet = one('.works .planet');
@@ -48,23 +49,82 @@ planet.style.setProperty('--y', y * 100 + '%');
     addEventListener('scroll', prefetch, { passive: true, once: true });
   }
 }
-const reportButtons = document.querySelectorAll('[data-report]');
-function reading(index) {
-  reportButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
-  const out = one('.sounding output span');
-  out.textContent = kamchatkaExample.sources[index].depthKm.toFixed(1);
-  if (!reduced.matches) {
-    out.animate(
-      [
-        { opacity: 0.2, transform: 'translateY(5px)' },
-        { opacity: 1, transform: 'translateY(0)' },
-      ],
-      { duration: 400, easing: 'ease-out' },
-    );
-    one('.planet i:nth-child(4)').animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 420 });
-  }
+// Case-study history replays these controls with click(). Only play motion for user input.
+function motion() {
+  let frame;
+  return (event, duration, render) => {
+    cancelAnimationFrame(frame);
+    if (!event.isTrusted || reduced.matches || !duration) return render(1);
+    const start = performance.now();
+    function tick() {
+      const t = reduced.matches ? 1 : Math.min(1, (performance.now() - start) / duration);
+      render(t);
+      if (t < 1) frame = requestAnimationFrame(tick);
+    }
+    tick();
+  };
 }
-reportButtons.forEach((b, i) => b.addEventListener('click', () => reading(i)));
+
+const reportButtons = document.querySelectorAll('[data-report]');
+const out = one('.sounding output span');
+const announcement = one('.sounding [role=status]');
+const needle = one('.depthGauge .needle');
+const compare = motion();
+function depth(km) {
+  const value = km.toFixed(1);
+  if (out.textContent !== value) out.textContent = value;
+  needle.style.top = (km / 80) * 100 + '%';
+}
+depth(kamchatkaExample.sources[0].depthKm);
+reportButtons.forEach((button, index) => {
+  button.addEventListener('click', (event) => {
+    if (button.getAttribute('aria-pressed') === 'true') return;
+    reportButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+    const start = Number(out.textContent);
+    const { name, depthKm } = kamchatkaExample.sources[index];
+    compare(event, 440, (t) => {
+      depth(mix(start, depthKm, ease(t, 0, 1)));
+      if (t === 1) announcement.textContent = name + ' reported depth ' + out.textContent + ' km';
+    });
+  });
+});
+
+export function wireEditor(editor, invalidate) {
+  const mark = editor.querySelector('mark');
+  const edit = mark.textContent;
+  const button = editor.querySelector('.undo');
+  const status = editor.querySelector('.status > span');
+  const badge = editor.querySelector('.edt');
+  const caret = editor.querySelector('.caret');
+  const update = motion();
+  let blink;
+  button.addEventListener('click', (event) => {
+    // Commit the selection immediately so opening a case mid-edit carries the correct state.
+    const undo = editor.classList.toggle('restored');
+    button.querySelector('span').textContent = undo ? 'Redo edit' : 'Undo edit';
+    status.textContent = '';
+    const from = mark.textContent.length;
+    const to = undo ? 0 : edit.length;
+    blink?.cancel();
+    editor.classList.add('editing');
+    update(event, Math.abs(to - from) * 38, (t) => {
+      const length = Math.round(mix(from, to, t));
+      if (length !== mark.textContent.length) mark.textContent = edit.slice(0, length);
+      if (t < 1) return;
+      editor.classList.remove('editing');
+      badge.textContent = undo ? 'Restored' : 'Agent edit';
+      status.textContent = undo ? 'Agent notified · edit_reverted' : '';
+      if (event.isTrusted && !reduced.matches) {
+        blink = caret.animate(
+          [{ opacity: 1, easing: 'step-end' }, { opacity: 0 }, { opacity: 0 }],
+          { duration: 780, iterations: 2 },
+        );
+      }
+      invalidate();
+    });
+  });
+}
+
 for (const button of document.querySelectorAll('[data-project]')) {
   button.onclick = () => jump(button.dataset.project);
 }

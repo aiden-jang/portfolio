@@ -1,0 +1,187 @@
+/* The map pin is the surface reference. The eight intervals below it each span 10 km. */
+.depthGauge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: clamp(56px, min(24svh - 58px, 48svh - 14.5vw - 24px), 184px);
+  opacity: var(--rings, 1);
+  pointer-events: none;
+  background: linear-gradient(transparent 1.2em, #f7ab8e7a 2em, #ffe2db42 90%, transparent);
+}
+.depthGauge::before {
+  position: absolute;
+  content: '';
+  inset: 0 auto 0 0;
+  width: 8px;
+  background:
+    linear-gradient(#ffe1ce85 1px, transparent 1px) 0 0 / 8px 25%,
+    linear-gradient(#ffe1ce60 1px, transparent 1px) 0 0 / 4px 12.5% repeat-y;
+  mask-image: linear-gradient(transparent 1.25em, #000 2.1em, #000 85%, transparent);
+}
+.needle {
+  position: absolute;
+  left: -5px;
+  width: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, #ff804b, #ffcf8a 26%, #ff8658 65%, transparent);
+  box-shadow: 0 0 10px #ff6526a1;
+}
+.needle::before {
+  content: '';
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  top: -2px;
+  left: 3px;
+  border-radius: 50%;
+  background: #ffdfaf;
+  box-shadow:
+    0 0 5px #ff7c45,
+    0 0 13px 3px #ff531975;
+}
+.agencies {
+  display: grid;
+  grid-template-columns: repeat(2, clamp(58px, 4.4vw, 90px));
+  position: relative;
+  isolation: isolate;
+}
+.agencies::before,
+.agencies::after {
+  content: '';
+  position: absolute;
+  inset: 4px 0;
+  border-radius: 5px;
+  z-index: -1;
+}
+.agencies::before {
+  box-shadow: inset 0 0 0 1px #c3ddff30;
+  background: #050b163d;
+}
+.agencies::after {
+  width: 50%;
+  background: linear-gradient(#ffd4b811, #ff985d20);
+  box-shadow: inset 0 -1.5px #ff875d;
+}
+.agencies:has([data-report='1'][aria-pressed='true'])::after {
+  transform: translateX(100%);
+}
+.agencies button {
+  border-radius: 4px;
+  touch-action: manipulation;
+}
+.site .works .sounding output {
+  min-width: 3.8em;
+  white-space: nowrap;
+}
+@media (max-width: 374px), (max-height: 550px) {
+  .agencies {
+    grid-template-columns: repeat(2, 49px);
+  }
+}
+/* On portrait screens the two buttons sit directly below the moving needle. */
+@media (max-width: 720px) and (orientation: portrait) {
+  .depthGauge {
+    height: clamp(56px, min(24svh - 58px, 47svh - 21vw - 135px), 184px);
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .depthGauge {
+    height: 66px;
+  }
+}
+
+.works .editor .status .undo {
+  display: inline-flex;
+  gap: 0.55em;
+  align-items: center;
+  justify-content: flex-end;
+  touch-action: manipulation;
+}
+.undo svg {
+  width: 1.06em;
+  height: 1.06em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.restored .undo svg {
+  scale: -1 1;
+}
+.editrow .caret {
+  display: inline-block;
+  vertical-align: -0.15em;
+  width: 0;
+  height: 1.03em;
+  opacity: 0;
+  pointer-events: none;
+}
+.editrow .caret::before {
+  content: '';
+  display: block;
+  height: 100%;
+  width: max(1px, 0.055em);
+  background: #ffbe8b;
+  box-shadow: 0 0 0.32em #ff734285;
+}
+.editing .caret {
+  opacity: 1;
+}
+.works .editor:has(.undo:focus-visible) .editrow mark,
+.works .editor.editing .editrow mark {
+  color: #ffdfc1;
+  box-shadow: inset 0 -1.15em #fc824b1f;
+}
+.works :is(.agencies button, .undo):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .agencies button:hover {
+    color: var(--ink);
+    background-color: #c5daff0b;
+  }
+  .works .editor .status .undo:hover {
+    color: var(--ink);
+  }
+  .works .editor:has(.undo:hover) .editrow mark {
+    color: #ffdfc1;
+    box-shadow: inset 0 -1.15em #fc824b1f;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .agencies::after {
+    transition: transform 350ms var(--ease);
+  }
+  .agencies button,
+  .works .editor .editrow mark {
+    transition:
+      color 180ms,
+      background-color 180ms,
+      box-shadow 180ms;
+  }
+  .agencies button:active {
+    background-color: #ffcba41f;
+  }
+  .source .editor.restored:not(.editing) .status > span {
+    animation: delivered 310ms var(--ease);
+  }
+  .source .editor.restored:not(.editing) .edt::before {
+    animation: received 520ms var(--ease);
+  }
+}
+@keyframes received {
+  30% {
+    box-shadow:
+      0 0 0 0.35em #8eeab62e,
+      0 0 1.2em #79efae;
+  }
+}
+@keyframes delivered {
+  from {
+    opacity: 0;
+    translate: 0 3px;
+  }
+}

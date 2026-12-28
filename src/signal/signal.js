@@ -1,6 +1,7 @@
 import { render, tried, prepareLens } from './projection.js';
 import { clip, ease, mix } from './interpolation.js';
 import { trace } from './pulse.js';
+import { wireEditor } from './projects.js';
 // Both the upward and downward camera move are a pure function of scroll.
 // No delayed callbacks own a frame. Interruptions immediately change direction.
 const $ = (s) => document.querySelector(s);
@@ -50,7 +51,7 @@ new ResizeObserver(() => {
     invalidate();
 }).observe(source);
 media.addEventListener('change', invalidate);
-box.querySelector('.undo').addEventListener('click', () => queueMicrotask(invalidate));
+wireEditor(box, invalidate);
 const set = (node, key, v) => node.style.setProperty('--' + key, v);
 const fade = (node, n) => {
   const v = n.toFixed(4);
