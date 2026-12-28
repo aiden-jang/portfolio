@@ -16,9 +16,9 @@ const vertexShader = `
   }
 `;
 const fragmentShader = waterfront + terrace + fragmentShaderSource;
-export function rosso(city) {
+export function rosso(city, district) {
   return new T.ShaderMaterial({
-    uniforms: { city: { value: city }, profile: { value: 0 } },
+    uniforms: { city: { value: city }, district: { value: district }, profile: { value: 0 } },
     vertexShader,
     fragmentShader,
     side: T.DoubleSide,
@@ -68,7 +68,7 @@ export function polish(model, uniforms) {
             if(rimProfile!=5.){
               outgoingLight/=1.+1.8*outgoingLight;
               light+=vec3(.031,.048,.092)*smoothstep(.04,.68,ray.y);
-              light*=.71;
+              light*=.51;
             }
             outgoingLight*=mix(.64,1.06,smoothstep(.045,.19,r));
             outgoingLight+=(light*(.18+.44*lip)+vec3(.12,.125,.136)*bevel)*fade*cut;
@@ -91,6 +91,44 @@ export function polish(model, uniforms) {
     if (m.name === 'Headlight_Glass') {
       m.roughness = 0.18;
       m.envMapIntensity = 1.4;
+    }
+    if (m.name === 'Headlight_Glass' || m.name === 'material_14') {
+      // The lower reflectors sit behind a separate curved fairing.
+      m.onBeforeCompile = (s) => {
+        s.uniforms.angleId = uniforms.profile;
+        s.vertexShader =
+          'varying vec3 optic;\n' +
+          s.vertexShader.replace(
+            '#include <begin_vertex>',
+            '#include <begin_vertex>\n optic=(modelMatrix*vec4(position,1.)).xyz;',
+          );
+        s.fragmentShader =
+          'varying vec3 optic;\nuniform float angleId;\n' +
+          s.fragmentShader.replace(
+            '#include <opaque_fragment>',
+            `
+          if(angleId!=5.&&optic.z>1.88&&optic.y<.51&&abs(optic.x)>.536){
+            if(abs(optic.x)>.645) {
+              vec2 uv=(vec2(abs(optic.x),optic.y)-vec2(.7147,.4493))/vec2(.064,.0314);
+              float bevel=smoothstep(.8,.994,max(abs(uv.x),abs(uv.y)));
+              float line=.68+.23*cos(uv.x*43.)+.09*cos(uv.y*18.);
+              float flash=.46+.62*exp(-abs(uv.y-.25)*2.3);
+              vec3 reflector=mix(vec3(.087,.096,.122),vec3(.32,.075,.009),smoothstep(.32,.395,uv.x));
+              outgoingLight+=reflector*line*flash*(1.-.91*bevel);
+            }else{
+            vec2 p=(vec2(abs(optic.x),optic.y)-vec2(.5927,.4555))/vec2(.049,.043);
+            float flutes=.5+.5*cos(p.x*32.);
+            float lip=smoothstep(.78,.95,max(abs(p.x),abs(p.y)));
+            float cut=exp(-abs(p.y+.22)*5.);
+            vec3 beam=vec3(.109,.131,.166)*(.42+.58*flutes);
+            beam+=vec3(.124,.082,.043)*cut;
+            outgoingLight+=beam*(1.-.92*lip);
+            diffuseColor.a=.86;
+            }
+          }
+          #include <opaque_fragment>`,
+          );
+      };
     }
   });
 }
@@ -116,11 +154,16 @@ export function frontOptics(profile) {
           c=(vec3(.69,.397,.213)+vec3(2.62,1.96,1.39)*core)*facets;
         }else{
           // The hot filament sits behind a fluted glass face and a darker gasket.
-          float ribs=.5+.5*cos(42.*local.x);
-          float bulb=exp(-dot(local*vec2(2.48,1.78),local*vec2(2.48,1.78)));
-          float reflector=(.64+.32*ribs)*(.72+.28*facets);
-          c=vec3(.676,.412,.216)*reflector*(1.-.54*smoothstep(.52,.98,p.y));
-          c+=vec3(2.42,1.74,1.26)*bulb+vec3(.34,.25,.14)*exp(-abs(local.y+.48)*13.);
+          float phase = local.x*49.+local.y*.31;
+          float ribs = (.5+.5*cos(phase))*(1.-smoothstep(1.4,4.,fwidth(phase)));
+          vec2 film = local*vec2(2.92,2.24);
+          float bulb = exp(-dot(film,film));
+          float edge = smoothstep(.65,.975,max(p.x,p.y));
+          float reflector = (.59+.43*ribs)*(.54+.46*facets);
+          c=vec3(.54,.345,.183)*reflector*(1.-.55*smoothstep(.52,.98,p.y));
+          c+=vec3(1.98,1.54,1.06)*bulb*(.78+.32*ribs);
+          c+=vec3(.39,.306,.191)*exp(-abs(local.y+.49)*18.)*(.68+.32*ribs);
+          c*=1.-.58*edge;
         }
         c*=1.-.78*smoothstep(.06,.131,r);
         gl_FragColor=vec4(c,1.);

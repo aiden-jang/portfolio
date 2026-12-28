@@ -30,9 +30,9 @@ function bloomMaterial(refined) {
   });
 }
 
-export function makeCar(model, city, refined) {
+export function makeCar(model, city, refined, district = city) {
   const car = new T.Group();
-  const paint = refined ? rosso(city) : widePaint(city);
+  const paint = refined ? rosso(city, district) : widePaint(city);
   model.traverse((part) => {
     if (!part.isMesh) return;
     const name = part.material.name;
@@ -84,14 +84,21 @@ export function makeCar(model, city, refined) {
             vec3 ray=bounced;
             ray.x=mix(ray.x,.74*pane.x+.19*bounced.x,windshield);
             float elevation=normalize(cameraPosition-pane).y;
-            ray.y=mix(ray.y,.91*(pane.y-.89)+.12*bounced.y-.05*pane.x
+            ray.y=mix(ray.y,.99*(pane.y-.903)+.115*bounced.y-.046*pane.x
                          +.29*smoothstep(.12,.92,elevation),windshield);
-            vec3 cityLight=terraceLight(cityReflection,ray,pane,.82);
+            vec3 cityLight=terraceLight(cityReflection,ray,pane,.54);
             vec3 tint=vec3(.002,.005,.013)+vec3(.008,.023,.051)*height;
             float engine=1.-smoothstep(-.89,-.48,pane.z);
             outgoingLight=(.27+.48*engine)*outgoingLight/(1.+2.6*outgoingLight)+tint;
-            outgoingLight+=cityLight*(.168+.39*rim*rim)*(.31+.69*height);
+            outgoingLight+=cityLight*(.193+.315*rim*rim)*(.415+.585*height);
             diffuseColor.a=mix(.79-.12*engine,.91,windshield);
+            if(pane.z>1.77&&pane.y<.57){
+              float seal=exp(-abs(pane.y-.408)*168.);
+              float sweep=exp(-abs(bounced.y-.45)*22.);
+              outgoingLight=vec3(.017,.034,.062)+cityLight*.22;
+              outgoingLight+=vec3(.139,.168,.208)*(seal+.66*sweep);
+              diffuseColor.a=.39+.29*rim;
+            }
           }
           #include <opaque_fragment>`,
           );

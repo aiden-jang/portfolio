@@ -16,7 +16,7 @@
     float lateral=(screen.x-light.x-t*direction.x)/pixel.x*pixel.y;
     float strength=smoothstep(.008,.23,t)*(1.-smoothstep(1.02,1.8,t));
     float axis=abs(lateral+.016*perturb.x);
-    float w=.038+.030*clamp(t,0.,1.);
+    float w=.016+.027*clamp(t,0.,1.);
     return strength*(.76*exp(-axis*axis/(w*w))+.24*exp(-axis*axis/(w*w*4.8)));
   }
   // Wheel centers and tread widths are measured on the normalized cars.
@@ -29,6 +29,13 @@
     vec2 rear=p-rearTire.xy;
     float tread=gaussian(front,vec2(frontTire.z+.042,.139))+gaussian(rear,vec2(rearTire.z+.042,.15));
     float occlusion=gaussian(front,vec2(.22,.37))+gaussian(rear,vec2(.26,.40));
+    if(river<.5){
+      vec2 a=max(abs(front)-vec2(frontTire.z-.013,.054),vec2(0.));
+      vec2 b=max(abs(rear)-vec2(rearTire.z-.013,.065),vec2(0.));
+      float footprint=gaussian(a,vec2(.046,.083))+gaussian(b,vec2(.052,.083));
+      float sill=gaussian(max(abs(p)-vec2(.79,1.78),vec2(0.)),vec2(.148,.32));
+      return .52*body+.36*sill+.19*occlusion+.66*footprint;
+    }
     return body+(.44*tread+.27*occlusion)*(1.-.52*body);
   }
 
@@ -52,7 +59,7 @@
       vec2 screen=(gl_FragCoord.xy-region.xy)/region.zw;
       vec2 pert=vec2(aggregate+.6*fine,noise(p*vec2(6.5,17.))-.5+fleck*.81);
       float wet=clamp(.43+puddle*.27+fine*.48+fleck*.30,0.,1.);
-      vec2 blur=vec2(.012,.025)*(1.4-.8*wet);
+      vec2 blur=vec2(.008,.023)*(1.32-.87*wet);
       vec2 uv=vec2(screen.x,1.-screen.y)+blur*pert;
       vec4 sampleSum=vec4(0.);
       for(int i=-3;i<=3;i++){
@@ -60,21 +67,21 @@
         sampleSum+=texture2D(reflection,clamp(tap,vec2(.001),vec2(.999)));
       }
       vec4 reflected=sampleSum/7.;
-      col=mix(col,reflected.rgb,.28*wet*reflected.a);
+      col=mix(col,reflected.rgb,(profile==7.?.13:.46)*wet*reflected.a);
       float streaks=pool(screen,leftStreak,pert)+pool(screen,rightStreak,pert);
       float cracks=noise(p*vec2(11.,24.))-.5;
       float roughness=max(.01,.43+1.3*fine+.85*fleck+.65*cracks);
-      col+=vec3(.45,.018,.006)*streaks*wet*(.17+.87*roughness)*float(profile==0.||profile==3.);
+      col+=vec3(.22,.008,.003)*streaks*wet*(.17+.87*roughness)*float(profile==0.||profile==3.);
       if(revised>.5){
         vec2 flow=vec2(.012*pert.x,.053*(pert.y+aggregate));
         vec4 lowRef=texture2D(reflection,clamp(vec2(screen.x,1.-screen.y)+flow,vec2(0.),vec2(1.)));
-        col=mix(col,lowRef.rgb*vec3(.66,.75,.94),.29*wet*lowRef.a);
+        col=mix(col,lowRef.rgb*vec3(.66,.75,.94),(profile==7.?.08:.23)*wet*lowRef.a);
         float pools=pool(screen,leftStreak,pert*.65)+pool(screen,rightStreak,pert*.65);
         float streakMask=.39+.52*wet+.32*aggregate+.25*fleck;
-        if(profile==0.)col+=vec3(.31,.026,.009)*pools*streakMask*roughness;
-        if(profile==2.)col+=vec3(.28,.147,.072)*pools*streakMask*roughness;
-        if(profile==6.)col+=vec3(.56,.294,.127)*pools*streakMask*roughness;
-        col+=vec3(.0025,.005,.010)*wet*(.58+aggregate);
+        if(profile==0.)col+=vec3(.152,.009,.0035)*pools*streakMask*roughness;
+        if(profile==2.)col+=vec3(.204,.12,.062)*pools*streakMask*roughness;
+        if(profile==6.)col+=vec3(.33,.194,.092)*pools*streakMask*roughness;
+        col+=vec3(.0021,.0041,.0092)*wet*(.58+aggregate);
       }
     }
     float barrier=.16*exp(-pow(abs(place.z+mix(5.3,4.6,river))/.36,2.));
@@ -111,8 +118,8 @@
       float head=gaussian(vec2(abs(q.x)-.72,q.y-2.89),vec2(.41,1.42));
       float tail=gaussian(vec2(abs(q.x)-.65,q.y+2.48),vec2(.44,.96));
       float sill=gaussian(vec2(abs(q.x)-.97,q.y),vec2(.38,1.74));
-      col+=vec3(.092,.052,.028)*head*wet*(profile==6.?1.53:.68);
-      col+=(vec3(.042,.0018,.0009)*tail+.16*bodyBounce*sill)*wet;
+      col+=vec3(.113,.073,.04)*head*wet*(profile==6.?1.43:profile==2.?.91:.13);
+      col+=(vec3(.044,.0017,.0008)*tail+.195*bodyBounce*sill)*wet;
     }
     gl_FragColor=vec4(col,1.);
     #include <colorspace_fragment>

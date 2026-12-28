@@ -36,7 +36,7 @@ export function createWideShots(
   const rooftop = locationSet(false, city, river);
   const waterfront = locationSet(true, river);
 
-  const fresh = makeCar(model, city, true);
+  const fresh = makeCar(model, city, true, river);
   const { group: headlamps, flare } = frontOptics(fresh.paint.uniforms.profile);
   aimLights(rooftop.uniforms, 0);
   // Reuse two point lights for every shot. At the waterfront they stay at the
@@ -52,7 +52,7 @@ export function createWideShots(
   function lightCar(back, nose, atWaterfront = false) {
     fresh.tail(back);
     headlamps.visible = nose || atWaterfront;
-    flare.opacity = atWaterfront ? 0.68 : fresh.paint.uniforms.profile.value === 7 ? 0.13 : 0.37;
+    flare.opacity = atWaterfront ? 0.68 : fresh.paint.uniforms.profile.value === 7 ? 0.09 : 0.23;
     reflections.visible = atWaterfront;
     for (let i = 0; i < lights.length; i++) {
       const lamp = lights[i],
@@ -244,10 +244,10 @@ export function createWideShots(
       const frontLamps = profile === 2 || profile === 6 || profile === 7;
       lightCar(id === 0 || id === 3, frontLamps);
       fresh.halo.opacity =
-        (id === 3 ? 0.28 : isRiver ? 0 : 0.92) * (1 - T.MathUtils.smoothstep(p, 0.125, 0.435));
-      scene.environmentIntensity = id === 1 ? 0.229 : 0.216;
-      key.intensity = id === 2 ? 0.81 : 0.52;
-      sky.intensity = id === 1 ? 0.97 : 0.88;
+        (id === 3 ? 0.14 : isRiver ? 0 : 0.37) * (1 - T.MathUtils.smoothstep(p, 0.125, 0.435));
+      scene.environmentIntensity = profile === 7 ? 0.21 : 0.188;
+      key.intensity = id === 2 ? 0.77 : 0.455;
+      sky.intensity = id === 1 ? 0.94 : 0.795;
       rooftop.uniforms.revised.value = 1;
       rooftop.uniforms.profile.value = profile;
       if (pose) {
