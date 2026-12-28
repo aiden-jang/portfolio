@@ -117,7 +117,7 @@ for (const viewport of [
       await expect(art).toHaveCount(0, { timeout: 60_000 });
       await expect(page.locator('.car-choice-status').first()).toHaveText('');
       expect(await title.boundingBox()).toEqual(firstPosition);
-      const opening = page.getByRole('button', { name: 'Pause opening camera' });
+      const opening = page.getByRole('button', { name: 'Replay camera' });
       if (phone) {
         await expect(opening).toHaveCount(0);
       } else {

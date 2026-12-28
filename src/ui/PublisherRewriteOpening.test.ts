@@ -37,16 +37,11 @@ function mount(reduced = false) {
   };
 }
 
-it('pauses an inventory edit and traces it through storage and ad export', () => {
+it('advances an inventory edit through storage and ad export without interrupting the trace', () => {
   const { click, current, status } = mount();
   click('Trace request');
   expect(current()).toBe('React + TypeScript');
-  click('Pause trace');
-  act(() => {
-    vi.advanceTimersByTime(10000);
-  });
-  expect(current()).toBe('React + TypeScript');
-  click('Continue trace');
+  click('Next step');
   expect(current()).toBe('Django REST');
   act(() => {
     vi.advanceTimersByTime(10000);

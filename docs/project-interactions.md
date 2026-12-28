@@ -14,9 +14,9 @@ The app’s [recorded agency reports](https://github.com/aiden-jang/meanwhile/bl
 include the source IDs, original precision and measured separation.
 
 As Featured work comes into view, the still gives way to a slow orbit from the
-same camera position. Pause, drag, arrow keys and event selection stop the
-automatic orbit. The opening orbit has time to play before the camera follows
-scroll into the Kamchatka reading. Done restores the still. Vertical swipes and the mouse wheel
+same camera position. Dragging, arrow keys and event selection give the visitor
+control. Rotate globe restarts the orbit. The camera follows the scroll into
+the Kamchatka reading. Done restores the still. Vertical swipes and the mouse wheel
 scroll the page. The renderer pauses offscreen, behind a dialog and in a hidden
 tab. Reduced motion keeps the still until the visitor chooses Explore globe and
 turns off both automatic rotation and coasting.

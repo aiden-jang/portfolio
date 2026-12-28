@@ -1,5 +1,5 @@
 import { restoreVisit, returnPoint } from '../garagePage/visit';
-import { section, reduced as mobile } from './opening.js';
+import { section, reduced } from './opening.js';
 const one = (s) => document.querySelector(s);
 const nav = one('.siteNav');
 let clearGarageReturn;
@@ -37,13 +37,30 @@ for (const kind of ['wheel', 'pointerdown', 'touchstart', 'keydown'])
     },
     { passive: true },
   );
-mobile.addEventListener('change', stop);
+// Changing system motion adds or removes the camera travel above each chapter.
+// Use the last painted positions, before the media query changed the layout.
+let chapter, edge;
+function anchor(workTop, tail) {
+  if (chapter === 'work') return workTop;
+  return chapter === 'contact' ? tail.bottom : tail.top;
+}
+export function rememberChapter(key, workTop, tail) {
+  chapter = key;
+  edge = anchor(workTop, tail);
+}
+reduced.addEventListener('change', () => {
+  stop();
+  if (!chapter || chapter === 'home') return;
+  targets();
+  const next = anchor(one('.works').offsetTop - scrollY, one('.last').getBoundingClientRect());
+  scrollTo(0, scrollY + next - edge);
+});
 function travel(reverse = false) {
   stop();
   const { end, first } = targets();
   const start = reverse ? end : first,
     finish = reverse ? first : end;
-  if (mobile.matches) return scrollTo(0, finish);
+  if (reduced.matches) return scrollTo(0, finish);
   scrollTo(0, start);
   const duration = innerWidth <= 720 ? 2670 : 3050;
   let at = 0;
@@ -95,7 +112,7 @@ function positionChapter() {
     if (started) return;
     go();
     if (section === 'garage') restoreGarage();
-    if (section === 'move' && !mobile.matches) {
+    if (section === 'move' && !reduced.matches) {
       const start = performance.now();
       function when() {
         if (started) return;

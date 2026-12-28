@@ -23,7 +23,7 @@ export function Lineup() {
   const playing = useLineup((state) => state.playing);
   const length = useLineup((state) => state.length);
   const choose = useLineup((state) => state.choose);
-  const toggleOrbit = useLineup((state) => state.toggleOrbit);
+  const startOrbit = useLineup((state) => state.startOrbit);
   const retry = useLineup((state) => state.retry);
   const dialog = useRef<HTMLElement>(null);
   const exit = useRef<HTMLButtonElement>(null);
@@ -130,9 +130,14 @@ export function Lineup() {
           >
             Side view
           </button>
-          <button type="button" disabled={status !== 'ready'} onClick={toggleOrbit}>
-            <ControlIcon name={playing ? 'pause' : 'play'} />
-            {playing ? 'Pause' : reduced ? 'Step orbit' : 'Play orbit'}
+          <button
+            type="button"
+            disabled={status !== 'ready'}
+            aria-pressed={reduced ? undefined : playing}
+            onClick={startOrbit}
+          >
+            <ControlIcon name="play" />
+            {reduced ? 'Step orbit' : 'Auto orbit'}
           </button>
         </div>
         <p className="lineup-gesture" id="lineup-gesture">

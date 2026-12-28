@@ -27,10 +27,11 @@ export function featuredCaseEntry(id: CaseId, url: string) {
           </template>,
         )
       : '';
-  // The static document supports native links, disclosures and video until React attaches its controls.
-  const entry = staticControls(page + restored)
-    .replace(/<video\b/g, '<video controls')
-    .replaceAll('class="screenshot-image is-loading" aria-busy="true"', 'class="screenshot-image"');
+  // Native links and disclosures work before the interactive controls attach.
+  const entry = staticControls(page + restored).replaceAll(
+    'class="screenshot-image is-loading" aria-busy="true"',
+    'class="screenshot-image"',
+  );
   return (
     entry +
     `<script>

@@ -9,7 +9,6 @@ export function useTimedScene(
     hold = 0,
     startThreshold = 0.64,
     restartAfterExit = false,
-    playbackControl,
     manualFrame,
   }: {
     enabled?: boolean;
@@ -17,7 +16,6 @@ export function useTimedScene(
     hold?: number;
     startThreshold?: number;
     restartAfterExit?: boolean;
-    playbackControl?: RefObject<HTMLElement>;
     manualFrame?: 0 | 1;
   },
 ) {
@@ -82,9 +80,7 @@ export function useTimedScene(
     }
 
     function schedule() {
-      // A keyboard user can resume while keeping focus on the playback control.
-      const focus = node?.parentElement?.querySelector(':focus-visible');
-      const reading = focus && focus !== playbackControl?.current;
+      const reading = node?.parentElement?.querySelector(':focus-visible');
       const running =
         visible &&
         timeline.started &&
@@ -165,16 +161,6 @@ export function useTimedScene(
       document.removeEventListener('focusin', schedule);
       document.removeEventListener('focusout', wake);
     };
-  }, [
-    subject,
-    draw,
-    enabled,
-    duration,
-    hold,
-    startThreshold,
-    restartAfterExit,
-    playbackControl,
-    manualFrame,
-  ]);
+  }, [subject, draw, enabled, duration, hold, startThreshold, restartAfterExit, manualFrame]);
   return fastForward;
 }

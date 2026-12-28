@@ -88,10 +88,8 @@ test('the F40 runs all six shots and settles on the rooftop', async ({
   await page.goto('/classic/');
   const hero = page.locator('#home');
   await expect(hero.locator('canvas')).toBeVisible({ timeout: 60000 });
-  await hero.getByRole('button', { name: 'Pause F40 film' }).click();
-  await expect(hero.getByRole('button', { name: 'Play F40 film' })).toBeVisible();
+  await expect(hero.getByRole('button', { name: /F40 film/ })).toHaveCount(0);
   await page.screenshot({ path: info.outputPath('playing.jpg') });
-  await hero.getByRole('button').click();
   await page.clock.fastForward(32);
   for (const [shot, delay] of [
     [1, 3200],

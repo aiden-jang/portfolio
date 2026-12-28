@@ -32,7 +32,7 @@ replay(
   async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'The desktop WebKit replay covers the drag inline.');
     const camera = page.locator('.opening-loop-control');
-    const playing = page.getByRole('button', { name: 'Pause opening camera' });
+    const playing = page.getByRole('button', { name: 'Replay camera' });
     const restart = page.getByRole('button', { name: 'Restart camera' });
 
     const position = await timedStep('Open Intro and wait for playback', 120_000, async () => {
@@ -70,8 +70,7 @@ for (const width of [1440, 390]) {
       await openIntro(page, width);
 
       const camera = page.locator('.opening-loop-control');
-      const playing = page.getByRole('button', { name: 'Pause opening camera' });
-      const paused = page.getByRole('button', { name: 'Resume opening camera' });
+      const playing = page.getByRole('button', { name: 'Replay camera' });
       const restart = page.getByRole('button', { name: 'Restart camera' });
       const dock = page.locator(width < 768 ? '#mobile-bar' : '#desktop-dock');
       const homepage = page.getByRole('button', { name: 'Aiden Jang, back to the top' });
@@ -139,9 +138,11 @@ for (const width of [1440, 390]) {
       await expect(playing).toBeEnabled();
       const position = await camera.boundingBox();
       await playing.click();
-      await expect(paused).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: /^(Pause|Resume) opening camera/ }),
+      ).toHaveCount(0);
       expect(await camera.boundingBox()).toEqual(position);
-      await paused.press('Enter');
+      await playing.press('Enter');
       await expect(playing).toBeFocused();
 
       await page.locator('#sec-work').evaluate((section) => section.scrollIntoView());
@@ -171,7 +172,7 @@ for (const width of [1440, 390]) {
     async ({ page }) => {
       await openIntro(page, width, '/#sec-intro');
       const camera = page.locator('.opening-loop-control');
-      const playing = page.getByRole('button', { name: 'Pause opening camera' });
+      const playing = page.getByRole('button', { name: 'Replay camera' });
       const restart = page.getByRole('button', { name: 'Restart camera' });
       const dock = page.locator(width < 768 ? '#mobile-bar' : '#desktop-dock');
       const homepage = page.getByRole('button', { name: 'Aiden Jang, back to the top' });

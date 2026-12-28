@@ -233,7 +233,10 @@ export function InteractiveGlobe({
                 reduced={reduced}
                 rotating={rotating}
                 showRef={show}
-                onRotate={() => handle.current?.toggleRotation()}
+                onRotate={() => {
+                  handle.current?.startRotation();
+                  canvas.current?.focus({ preventScroll: true });
+                }}
                 eventSelected={!!selected}
                 onShow={() => handle.current?.[selected ? 'showEvent' : 'showFeatured']()}
                 onReset={() => handle.current?.reset()}

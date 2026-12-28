@@ -333,7 +333,7 @@ it('waits for the replacement model before playing the selected car’s shots', 
   });
 });
 
-it('loops distinct Corvette shots and holds the view during pause', async () => {
+it('loops distinct Corvette shots continuously on desktop and mobile', async () => {
   for (const width of [1440, 390]) {
     await withOpeningCamera(width, ({ tick, yaw, load }) => {
       load();
@@ -341,10 +341,7 @@ it('loops distinct Corvette shots and holds the view during pause', async () => 
       const wide = yaw();
       const wideDistance = camera.position.length();
       expect(wide).toBeGreaterThan(0.7);
-      useOpeningPlayback.getState().toggle();
-      tick(180);
-      expect(yaw()).toBeCloseTo(wide, 5);
-      useOpeningPlayback.getState().toggle();
+      expect(useOpeningPlayback.getState().playback).toBe('playing');
       tick(100);
       expect(camera.position.length()).toBeLessThan(wideDistance * 0.55);
       tick(60);

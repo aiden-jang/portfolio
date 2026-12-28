@@ -40,11 +40,22 @@ html:has(dialog[open]) {
   background: linear-gradient(#040b1ace, #040b1a75 60%, transparent);
   z-index: -1;
   opacity: 0;
-  transition: opacity 0.36s;
+  transition:
+    opacity 0.36s,
+    visibility 0.36s;
   pointer-events: none;
 }
 .siteNav.away:before {
   opacity: 1;
+}
+.siteNav:has([data-go='contact'][aria-current]):before {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .siteNav:before {
+    transition: none;
+  }
 }
 .site nav button,
 .controls button,

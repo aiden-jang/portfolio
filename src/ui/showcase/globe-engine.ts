@@ -262,9 +262,9 @@ export function createOrbitGlobe(
     },
     reset,
     setRotating,
-    toggleRotation: () => {
+    startRotation: () => {
       undirect();
-      setRotating(!rotating);
+      setRotating(true);
     },
     clearSelection: () => select(undefined),
     showFeatured: () => {

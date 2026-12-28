@@ -24,12 +24,12 @@ export function GlobeControls({
 }: Props) {
   return (
     <>
-      {!reduced && (
+      {!reduced && !rotating && (
         <button
           type="button"
           className="orbit-rotate"
-          aria-label={rotating ? 'Pause rotation' : 'Resume rotation'}
-          title={rotating ? 'Pause rotation' : 'Resume rotation'}
+          aria-label="Rotate globe"
+          title="Rotate globe"
           onClick={onRotate}
         >
           <svg
@@ -41,7 +41,7 @@ export function GlobeControls({
             strokeLinecap="round"
             strokeLinejoin="round"
           >
-            {rotating ? <path d="M9 5v14m6-14v14" /> : <path d="m9 5 11 7-11 7z" />}
+            <path d="m9 5 11 7-11 7z" />
           </svg>
         </button>
       )}

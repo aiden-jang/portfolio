@@ -60,7 +60,7 @@ for (const viewport of [
     });
     expect(rebound).toBeLessThan(1.5);
     await travelTo('#project-meanwhile', 0.58);
-    await expect(globe.getByRole('button', { name: 'Pause rotation' })).toBeAttached();
+    await expect(globe.getByRole('button', { name: 'Reset globe' })).toBeAttached();
     await expect(readings).toHaveCSS('opacity', '1');
 
     const editor = page.locator('#project-iodine .recovery');

@@ -18,22 +18,12 @@ test('a late waterfront download follows the current section and only starts onc
   });
   const garage = page.locator('.last');
   const contact = page.locator('#finale[data-waterfront]');
-  const toggle = async (on: boolean) => {
-    await page.locator('.menuKey').click();
-    const motion = page.getByRole('switch', { name: 'Motion' });
-    await expect(motion).toBeChecked({ checked: !on });
-    await motion.click();
-    await expect(motion).toBeChecked({ checked: on });
-    await page.locator('.menuClose').click();
-    await expect(page.locator('#menu')).toBeHidden();
-  };
   const bottom = () => page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const back = () => garage.evaluate((el) => el.scrollIntoView());
   try {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#film')).toHaveClass(/ready/, { timeout: 90000 });
     expect(requests).toBe(0);
-    await toggle(false);
     // Measure work on the first animated frame without a machine-specific time limit.
     await page.evaluate(() => {
       const gl = WebGL2RenderingContext.prototype;
@@ -58,21 +48,21 @@ test('a late waterfront download follows the current section and only starts onc
   }
   await expect(contact).toHaveCount(0);
   await bottom();
-  await expect(contact).toHaveAttribute('data-waterfront', 'paused');
+  await expect(contact).toHaveAttribute('data-waterfront', 'playing');
   await page.waitForFunction(() => performance.getEntriesByName('river-captured').length > 0);
   expect(await page.evaluate(() => performance.getEntriesByName('late-link').length)).toBe(0);
-  await toggle(true);
-  await expect(contact).toHaveAttribute('data-waterfront', 'playing');
-  await toggle(false);
-  await expect(contact).toHaveAttribute('data-waterfront', 'paused');
   await back();
   await expect(contact).toHaveCount(0);
   await bottom();
-  await expect(contact).toHaveAttribute('data-waterfront', 'paused');
-  await toggle(true);
   await expect(contact).toHaveAttribute('data-waterfront', 'playing');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(contact).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(page.locator('.siteNav [data-go="contact"]')).toHaveAttribute(
+    'aria-current',
+    'location',
+  );
+  await expect(contact).toHaveAttribute('data-waterfront', 'playing');
   expect(requests).toBe(1);
 });
 

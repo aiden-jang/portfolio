@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 const cuts = [0, 2800, 4200, 6400, 7800, 9600, 12000];
 const duration = cuts[cuts.length - 1];
 const reduced = '(prefers-reduced-motion: reduce)';
-type Status = 'Play' | 'Pause' | 'Replay' | 'Unavailable';
+type Status = 'Play' | 'Playing' | 'Replay' | 'Unavailable';
 type Studio = Awaited<ReturnType<typeof import('./studio').studio>>;
 
 function autoplay() {
@@ -13,8 +13,8 @@ function autoplay() {
 
 export function useFilm() {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [status, setStatus] = useState<Status>(() => (autoplay() ? 'Pause' : 'Play'));
-  const toggle = useRef(() => {});
+  const [status, setStatus] = useState<Status>(() => (autoplay() ? 'Playing' : 'Play'));
+  const play = useRef(() => {});
   useEffect(() => {
     const surface = canvas.current!;
     const stage = surface.parentElement!;
@@ -111,9 +111,9 @@ export function useFilm() {
       }
       if (visible && !document.hidden && playing && !frame) frame = requestAnimationFrame(tick);
     }
-    toggle.current = () => {
-      playing = !playing;
-      setStatus(playing ? 'Pause' : 'Play');
+    play.current = () => {
+      playing = true;
+      setStatus('Playing');
       void sync();
     };
     function reduce() {
@@ -143,5 +143,5 @@ export function useFilm() {
       studio?.dispose();
     };
   }, []);
-  return { canvas, status, toggle: () => toggle.current() };
+  return { canvas, status, play: () => play.current() };
 }

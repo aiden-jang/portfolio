@@ -22,19 +22,12 @@ export function IodinePresentation() {
   const openCase = useContext(OpenEvidence);
   const [restored, restore] = useState(false);
   const [arriving, setArriving] = useState(false);
-  const [playback, setPlayback] = useState<'auto' | 'paused' | 'manual'>('auto');
-  const paused = playback !== 'auto';
+  const [manual, setManual] = useState(false);
   const reduced = useReducedMotion();
-  const playbackControl = useRef<HTMLButtonElement>(null);
-  const meter = useRef<SVGCircleElement>(null);
-  const draw = useCallback((progress: number) => {
-    restore(progress >= 1);
-    meter.current?.setAttribute('stroke-dashoffset', String(1 - progress));
-  }, []);
+  const draw = useCallback((progress: number) => restore(progress >= 1), []);
   const seek = useTimedScene(frame, draw, {
-    enabled: !paused && !arriving,
-    playbackControl,
-    manualFrame: playback === 'manual' ? (restored ? 1 : 0) : undefined,
+    enabled: !manual && !arriving,
+    manualFrame: manual ? (restored ? 1 : 0) : undefined,
     duration: 1900,
     hold: 2150,
     startThreshold: 0.4,
@@ -46,7 +39,7 @@ export function IodinePresentation() {
     [seek],
   );
   useScrollArrival(stage, true, arrive, frame);
-  // A fast swipe can arrive while the edit clock is paused for the incoming line.
+  // A fast swipe can finish before the incoming line reaches the editor.
   useEffect(() => {
     if (!arriving && stage.current?.dataset.sceneArrival === 'result') arrive(true);
   }, [arrive, arriving]);
@@ -76,7 +69,7 @@ export function IodinePresentation() {
           <a
             href={href}
             onClick={(event) => {
-              if (openCase?.(event, 'iodine')) setPlayback('paused');
+              if (openCase?.(event, 'iodine')) setManual(true);
             }}
           >
             <span>Open-source work</span> <ControlIcon name="arrow" />
@@ -96,7 +89,7 @@ export function IodinePresentation() {
               </svg>
               {example.file}
             </code>
-            <span role="status" aria-live={paused ? 'polite' : 'off'}>
+            <span role="status" aria-live={manual ? 'polite' : 'off'}>
               {restored ? 'Edit undone' : 'Agent edit'}
             </span>
           </div>
@@ -128,7 +121,7 @@ export function IodinePresentation() {
               type="button"
               data-action={restored ? 'reset' : 'undo'}
               onClick={() => {
-                setPlayback('manual');
+                setManual(true);
                 draw(restored ? 0 : 1);
               }}
             >
@@ -156,51 +149,26 @@ export function IodinePresentation() {
                 <ControlIcon name="check" /> Snapshot saved
               </p>
             )}
-            {!reduced && (
+            {!reduced && manual && (
               <button
                 type="button"
-                ref={playbackControl}
                 className="undo-playback"
-                aria-label={paused ? 'Resume edit demo' : 'Pause edit demo'}
-                onClick={() => setPlayback(paused ? 'auto' : 'paused')}
+                aria-label="Play edit demo"
+                onClick={() => setManual(false)}
               >
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="10.5" strokeOpacity=".35" />
-                  <circle
-                    ref={meter}
-                    cx="12"
-                    cy="12"
-                    r="10.5"
-                    pathLength="1"
-                    strokeDasharray="1"
-                    transform="rotate(-90 12 12)"
-                  />
-                  <path
-                    d={paused ? 'M10 8.5 15.5 12 10 15.5Z' : 'M10 9v6m4-6v6'}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="1.6"
-                  />
-                </svg>
-                <span>{paused ? 'Resume' : 'Pause'}</span>
+                <ControlIcon name="play" />
+                <span>Play</span>
               </button>
             )}
           </div>
           <UndoAgentContext
             restored={restored}
-            announce={paused}
+            announce={manual}
             waiting="After Undo, the agent must read the file again before editing."
           />
         </div>
       </div>
-      {!reduced && !paused && !restored && <EditorArrival stage={stage} onActive={setArriving} />}
+      {!reduced && !manual && !restored && <EditorArrival stage={stage} onActive={setArriving} />}
     </article>
   );
 }

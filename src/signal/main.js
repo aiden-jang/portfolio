@@ -14,7 +14,7 @@ import './sequel.css';
 import './reader.css';
 import './interactions.css';
 import { reduced } from './opening.js';
-import { startFrom, playingMove } from './chapters.js';
+import { startFrom, playingMove, rememberChapter } from './chapters.js';
 import { opening } from './continuity.js';
 import { signal, stops } from './signal.js';
 import { sequel } from './sequel.js';
@@ -121,6 +121,7 @@ function scrollFrame() {
           : work.getBoundingClientRect().top < h * 0.37
             ? 'work'
             : 'home';
+  rememberChapter(current, span - scrollY, tail);
   nav.classList.toggle('away', scrollY > 38);
   nav.classList.toggle('filming', !still && intro < 0.91);
   if (lastSection !== current) {

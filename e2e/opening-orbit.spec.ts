@@ -25,7 +25,7 @@ test('the desktop opening orbit overlaps a stationary intro title', async ({ pag
   const before = await intro.boundingBox();
   releaseModel();
   expect(before).not.toBeNull();
-  await expect(page.getByRole('button', { name: 'Pause opening camera' })).toBeVisible({
+  await expect(page.getByRole('button', { name: 'Replay camera' })).toBeVisible({
     timeout: 60_000,
   });
 

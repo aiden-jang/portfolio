@@ -11,7 +11,7 @@ html:root .work-exhibit #project-iodine {
   background: #191919;
 }
 
-.iodine-demo video {
+.iodine-demo :is(video, img) {
   display: block;
   width: 100%;
   height: auto;
@@ -19,7 +19,7 @@ html:root .work-exhibit #project-iodine {
   object-fit: contain;
 }
 
-.iodine-demo button {
+.iodine-demo :is(button, a) {
   position: absolute;
   right: 6px;
   bottom: 6px;
@@ -33,7 +33,7 @@ html:root .work-exhibit #project-iodine {
   color: #f2f4ef;
 }
 
-.iodine-demo button svg {
+.iodine-demo :is(button, a) svg {
   width: 18px;
   height: 18px;
 }

@@ -51,9 +51,9 @@ in reading sections.
 caches visible model bounds and fits a resized manual view without changing its
 angle. The cinematic camera loops once the selected car is ready. Dragging
 hands its current angle to manual orbit, and scrolling stops the loop for the
-handoff to Featured work. The Intro playback button pauses, resumes or restarts
-the loop. With reduced motion, it restores the default still view after manual
-adjustments. Garage controls include Reset camera view, sharing and randomization
+handoff to Featured work. The camera control replays the loop or restarts
+it after a drag. With reduced motion, it restores the default still view after
+manual adjustments. Garage controls include Reset camera view, sharing and randomization
 alongside keyboard navigation. Film grain is static.
 `carHitTest` raycasts only the loaded model, excluding hidden meshes. A tap on the
 car briefly boosts its existing lamps without camera shake or a floor-glow pulse;

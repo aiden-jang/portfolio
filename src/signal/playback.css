@@ -61,30 +61,3 @@
     background-image: var(--d0);
   }
 }
-
-.motionAction {
-  display: none;
-  margin-left: clamp(20px, 2vw, 38px);
-  margin-right: auto;
-  min-height: 44px;
-  opacity: 0;
-  pointer-events: none;
-  color: #f6f3ef;
-  font:
-    450 clamp(13px, 1vw, 16px) Geist,
-    sans-serif;
-  letter-spacing: -0.02em;
-  text-shadow: 0 1px 6px #030a19;
-  transition: opacity 0.32s;
-}
-@media (min-width: 721px) and (prefers-reduced-motion: no-preference) {
-  .site:has(.open[data-ready='yes'] .controls:not([inert]), #finale[data-waterfront])
-    .motionAction {
-    display: block;
-  }
-  .motionAction:is(.revealed, :focus-visible, :hover) {
-    opacity: 1;
-    pointer-events: auto;
-    transition-duration: 0.16s;
-  }
-}

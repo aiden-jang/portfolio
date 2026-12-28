@@ -14,8 +14,7 @@
   }
 }
 @media (max-width: 720px), (pointer: coarse) {
-  .site .siteNav nav,
-  .site .siteNav .motionAction {
+  .site .siteNav nav {
     display: none !important;
   }
   .site .siteNav .menuKey {

@@ -2,12 +2,11 @@ import * as T from 'three';
 import './harbor.css';
 import lights from './shaders/harbor.glsl?raw';
 import glints from './shaders/glints.glsl?raw';
-import { playing, onPlaybackChange } from './playback.js';
 import { fixedSurfaces } from './surface.js';
 import { quay, quayUniforms } from './quay.js';
 import { sharePrograms } from './scene.js';
 
-function comparison(illuminated, redraw) {
+function comparison(illuminated) {
   const group = document.createElement('div');
   group.className = 'waterComparison';
   group.setAttribute('role', 'group');
@@ -22,7 +21,6 @@ function comparison(illuminated, redraw) {
       illuminated.value = label === 'C+';
       for (const option of group.children)
         option.setAttribute('aria-pressed', String(option === button));
-      redraw();
     };
     group.append(button);
   }
@@ -83,9 +81,7 @@ export async function atAnchor(renderer, scene, camera, site, variant) {
     import.meta.env.MODE !== 'production' &&
     city &&
     new URLSearchParams(location.search).get('compare') === '1'
-      ? comparison(city.uniforms.illuminated, () => {
-          if (!playing) draw();
-        })
+      ? comparison(city.uniforms.illuminated)
       : null;
   const front = fixedSurfaces ? final.getContext('2d') : null;
   let bottom, top;
@@ -147,11 +143,6 @@ export async function atAnchor(renderer, scene, camera, site, variant) {
     }
     frame = requestAnimationFrame(tick);
   }
-  function resume() {
-    last = performance.now();
-    due = last + 1000 / 24;
-    frame = requestAnimationFrame(tick);
-  }
   function stop() {
     cancelAnimationFrame(frame);
     delete final.dataset.waterfront;
@@ -159,21 +150,14 @@ export async function atAnchor(renderer, scene, camera, site, variant) {
     image.value?.dispose();
     image.value = null;
   }
-  function syncPlayback() {
-    cancelAnimationFrame(frame);
-    final.dataset.waterfront = playing ? 'playing' : 'paused';
-    if (playing) resume();
-    // When arriving paused, render the traffic and reflections once, after the car is published.
-    else if (!image.value) frame = requestAnimationFrame(draw);
-  }
-  onPlaybackChange(() => {
-    if (final.dataset.waterfront) syncPlayback();
-  });
   function play(w, h) {
     width = w;
     height = h;
     if (picker) document.querySelector('.end [data-go="home"]').before(picker);
-    syncPlayback();
+    final.dataset.waterfront = 'playing';
+    last = performance.now();
+    due = last + 1000 / 24;
+    frame = requestAnimationFrame(tick);
   }
   return { play, stop, time };
 }

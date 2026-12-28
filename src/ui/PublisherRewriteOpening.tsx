@@ -77,7 +77,6 @@ export function PublisherRewriteOpening() {
   }
   function trace() {
     if (legacy) return compare(false);
-    if (playing) return setRunning(false);
     setRunning(!reduced);
     setStep(finished ? 0 : step + 1);
   }
@@ -139,11 +138,11 @@ export function PublisherRewriteOpening() {
       </div>
       <div className="rewrite-controls">
         <button className="rewrite-trace" type="button" onClick={trace}>
-          <ControlIcon name={playing ? 'pause' : 'play'} />
+          <ControlIcon name={playing ? 'arrow' : 'play'} />
           {legacy
             ? 'View new flow'
             : playing
-              ? 'Pause trace'
+              ? 'Next step'
               : finished
                 ? 'Replay request'
                 : layer

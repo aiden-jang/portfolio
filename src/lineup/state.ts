@@ -32,7 +32,7 @@ type LineupState = {
   close: () => void;
   choose: (view: 'opening' | 'side') => void;
   drag: (azimuth: number, pitch: number) => void;
-  toggleOrbit: () => void;
+  startOrbit: () => void;
   stopOrbit: () => void;
   ready: (length: number) => void;
   fail: () => void;
@@ -62,17 +62,16 @@ export const useLineup = create<LineupState>((set, get) => ({
     orbit.pitch = clamp(pitch, -0.1, 0.22);
     if (view !== 'orbit' || playing) set({ view: 'orbit', playing: false });
   },
-  toggleOrbit: () => {
+  startOrbit: () => {
     const { orbit, playing, drag } = get();
     if (prefersReducedMotion()) {
       drag(orbit.shownAzimuth + Math.PI / 4, orbit.pitch);
       return;
     }
-    if (!playing) {
-      orbit.azimuth = orbit.shownAzimuth;
-      orbit.pitch = 0;
-    }
-    set({ view: 'orbit', playing: !playing });
+    if (playing) return;
+    orbit.azimuth = orbit.shownAzimuth;
+    orbit.pitch = 0;
+    set({ view: 'orbit', playing: true });
   },
   stopOrbit: () => set({ playing: false }),
   ready: (length) => set({ status: 'ready', length }),

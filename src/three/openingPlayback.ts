@@ -3,11 +3,8 @@ import { useAppStore } from '../store';
 import { smoothScrollTo } from '../hooks/scrollNavigation';
 import { SCENE_ACTIVITY_EVENT } from './useSceneActivity';
 
-type Playback = 'off' | 'playing' | 'paused';
-
-export const useOpeningPlayback = create<{ playback: Playback; toggle: () => void }>((set) => ({
+export const useOpeningPlayback = create<{ playback: 'off' | 'playing' }>(() => ({
   playback: 'off',
-  toggle: () => set(({ playback }) => ({ playback: playback === 'paused' ? 'playing' : 'paused' })),
 }));
 
 let replayVersion = 0;

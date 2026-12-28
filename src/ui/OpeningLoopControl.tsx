@@ -10,15 +10,11 @@ export function OpeningLoopControl() {
   const playback = useOpeningPlayback((state) => state.playback);
   const reduced = useReducedMotion();
 
-  const restarting = reduced || manual || disabled || playback === 'off';
-  const paused = playback === 'paused';
-  const label = restarting
-    ? reduced
-      ? 'Restore default view'
-      : 'Restart camera'
-    : paused
-      ? 'Resume opening camera'
-      : 'Pause opening camera';
+  const label = reduced
+    ? 'Restore default view'
+    : manual || disabled || playback === 'off'
+      ? 'Restart camera'
+      : 'Replay camera';
 
   return (
     <button
@@ -28,9 +24,9 @@ export function OpeningLoopControl() {
       title={label}
       data-idle-reset={reduced && !manual ? '' : undefined}
       disabled={disabled}
-      onClick={restarting ? resetShowroomCamera : useOpeningPlayback.getState().toggle}
+      onClick={resetShowroomCamera}
     >
-      <ControlIcon name={restarting ? 'reset' : paused ? 'play' : 'pause'} />
+      <ControlIcon name="reset" />
       {label.split(' ')[0]}
     </button>
   );

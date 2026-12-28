@@ -145,12 +145,7 @@ export function useOpeningOrbit() {
       // Frame the first visible paint at the start angle, then wait for the load signal.
       if (!store.isCarLoading && !store.refs.holdOpeningPose) {
         motion.phase = 'playing';
-        if (
-          !document.hidden &&
-          playback !== 'paused' &&
-          !photo &&
-          !document.querySelector('dialog[open]')
-        )
+        if (!document.hidden && !photo && !document.querySelector('dialog[open]'))
           motion.elapsed += Math.min(dt, 0.2);
       }
       const elapsed = motion.elapsed - HOLD_SECONDS;

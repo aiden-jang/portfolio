@@ -40,8 +40,8 @@ export function StudioGlide({ waiting }: { waiting: boolean }) {
   const reduced = prefersReducedMotion();
   function glide() {
     if (camera === 'glide') {
-      if (track.position === 1) track.position = 0;
-      useGarageStudy.setState({ playing: !playing && !reduced });
+      if (playing || track.position === 1) track.position = 0;
+      useGarageStudy.setState({ playing: !reduced });
     } else {
       track.position = 0;
       track.entry = 1;
@@ -58,21 +58,15 @@ export function StudioGlide({ waiting }: { waiting: boolean }) {
       <button
         type="button"
         disabled={waiting}
-        aria-pressed={reduced ? camera === 'glide' : playing}
+        aria-pressed={reduced ? camera === 'glide' : undefined}
         onClick={glide}
       >
         {!reduced && (
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
-            <path d={playing ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M6.5 4.2 20 12l-13.5 7.8Z'} />
+            <path d="M6.5 4.2 20 12l-13.5 7.8Z" />
           </svg>
         )}
-        {reduced
-          ? 'Glide view'
-          : playing
-            ? 'Pause glide'
-            : track.position === 1
-              ? 'Replay glide'
-              : 'Play glide'}
+        {reduced ? 'Glide view' : playing || track.position === 1 ? 'Replay glide' : 'Play glide'}
       </button>
       {camera === 'glide' && (
         <button

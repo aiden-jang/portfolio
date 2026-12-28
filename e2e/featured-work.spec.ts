@@ -43,6 +43,12 @@ test('a shared Iodine undo shows the restored edit before the app loads', async 
     await expect(editor.getByText('Original line restored', { exact: true })).toBeInViewport();
     await expect(editor.locator('pre')).toContainText('${name}.');
     await expect(reset).toBeDisabled();
+    const recording = page.locator('.iodine-case-screenshot');
+    await expect(recording.locator('video[controls]')).toHaveCount(0);
+    await expect(recording.locator('a[aria-label="Play Iodine demo"]')).toHaveAttribute(
+      'href',
+      /\.mp4$/,
+    );
   });
   await reset.click();
   await expect(editor.getByRole('button', { name: 'Undo edit', exact: true })).toBeEnabled();
@@ -224,20 +230,18 @@ test('the globe keeps the narrow-phone composition while WebGL loads', async ({ 
     expect(await poster.boundingBox()).toEqual(originalFrame);
 
     releaseGeography();
-    const pause = globe.getByRole('button', { name: 'Pause rotation' });
-    const resume = globe.getByRole('button', { name: 'Resume rotation' });
-    await expect(pause).toBeVisible();
+    const rotate = globe.getByRole('button', { name: 'Rotate globe' });
+    await expect(globe.getByRole('button', { name: 'Reset globe' })).toBeVisible();
+    await expect(globe.getByRole('button', { name: /Pause rotation/ })).toHaveCount(0);
     expect(await art.boundingBox()).toEqual(originalFrame);
     expect(await heading.boundingBox()).toEqual(originalHeading);
     await expect(poster).toBeHidden();
     const canvas = globe.getByRole('img', { name: /Interactive globe/ });
     expect(await canvas.boundingBox()).toEqual(originalFrame);
-    await pause.click();
-    await expect(resume).toBeVisible();
-    await resume.click();
-    await expect(pause).toBeVisible();
     await canvas.press('ArrowRight');
-    await expect(resume).toBeVisible();
+    await expect(rotate).toBeVisible();
+    await rotate.click();
+    await expect(rotate).toHaveCount(0);
     await globe.getByRole('button', { name: 'Reset globe' }).click();
     await globe.getByRole('button', { name: 'Show Kamchatka' }).press('Enter');
     await expect(globe.getByRole('complementary', { name: 'Selected earthquake' })).toContainText(

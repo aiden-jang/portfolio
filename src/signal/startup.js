@@ -22,10 +22,10 @@ export function frameSize() {
   if (intro.dataset.tall !== String(phone)) intro.dataset.tall = String(phone);
   return phone;
 }
-// Schedule from film time, so a hidden tab, scroll or pause cannot outrun
+// Schedule from film time, so a hidden tab or scroll cannot outrun
 // the edit. The current shot and its scroll path are warm before first use.
-export function prepareAhead(studio, time, playing, matchPose) {
-  if (time < 2450 || intro.dataset.macro || !playing || matchPose) return;
+export function prepareAhead(studio, time, matchPose) {
+  if (time < 2450 || intro.dataset.macro || matchPose) return;
   intro.dataset.macro = 'starting';
   studio.prepareMacro().then(
     () => (intro.dataset.macro = 'ready'),

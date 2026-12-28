@@ -1,6 +1,5 @@
 import { checkpoint, preview, meter } from './pacing.js';
 import { reduced, section } from './opening.js';
-import { playing, onPlaybackChange } from './playback.js';
 import * as surface from './surface.js';
 import { garageControls } from './garage.js';
 import { loadStudio, setShot, status3D, frameSize, openingReady, prepareAhead } from './startup.js';
@@ -61,7 +60,6 @@ function load() {
         failed = true;
         intro.classList.add('unavailable');
         status3D('3D unavailable');
-        q('.motionSwitch').hidden = true;
       });
   return setup;
 }
@@ -119,13 +117,10 @@ async function stageGarage() {
 }
 function paint(now, stillFrame = false) {
   scheduled = 0;
-  if (document.hidden || !active || !studio) return;
+  if (document.hidden || !active || !studio || reduced.matches) return;
   const isOpening = hero;
-  if (!isOpening && ((!near && !stillFrame) || reduced.matches)) return;
   if (isOpening && early) return;
-  if (isOpening && !playing && !film.classList.contains('ready') && !matchPose && reduced.matches)
-    return;
-  if (!dirty && (!isOpening || !playing)) return;
+  if (!isOpening && (!dirty || (!near && !stillFrame))) return;
   dirty = false;
   const target = isOpening ? film : final;
   const w = target.clientWidth,
@@ -140,29 +135,23 @@ function paint(now, stillFrame = false) {
     // Read the clock here, and exclude the wait for newly compiled materials.
     const clock = performance.now();
     const dt = last ? clock - last : 0;
-    if (playing && !matchPose && dt > 0) {
+    if (!matchPose && dt > 0) {
       time = edit.advance(time, dt > 900 ? 90 : dt);
       slowFrames = dt > 40 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
     }
-    last = playing && !matchPose ? clock : 0;
+    last = matchPose ? 0 : clock;
     const cut = edit.at(time);
     box.angle = cut.name;
     shot = cut.id;
     fraction = (time - cut.start) / (cut.end - cut.start);
-    if (
-      !matchPose &&
-      playing &&
-      slowFrames >= 5 &&
-      rate > 0.7 &&
-      intro.dataset.angle !== cut.name
-    ) {
+    if (!matchPose && slowFrames >= 5 && rate > 0.7 && intro.dataset.angle !== cut.name) {
       // Delay any resize until a cut, never during one continuous move.
       rate = Math.max(0.695, rate * (slowFrames >= 11 ? 0.7 : 0.83));
       slowFrames = 0;
     }
   }
   const scale = surface.renderScale(w, h, isOpening, rate);
-  box.moving = !stillFrame && isOpening && (!!matchPose || playing);
+  box.moving = !stillFrame && isOpening;
   box.light = !!matchPose && lightPass;
   box.phone = innerWidth <= 720 && h > w;
   box.w = Math.round(w * scale);
@@ -186,7 +175,7 @@ function paint(now, stillFrame = false) {
       }
       intro.dataset.medium = 'live';
     }
-    if (playing && !matchPose) start();
+    if (!matchPose) start();
   } else {
     stageHeight = h;
     const lamp = studio.finale(box, garage.cam);
@@ -196,8 +185,8 @@ function paint(now, stillFrame = false) {
     }
   }
   if (!primed) surface.publish(target, box.w, box.h);
-  if (isOpening) prepareAhead(studio, time, playing, matchPose);
-  meter?.(isOpening, playing && !matchPose && !stillFrame, time, garage.cam.travel);
+  if (isOpening) prepareAhead(studio, time, matchPose);
+  meter?.(isOpening, !matchPose && !stillFrame, time, garage.cam.travel);
   if (isOpening && last && performance.now() - last > 350) last = performance.now();
   if (!surface.canvas.classList.contains('ready')) surface.canvas.classList.add('ready');
   if (!target.classList.contains('ready')) target.classList.add('ready');
@@ -269,6 +258,7 @@ new ResizeObserver(() => {
   refresh();
 }).observe(intro);
 reduced.addEventListener('change', () => {
+  last = 0;
   if (reduced.matches) {
     film.classList.remove('ready');
     surface.canvas.classList.remove('ready');
@@ -278,8 +268,4 @@ reduced.addEventListener('change', () => {
 
   if (!reduced.matches && (hero || near)) load();
   refresh();
-});
-onPlaybackChange(() => {
-  last = 0;
-  if (hero) refresh();
 });

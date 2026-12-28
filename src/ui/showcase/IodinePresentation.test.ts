@@ -41,27 +41,16 @@ const advance = (ms: number) =>
 const playback = () => host.querySelector<HTMLButtonElement>('.undo-playback');
 const status = () => host.querySelector('[role="status"]')?.textContent;
 
-it('pauses both sides of the edit loop and resumes with the remaining time and focus', () => {
+it('runs both sides of the edit loop without a pause control', () => {
   render();
   advance(1500);
-  const button = playback();
-  expect(button?.getAttribute('aria-label')).toBe('Pause edit demo');
-  button!.focus();
-  act(() => button!.click());
-  expect(button!.getAttribute('aria-label')).toBe('Resume edit demo');
-  advance(3000);
   expect(status()).toBe('Agent edit');
-  act(() => button!.click());
+  expect(playback()).toBeNull();
   advance(550);
   expect(status()).toBe('Edit undone');
-  advance(1600);
-  act(() => button!.click());
-  advance(3000);
-  expect(status()).toBe('Edit undone');
-  act(() => button!.click());
-  advance(600);
+  expect(playback()).toBeNull();
+  advance(2300);
   expect(status()).toBe('Agent edit');
-  expect(document.activeElement).toBe(button);
 });
 
 it('resumes from the manually selected edit without skipping its reading time', () => {
@@ -69,13 +58,12 @@ it('resumes from the manually selected edit without skipping its reading time', 
   act(() => host.querySelector<HTMLButtonElement>('[data-action="undo"]')!.click());
   advance(4000);
   expect(status()).toBe('Edit undone');
-  const progress = playback()?.querySelector('circle[pathLength]');
-  expect(progress?.getAttribute('stroke-dashoffset')).toBe('0');
   act(() => host.querySelector<HTMLButtonElement>('[data-action="reset"]')!.click());
-  expect(progress?.getAttribute('stroke-dashoffset')).toBe('1');
+  expect(status()).toBe('Agent edit');
   act(() => host.querySelector<HTMLButtonElement>('[data-action="undo"]')!.click());
-  expect(playback()?.getAttribute('aria-label')).toBe('Resume edit demo');
+  expect(playback()?.getAttribute('aria-label')).toBe('Play edit demo');
   act(() => playback()!.click());
+  expect(playback()).toBeNull();
   advance(1900);
   expect(status()).toBe('Edit undone');
   advance(400);
@@ -132,12 +120,13 @@ it('hands the last story rule to the live edit and yields to focus and manual ch
     scroll(0.08);
     expect(visual()?.style.getPropertyValue('--edge-x')).toBe('72px');
     expect(visual()?.style.getPropertyValue('--edge-y')).toBe('579px');
-    act(() => playback()!.focus());
+    const undo = editor.querySelector<HTMLButtonElement>('[data-action="undo"]')!;
+    act(() => undo.focus());
     expect(visual()).toBeNull();
     scroll(-0.1);
     scroll(0.12);
     expect(visual()).toBeNull();
-    playback()!.blur();
+    undo.blur();
     act(() => editor.querySelector<HTMLButtonElement>('[data-action="undo"]')!.click());
     scroll(-0.1);
     scroll(0.12);

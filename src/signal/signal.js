@@ -148,7 +148,8 @@ export function layout() {
       w <= 720 && innerHeight > innerWidth
         ? Math.min(innerHeight, $('.open').offsetHeight)
         : innerHeight;
-  if (w !== lastWidth || h !== lastHeight || (!frameData && !media.matches))
+  const tracking = !media.matches;
+  if (w !== lastWidth || h !== lastHeight || Boolean(frameData) !== tracking)
     measure(w, h, media.matches);
   return frameData;
 }

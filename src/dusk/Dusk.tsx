@@ -52,7 +52,7 @@ function Contact({ title = false }: { title?: boolean }) {
 }
 
 function Opening() {
-  const { canvas, status, toggle } = useFilm();
+  const { canvas, status, play } = useFilm();
   return (
     <section id="home" className="dusk-scene" data-shot="0" aria-label="Introduction">
       <Still scene="roof" />
@@ -87,17 +87,15 @@ function Opening() {
         <a href="#selected-work">
           Selected work <span aria-hidden="true">↓</span>
         </a>
-        {status !== 'Unavailable' && (
+        {(status === 'Play' || status === 'Replay') && (
           <button
             type="button"
-            onClick={toggle}
+            onClick={play}
             aria-label={status + ' F40 film'}
             title={status + ' F40 film'}
           >
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">
-              {status === 'Pause' ? (
-                <path d="M6 4h4v16H6zm8 0h4v16h-4z" />
-              ) : status === 'Replay' ? (
+              {status === 'Replay' ? (
                 <path
                   fill="none"
                   stroke="currentColor"
