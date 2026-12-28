@@ -107,8 +107,8 @@ export function createWideShots(
   let alternate, harbor, pending, loading;
   function prepareHarbor() {
     loading ??= import('./harbor.js')
-      .then(({ atAnchor }) => {
-        harbor = atAnchor(renderer, scene, camera, waterfront, variant);
+      .then(async ({ atAnchor }) => {
+        harbor = await atAnchor(renderer, scene, camera, waterfront, variant);
       })
       .catch((error) => {
         loading = null;

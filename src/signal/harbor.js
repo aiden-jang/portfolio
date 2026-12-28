@@ -40,7 +40,7 @@ function comparison(illuminated, redraw) {
   }
   return group;
 }
-export function atAnchor(renderer, scene, camera, site, variant) {
+export async function atAnchor(renderer, scene, camera, site, variant) {
   const night = variant !== 'river';
   const city = variant === 'night-plus' ? quay(camera, site.set.matrixWorld) : null;
   const declarations = city ? quayUniforms : '';
@@ -84,6 +84,12 @@ export function atAnchor(renderer, scene, camera, site, variant) {
   layer.add(foreground);
   if (city) layer.add(city.points);
   sharePrograms(layer);
+  // Link the moving water, traffic and mask while Garage is visible. The mask
+  // uses the main scene's lights, but must not replace the river until capture.
+  await Promise.all([
+    renderer.compileAsync(layer, camera),
+    renderer.compileAsync(new T.Mesh(river.geometry, cutout), camera, scene),
+  ]);
   let frame,
     due,
     last,

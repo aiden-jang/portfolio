@@ -25,6 +25,19 @@ test('a late waterfront download follows the current section and only starts onc
     await expect(page.locator('#film')).toHaveClass(/ready/, { timeout: 90000 });
     expect(requests).toBe(0);
     await page.locator('[data-toggle]').click();
+    // Measure work on the first animated frame without a machine-specific time limit.
+    await page.evaluate(() => {
+      const gl = WebGL2RenderingContext.prototype;
+      const { linkProgram, copyTexSubImage2D } = gl;
+      gl.linkProgram = function (program) {
+        if (document.querySelector('.end .filmControl')) performance.mark('late-link');
+        linkProgram.call(this, program);
+      };
+      gl.copyTexSubImage2D = function (...args) {
+        copyTexSubImage2D.apply(this, args);
+        if (document.querySelector('.end .filmControl')) performance.mark('river-captured');
+      };
+    });
     await back();
     await expect.poll(() => requests).toBe(1);
     await bottom();
@@ -37,6 +50,8 @@ test('a late waterfront download follows the current section and only starts onc
   await expect(contact).toHaveCount(0);
   await bottom();
   await expect(contact).toHaveAccessibleName('Pause waterfront');
+  await page.waitForFunction(() => performance.getEntriesByName('river-captured').length > 0);
+  expect(await page.evaluate(() => performance.getEntriesByName('late-link').length)).toBe(0);
   await contact.click();
   await expect(contact).toHaveAccessibleName('Play waterfront');
   await back();
@@ -57,11 +72,14 @@ test('the illuminated globe remains visible between Meanwhile and Iodine', async
   await page.evaluate(() => document.fonts.ready);
   const work = page.locator('.works');
   await expect(page.locator('.sphere canvas')).toHaveClass(/painted/);
-  await work.evaluate((el: HTMLElement) => {
+  // Wheel input ends the initial chapter alignment, which can outlive font loading.
+  const distance = await work.evaluate((el: HTMLElement) => {
     const css = getComputedStyle(el);
     const start = el.offsetTop - parseFloat(css.getPropertyValue('--stick'));
-    window.scrollTo(0, start + parseFloat(css.getPropertyValue('--ride')) * 0.23);
+    return Math.round(start + parseFloat(css.getPropertyValue('--ride')) * 0.23 - scrollY);
   });
+  await page.mouse.wheel(0, distance);
+  await expect(page.locator('.passage')).toHaveAttribute('data-progress', /^0\.2[23]/);
   await expect(page.locator('.optic .world')).toHaveCSS('opacity', '1');
   // The pulse can keep drawing over a blank WebGL layer. Check the bright
   // atmospheric arc above it on the composited page, away from the marker.
