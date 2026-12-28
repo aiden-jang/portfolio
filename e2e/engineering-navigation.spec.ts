@@ -74,6 +74,8 @@ for (const [origin, source, slug] of [
         await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
         await page.emulateMedia({ reducedMotion: width === 390 ? 'reduce' : 'no-preference' });
         await page.goto(origin);
+        // Static case previews have disabled controls until the interactive page takes over.
+        await expect(page.getByRole('button', { name: /^(Copy link|Share)$/ })).toBeEnabled();
         const path = '/cases/' + slug + '/';
         const next = page.locator('.creative-case-next > a[href="' + path + '"]');
         await next.scrollIntoViewIfNeeded();
