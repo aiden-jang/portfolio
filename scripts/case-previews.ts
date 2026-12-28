@@ -6,12 +6,17 @@ import { personalAtPath, personalIds } from '../src/ui/personalRoutes';
 import { storyIds, storyAtLocation } from '../src/ui/creative/storyRoutes';
 import { caseMetadata, pageSlugs, type CaseId } from './case-metadata';
 
+const transitionFile = fileURLToPath(new URL('../src/ui/work-transition.css', import.meta.url));
+
 type CaseEntry = typeof import('./featured-case-entry').featuredCaseEntry;
 
 function casePage(index: string, id: CaseId, render: CaseEntry) {
   const { title, url, attributes } = caseMetadata(id);
+  // Chromium can opt out at first paint if the case transition is in a separate stylesheet.
+  const transition = readFileSync(transitionFile, 'utf8');
   return index
     .replace(/<title>[^<]*<\/title>/, () => '<title>' + title + '</title>')
+    .replace('</title>', () => '</title>\n    <style>' + transition + '</style>')
     .replace(/(<link rel="canonical" href=")[^"]+/, (_, prefix) => prefix + url)
     .replace(/(<meta\s+(?:name|property)="([^"]+)"\s+content=")[^"]*/g, (tag, prefix, key) =>
       key in attributes ? prefix + attributes[key] : tag,
@@ -89,6 +94,7 @@ export function casePreviews(): Plugin {
       const entry = templates.get(id);
       if (!entry) return;
       this.addWatchFile(classic);
+      this.addWatchFile(transitionFile);
       return readFileSync(classic, 'utf8').replace('/src/main.tsx', entry);
     },
     generateBundle: {

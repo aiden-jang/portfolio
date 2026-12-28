@@ -8,7 +8,6 @@ import { storyAtLocation } from './ui/creative/storyRoutes';
 import './ui/reading-presentation.css';
 import './ui/showcase/iodine-timed.css';
 import './ui/featured-proof.css';
-import './ui/work-transition.css';
 import './ui/atmosphere.css';
 import './ui/creative/feature-spreads.css';
 

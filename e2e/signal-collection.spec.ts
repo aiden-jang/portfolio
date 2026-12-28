@@ -23,6 +23,34 @@ for (const width of [390, 1440]) {
     await page.keyboard.press('Escape');
     await expect(page.locator('.indexLink')).toBeFocused();
   });
+  test(
+    'engineering previews follow the case links without fetching thumbnails at ' + width,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      const artwork: string[] = [];
+      page.on('request', (request) => {
+        if (/\/cases\/art\/|\/projects\/[^/]+-share\.jpg/.test(request.url()))
+          artwork.push(request.url());
+      });
+      await page.goto('/#engineering');
+      const panel = page.getByRole('dialog', { name: 'Engineering work' });
+      const links = panel.locator('a.experience-outcome');
+      const preview = panel.locator('a.engineering-preview');
+      const next = panel.getByRole('button', { name: 'Next preview' });
+      await expect(links).toHaveCount(10);
+      const visuals = new Set<string>();
+      for (const link of await links.all()) {
+        await expect(preview).toHaveAttribute('href', (await link.getAttribute('href'))!);
+        await expect(preview.locator('img')).toHaveCount(0);
+        const figure = preview.locator('[data-diagram]');
+        await expect(figure).toBeInViewport();
+        visuals.add(await figure.innerHTML());
+        await next.click();
+      }
+      expect(visuals.size).toBe(10);
+      expect(artwork).toEqual([]);
+    },
+  );
   test('Signal Experience owns every engineering case at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
     await page.goto('/work/#experience');

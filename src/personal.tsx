@@ -6,7 +6,6 @@ import { receiveDinner } from './ui/dinnerVisit';
 import { PersonalProject } from './ui/personal/PersonalProject';
 import { personalAtPath } from './ui/personalRoutes';
 import { acceptWorkOrigin } from './ui/workIndexNavigation';
-import './ui/work-transition.css';
 import './ui/atmosphere.css';
 
 const root = document.getElementById('root');

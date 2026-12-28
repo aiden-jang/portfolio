@@ -1,5 +1,5 @@
 import { previews } from '../../data/engineeringPreviews';
-import { useContext, useState, type CSSProperties, type ReactNode } from 'react';
+import { useContext, useState, type ComponentType } from 'react';
 import { batchingStory, experience } from '../../data/workBrowsing';
 import { workId } from '../../data/workItems';
 import { ControlIcon } from '../ControlIcon';
@@ -11,15 +11,15 @@ import './experience-index.css';
 
 const indexTitles: Record<EngineeringId, string> = {
   [batchingStory]: '120 → 1',
-  'monolith-django-rest-react-rewrite': 'Moving live inventory',
+  'monolith-django-rest-react-rewrite': 'Shared inventory',
   'sponsorships-audience-extension-blackout-periods': '35 newsletters',
-  'sales-pricing': 'Same delivery, new price',
-  liveslides: 'Retry an upload',
+  'sales-pricing': 'Three pricing models',
+  liveslides: 'Retrying an upload',
   cerberus: 'The missing ad',
   'publisher-account-migrations': '13 migrations',
-  'agentic-ai-playwright-framework': 'Repairing a failed test',
-  'creative-mapping-v2': 'Mapping ad slots',
-  'google-ad-manager-native-integration': 'Location targeting',
+  'agentic-ai-playwright-framework': 'A renamed button',
+  'creative-mapping-v2': 'Banner or inline',
+  'google-ad-manager-native-integration': 'Across the Hudson',
 };
 
 function isEngineeringId(id: string): id is EngineeringId {
@@ -31,18 +31,16 @@ const rest = items.map(workId).filter(isEngineeringId);
 const workOrder: EngineeringId[] = [batchingStory, ...rest];
 const homeOrder: EngineeringId[] = [...rest, batchingStory];
 
-function appearance(id: EngineeringId) {
-  return { '--story-accent': previews[id].accent } as CSSProperties;
-}
-
 function art(id: EngineeringId) {
   if (id === 'sales-pricing' || id === 'cerberus' || id === 'liveslides')
     return '/projects/' + id + '-share.jpg';
   return '/cases/art/' + caseSlugs[id] + '.svg';
 }
 
-export function EngineeringStories({ requestArt }: { requestArt?: ReactNode }) {
-  const work = requestArt !== undefined;
+type Props = { diagram?: ComponentType<{ id: EngineeringId }> };
+
+export function EngineeringStories({ diagram: Diagram }: Props) {
+  const work = Diagram !== undefined;
   const ids = work ? workOrder : homeOrder;
   const [active, select] = useState(() => {
     const place = work && typeof history !== 'undefined' && history.state?.workIndexPlace;
@@ -143,7 +141,6 @@ export function EngineeringStories({ requestArt }: { requestArt?: ReactNode }) {
       data-preview={active}
       data-work-preview={active === batchingStory ? 'request-batching' : active}
       aria-label={selected.action + ' — ' + selected.label}
-      style={appearance(active)}
       onClick={followWorkRow}
     >
       <span className="preview-copy" aria-live="polite" aria-atomic="true">
@@ -151,15 +148,14 @@ export function EngineeringStories({ requestArt }: { requestArt?: ReactNode }) {
         <b key={active}>{indexTitles[active]}</b>
         <small>{selected.action} ↗</small>
       </span>
-      {active === batchingStory ? (
-        <span className="preview-wave" aria-hidden="true">
-          {requestArt}
-        </span>
-      ) : (
-        <span className="engineering-art">
-          <img key={active} alt="" src={art(active)} loading="lazy" width={600} height={480} />
-        </span>
-      )}
+      <span
+        className="case-figure"
+        key={active}
+        data-diagram={caseSlugs[active]}
+        aria-hidden="true"
+      >
+        <Diagram id={active} />
+      </span>
     </a>
   );
   const rows = (
@@ -172,7 +168,6 @@ export function EngineeringStories({ requestArt }: { requestArt?: ReactNode }) {
           data-work-row={id === batchingStory ? 'request-batching' : id}
           data-selected={id === active || undefined}
           href={indexLink(id)}
-          style={appearance(id)}
           onFocus={() => select(id)}
           onPointerEnter={(event) => {
             if (event.pointerType !== 'touch') select(id);

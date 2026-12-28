@@ -2,6 +2,7 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { EngineeringDiagram } from '../../signal/EngineeringDiagram';
 import { EngineeringStories } from './EngineeringStories';
 import { OpenEvidence, type OpenEvidenceLink } from '../creative/evidenceNavigation';
 import { caseStudyLane, experience } from '../../data/workBrowsing';
@@ -28,7 +29,7 @@ function render(work = false, open: OpenEvidenceLink | null = null) {
       createElement(
         OpenEvidence.Provider,
         { value: open },
-        createElement(EngineeringStories, { requestArt: work ? 'Request traces' : undefined }),
+        createElement(EngineeringStories, { diagram: work ? EngineeringDiagram : undefined }),
       ),
     ),
   );
@@ -95,6 +96,10 @@ it('cycles through every work preview without following a link or losing focus',
   for (const row of rows) {
     act(() => next.click());
     expect(preview().href).toBe(row.href);
+    expect(preview().querySelector('img')).toBeNull();
+    expect(preview().querySelector('[data-diagram]')?.getAttribute('data-diagram')).toBe(
+      row.pathname.split('/')[2],
+    );
     expect(document.activeElement).toBe(next);
   }
 });

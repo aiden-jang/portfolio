@@ -46,9 +46,12 @@ test('a blocked clipboard still offers a clean link and a way back to the chosen
   await row.focus();
   const poster = page.locator('a[data-preview="agentic-ai-playwright-framework"]');
   await expect(poster).toHaveAttribute('href', '/cases/playwright/');
-  await expect(poster.locator('img')).toHaveAttribute('src', '/cases/art/playwright.svg');
+  await expect(poster).toContainText("name: 'Save changes'");
+  await expect(poster.locator('img')).toHaveCount(0);
   await poster.click();
   await expect(page).toHaveURL('/cases/playwright/');
+  const styles = await page.locator('head style').allTextContents();
+  expect(styles.join('\n')).toMatch(/@view-transition\s*\{[^}]*types:\s*work-story/);
   const nav = page.locator('.creative-case-nav');
   await nav.getByRole('button', { name: 'Share' }).click();
   const evidence = nav.getByRole('textbox', { name: 'Evidence link' });

@@ -7,7 +7,6 @@ type Preview = {
   title: string;
   summary: string;
   action: string;
-  accent: string;
 };
 
 export const previews = {
@@ -17,7 +16,6 @@ export const previews = {
     title: requestBatch.title,
     summary: requestBatch.summary,
     action: 'See the batch',
-    accent: '#9fe6d4',
   },
   'monolith-django-rest-react-rewrite': {
     label: 'Publisher platform',
@@ -25,7 +23,6 @@ export const previews = {
     title: 'Migrating sponsorship inventory',
     summary: 'Shared inventory lives on the campaign. Line items keep their own targeting rules.',
     action: 'Trace an inventory edit',
-    accent: '#a3e9d7',
   },
   'sponsorships-audience-extension-blackout-periods': {
     label: 'Sponsorships',
@@ -34,7 +31,6 @@ export const previews = {
     summary:
       'A share-of-voice check limits how much ad space a sponsor can book in each newsletter.',
     action: 'See the safeguards',
-    accent: '#ffca91',
   },
   'sales-pricing': {
     label: 'Sales Pricing',
@@ -42,7 +38,6 @@ export const previews = {
     title: 'Designing pricing for sponsorships',
     summary: 'Compare a flat fee, a price per newsletter drop and CPM on the same schedule.',
     action: 'Compare prices',
-    accent: '#ffd5aa',
   },
   liveslides: {
     label: 'LiveClicker',
@@ -51,7 +46,6 @@ export const previews = {
     summary:
       'A fresh upload URL lets a redirected image reach the GIF preview before the deadline.',
     action: 'Replay the redirect',
-    accent: '#d0c4f1',
   },
   cerberus: {
     label: 'Cerberus',
@@ -59,7 +53,6 @@ export const previews = {
     title: 'Tracing XML changes and ad serving',
     summary: 'Compare the campaign settings in an XML export with the ad server’s decision.',
     action: 'Trace the change',
-    accent: '#b8e4ef',
   },
   'publisher-account-migrations': {
     label: 'Publisher migrations',
@@ -67,7 +60,6 @@ export const previews = {
     title: 'Moving accounts safely',
     summary: 'If a transfer fails, inventory, campaigns and permissions all roll back together.',
     action: 'Run a migration',
-    accent: '#acedd3',
   },
   'agentic-ai-playwright-framework': {
     label: 'Playwright',
@@ -75,7 +67,6 @@ export const previews = {
     title: 'Tests that adapt',
     summary: 'Change a button label and see which parts of a Playwright test an agent can repair.',
     action: 'Repair a test',
-    accent: '#ffb982',
   },
   'creative-mapping-v2': {
     label: 'Creative Mapping',
@@ -83,7 +74,6 @@ export const previews = {
     title: 'Choosing where ads go',
     summary: 'A placement rule determines where an ad appears in a newsletter.',
     action: 'Move an ad',
-    accent: '#ffcb88',
   },
   'google-ad-manager-native-integration': {
     label: 'Native ads',
@@ -91,6 +81,5 @@ export const previews = {
     title: 'A rule across the river',
     summary: 'See how Google Ad Manager changes what readers see on either side of the Hudson.',
     action: 'Switch locations',
-    accent: '#99e6df',
   },
 } satisfies Record<EngineeringId, Preview>;
