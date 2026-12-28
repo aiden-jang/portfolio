@@ -1,3 +1,4 @@
+import terrace from './shaders/terrace.glsl?raw';
 import * as T from 'three';
 import { fitLenses } from './optics.js';
 import { widePaint } from './finish.js';
@@ -64,26 +65,33 @@ export function makeCar(model, city, refined) {
           );
         shader.fragmentShader =
           'varying vec3 pane;\nuniform float glassAngle;\nuniform sampler2D cityReflection;\n' +
+          terrace +
           shader.fragmentShader.replace(
             '#include <opaque_fragment>',
             `
           vec3 bounced=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
-          vec2 uvGlass=vec2(.5+.44*sin(atan(bounced.x,bounced.z)*(glassAngle==6.?1.:1.5)+.25*pane.z),
-                            clamp(.583+.28*(bounced.y-.51)+.34*(pane.y-.894),.5,.95));
-          vec3 reflectedCity=texture2D(cityReflection,uvGlass).rgb;
-          float skyWeight=smoothstep(.66,.84,pane.y)*(.48+.52*smoothstep(.37,.9,pane.y));
-          outgoingLight+=skyWeight*(vec3(.008,.020,.047)+reflectedCity*vec3(.104,.194,.34));
-          if(glassAngle==6.||glassAngle==7.){
-            // Continuous reflection across the two halves of the windscreen.
-            float glassFront=smoothstep(-.16,.24,pane.z)*smoothstep(.68,.78,pane.y);
-            vec2 coords=vec2(.58+.31*pane.x+.115*bounced.x,clamp(.534+.31*(pane.y-.776)+.072*bounced.y,.509,.96));
-            vec3 view=texture2D(cityReflection,coords,.9).rgb;
-            float horizon=exp(-abs(pane.y-.872-.065*pane.x+.064*bounced.y)*14.);
-            vec3 tinted=vec3(.005,.015,.035)+vec3(.033,.067,.16)*smoothstep(.72,1.32,pane.y);
-            tinted+=view*vec3(.108,.166,.265)*(.32+horizon);
-            tinted+=vec3(.17,.111,.084)*horizon*.36;
-            float coverage=glassAngle==6.?.93:.68;
-            outgoingLight=mix(outgoingLight,tinted,coverage*glassFront);
+          if(glassAngle==5.){
+            vec2 uvGlass=vec2(.5+.44*sin(atan(bounced.x,bounced.z)*1.5+.25*pane.z),
+                              clamp(.583+.28*(bounced.y-.51)+.34*(pane.y-.894),.5,.95));
+            vec3 reflectedCity=texture2D(cityReflection,uvGlass).rgb;
+            float skyWeight=smoothstep(.66,.84,pane.y)*(.48+.52*smoothstep(.37,.9,pane.y));
+            outgoingLight+=skyWeight*(vec3(.004,.009,.021)+reflectedCity*vec3(.16,.28,.58));
+          }else{
+            float rim=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+            float height=smoothstep(.69,1.12,pane.y);
+            float windshield=smoothstep(-.16,.24,pane.z)*smoothstep(.68,.78,pane.y);
+            // Reflect the continuous windscreen across the model's split normals.
+            vec3 ray=bounced;
+            ray.x=mix(ray.x,.74*pane.x+.19*bounced.x,windshield);
+            float elevation=normalize(cameraPosition-pane).y;
+            ray.y=mix(ray.y,.91*(pane.y-.89)+.12*bounced.y-.05*pane.x
+                         +.29*smoothstep(.12,.92,elevation),windshield);
+            vec3 cityLight=terraceLight(cityReflection,ray,pane,.82);
+            vec3 tint=vec3(.002,.005,.013)+vec3(.008,.023,.051)*height;
+            float engine=1.-smoothstep(-.89,-.48,pane.z);
+            outgoingLight=(.27+.48*engine)*outgoingLight/(1.+2.6*outgoingLight)+tint;
+            outgoingLight+=cityLight*(.168+.39*rim*rim)*(.31+.69*height);
+            diffuseColor.a=mix(.79-.12*engine,.91,windshield);
           }
           #include <opaque_fragment>`,
           );

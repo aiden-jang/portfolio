@@ -151,10 +151,10 @@ canvas.ready {
 .open:after {
   content: '';
   position: absolute;
-  inset: 62% 0 0;
+  inset: 72% 0 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(transparent, var(--bg));
+  background: linear-gradient(transparent, #050b173d 45%, var(--bg));
 }
 .open .controls {
   opacity: var(--labels, 1);

@@ -73,6 +73,12 @@
     color+=vec3(.034,.001,.001)*bell(n.x-.756,.06)*facingBack*arch;
     color*=mix(1.,.15,step(1.018,body.y)*step(body.z,-1.81)*step(n.y,-.12));
     color*=vec3(.97,.74,.83);
+    // Catch the same windows as the wide view without washing out the lens housing.
+    vec3 buildings=terraceLight(city,ray,body,.93);
+    float coatMask=arch*smoothstep(.48,.68,body.y)*(1.-underWing);
+    color+=buildings*(.052+.13*clearcoat)*coatMask*(1.-.48*wing);
+    color+=vec3(.026,.0011,.0008)*coatMask*(.52+.48*onSide);
+    color+=vec3(.025,.011,.01)*bell(body.y-.797,.012)*facingBack;
     if(body.y<.53 && body.z < -2.10){
       color=mix(color,vec3(.031,.0005,.001)+vec3(.51,.005,.002)*direct*bell(body.y-.507,.004),.89);
     }

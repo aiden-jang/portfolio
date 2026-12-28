@@ -20,7 +20,7 @@
     return strength*(.76*exp(-axis*axis/(w*w))+.24*exp(-axis*axis/(w*w*4.8)));
   }
   // Wheel centers and tread widths are measured on the normalized cars.
-  float waterfrontShade(vec2 road){
+  float contactShade(vec2 road){
     vec2 p=vec2(abs(road.x),road.y);
     float halfWidth=max(frontTire.x,rearTire.x)-.11;
     vec2 foot=max(abs(p)-vec2(halfWidth,1.68),vec2(0.));
@@ -64,32 +64,25 @@
       float streaks=pool(screen,leftStreak,pert)+pool(screen,rightStreak,pert);
       float cracks=noise(p*vec2(11.,24.))-.5;
       float roughness=max(.01,.43+1.3*fine+.85*fleck+.65*cracks);
-      col+=vec3(.62,.024,.008)*streaks*wet*(.17+.87*roughness)*float(profile==0.||profile==3.);
+      col+=vec3(.45,.018,.006)*streaks*wet*(.17+.87*roughness)*float(profile==0.||profile==3.);
       if(revised>.5){
         vec2 flow=vec2(.012*pert.x,.053*(pert.y+aggregate));
         vec4 lowRef=texture2D(reflection,clamp(vec2(screen.x,1.-screen.y)+flow,vec2(0.),vec2(1.)));
         col=mix(col,lowRef.rgb*vec3(.66,.75,.94),.29*wet*lowRef.a);
         float pools=pool(screen,leftStreak,pert*.65)+pool(screen,rightStreak,pert*.65);
         float streakMask=.39+.52*wet+.32*aggregate+.25*fleck;
-        if(profile==0.)col+=vec3(.35,.037,.012)*pools*streakMask*roughness;
+        if(profile==0.)col+=vec3(.31,.026,.009)*pools*streakMask*roughness;
         if(profile==2.)col+=vec3(.28,.147,.072)*pools*streakMask*roughness;
         if(profile==6.)col+=vec3(.56,.294,.127)*pools*streakMask*roughness;
         col+=vec3(.0025,.005,.010)*wet*(.58+aggregate);
       }
     }
     float barrier=.16*exp(-pow(abs(place.z+mix(5.3,4.6,river))/.36,2.));
-    if(river<.5){
-      vec2 foot=max(abs(world.xz)-vec2(.71,1.81),vec2(0.));
-      float shade=.83*gaussian(foot,vec2(.43,.48))+.23*gaussian(foot,vec2(.8,.83));
-      vec2 tire=vec2(abs(world.x)-.802,world.z);
-      shade+=.86*gaussian(tire-vec2(0.,1.14),vec2(.26,.29));
-      shade+=.97*gaussian(tire+vec2(0.,1.32),vec2(.26,.30));
-      col=mix(col,vec3(.0004,.0006,.0013),min(.985,shade+barrier));
-    }else{
-      vec2 q=world.xz;
-      float shade=waterfrontShade(q)+barrier;
-      col=mix(col,vec3(.0003,.0004,.0009),min(.988,shade));
+    vec2 q=world.xz;
+    float shade=contactShade(q)+barrier;
+    col=mix(col,vec3(.0003,.0004,.0009),min(.988,shade));
 
+    if(river>.5){
       // Diffuse paint bounce softens into the uneven pavement beside each sill.
       float lateral=max(0.,abs(q.x)-.86);
       float grain=.33*aggregate+.65*fine+.89*fleck;
@@ -111,6 +104,15 @@
       float red=gaussian(vec2(abs(q.x)-.66,q.y+2.29),vec2(.48,.85));
       float rear=.075*red+.057*gaussian(vec2(abs(q.x)-.72,q.y+2.37),vec2(1.18,.28));
       col+=(lampTint*(hot+.063*pull)+vec3(1.,.035,.009)*rear*lampMount.z)*rough*(1.-.84*min(1.,shade));
+    }else{
+      // A soft pool stays on the concrete as the sharp mirror streak travels.
+      float scatter=clamp(.52+.43*puddle+.68*fine+.72*fleck,.04,1.35);
+      float wet=scatter*(1.-.89*min(1.,shade));
+      float head=gaussian(vec2(abs(q.x)-.72,q.y-2.89),vec2(.41,1.42));
+      float tail=gaussian(vec2(abs(q.x)-.65,q.y+2.48),vec2(.44,.96));
+      float sill=gaussian(vec2(abs(q.x)-.97,q.y),vec2(.38,1.74));
+      col+=vec3(.092,.052,.028)*head*wet*(profile==6.?1.53:.68);
+      col+=(vec3(.042,.0018,.0009)*tail+.16*bodyBounce*sill)*wet;
     }
     gl_FragColor=vec4(col,1.);
     #include <colorspace_fragment>

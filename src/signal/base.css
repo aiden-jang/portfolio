@@ -280,15 +280,15 @@ dialog p {
 }
 .shade {
   background:
-    linear-gradient(180deg, #030d2273, transparent 46%, transparent 74%, var(--bg)),
-    linear-gradient(90deg, #01091b91, #0313305e 32%, transparent 66%);
+    linear-gradient(180deg, #030d2273, transparent 46%, transparent 78%, #060d1bd4),
+    radial-gradient(ellipse 67% 60% at 6% 22%, #01091bb0, transparent);
 }
 .a .open[data-cut='1'] .shade,
 .a .open[data-cut='3'] .shade,
 .a .open[data-cut='4'] .shade {
   background:
-    linear-gradient(180deg, #01081670, transparent 50%, transparent 74%, var(--bg)),
-    linear-gradient(90deg, #030815eb, #041026a6 33%, transparent 77%);
+    linear-gradient(180deg, #01081670, transparent 48%, transparent 81%, #060d1bb5),
+    radial-gradient(ellipse 73% 68% at 9% 23%, #030815f5, #0410268c 48%, transparent);
 }
 .site .open {
   height: 62.5vw;
@@ -646,8 +646,8 @@ dialog p {
       #050919,
       #071125be 33%,
       transparent 51%,
-      transparent 78%,
-      var(--bg) 99%
+      transparent 81%,
+      #060d1bd4 100%
     );
   }
   .controls {

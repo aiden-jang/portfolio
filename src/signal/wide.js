@@ -37,7 +37,8 @@ export function createWideShots(
   const waterfront = locationSet(true, river);
 
   const fresh = makeCar(model, city, true);
-  const headlamps = frontOptics();
+  const { group: headlamps, flare } = frontOptics(fresh.paint.uniforms.profile);
+  aimLights(rooftop.uniforms, 0);
   // Reuse two point lights for every shot. At the waterfront they stay at the
   // rear while the front optics and pavement supply the headlight glow.
   const lights = fresh.car.children.filter((o) => o.isPointLight);
@@ -51,6 +52,7 @@ export function createWideShots(
   function lightCar(back, nose, atWaterfront = false) {
     fresh.tail(back);
     headlamps.visible = nose || atWaterfront;
+    flare.opacity = atWaterfront ? 0.68 : fresh.paint.uniforms.profile.value === 7 ? 0.13 : 0.37;
     reflections.visible = atWaterfront;
     for (let i = 0; i < lights.length; i++) {
       const lamp = lights[i],
@@ -77,7 +79,7 @@ export function createWideShots(
   scene.updateMatrixWorld(true);
   scene.matrixWorldAutoUpdate = false;
   sharePrograms(scene);
-  function reflection(rect, id, post) {
+  function reflection(rect, frontLamps, post) {
     const map = maps[Number(rect.phone)];
     const density = 0.35;
     map.setSize(Math.ceil(density * rect.w), Math.ceil(density * rect.h));
@@ -99,8 +101,8 @@ export function createWideShots(
     u.reflection.value = map.texture;
     u.pixel.value.set(1 / rect.w, 1 / rect.h);
     u.region.value.set(post ? 0 : rect.x, post ? 0 : rect.y, rect.w, rect.h);
-    streak(u.leftStreak.value, 1, camera, id === 2);
-    streak(u.rightStreak.value, -1, camera, id === 2);
+    streak(u.leftStreak.value, 1, camera, frontLamps);
+    streak(u.rightStreak.value, -1, camera, frontLamps);
   }
   const railing = waterfront.set.getObjectByName('railing');
   const apron = waterfront.set.getObjectByName('apron');
@@ -239,7 +241,8 @@ export function createWideShots(
       const lampsOn = id === 1 && box.angle === 'lights';
       const profile = id !== 1 ? id : lampsOn ? 6 : box.angle === 'overhead' ? 7 : 1;
       fresh.paint.uniforms.profile.value = profile;
-      lightCar(id === 0 || id === 3, id === 2 || lampsOn);
+      const frontLamps = profile === 2 || profile === 6 || profile === 7;
+      lightCar(id === 0 || id === 3, frontLamps);
       fresh.halo.opacity =
         (id === 3 ? 0.28 : isRiver ? 0 : 0.92) * (1 - T.MathUtils.smoothstep(p, 0.125, 0.435));
       scene.environmentIntensity = id === 1 ? 0.229 : 0.216;
@@ -254,7 +257,7 @@ export function createWideShots(
         low.intensity = lerp(low.intensity, 0.11, close);
         // At macro distance the apron is entirely outside the frustum.
         const depth = insert ? 1 : T.MathUtils.smoothstep(p, 0.096, 0.342);
-        if (p < (phone ? 0.452 : 0.327)) reflection(box, lampsOn ? 2 : id, depth > 0);
+        if (p < (phone ? 0.452 : 0.327)) reflection(box, frontLamps, depth > 0);
         if (depth > 0) {
           const aperture = lerp(id === 1 ? 0.42 : id === 3 ? 0.54 : 0.3, 0.95, close);
           focus[Number(phone)](renderer, scene, camera, box, frame.focus, aperture, true, depth, p);
@@ -264,7 +267,7 @@ export function createWideShots(
         }
         return frame;
       }
-      if (!isRiver) reflection(box, lampsOn ? 2 : id, insert);
+      if (!isRiver) reflection(box, frontLamps, insert);
       if (insert) {
         focus[Number(phone)](renderer, scene, camera, box, frame.focus, 0.54, true);
         continue;

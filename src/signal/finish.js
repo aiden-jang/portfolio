@@ -1,4 +1,5 @@
 import lacquerSource from './shaders/lacquer.glsl?raw';
+import terrace from './shaders/terrace.glsl?raw';
 import * as T from 'three';
 import { fitLenses } from './optics.js';
 
@@ -13,7 +14,7 @@ const panelVertex = `
   }
 `;
 
-const lacquer = lacquerSource;
+const lacquer = terrace + lacquerSource;
 
 export function widePaint(city) {
   return new T.ShaderMaterial({

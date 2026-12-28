@@ -43,7 +43,9 @@
     float a=atan(ray.x,ray.z)*.159155+.5;
     float x=.49+.46*sin((profile==6.?6.283185:5.8)*a+.21*P.z);
     float level=ray.y+.72*(P.y-.614);
-    vec3 skyline=texture2D(city,vec2(x,.54+.116*clamp(level,-.26,2.))).rgb;
+    bool rooftop=profile!=5.;
+    vec3 skyline=rooftop?terraceLight(city,ray,P,.53)
+                          :texture2D(city,vec2(x,.54+.116*clamp(level,-.26,2.))).rgb;
     float roofEdge=.024*(texture2D(city,vec2(x,.588)).r-.25);
     float lit=smoothstep(-.014,.001,level+roofEdge);
     float band=lit*(1.-smoothstep(.068,.109,level));
@@ -56,11 +58,11 @@
     float taper=.56+.44*strip(P.z-.12,1.25);
     vec3 sun=vec3(1.18,.39,.225)*band+vec3(1.33,.37,.169)*flare;
     sun+=vec3(.58,.114,.071)*strip(level-.069,.076);
-    env+=sun*taper*side*(1.-wing)*.82;
+    env+=sun*taper*side*(1.-wing)*(rooftop?.29:.82);
     // A long silver reflector sits just above the sunset line. It breaks at the intake.
     float panel=smoothstep(.52,.79,side)*(1.-wing)*soft(P.z+.18,1.22);
     float bounce=smoothstep(.038,.053,level)*(1.-smoothstep(.105,.128,level));
-    env+=vec3(1.15,1.03,1.12)*panel*bounce;
+    env+=vec3(1.15,1.03,1.12)*panel*bounce*(rooftop?.38:1.);
     env+=vec3(.66,.46,.32)*panel*strip(level-.056,.009);
     c*=1.-.40*panel*smoothstep(.155,.198,level)*(1.-smoothstep(.34,.44,level));
     c*=1.-.18*side*(1.-smoothstep(.49,.52,P.y));
@@ -73,6 +75,20 @@
     env*=1.-.88*wing;
     env*=1.-.47*back;
     env*=1.-.46*roof;
+    if(rooftop){
+      // The clear coat rolls from a thin warm horizon to cool sky above the shoulder.
+      float roll=ray.y+.43*(P.y-.66);
+      float view=.092+.24*grazing*grazing;
+      float metal=strip(roll-.155,.023)+.14*strip(roll-.22,.146);
+      float trim=strip(P.y-.705+.029*P.z,.0065)*side;
+      c*=vec3(1.095,.69,.67);
+      c+=skyline*view*(.24+.76*shade)*(1.-.55*wing)*(.43+.57*side);
+      c+=vec3(.035,.01,.001)*strip(P.y-.67+.07*P.z,.11)*side;
+      c+=vec3(.066,.084,.14)*metal*side*shade*(1.-.66*back);
+      c+=vec3(.048,.034,.03)*trim;
+      c+=vec3(.036,.003,.002)*strip(P.y-.453,.166)*side;
+      env*=vec3(.78,.64,.56);
+    }
     c+=env*(.022+.031*side+.41*pow(grazing,4.));
     c+=vec3(.044,.093,.224)*strip(ray.y-.64,.036)*up;
     c+=vec3(.054,.122,.33)*pow(grazing,8.)*shoulder;
@@ -109,20 +125,32 @@
     if(profile==6.){
       float hood=front*up;
       float sweep=strip(ray.y+.42*(P.y-.66)-.34,.073);
-      c*=1.-vec3(.115,.38,.36)*hood;
-      c+=hood*vec3(.13,.169,.266)*sweep;
+      float shoulderLight=strip(abs(ray.x)+.24*abs(P.x)-.77,.058);
+      c*=1.-vec3(.011,.43,.46)*hood;
+      c+=vec3(.089,.127,.212)*shoulderLight*hood;
+      c+=hood*vec3(.074,.112,.189)*sweep;
       c+=vec3(.44,.15,.04)*spark(vec3(abs(P.x),P.yz)-vec3(.678,.632,1.743),vec3(.185,.082,.164));
     }
     if(profile==7.){
       // The strip spills across the curved panels as the crane passes overhead.
       float sweep=ray.x+.38*P.x+.221*P.z;
       float softbox=strip(sweep-.38,.156)+.34*strip(sweep-.596,.027);
-      c*=vec3(1.35,.83,.88);
+      c*=vec3(1.17,.81,.76);
       c+=vec3(.072,.002,.003)*up*shade;
-      c+=vec3(.136,.196,.335)*softbox*up*shade;
+      c+=vec3(.07,.104,.158)*softbox*up*shade;
+      c+=vec3(.213,.198,.214)*strip(sweep-.516,.019)*up*shade;
       c+=vec3(.054,.092,.18)*strip(ray.z+.245,.046)*shoulder;
     }
-    if(profile==5.){
+    if(rooftop){
+      // Keep the red pigment deep between glints, especially across the bonnet.
+      float pigmentMask=smoothstep(.022,.16,c.r-c.b*.66);
+      float density=mix(.91,.53,pigmentMask);
+      c.gb*=vec2(density,density*.93);
+      c.r*=.9+.14*pigmentMask;
+      float arc=ray.y-.47+.14*P.z-.16*abs(P.x);
+      float line=strip(arc,.019)+.21*strip(arc,.088);
+      c+=vec3(.115,.157,.23)*line*front*up;
+    }else{
       vec3 image=waterfrontReflection(city,ray,P,.86);
       float bodyRoll=ray.y+.54*(P.y-.688);
       float edge=smoothstep(.42,.92,side);

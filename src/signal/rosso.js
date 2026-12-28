@@ -1,5 +1,6 @@
 import fragmentShaderSource from './shaders/paint.glsl?raw';
 import waterfront from './shaders/waterfront.glsl?raw';
+import terrace from './shaders/terrace.glsl?raw';
 import * as T from 'three';
 
 // Two optical layers. A pigmented base with a dielectrically coated surface.
@@ -14,7 +15,7 @@ const vertexShader = `
     gl_Position=projectionMatrix*viewMatrix*at;
   }
 `;
-const fragmentShader = waterfront + fragmentShaderSource;
+const fragmentShader = waterfront + terrace + fragmentShaderSource;
 export function rosso(city) {
   return new T.ShaderMaterial({
     uniforms: { city: { value: city }, profile: { value: 0 } },
@@ -46,6 +47,7 @@ export function polish(model, uniforms) {
         s.fragmentShader =
           'varying vec3 rimPos;\nuniform float rimProfile;\nuniform sampler2D rimSky;\n' +
           waterfront +
+          terrace +
           s.fragmentShader.replace(
             '#include <opaque_fragment>',
             `
@@ -56,12 +58,18 @@ export function polish(model, uniforms) {
           outgoingLight*=cut*(.52+.48*fade)*(1.+polishLine);
           outgoingLight+=vec3(.038,.065,.098)*smoothstep(.215,.243,r)*fade*cut;
           outgoingLight+=vec3(.021,.028,.039)*cut*fade*smoothstep(.905,.962,abs(rimPos.x));
-          if(rimProfile==5.){
+          {
             vec3 n=inverseTransformDirection(normal,viewMatrix);
             vec3 ray=reflect(normalize(rimPos-cameraPosition),n);
-            vec3 light=waterfrontReflection(rimSky,ray,rimPos,.62);
+            vec3 light=rimProfile==5.?waterfrontReflection(rimSky,ray,rimPos,.62)
+                                     :terraceLight(rimSky,ray,rimPos,.48);
             float lip=smoothstep(.201,.226,r);
             float bevel=exp(-abs(r-.219)*245.);
+            if(rimProfile!=5.){
+              outgoingLight/=1.+1.8*outgoingLight;
+              light+=vec3(.031,.048,.092)*smoothstep(.04,.68,ray.y);
+              light*=.71;
+            }
             outgoingLight*=mix(.64,1.06,smoothstep(.045,.19,r));
             outgoingLight+=(light*(.18+.44*lip)+vec3(.12,.125,.136)*bevel)*fade*cut;
           }
@@ -79,14 +87,6 @@ export function polish(model, uniforms) {
       m.opacity = 0.73;
       m.envMapIntensity = 0.94;
       m.roughness = 0.106;
-      const glass = m.onBeforeCompile;
-      m.onBeforeCompile = (shader, ...args) => {
-        glass(shader, ...args);
-        shader.fragmentShader = shader.fragmentShader.replace(
-          'vec3(.008,.020,.047)+reflectedCity*vec3(.104,.194,.34)',
-          'vec3(.004,.009,.021)+reflectedCity*vec3(.16,.28,.58)',
-        );
-      };
     }
     if (m.name === 'Headlight_Glass') {
       m.roughness = 0.18;
@@ -96,20 +96,32 @@ export function polish(model, uniforms) {
 }
 
 // Light is mounted on the pop-up lenses of the supplied model.
-export function frontOptics() {
+export function frontOptics(profile) {
   const group = new T.Group();
   const glass = new T.ShaderMaterial({
+    uniforms: { profile },
     vertexShader: `varying vec2 local;
       void main(){local=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: `
       varying vec2 local;
+      uniform float profile;
       void main(){
         vec2 p=abs(local);
         float r=length(max(p-vec2(.85,.67),0.)*vec2(1.,.45));
         if(r>.13)discard;
         float facets=.87+.075*sin(57.*local.x)+.035*sin(47.*local.y);
-        float core=exp(-dot(p,p)*3.5);
-        vec3 c=(vec3(.69,.397,.213)+vec3(2.62,1.96,1.39)*core)*facets;
+        vec3 c;
+        if(profile==5.){
+          float core=exp(-dot(p,p)*3.5);
+          c=(vec3(.69,.397,.213)+vec3(2.62,1.96,1.39)*core)*facets;
+        }else{
+          // The hot filament sits behind a fluted glass face and a darker gasket.
+          float ribs=.5+.5*cos(42.*local.x);
+          float bulb=exp(-dot(local*vec2(2.48,1.78),local*vec2(2.48,1.78)));
+          float reflector=(.64+.32*ribs)*(.72+.28*facets);
+          c=vec3(.676,.412,.216)*reflector*(1.-.54*smoothstep(.52,.98,p.y));
+          c+=vec3(2.42,1.74,1.26)*bulb+vec3(.34,.25,.14)*exp(-abs(local.y+.48)*13.);
+        }
         c*=1.-.78*smoothstep(.06,.131,r);
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
@@ -151,7 +163,7 @@ export function frontOptics() {
     bulb.position.set(side * 0.678, 0.632, 1.84);
     group.add(bulb);
   }
-  return group;
+  return { group, flare };
 }
 
 function rubber(m) {
