@@ -20,6 +20,9 @@ test.describe('returning from a rendered Garage', () => {
       await explore.tap();
       const garage = page.getByRole('dialog', { name: 'Garage Studio' });
       await expect(garage).toHaveAttribute('data-ready', 'true', { timeout: 90_000 });
+      // The destination must opt in even when its external CSS arrives late.
+      const critical = await page.locator('head style').allTextContents();
+      expect(critical.join('\n')).toMatch(/@view-transition\s*\{[^}]*navigation:\s*auto/);
       if (exit === 'browser Back') await page.goBack();
       else await garage.getByRole('button', { name: 'Back to portfolio' }).first().tap();
       await expect(page).toHaveURL(entry);

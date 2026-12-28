@@ -29,7 +29,8 @@ export default defineConfig({
     {
       name: 'signal-page-transitions',
       transformIndexHtml(_html, { path }) {
-        if (path !== '/index.html' && !path.startsWith('/work/')) return;
+        if (path !== '/index.html' && !path.startsWith('/work/') && !path.startsWith('/garage/'))
+          return;
         // Chromium can decide whether to animate before an external stylesheet arrives.
         const css = readFileSync(new URL('./src/ui/page-transition.css', import.meta.url), 'utf8');
         return [{ tag: 'style', children: css, injectTo: 'head-prepend' }];

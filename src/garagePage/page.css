@@ -80,17 +80,6 @@ html[data-garage-page],
     font-size: min(9.3vw, 44px);
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-  ::view-transition-old(root) {
-    animation-duration: 0.36s;
-  }
-  ::view-transition-new(root) {
-    animation-duration: 0.42s;
-  }
-}
 
 [data-garage-page] .garage-blue-frame {
   background: #091221;
