@@ -20,7 +20,7 @@ export function dialogs(navigate, queue) {
       menuKey.setAttribute('aria-expanded', 'true');
       pauseForLayer(true);
       if (!reduced.matches)
-        all('#menu div>*').forEach((el, i) =>
+        all('#menu > div > *').forEach((el, i) =>
           el.animate(frames, {
             duration: 380,
             delay: 50 + i * 40,

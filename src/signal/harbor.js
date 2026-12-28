@@ -2,22 +2,10 @@ import * as T from 'three';
 import './harbor.css';
 import lights from './shaders/harbor.glsl?raw';
 import glints from './shaders/glints.glsl?raw';
+import { playing, onPlaybackChange } from './playback.js';
 import { fixedSurfaces } from './surface.js';
 import { quay, quayUniforms } from './quay.js';
 import { sharePrograms } from './scene.js';
-
-function motionControl(toggle) {
-  const button = document.createElement('button');
-  button.className = 'filmControl';
-  button.append(document.createElement('span'));
-  button.onclick = toggle;
-  function display(paused) {
-    button.classList.toggle('paused', paused);
-    button.setAttribute('aria-label', paused ? 'Play waterfront' : 'Pause waterfront');
-  }
-  display(false);
-  return { button, display };
-}
 
 function comparison(illuminated, redraw) {
   const group = document.createElement('div');
@@ -90,25 +78,13 @@ export async function atAnchor(renderer, scene, camera, site, variant) {
     renderer.compileAsync(layer, camera),
     renderer.compileAsync(new T.Mesh(river.geometry, cutout), camera, scene),
   ]);
-  let frame,
-    due,
-    last,
-    width,
-    height,
-    paused = false;
-  const control = motionControl(() => {
-    paused = !paused;
-    control.display(paused);
-    if (paused) cancelAnimationFrame(frame);
-    else resume();
-  });
-
+  let frame, due, last, width, height;
   const picker =
     import.meta.env.MODE !== 'production' &&
     city &&
     new URLSearchParams(location.search).get('compare') === '1'
       ? comparison(city.uniforms.illuminated, () => {
-          if (paused) draw();
+          if (!playing) draw();
         })
       : null;
   const front = fixedSurfaces ? final.getContext('2d') : null;
@@ -178,17 +154,26 @@ export async function atAnchor(renderer, scene, camera, site, variant) {
   }
   function stop() {
     cancelAnimationFrame(frame);
-    control.button.remove();
+    delete final.dataset.waterfront;
     picker?.remove();
     image.value?.dispose();
     image.value = null;
   }
+  function syncPlayback() {
+    cancelAnimationFrame(frame);
+    final.dataset.waterfront = playing ? 'playing' : 'paused';
+    if (playing) resume();
+    // When arriving paused, render the traffic and reflections once, after the car is published.
+    else if (!image.value) frame = requestAnimationFrame(draw);
+  }
+  onPlaybackChange(() => {
+    if (final.dataset.waterfront) syncPlayback();
+  });
   function play(w, h) {
     width = w;
     height = h;
-    document.querySelector('.end [data-go="home"]').before(control.button);
-    if (picker) control.button.before(picker);
-    if (!paused) resume();
+    if (picker) document.querySelector('.end [data-go="home"]').before(picker);
+    syncPlayback();
   }
   return { play, stop, time };
 }

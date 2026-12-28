@@ -30,7 +30,8 @@ test.describe('returning from a rendered Garage', () => {
       await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(offset, 0);
       await expect(finale).toHaveClass(/ready/, { timeout: 60_000 });
       await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
-      await expect(page.locator('.end .filmControl')).toBeInViewport();
+      await expect(finale).toHaveAttribute('data-waterfront', 'playing');
+      await expect(page.locator('.end .email')).toBeInViewport();
     });
   }
 });

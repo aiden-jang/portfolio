@@ -319,16 +319,6 @@ dialog p {
   right: var(--pad);
   bottom: 3.45vw;
 }
-.filmControl {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  height: 3em;
-  width: 3em;
-  text-align: center;
-  font: 500 1.12em/1 Arial;
-  letter-spacing: -0.07em;
-}
 .controls,
 .open .siteNav {
   text-shadow: 0 1px 10px #0007;

@@ -135,25 +135,6 @@ a:hover {
 .controls {
   bottom: clamp(24px, 4.4svh, 86px);
 }
-.controls .filmControl {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-}
-.filmControl span {
-  display: block;
-  width: 12px;
-  height: 15px;
-  border-inline: 3px solid;
-}
-.filmControl.paused span {
-  height: 0;
-  width: 0;
-  border: 8px solid transparent;
-  border-right: 0;
-  border-left: 13px solid;
-}
 .film {
   transform: translate3d(0, var(--float, 0px), 0);
   opacity: var(--lightness, 1);
@@ -497,13 +478,9 @@ dialog::backdrop {
   height: 95%;
   gap: 0.8em;
 }
-#menu > div button {
+#menu > div > button {
   font: 460 14vw/1.13 Geist;
   letter-spacing: -0.067em;
-}
-#menu > div a {
-  font-size: 20px;
-  margin-top: 24px;
 }
 .menuClose {
   position: absolute;
@@ -680,11 +657,6 @@ dialog a.line {
   .site .menuKey {
     display: flex;
     gap: 11px;
-  }
-  .menuKey i {
-    width: 21px;
-    height: 8px;
-    border-block: 1.5px solid;
   }
   .site .aj {
     font-size: clamp(28px, 8vw, 42px);
@@ -941,9 +913,6 @@ dialog a.line {
 .hello a {
   pointer-events: auto;
 }
-body .filmControl[hidden] {
-  display: none;
-}
 .aj {
   font-weight: 900;
 }
@@ -1047,12 +1016,6 @@ body .filmControl[hidden] {
 @media (prefers-reduced-motion: reduce) {
   .site .garage[data-car='0'] {
     background-position: center 69%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .open .controls .filmControl {
-    display: none;
   }
 }
 

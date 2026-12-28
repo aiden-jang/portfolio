@@ -11,7 +11,6 @@ export function status3D(label, ready = false) {
   state.textContent = label;
   state.dataset.ready = ready ? 'yes' : 'no';
   intro.dataset.ready = state.dataset.ready;
-  q('[data-toggle]').disabled = !ready;
 }
 export function setShot(cut) {
   if (intro.dataset.cut !== String(cut.id)) intro.dataset.cut = cut.id;

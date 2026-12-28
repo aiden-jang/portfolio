@@ -13,14 +13,20 @@
     font-size: 14px;
   }
 }
-@media (max-width: 720px) {
-  .site .siteNav nav {
+@media (max-width: 720px), (pointer: coarse) {
+  .site .siteNav nav,
+  .site .siteNav .motionAction {
     display: none !important;
   }
   .site .siteNav .menuKey {
     display: flex !important;
     font-size: 15px;
     gap: 8px;
+  }
+  .site .siteNav .menuKey i {
+    width: 21px;
+    height: 8px;
+    border-block: 1.5px solid;
   }
 }
 @media (max-width: 374px) {
@@ -33,7 +39,7 @@
 }
 
 /* The label starts above its layout box during the lamp reveal. Invisible
-   typography must never sit in the hit area for the film controls. */
+   typography must never sit in the hit area for the hero links. */
 .openingTrack .works[inert],
 .openingTrack .works[inert] * {
   pointer-events: none !important;

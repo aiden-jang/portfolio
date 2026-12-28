@@ -1,11 +1,5 @@
-.end .controls .filmControl {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
 @media (orientation: landscape) and (max-height: 570px) {
-  .end:has(.filmControl) .social a {
+  .end .social a {
     text-shadow:
       0 1px 3px #071123,
       0 0 10px #071123;

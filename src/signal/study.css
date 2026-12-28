@@ -1,11 +1,7 @@
-/* A small pair of lamps replaces the pause icon until the first live frame. */
 .loadingCue {
   display: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .open[data-ready='no']:not(.unavailable) .filmControl {
-    visibility: hidden;
-  }
   .open.unavailable .loadingCue {
     display: none;
   }

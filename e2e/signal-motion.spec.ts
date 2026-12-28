@@ -17,25 +17,34 @@ test('a late waterfront download follows the current section and only starts onc
     await route.continue();
   });
   const garage = page.locator('.last');
-  const contact = page.locator('.end .filmControl');
+  const contact = page.locator('#finale[data-waterfront]');
+  const toggle = async (on: boolean) => {
+    await page.locator('.menuKey').click();
+    const motion = page.getByRole('switch', { name: 'Motion' });
+    await expect(motion).toBeChecked({ checked: !on });
+    await motion.click();
+    await expect(motion).toBeChecked({ checked: on });
+    await page.locator('.menuClose').click();
+    await expect(page.locator('#menu')).toBeHidden();
+  };
   const bottom = () => page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const back = () => garage.evaluate((el) => el.scrollIntoView());
   try {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#film')).toHaveClass(/ready/, { timeout: 90000 });
     expect(requests).toBe(0);
-    await page.locator('[data-toggle]').click();
+    await toggle(false);
     // Measure work on the first animated frame without a machine-specific time limit.
     await page.evaluate(() => {
       const gl = WebGL2RenderingContext.prototype;
       const { linkProgram, copyTexSubImage2D } = gl;
       gl.linkProgram = function (program) {
-        if (document.querySelector('.end .filmControl')) performance.mark('late-link');
+        if (document.querySelector('#finale[data-waterfront]')) performance.mark('late-link');
         linkProgram.call(this, program);
       };
       gl.copyTexSubImage2D = function (...args) {
         copyTexSubImage2D.apply(this, args);
-        if (document.querySelector('.end .filmControl')) performance.mark('river-captured');
+        if (document.querySelector('#finale[data-waterfront]')) performance.mark('river-captured');
       };
     });
     await back();
@@ -49,17 +58,19 @@ test('a late waterfront download follows the current section and only starts onc
   }
   await expect(contact).toHaveCount(0);
   await bottom();
-  await expect(contact).toHaveAccessibleName('Pause waterfront');
+  await expect(contact).toHaveAttribute('data-waterfront', 'paused');
   await page.waitForFunction(() => performance.getEntriesByName('river-captured').length > 0);
   expect(await page.evaluate(() => performance.getEntriesByName('late-link').length)).toBe(0);
-  await contact.click();
-  await expect(contact).toHaveAccessibleName('Play waterfront');
+  await toggle(true);
+  await expect(contact).toHaveAttribute('data-waterfront', 'playing');
+  await toggle(false);
+  await expect(contact).toHaveAttribute('data-waterfront', 'paused');
   await back();
   await expect(contact).toHaveCount(0);
   await bottom();
-  await expect(contact).toHaveAccessibleName('Play waterfront');
-  await contact.click();
-  await expect(contact).toHaveAccessibleName('Pause waterfront');
+  await expect(contact).toHaveAttribute('data-waterfront', 'paused');
+  await toggle(true);
+  await expect(contact).toHaveAttribute('data-waterfront', 'playing');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(contact).toHaveCount(0);
   expect(requests).toBe(1);

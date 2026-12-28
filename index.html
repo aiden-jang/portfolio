@@ -162,6 +162,7 @@
         <header class="siteNav">
           <button data-go="home" class="aj" aria-label="Aiden Jang, back to top">AJ</button
           ><span class="state" role="status"></span>
+          <button type="button" class="motionAction">Pause motion</button>
           <nav>
             <button data-go="work">Work</button
             ><button data-go="experience" class="moreNav">Experience</button
@@ -196,8 +197,6 @@
             <div class="controls">
               <button data-go="work" aria-label="Selected work">Work ↓</button
               ><span class="loadingCue" aria-hidden="true"><i></i>Loading 3D</span
-              ><button data-toggle aria-label="Pause film" class="filmControl" disabled>
-                <span></span></button
               ><button data-go="garage" class="garageLink">
                 <span class="twin" aria-hidden="true"></span>Garage
               </button>
@@ -415,8 +414,13 @@
       <div>
         <button data-go="home">Home</button><button data-go="work">Work</button
         ><button data-go="experience">Experience</button><button data-go="garage">Garage</button
-        ><button data-go="contact">Contact</button
-        ><a data-resume target="_blank" rel="noopener">Résumé <i>↗</i></a>
+        ><button data-go="contact">Contact</button>
+        <div class="menuTools">
+          <a data-resume target="_blank" rel="noopener">Résumé <i>↗</i></a>
+          <button type="button" role="switch" aria-checked="true" class="motionSwitch">
+            Motion <span aria-hidden="true"></span>
+          </button>
+        </div>
       </div>
     </dialog>
     <dialog id="credits" aria-labelledby="model-credits">

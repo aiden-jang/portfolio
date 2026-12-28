@@ -1,5 +1,6 @@
 import { checkpoint, preview, meter } from './pacing.js';
 import { reduced, section } from './opening.js';
+import { playing, onPlaybackChange } from './playback.js';
 import * as surface from './surface.js';
 import { garageControls } from './garage.js';
 import { loadStudio, setShot, status3D, frameSize, openingReady, prepareAhead } from './startup.js';
@@ -16,7 +17,6 @@ let studio,
   hero = true,
   near = false;
 let active = true,
-  playing = !reduced.matches,
   scheduled = 0,
   last = 0,
   time = 0,
@@ -36,11 +36,6 @@ export function captureReturn(target, visible) {
   last = 0;
   dirty = true;
   setShot(edit.at(time));
-}
-function display() {
-  const button = q('[data-toggle]');
-  button.classList.toggle('paused', !playing);
-  button.setAttribute('aria-label', playing ? 'Pause film' : 'Play film');
 }
 
 let early = false,
@@ -66,9 +61,7 @@ function load() {
         failed = true;
         intro.classList.add('unavailable');
         status3D('3D unavailable');
-        playing = false;
-        display();
-        q('[data-toggle]').hidden = true;
+        q('.motionSwitch').hidden = true;
       });
   return setup;
 }
@@ -252,8 +245,7 @@ export function syncCinema(showHero, showFinal, progress, pose) {
     (surface.buffered && near && stageHeight !== final.parentElement.clientHeight);
   if (moved) dirty = true;
   if (preview && !hero && !near) stageGarage();
-  if (!studio && !failed && ((hero && (playing || (pose && !early))) || (near && !reduced.matches)))
-    load();
+  if (!studio && !failed && !reduced.matches && (hero || near)) load();
   if (((hero && pose) || (preview && near && moved)) && studio && active && !document.hidden) {
     if (scheduled) cancelAnimationFrame(scheduled);
     paint(performance.now());
@@ -277,24 +269,17 @@ new ResizeObserver(() => {
   refresh();
 }).observe(intro);
 reduced.addEventListener('change', () => {
-  playing = !reduced.matches;
-  if (!playing) {
+  if (reduced.matches) {
     film.classList.remove('ready');
     surface.canvas.classList.remove('ready');
     time = 0;
     delete intro.dataset.cut;
   }
 
-  if (playing && hero) load();
-  display();
+  if (!reduced.matches && (hero || near)) load();
   refresh();
 });
-q('[data-toggle]').onclick = () => {
-  playing = !playing;
+onPlaybackChange(() => {
   last = 0;
-  display();
-
-  if (playing) load();
-  refresh();
-};
-display();
+  if (hero) refresh();
+});
