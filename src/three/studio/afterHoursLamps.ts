@@ -1,3 +1,5 @@
+import { MIATA_MODEL } from '../../cars';
+import { prepareMiataLenses } from './miataLenses';
 import { standaloneGarage } from '../../garagePage/standalone';
 import { Mesh, MeshStandardMaterial, type Object3D } from 'three';
 import { additionalAfterHoursLamps, type LampFloorProfile } from './afterHoursLampProfiles';
@@ -85,6 +87,10 @@ export function prepareAfterHoursLamps(model: Object3D, file: string) {
       const reflection = studioLensReflection[file]?.[material.name];
       if (!file.includes('corvette') && !lens && !auxiliary && !mask && !reflection) continue;
       visited.add(material);
+      if (standaloneGarage && file === MIATA_MODEL && material.name === 'Material.012') {
+        prepareMiataLenses(material, level);
+        continue;
+      }
       const compile = material.onBeforeCompile.bind(material);
       const key = material.customProgramCacheKey();
       material.customProgramCacheKey = () =>

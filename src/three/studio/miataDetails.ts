@@ -10,6 +10,7 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MIATA_BODY_PAINT } from '../../cars';
+import { miataTrim } from './miataTrim';
 
 // Work in the wheel's own coordinates. Both axles share the same section,
 // with the opposite side mirrored across the local xy plane.
@@ -159,20 +160,19 @@ function finish(surface: MeshStandardMaterial) {
       surface.transparent = true;
       surface.depthWrite = false;
       break;
-    case 'Material.012':
-      surface.roughness = 0.27;
-      surface.metalness = 0.23;
-      break;
   }
 }
 
 export function refineMiata(model: Object3D) {
   const wheels: Mesh[] = [];
+  let lenses: Mesh | undefined;
   model.traverse((mesh) => {
     if (!(mesh instanceof Mesh) || !(mesh.material instanceof MeshStandardMaterial)) return;
     finish(mesh.material);
+    if (mesh.material.name === 'Material.012') lenses = mesh;
     if (mesh.material.name === 'Material.015') wheels.push(mesh);
   });
+  if (lenses) lenses.add(miataTrim(lenses.geometry));
   if (!wheels.length) return;
   const trim = hardware();
   for (const wheel of wheels) {
