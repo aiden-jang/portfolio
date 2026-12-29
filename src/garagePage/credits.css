@@ -1,0 +1,69 @@
+.collection-panel .model-credits {
+  padding: 0 26px 20px;
+  width: min(440px, 92vw);
+  max-height: min(80svh, 680px);
+  background: #0b1019;
+  color: var(--light);
+  pointer-events: auto;
+  margin: auto;
+  border: 1px solid #fff2;
+  border-radius: 12px;
+  overscroll-behavior: contain;
+  font-size: 14px;
+}
+.model-credits::backdrop {
+  background: #01040bbf;
+}
+.model-credits header {
+  position: sticky;
+  top: 0;
+  background: #0b1019;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+}
+.model-credits h3 {
+  font-size: 20px;
+  letter-spacing: -0.035em;
+  font-weight: 540;
+  margin: 0;
+}
+.model-credits header button {
+  justify-content: center;
+  width: 44px;
+  margin-right: -10px;
+}
+.model-credits header svg {
+  width: 20px;
+  height: 20px;
+}
+.model-credits ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.model-credits li {
+  padding: 10px 0;
+  border-top: 1px solid #fff2;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.model-credits strong {
+  display: block;
+  width: 100%;
+  font-weight: 580;
+}
+.model-credits a {
+  color: #d2d5df;
+  text-underline-offset: 3px;
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+.model-credits p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #c7c7c7;
+}

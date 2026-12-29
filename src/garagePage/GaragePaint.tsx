@@ -3,24 +3,16 @@ import { CARS } from '../cars';
 import { paintChoices, paintFinish } from '../paint';
 import { useAppStore } from '../store';
 import { repaintStudio } from '../garageStudio/state';
-import { StudioToolDialog } from '../garageStudio/StudioToolDialog';
+import { showPanel, useCollection } from './collection';
 import './garage-paint.css';
 
-function chip(hex: string) {
-  return (
-    <span
-      className="bay-paint-sample"
-      aria-hidden="true"
-      style={{ '--paint': hex } as CSSProperties}
-    />
-  );
-}
-
-export function GaragePaint({ id, waiting }: { id: number; waiting: boolean }) {
+type Props = { id: number; waiting: boolean };
+export function GaragePaint({ id, waiting }: Props) {
   const car = CARS[id];
   const active = useAppStore((s) => s.activeBodyColor);
   const ready = useAppStore((s) => s.hasBodyMaterial && s.carIndex === id);
-  const enabled = ready && !waiting && !car.fixedLivery;
+  const open = useCollection((s) => !!s.panel);
+  const enabled = !open && ready && !waiting && !car.fixedLivery;
   useEffect(() => {
     if (!enabled) return;
     const cycle = (e: KeyboardEvent) => {
@@ -42,40 +34,44 @@ export function GaragePaint({ id, waiting }: { id: number; waiting: boolean }) {
     window.addEventListener('keydown', cycle);
     return () => window.removeEventListener('keydown', cycle);
   }, [enabled]);
+
   if (car.fixedLivery) return null;
   const finish = paintFinish(car, active);
-  const choices = paintChoices(car);
-  const selected = choices.some((c) => c.value === active)
-    ? active
-    : choices.find((c) => c.hex === active)?.value;
   return (
-    <StudioToolDialog
-      title="Paint"
-      trigger={chip(finish.hex)}
-      triggerLabel={'Paint: ' + finish.name + '. Choose paint'}
-      disabled={!enabled}
-      triggerClass="bay-paint-trigger"
-      panelClass="bay-paint-panel"
+    <button
+      type="button"
+      className="bay-paint-trigger"
+      onClick={() => showPanel('paint')}
+      disabled={!ready || waiting}
+      title="Choose paint"
+      aria-label={'Paint: ' + finish.name + '. Choose paint'}
     >
-      {() => (
-        <div className="bay-finishes" role="group" aria-label="Paint colors">
-          {choices.map(({ hex, name, value }) => (
-            <button
-              type="button"
-              key={value}
-              disabled={!enabled}
-              aria-pressed={selected === value}
-              onClick={() => {
-                useAppStore.getState().applyBodyColor(value);
-                repaintStudio();
-              }}
-            >
-              {chip(hex)}
-              <span>{name}</span>
-            </button>
-          ))}
-        </div>
-      )}
-    </StudioToolDialog>
+      <span className="bay-paint-sample" style={{ '--paint': finish.hex } as CSSProperties} />
+    </button>
+  );
+}
+
+export function PaintSamples({ id, waiting }: Props) {
+  const active = useAppStore((s) => s.activeBodyColor);
+  const choices = paintChoices(CARS[id]);
+  const selected = choices.find((s) => s.value === active) ?? choices.find((s) => s.hex === active);
+  return (
+    <>
+      {choices.map((choice) => (
+        <button
+          type="button"
+          key={choice.value}
+          aria-pressed={choice === selected}
+          disabled={waiting}
+          onClick={() => {
+            useAppStore.getState().applyBodyColor(choice.value);
+            repaintStudio();
+          }}
+        >
+          <i aria-hidden="true" style={{ '--paint': choice.hex } as CSSProperties} />
+          <span>{choice.name}</span>
+        </button>
+      ))}
+    </>
   );
 }

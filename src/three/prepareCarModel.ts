@@ -1,5 +1,8 @@
 import { Group } from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { standaloneGarage } from '../garagePage/standalone';
+import { refineMiata } from './studio/miataDetails';
+import { MIATA_MODEL } from '../cars';
 import { CARS, F40_INDEX } from '../config';
 import { tuneStudyMaterials } from '../garageStudy/materials';
 import {
@@ -24,6 +27,7 @@ export function prepareCarModel(gltf: GLTF, carIndex: number) {
   const review = tuneStudyMaterials(model, spec.file);
   const studio = carIndex === F40_INDEX ? tuneStudioFerrari(model) : null;
   const surfaces = prepareAfterHoursSurfaces(model, spec.file);
+  if (standaloneGarage && spec.file === MIATA_MODEL) refineMiata(model);
   const headlights = prepareModelHeadlights(model, gltf.animations, spec);
   const staging = new Group();
   staging.add(model);

@@ -1,3 +1,4 @@
+import { changeStudioModel } from '../garagePage/collection';
 import { initialYaw, minZoom } from './optics';
 import { readLineupPosition, writeCameraLink } from '../garageStudy/lineupTiming';
 import { chapters, detailCarFor, detailYaw, supportsDetail, type Chapter } from './chapters';
@@ -182,7 +183,7 @@ export const useGarageStudio = create<StudioState>((set, get) => ({
     const app = useAppStore.getState();
     if (app.carIndex !== id) {
       resetStudyCamera();
-      app.setCarIndex(id);
+      changeStudioModel(id);
       if (get().chapter === 'walk') applyF40HeadlightPreset(useGarageStudy.getState().look);
     }
     if (supportsDetail(id)) Object.assign(get().detailOrbit, pose(detailYaw(id)));

@@ -36,38 +36,6 @@
   scrollbar-width: thin;
   text-shadow: 0 1px 6px #000;
 }
-[data-private] .bay-context :is(.garage-exhibit-set, .garage-studio-row, .studio-lineup-controls) {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  width: auto;
-  gap: 0 16px;
-  padding: 0;
-  border: none;
-  background: none;
-  color: inherit;
-}
-[data-private] .bay-bar .bay-context button[aria-pressed] {
-  color: #ecedf1cf;
-  border-radius: 0;
-  text-shadow: inherit;
-}
-[data-private] .bay-bar .bay-context button[aria-pressed='true'] {
-  color: var(--light);
-  text-decoration: underline;
-  text-underline-offset: 6px;
-}
-[data-private] .bay-bar[data-secondary] .bay-context button:is([aria-pressed], :hover) {
-  background: none;
-}
-[data-private] .bay-context .studio-compare button[aria-pressed]::after,
-[data-private] .bay-context .studio-lineup-controls button:first-child::before {
-  content: none;
-}
-[data-private] .bay-context .studio-lineup-controls .studio-lineup-alt {
-  position: relative;
-  inset: auto;
-}
 [data-private] .bay-bar[data-secondary]::before {
   content: '';
   position: absolute;
@@ -75,19 +43,6 @@
   z-index: -1;
   inset: -7svh calc(-1 * var(--edge)) calc(-1 * var(--floor));
   background: linear-gradient(transparent, #030509ad 64%, #030509d6);
-}
-[data-private] .bay-context svg {
-  width: 18px;
-  height: 18px;
-}
-[data-private] .bay-context .garage-exhibit-wheel {
-  display: none !important;
-}
-[data-private] .bay-context .creative-studio-tour {
-  background: none;
-  border: 0;
-  padding: 0;
-  margin: 0;
 }
 @media (orientation: portrait) {
   [data-private] .bay-exhibit-title {

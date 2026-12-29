@@ -1,3 +1,4 @@
+import { standaloneGarage } from '../garagePage/standalone';
 import { F40_INDEX } from '../config';
 import { useAppStore } from '../store';
 import { useGarageStudy, type StudioLighting } from '../garageStudy/state';
@@ -32,7 +33,7 @@ export function isGarageAfterHours(
 ) {
   return (
     studio.active &&
-    studio.chapter === 'walk' &&
+    (studio.chapter === 'walk' || (standaloneGarage && studio.chapter === 'detail')) &&
     (!studio.study || studio.study === 'finished') &&
     lowLight(look ?? theme)
   );
@@ -68,7 +69,9 @@ export function saveStudioLighting(
 
 export function parseStudioLighting(look: string | null, chapter: StudioView['chapter']) {
   if (look === 'studio' || look === 'dusk' || look === 'blackout') return look;
-  return chapter === 'walk' && look === 'night' ? look : null;
+  return (chapter === 'walk' || (standaloneGarage && chapter === 'detail')) && look === 'night'
+    ? look
+    : null;
 }
 
 export function applyF40HeadlightPreset(look: string | null = null) {

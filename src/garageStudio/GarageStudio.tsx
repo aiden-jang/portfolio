@@ -1,3 +1,4 @@
+import { showPanel, useCollection } from '../garagePage/collection';
 import { standaloneGarage } from '../garagePage/standalone';
 import { useStudioOutput } from './useStudioOutput';
 import { useBlueHour } from './lighting';
@@ -76,6 +77,7 @@ export function GarageStudio() {
       if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
       event.preventDefault();
       event.stopImmediatePropagation();
+      if (standaloneGarage && useCollection.getState().panel) return showPanel(null);
       const { photo, study } = useGarageStudio.getState();
       leaveTool();
       if (!photo && !study) close();
@@ -173,7 +175,6 @@ export function GarageStudio() {
           dragging={dragging}
           exit={exit}
           onExit={exitStudio}
-          onChapter={selectChapter}
           notice={notice}
           link={link}
           dismiss={dismissLink}

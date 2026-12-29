@@ -1,3 +1,4 @@
+import { standaloneGarage } from '../garagePage/standalone';
 import { MathUtils, type Vector3 } from 'three';
 import { useGarageExhibit } from './state';
 
@@ -28,6 +29,14 @@ export function frameMechanical(
     };
   }
   if (exhibit === 'lamps' && chapter === 'detail') {
+    if (standaloneGarage) {
+      target.set(0.08, 0.56, 1.32);
+      return {
+        radius: Math.max(4.24, 2.05 / aspect + 1.42),
+        angle: 0.18 + pitch,
+        fov: mobile ? 53 : 37,
+      };
+    }
     target.set(0, 0.23, 1.23);
     return { radius: mobile ? 9.8 : 8.25, angle: 0.33 + pitch, fov: mobile ? 55 : 41 };
   }

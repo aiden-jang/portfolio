@@ -1,3 +1,4 @@
+import { collectionLift, updateBrowse } from '../garagePage/collection';
 import { standaloneGarage } from '../garagePage/standalone';
 import { localBounds, detailBounds, fitDistance } from './cameraBounds';
 import { frameMechanical } from '../garageExhibits/mechanicalFraming';
@@ -24,6 +25,7 @@ const deckBounds = new Box3(new Vector3(-0.63, 0.66, -1.78), new Vector3(0.63, 1
 export function StudioRig() {
   const offset = useRef(new Vector3());
   const arrival = useRef(0);
+  const browse = useRef(0);
   const frame = useRef({
     ready: false,
     yaw: 0,
@@ -82,6 +84,9 @@ export function StudioRig() {
       !racePortrait &&
       !f1;
     const portrait = aspect < 1;
+    const move = (browse.current = standaloneGarage
+      ? updateBrowse(browse.current, dt, readableMotion, invalidate)
+      : 0);
     const groundLift = f1 ? (mobile ? 0.78 : 0.7) : mobile ? 0.69 : 0.62;
     const current = frame.current;
     const bumperGlide = chapter === 'walk' && id === 1;
@@ -233,6 +238,7 @@ export function StudioRig() {
         : Math.max(fit * 0.943, fittedBase * (aspect > 1.92 ? 0.94 : 0.985));
       radius = Math.max(4.18, (distance + entry * 0.16) * zoom);
     }
+    radius *= 1 + move * (portrait ? 0.025 : 0.055);
     const realLift =
       framed && proposed && !profile
         ? Math.max(0.36, (portrait ? 1.76 : 0.95) + pitch * (portrait ? 5.84 : 3.83)) +
@@ -262,9 +268,11 @@ export function StudioRig() {
       camera.fov = current.fov;
       camera.updateProjectionMatrix();
     }
-    if (framed) {
-      const shift =
-        (portrait ? 0.053 : 0.142 - short * 0.062) * MathUtils.clamp((zoom - 0.48) / 0.52, 0.18, 1);
+    if (framed || move) {
+      const shift = !framed
+        ? 0
+        : (portrait ? 0.053 : 0.142 - short * 0.062) *
+          MathUtils.clamp((zoom - 0.48) / 0.52, 0.18, 1);
       const side = Math.sin(2 * current.yaw);
       const balance =
         ((portrait ? 0.044 : 0.056) * side * (id === 20 || id === 0 ? 1 : 0.74)) /
@@ -273,8 +281,9 @@ export function StudioRig() {
       camera.setViewOffset(
         size.width,
         size.height,
-        -(balance - centerOffset) * size.width,
-        -shift * size.height,
+        framed ? -(balance - centerOffset) * size.width : 0,
+        (move * (framed ? collectionLift(portrait, size.height, short) : 0.012) - shift) *
+          size.height,
         size.width,
         size.height,
       );

@@ -1,3 +1,5 @@
+import { useGarageStudy } from '../garageStudy/state';
+import { standaloneGarage } from '../garagePage/standalone';
 import { openRearLouvers, selectExhibit } from '../garageExhibits/select';
 import { selectMechanical } from '../garageExhibits/mechanical';
 import { startBumperGlide } from '../garageStudy/glide';
@@ -30,7 +32,13 @@ export function StudioSignature({
 }) {
   const snapshot = useSignatureBookmark((s) => s.snapshot);
   const current = curated[car];
-  const name = snapshot ? 'Previous view' : (current?.title ?? 'Signature view');
+  const views: Partial<Record<number, string>> = {
+    4: 'Front quarter',
+    5: 'Side view',
+    18: 'Rear quarter',
+  };
+  const view = standaloneGarage ? views[car] : undefined;
+  const name = snapshot ? 'Previous view' : (current?.title ?? view ?? 'Signature view');
   if (!available && !snapshot) return null;
   return (
     <button
@@ -45,8 +53,10 @@ export function StudioSignature({
           clearSignatureBookmark();
         } else {
           useSignatureBookmark.setState({ snapshot: takeStudioSnapshot() });
+          const { look } = useGarageStudy.getState();
           if (current) current.run();
           else showSignature(car);
+          if (standaloneGarage) useGarageStudy.setState({ look });
           queueMicrotask(() => {
             if (document.activeElement === document.body)
               rail

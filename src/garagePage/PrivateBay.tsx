@@ -1,13 +1,14 @@
+import { CARS } from '../cars';
 import { BayContext } from './BayContext';
 import { selectExhibit } from '../garageExhibits/select';
 import { useGarageExhibit } from '../garageExhibits/state';
 import { isMechanical } from '../garageExhibits/mechanical';
 import { GaragePaint } from './GaragePaint';
 import { BayArrival } from './BayArrival';
-import { rearThreeQuarter } from '../garageStudio/optics';
-import type { MouseEventHandler, RefObject } from 'react';
-import { useState, useEffect } from 'react';
-import { CARS, GARAGE_INDICES } from '../config';
+import { CollectionPanel } from './CollectionPanel';
+import { adjacentModel, modelName, showPanel, useCollection, type Panel } from './collection';
+import type { RefObject } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Monogram } from '../ui/Brand';
 import { ControlIcon } from '../ui/ControlIcon';
 import { HeadlightButton } from '../ui/HeadlightButton';
@@ -15,11 +16,10 @@ import { StudioCamera } from '../garageStudio/StudioCamera';
 import { StudioSignature } from '../garageStudio/StudioSignature';
 import { StudioToolDialog } from '../garageStudio/StudioToolDialog';
 import { StudioLightControl } from '../garageStudy/StudioLightControl';
-import { ExhibitGallery } from '../garageExhibits/ExhibitGallery';
 import { StudioInvitation } from '../garageStudy/StudyControls';
 import { useGarageStudy } from '../garageStudy/state';
-import { clearSignatureBookmark, useSignatureBookmark, useTour } from '../garageStudio/studioTour';
-import { type Chapter, repaintStudio, selectPose, useGarageStudio } from '../garageStudio/state';
+import { clearSignatureBookmark, useSignatureBookmark } from '../garageStudio/studioTour';
+import { repaintStudio, useGarageStudio } from '../garageStudio/state';
 import { chooseStudioCar } from '../garageStudio/matchedSwap';
 import { StudioProgress } from '../garageStudio/StudioLoading';
 import { StudioShotLink } from '../garageStudio/StudioShotLink';
@@ -35,16 +35,17 @@ type Props = {
   failed: boolean;
   exit: RefObject<HTMLButtonElement>;
   onExit: () => void;
-  onChoose: MouseEventHandler<HTMLButtonElement>;
-  onChapter: (name: Chapter) => void;
   onPhoto: () => void;
-  onStudy: () => void;
   onShare: () => void;
   link: string;
   notice: string;
   dismiss: () => void;
 };
-const order = [...new Set([0, 20, 18, 1, ...GARAGE_INDICES, ...CARS.map((_, id) => id)])];
+const manufacturers: Partial<Record<number, string>> = {
+  1: 'Mercedes-Benz',
+  15: 'Red Bull Racing',
+  20: 'Chevrolet',
+};
 
 function arrow(reverse: boolean) {
   return (
@@ -73,6 +74,7 @@ export default function PrivateBay(p: Props) {
       window.removeEventListener('keydown', focusMode, true);
       window.removeEventListener('pointerdown', focusMode, true);
       document.documentElement.classList.remove('bay-keyboard');
+      showPanel(null);
     };
   }, []);
   const [orbited, setOrbited] = useState(false);
@@ -81,20 +83,27 @@ export default function PrivateBay(p: Props) {
   const chapter = useGarageStudio((s) => s.chapter);
   const exhibit = useGarageExhibit((s) => s.exhibit);
   const bookmarked = useSignatureBookmark((s) => !!s.snapshot);
-  const guided = useTour((s) => s.index !== null);
+  const panel = useCollection((s) => s.panel);
+  const previous = useRef<Panel | null>(null);
+  const make = manufacturers[id] ?? CARS[id].name.split(' ')[0];
   const blackout = chapter === 'light' && exhibit === 'free';
-  const model = id === 20 ? 'Corvette C8.R' : CARS[id].name;
   const deck = camera === 'deck';
-  const cycle = (step: number) => {
-    clearSignatureBookmark();
-    chooseStudioCar(order[(order.indexOf(id) + step + order.length) % order.length]);
-  };
-  function lens(next: 'deck' | 'profile' | 'orbit') {
-    useGarageStudy.setState({ camera: next, playing: false });
-    if (next === 'deck') selectPose(2.48);
-    if (next === 'orbit' && deck) selectPose(rearThreeQuarter);
-    useGarageStudio.getState().orbit.zoom = 1;
+  useLayoutEffect(() => {
+    if (!panel && previous.current) {
+      const paint =
+        previous.current === 'paint' &&
+        document.querySelector<HTMLButtonElement>('.bay-paint-trigger:enabled');
+      (paint || document.querySelector<HTMLButtonElement>('.bay-name'))?.focus({
+        preventScroll: true,
+      });
+    }
+    previous.current = panel;
     repaintStudio();
+  }, [panel]);
+  function select(next: number) {
+    clearSignatureBookmark();
+    if (deck || camera === 'glide') useGarageStudy.setState({ camera: 'orbit', playing: false });
+    chooseStudioCar(next);
   }
   return (
     <>
@@ -110,29 +119,39 @@ export default function PrivateBay(p: Props) {
           <span>{arrow(true)} Portfolio</span>
         </button>
         {p.title ? (
-          !guided &&
-          (bookmarked ? (
+          bookmarked ? (
             <StudioSignature car={id} available={false} waiting={waiting} />
           ) : (
             <button type="button" className="bay-return" onClick={() => selectExhibit('free')}>
               {arrow(true)} Back to car
             </button>
-          ))
+          )
         ) : (
           <StudioLightControl waiting={waiting} />
         )}
       </header>
       {p.title ? (
-        <h2 className="bay-exhibit-title" aria-live="polite">
-          {p.title}
+        <h2 className={blackout ? 'bay-exhibit-title' : 'sr-only'} aria-live="polite">
+          {id === 15 && exhibit === 'wings' ? 'DRS flap' : p.title}
         </h2>
       ) : (
-        <div className="bay-type" aria-live="polite" data-detail={deck || camera === 'glide'}>
+        <div
+          className="bay-type"
+          aria-live="polite"
+          data-browsing={panel ? true : undefined}
+          data-detail={!panel && (deck || camera === 'glide')}
+        >
           <Lettering id={id} />
+          {panel && (
+            <div className="bay-code">
+              {make} <b>{id === 20 ? 'TF Sport' : CARS[id].code}</b>
+            </div>
+          )}
         </div>
       )}
       {!p.title && <BayArrival id={id} initial={p.initial} />}
-      <footer className="bay-bar" data-secondary={!!p.title || undefined}>
+      {panel && <CollectionPanel id={id} waiting={waiting} panel={panel} select={select} />}
+      <footer hidden={!!panel} className="bay-bar" data-secondary={!!p.title || undefined}>
         {p.title && !blackout ? (
           <BayContext waiting={waiting} />
         ) : (
@@ -141,7 +160,7 @@ export default function PrivateBay(p: Props) {
               type="button"
               aria-label="Previous car"
               disabled={waiting}
-              onClick={() => cycle(-1)}
+              onClick={() => select(adjacentModel(id, -1))}
             >
               {arrow(true)}
             </button>
@@ -151,21 +170,28 @@ export default function PrivateBay(p: Props) {
                 type="button"
                 className="bay-name"
                 aria-label="Choose car"
-                aria-haspopup="dialog"
-                onClick={p.onChoose}
+                onClick={() => {
+                  p.dismiss();
+                  showPanel('cars');
+                }}
               >
-                {model}
+                {modelName(id)}
                 <ControlIcon name="chevron" />
               </button>
             </div>
-            <button type="button" aria-label="Next car" disabled={waiting} onClick={() => cycle(1)}>
+            <button
+              type="button"
+              aria-label="Next car"
+              disabled={waiting}
+              onClick={() => select(adjacentModel(id, 1))}
+            >
               {arrow(false)}
             </button>
           </div>
         )}
         <div className="bay-guide">
-          {waiting && !p.failed && (!p.title || (chapter === 'lineup' && exhibit === 'free')) ? (
-            <StudioProgress car={id} pair={chapter === 'lineup'} />
+          {waiting && !p.failed && (!p.title || blackout) ? (
+            <StudioProgress car={id} pair={false} />
           ) : (
             !orbited &&
             !p.title && (
@@ -181,14 +207,7 @@ export default function PrivateBay(p: Props) {
           )}
         </div>
         <div className="bay-tools">
-          {!p.title &&
-            (deck ? (
-              <button type="button" onClick={() => lens('orbit')}>
-                Back to car
-              </button>
-            ) : (
-              <StudioSignature car={id} available waiting={waiting} />
-            ))}
+          {!p.title && <StudioSignature car={id} available waiting={waiting} />}
           <div className="bay-actions">
             {(chapter === 'light' || chapter === 'walk') && !isMechanical(exhibit) && (
               <StudioCamera waiting={waiting} />
@@ -203,88 +222,54 @@ export default function PrivateBay(p: Props) {
             >
               <ControlIcon name="camera" />
             </button>
-            <StudioToolDialog
-              title="More"
-              icon="more"
-              triggerClass="bay-more"
-              panelClass="bay-menu"
-            >
-              {(close) => (
-                <div className="bay-menu-body">
-                  {!p.title && (
-                    <>
-                      <HeadlightButton studio waiting={waiting} onChange={repaintStudio} />
-                      {id === 0 && (
-                        <button
-                          type="button"
-                          aria-pressed={deck}
-                          onClick={() => {
-                            close();
-                            lens(deck ? 'orbit' : 'deck');
-                          }}
-                        >
-                          Rear deck
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        aria-pressed={camera === 'profile'}
-                        onClick={() => {
-                          close();
-                          lens(camera === 'profile' ? 'orbit' : 'profile');
-                        }}
-                      >
-                        Long lens
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          close();
-                          p.onChapter('lineup');
-                        }}
-                      >
-                        Lineup
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          close();
-                          p.onChapter('detail');
-                        }}
-                      >
-                        {[10, 15, 16].includes(id) ? 'Details' : 'Explore RB16B'}
-                      </button>
-                    </>
-                  )}
-                  <ExhibitGallery onChoose={close} />
-                  <button
-                    type="button"
-                    disabled={waiting}
-                    onClick={() => {
-                      close();
-                      p.onStudy();
-                    }}
-                  >
-                    Render study
-                  </button>
-                  <button
-                    type="button"
-                    disabled={waiting}
-                    onClick={() => {
-                      close();
-                      p.onShare();
-                    }}
-                  >
-                    Share shot
-                  </button>
-                  <div className="bay-keys">
-                    <span>Orbit with arrow keys</span>
-                    {(!p.title || blackout) && !CARS[id].fixedLivery && <span>C for paint</span>}
-                    <span>Esc to exit</span>
+            {p.title ? (
+              <button
+                type="button"
+                disabled={waiting}
+                aria-label="Share shot"
+                title="Share shot"
+                onClick={p.onShare}
+              >
+                <ControlIcon name="share" />
+              </button>
+            ) : (
+              <StudioToolDialog
+                title="More"
+                icon="more"
+                triggerClass="bay-more"
+                panelClass="bay-menu"
+              >
+                {(close) => (
+                  <div className="bay-menu-body">
+                    <HeadlightButton studio waiting={waiting} onChange={repaintStudio} />
+                    <button
+                      type="button"
+                      disabled={waiting}
+                      onClick={() => {
+                        close();
+                        clearSignatureBookmark();
+                        useGarageStudio.getState().select('light');
+                        useGarageStudio.setState({ proposed: true });
+                        useGarageStudy.setState({ look: 'blackout' });
+                        repaintStudio();
+                      }}
+                    >
+                      Blackout
+                    </button>
+                    <button
+                      type="button"
+                      disabled={waiting}
+                      onClick={() => {
+                        close();
+                        p.onShare();
+                      }}
+                    >
+                      Share shot
+                    </button>
                   </div>
-                </div>
-              )}
-            </StudioToolDialog>
+                )}
+              </StudioToolDialog>
+            )}
           </div>
         </div>
         {(p.link || p.notice) && (

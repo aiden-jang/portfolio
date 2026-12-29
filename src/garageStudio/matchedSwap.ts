@@ -23,7 +23,15 @@ function swapStudioCar(incoming: number) {
   const app = useAppStore.getState();
   const previous = useMatchedSwap.getState().swap;
   const outgoing = previous?.outgoing ?? app.carIndex;
-  if (app.carIndex === incoming) return;
+  if (app.carIndex === incoming) {
+    // Returning to the visible car before the cut should cancel the pending choice.
+    if (previous && previous.incoming !== incoming) {
+      clearStudioCut();
+      useMatchedSwap.setState({ swap: null });
+      repaintStudio();
+    }
+    return;
+  }
   const orbit = activeOrbit();
   stopOrbitMotion(orbit);
   const { camera, look } = useGarageStudy.getState();

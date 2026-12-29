@@ -10,25 +10,30 @@ import {
   type AnimationClip,
   type Object3D,
 } from 'three';
+import { sealedBeams } from './studio/miataDetails';
+import { standaloneGarage } from '../garagePage/standalone';
 import type { CarSpec } from '../types';
 import { createF40Headlights } from './f40Headlights';
 
 const BULB_COLOR = 0xfff2d8;
 
 function illuminateLenses(model: Object3D, settings: NonNullable<CarSpec['popupHeadlights']>) {
+  const miata = standaloneGarage && settings.bulbMaterial === 'Material.009';
+  const emitter = miata ? settings.lensMaterial : settings.bulbMaterial;
   const bulbs: { mesh: Mesh; original: Mesh['material']; glowing: MeshStandardMaterial[] }[] = [];
   const lights: PointLight[] = [];
   model.updateMatrixWorld(true);
   model.traverse((object) => {
     if (!(object instanceof Mesh)) return;
     const materials = Array.isArray(object.material) ? object.material : [object.material];
-    if (materials.some((material) => material.name === settings.bulbMaterial)) {
+    if (materials.some((material) => material.name === emitter)) {
       const glowing: MeshStandardMaterial[] = [];
       const adapted = materials.map((material) => {
-        if (material.name !== settings.bulbMaterial || !(material instanceof MeshStandardMaterial))
+        if (material.name !== emitter || !(material instanceof MeshStandardMaterial))
           return material;
         const bulb = material.clone();
         bulb.emissive.setHex(BULB_COLOR);
+        if (miata) sealedBeams(bulb);
         glowing.push(bulb);
         return bulb;
       });
@@ -61,8 +66,8 @@ function illuminateLenses(model: Object3D, settings: NonNullable<CarSpec['popupH
   return {
     setBrightness(amount: number) {
       for (const { glowing } of bulbs)
-        for (const material of glowing) material.emissiveIntensity = amount * 4;
-      for (const light of lights) light.intensity = amount * 2.2;
+        for (const material of glowing) material.emissiveIntensity = amount * (miata ? 1.58 : 4);
+      for (const light of lights) light.intensity = amount * (miata ? 0.18 : 2.2);
     },
     dispose() {
       for (const light of lights) light.removeFromParent();
@@ -113,7 +118,7 @@ export function createPopupHeadlights(
         return;
       afterHours = lampLevel;
       followPreset = useLightingPreset;
-      const step = Math.min(dt, 0.1) / 0.7;
+      const step = (standaloneGarage ? dt : Math.min(dt, 0.1)) / 0.7;
       position += Math.sign(target - position) * Math.min(Math.abs(target - position), step);
       sample();
     },

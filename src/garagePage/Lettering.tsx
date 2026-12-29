@@ -1,4 +1,5 @@
 import { CARS } from '../config';
+import { displayNames } from './collection';
 
 // A shared cap height and forward rake keep the short badges optically aligned.
 const glyphs: Record<string, [number, string]> = {
@@ -35,32 +36,29 @@ const glyphs: Record<string, [number, string]> = {
     'M0 69H33Q34 78 46 78H93Q106 78 106 70Q106 62 94 62L37 60Q1 60 1 31Q1 0 40 0H101Q137 0 137 30H105Q104 22 92 22H45Q33 22 33 30Q33 38 45 38L103 40Q138 41 138 69Q138 100 99 100H38Q0 100 0 69Z',
   ],
   L: [113, 'M0 0H32V75H113V100H0Z'],
+  M: [164, 'M0 0H48L82 60L116 0H164V100H133V33L96 100H68L31 33V100H0Z'],
+  X: [144, 'M0 0H42L72 32L102 0H144L95 49L144 100H102L72 67L42 100H0L49 49Z'],
+  '-': [65, 'M0 40H65V62H0Z'],
+  '5': [
+    138,
+    'M4 0H132V22H34L33 38Q42 34 55 34H98Q138 34 138 66Q138 100 101 100H36Q0 100 0 70H32Q34 78 46 78H92Q105 78 105 66Q105 55 92 55H46Q33 55 31 62H1Z',
+  ],
+  '2': [
+    137,
+    'M1 33Q1 0 40 0H100Q137 0 137 31Q137 56 106 60L46 68Q34 70 34 77H137V100H0V80Q0 54 31 49L93 40Q105 38 105 31Q105 22 93 22H46Q33 22 33 33Z',
+  ],
+  Z: [139, 'M0 0H139V22L56 77H139V100H0V77L83 23H0Z'],
+  B: [
+    140,
+    'M0 0H104Q137 0 137 25Q137 43 121 48Q140 53 140 72Q140 100 105 100H0ZM32 21V39H94Q105 39 105 30Q105 21 94 21ZM32 59V79H94Q108 79 108 69Q108 59 94 59Z',
+  ],
+  '1': [67, 'M0 16L34 0H67V100H34V27L0 42Z'],
+  '6': [
+    139,
+    'M32 43Q42 36 60 36H103Q139 36 139 66Q139 100 101 100H40Q0 100 0 62V38Q0 0 41 0H100Q136 0 137 28H105Q104 21 93 21H48Q32 21 32 39ZM46 56Q32 56 32 67Q32 78 46 78H93Q107 78 107 67Q107 56 93 56Z',
+  ],
   ' ': [18, ''],
 };
-const displayNames = [
-  'F40',
-  '300 SL',
-  'SUPRA',
-  '911 RWB',
-  'M3',
-  '280Z',
-  'R8',
-  '911 TURBO',
-  '917K',
-  'M4 ADRO',
-  'MX-5',
-  'GR SUPRA',
-  '911 GT3',
-  'AVENTADOR',
-  '296 GT3',
-  'RB16B',
-  'F1-75',
-  'GT-R',
-  'GT3 RS',
-  'COUNTACH',
-  'C8.R',
-  'M1 TURBO',
-];
 export function Lettering({ id }: { id: number }) {
   const name = displayNames[id] ?? CARS[id].name;
   const paths = [...name].every((c) => glyphs[c]);

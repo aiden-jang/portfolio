@@ -1,3 +1,4 @@
+import { singleCarParams } from './collection';
 import { createRoot } from 'react-dom/client';
 import { F40_INDEX } from '../cars';
 import { useAppStore } from '../store';
@@ -7,8 +8,10 @@ import { acceptVisit, backToSignal } from './visit';
 import { trackGarageDownloads } from './standalone';
 import { GaragePage } from './GaragePage';
 
-const params = new URLSearchParams(location.search);
 acceptVisit();
+const start = new URL(location.href);
+const params = singleCarParams(start);
+if (start.href !== location.href) history.replaceState(history.state, '', start);
 trackGarageDownloads(() => {
   const app = useAppStore.getState();
   if (app.isCarLoading) app.retryCar();

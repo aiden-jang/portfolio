@@ -328,8 +328,7 @@ html:not(.bay-keyboard) [data-private] button:focus {
 }
 .bay-bar dialog.studio-camera-panel > header,
 .bay-menu > header,
-.bay-menu-body > button,
-.bay-keys {
+.bay-menu-body > button {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -376,13 +375,6 @@ html:not(.bay-keyboard) [data-private] button:focus {
   content: 'On';
   font-size: 13px;
   color: #efb79b;
-}
-.bay-keys {
-  border-top: 1px solid #fff2;
-  margin-top: 7px;
-  padding-top: 14px;
-  opacity: 0.73;
-  font-size: 12px;
 }
 .bay-share {
   position: absolute;
@@ -467,9 +459,6 @@ html:not(.bay-keyboard) [data-private] button:focus {
   [data-private] .bay-guide {
     display: block;
     top: -4.8svh;
-  }
-  [data-private] .bay-keys {
-    display: none;
   }
   [data-private] .bay-bar dialog:is(.bay-menu, .studio-camera-panel) {
     width: calc(100vw - 2 * var(--edge));

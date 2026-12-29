@@ -232,8 +232,11 @@ test('the Garage offers model-specific finishes and restores the signature color
   await page.keyboard.press('c');
   await expect(swatch).toHaveAccessibleName('Paint: Ferrari Red. Choose paint');
   await garage.getByRole('button', { name: 'More', exact: true }).click();
-  await page.getByRole('button', { name: 'Lineup', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Overhead', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: /Lineup|Race pairing|Explore RB16B|Studio exhibits/ }),
+  ).toHaveCount(0);
+  await page.getByRole('button', { name: 'Blackout', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Blackout' })).toBeVisible();
   await page.getByRole('button', { name: 'Back to car', exact: true }).click();
   await expect(swatch).toBeVisible();
   await expect(page).toHaveURL(/\/garage\//);
