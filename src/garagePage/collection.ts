@@ -86,7 +86,7 @@ export function singleCarParams(url: URL) {
 }
 
 export function updateBrowse(value: number, dt: number, reduced: boolean, invalidate: () => void) {
-  const target = useCollection.getState().panel === 'cars' ? 1 : 0;
+  const target = useCollection.getState().panel ? 1 : 0;
   if (reduced || Math.abs(target - value) < 0.001) return target;
   invalidate();
   return target + (value - target) * Math.exp(-10 * Math.min(dt, 0.06));

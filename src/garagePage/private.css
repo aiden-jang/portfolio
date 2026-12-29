@@ -1,5 +1,6 @@
 [data-garage-page] .studio-car-swap {
   position: absolute;
+  animation: none;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -147,7 +148,7 @@ html:not(.bay-keyboard) [data-private] button:focus {
   border-radius: 50%;
   background: linear-gradient(150deg, #fffaf3, #999ca1 46%, #35373c 48%, #14161e);
 }
-[data-private] .bay-nav .studio-preset-switch button:nth-child(2)::before {
+[data-private] .bay-nav .studio-preset-switch button:nth-of-type(2)::before {
   background: linear-gradient(
     155deg,
     #161328 21%,
@@ -157,7 +158,7 @@ html:not(.bay-keyboard) [data-private] button:focus {
     #0a0911 80%
   );
 }
-[data-private] .bay-nav .studio-preset-switch button:nth-child(3)::before {
+[data-private] .bay-nav .studio-preset-switch button:nth-of-type(3)::before {
   background: linear-gradient(157deg, #122353, #7ba8db 44%, #ffd4ac 51%, #202437 55%, #080b19 80%);
 }
 [data-private] .bay-nav .studio-preset-switch button[aria-pressed='true']::before {
@@ -181,7 +182,7 @@ html:not(.bay-keyboard) [data-private] button:focus {
   color: var(--bay-paper);
   display: flex;
   justify-content: center;
-  animation: bay-logo-in 0.8s cubic-bezier(0.18, 0.76, 0.16, 1) both;
+  animation: bay-logo-in 0.38s cubic-bezier(0.18, 0.76, 0.16, 1) both;
 }
 .bay-lettering svg {
   display: block;
@@ -253,7 +254,7 @@ html:not(.bay-keyboard) [data-private] button:focus {
 [data-private] .bay-actions {
   gap: 1px;
 }
-[data-private] .bay-actions > button:is(.studio-camera-trigger, .bay-more) {
+[data-private] .bay-actions > button.studio-camera-trigger {
   font-size: 0;
   gap: 0;
 }
@@ -306,56 +307,67 @@ html:not(.bay-keyboard) [data-private] button:focus {
 [data-private][data-dragging='true'] .bay-hint {
   opacity: 0;
 }
-[data-private] .bay-bar dialog:is(.bay-menu, .studio-camera-panel) {
+[data-private] .bay-bar dialog.studio-camera-panel {
   box-sizing: border-box;
   position: fixed;
-  inset: auto var(--edge) calc(var(--floor) + 57px) auto;
+  inset: auto var(--edge) var(--floor) auto;
   margin: 0;
-  padding: 17px 22px 20px;
+  padding: 10px 20px 12px;
   background: #090e19f7;
   color: var(--light);
   border: 1px solid #f3f6ff30;
   border-radius: 15px;
-  max-height: calc(100dvh - var(--floor) - 88px);
+  max-height: calc(100dvh - var(--floor) - max(12px, env(safe-area-inset-top)));
   overflow-y: auto;
-  width: min(346px, 100vw - 2 * var(--edge));
+  width: min(304px, 100vw - 2 * var(--edge));
   font-size: 15px;
   box-shadow: 0 18px 70px #0007;
 }
-.bay-menu::backdrop,
 .bay-bar .studio-camera-panel::backdrop {
-  background: #02050d57;
+  background: #02050d38;
 }
-.bay-bar dialog.studio-camera-panel > header,
-.bay-menu > header,
-.bay-menu-body > button {
+.bay-bar dialog.studio-camera-panel > header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
-}
-.bay-bar .studio-camera-panel > header,
-.bay-menu > header {
   font-size: 21px;
   letter-spacing: -0.04em;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #fff2;
-  margin-bottom: 6px;
+  padding-bottom: 6px;
 }
-.bay-bar .studio-camera-panel > header button,
-.bay-menu > header button {
+[data-private] .studio-camera-panel .studio-camera-row {
+  border-top: 1px solid #fff2;
+}
+[data-private] .studio-camera-panel .studio-camera-label {
+  font-size: 14px;
+  color: #d4d2ce;
+}
+[data-private] .studio-camera-panel .studio-compare > div {
+  gap: 14px;
+}
+[data-private] .studio-camera-panel .studio-compare button {
+  font: inherit;
+  min-width: 44px;
+  text-decoration: none;
+}
+[data-private] .studio-camera-panel .studio-compare button[aria-pressed='true']::after {
+  bottom: 6px;
+}
+[data-private] .bay-bar:has(.studio-camera-panel[open]) .bay-tools > .bay-actions > button {
+  opacity: 0;
+}
+.bay-bar .studio-camera-panel > header button {
   display: grid;
   min-width: 44px;
   height: 44px;
   place-content: center;
   margin-right: -11px;
 }
-.bay-bar .studio-camera-panel > header button svg,
-.bay-menu > header svg {
+.bay-bar .studio-camera-panel > header button svg {
   width: 21px;
   height: 21px;
 }
-[data-private] .bay-menu-body > button {
+[data-private] .studio-camera-panel .studio-lights-switch {
   color: var(--light);
   padding: 0;
   min-height: 44px;
@@ -365,16 +377,18 @@ html:not(.bay-keyboard) [data-private] button:focus {
   width: 100%;
   background: none;
   border: 0;
-  font-size: 15px;
+  border-top: 1px solid #fff2;
+  font: inherit;
   letter-spacing: -0.015em;
+  cursor: pointer;
 }
-.bay-menu-body > button svg {
-  width: 16px;
+[data-private] .studio-camera-panel .studio-switch-track {
+  width: 32px;
+  height: 19px;
 }
-.bay-menu-body > button[aria-pressed='true']::after {
-  content: 'On';
-  font-size: 13px;
-  color: #efb79b;
+[data-private] .studio-camera-panel .studio-switch-track::after {
+  width: 13px;
+  height: 13px;
 }
 .bay-share {
   position: absolute;
@@ -386,6 +400,16 @@ html:not(.bay-keyboard) [data-private] button:focus {
   padding: 20px;
   border-radius: 14px;
   pointer-events: auto;
+}
+.bay-share .studio-link {
+  margin: 8px -7px 0 0;
+}
+.bay-share .studio-link input {
+  font-size: 16px;
+}
+.bay-share .studio-link svg {
+  width: 18px;
+  height: 18px;
 }
 [data-private] .bay-bar button:disabled {
   cursor: wait;
@@ -460,9 +484,13 @@ html:not(.bay-keyboard) [data-private] button:focus {
     display: block;
     top: -4.8svh;
   }
-  [data-private] .bay-bar dialog:is(.bay-menu, .studio-camera-panel) {
-    width: calc(100vw - 2 * var(--edge));
-    bottom: calc(var(--floor) + 56px);
+  [data-private] .bay-bar dialog.studio-camera-panel {
+    width: min(380px, 100vw - 2 * var(--edge));
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  [data-private] .bay-share {
+    bottom: 100px;
+    max-width: 100%;
   }
 }
 @media (orientation: landscape) and (max-height: 560px) {

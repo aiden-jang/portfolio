@@ -11,10 +11,9 @@ import type { RefObject } from 'react';
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Monogram } from '../ui/Brand';
 import { ControlIcon } from '../ui/ControlIcon';
-import { HeadlightButton } from '../ui/HeadlightButton';
+import { carIntent } from './warmCars';
 import { StudioCamera } from '../garageStudio/StudioCamera';
 import { StudioSignature } from '../garageStudio/StudioSignature';
-import { StudioToolDialog } from '../garageStudio/StudioToolDialog';
 import { StudioLightControl } from '../garageStudy/StudioLightControl';
 import { StudioInvitation } from '../garageStudy/StudyControls';
 import { useGarageStudy } from '../garageStudy/state';
@@ -24,7 +23,9 @@ import { chooseStudioCar } from '../garageStudio/matchedSwap';
 import { StudioProgress } from '../garageStudio/StudioLoading';
 import { StudioShotLink } from '../garageStudio/StudioShotLink';
 import { Lettering } from './Lettering';
+import { carKeys, useBayControls } from './useBayControls';
 import './private.css';
+import './controls.css';
 
 type Props = {
   id: number;
@@ -78,16 +79,30 @@ export default function PrivateBay(p: Props) {
     };
   }, []);
   const [orbited, setOrbited] = useState(false);
-  const { id, waiting } = p;
+  const { id, waiting, link, dismiss: dismissShot } = p;
   const camera = useGarageStudy((s) => s.camera);
   const chapter = useGarageStudio((s) => s.chapter);
   const exhibit = useGarageExhibit((s) => s.exhibit);
   const bookmarked = useSignatureBookmark((s) => !!s.snapshot);
   const panel = useCollection((s) => s.panel);
+  useBayControls(p.exit, !!(waiting || panel || p.title || p.link || p.notice || p.dragging), id);
   const previous = useRef<Panel | null>(null);
   const make = manufacturers[id] ?? CARS[id].name.split(' ')[0];
   const blackout = chapter === 'light' && exhibit === 'free';
   const deck = camera === 'deck';
+  useEffect(() => {
+    if (!link) return;
+    const dismiss = (e: Event) => {
+      if (e.target instanceof Element && !e.target.closest('.bay-share, .bay-share-trigger'))
+        dismissShot();
+    };
+    window.addEventListener('pointerdown', dismiss, true);
+    window.addEventListener('focusin', dismiss, true);
+    return () => {
+      window.removeEventListener('pointerdown', dismiss, true);
+      window.removeEventListener('focusin', dismiss, true);
+    };
+  }, [link, dismissShot]);
   useLayoutEffect(() => {
     if (!panel && previous.current) {
       const paint =
@@ -155,10 +170,16 @@ export default function PrivateBay(p: Props) {
         {p.title && !blackout ? (
           <BayContext waiting={waiting} />
         ) : (
-          <div className="bay-cars" role="group" aria-label="Collection">
+          <div
+            className="bay-cars"
+            role="group"
+            aria-label="Collection"
+            onKeyDown={waiting ? undefined : carKeys(id, select)}
+          >
             <button
               type="button"
               aria-label="Previous car"
+              {...carIntent(adjacentModel(id, -1), waiting)}
               disabled={waiting}
               onClick={() => select(adjacentModel(id, -1))}
             >
@@ -170,6 +191,8 @@ export default function PrivateBay(p: Props) {
                 type="button"
                 className="bay-name"
                 aria-label="Choose car"
+                title="Choose car"
+                aria-keyshortcuts="ArrowLeft ArrowRight"
                 onClick={() => {
                   p.dismiss();
                   showPanel('cars');
@@ -182,6 +205,7 @@ export default function PrivateBay(p: Props) {
             <button
               type="button"
               aria-label="Next car"
+              {...carIntent(adjacentModel(id, 1), waiting)}
               disabled={waiting}
               onClick={() => select(adjacentModel(id, 1))}
             >
@@ -197,6 +221,9 @@ export default function PrivateBay(p: Props) {
             !p.title && (
               <div
                 className="bay-hint"
+                onAnimationEnd={(e) => {
+                  if (e.animationName === 'bay-hint-clear') setOrbited(true);
+                }}
                 onTransitionEnd={(e) => {
                   if (e.propertyName === 'opacity' && p.dragging) setOrbited(true);
                 }}
@@ -222,54 +249,16 @@ export default function PrivateBay(p: Props) {
             >
               <ControlIcon name="camera" />
             </button>
-            {p.title ? (
-              <button
-                type="button"
-                disabled={waiting}
-                aria-label="Share shot"
-                title="Share shot"
-                onClick={p.onShare}
-              >
-                <ControlIcon name="share" />
-              </button>
-            ) : (
-              <StudioToolDialog
-                title="More"
-                icon="more"
-                triggerClass="bay-more"
-                panelClass="bay-menu"
-              >
-                {(close) => (
-                  <div className="bay-menu-body">
-                    <HeadlightButton studio waiting={waiting} onChange={repaintStudio} />
-                    <button
-                      type="button"
-                      disabled={waiting}
-                      onClick={() => {
-                        close();
-                        clearSignatureBookmark();
-                        useGarageStudio.getState().select('light');
-                        useGarageStudio.setState({ proposed: true });
-                        useGarageStudy.setState({ look: 'blackout' });
-                        repaintStudio();
-                      }}
-                    >
-                      Blackout
-                    </button>
-                    <button
-                      type="button"
-                      disabled={waiting}
-                      onClick={() => {
-                        close();
-                        p.onShare();
-                      }}
-                    >
-                      Share shot
-                    </button>
-                  </div>
-                )}
-              </StudioToolDialog>
-            )}
+            <button
+              type="button"
+              disabled={waiting}
+              className="bay-share-trigger"
+              aria-label="Share shot"
+              title="Share shot"
+              onClick={p.onShare}
+            >
+              <ControlIcon name="share" />
+            </button>
           </div>
         </div>
         {(p.link || p.notice) && (

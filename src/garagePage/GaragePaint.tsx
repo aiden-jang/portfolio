@@ -1,4 +1,4 @@
-import { useEffect, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { CARS } from '../cars';
 import { paintChoices, paintFinish } from '../paint';
 import { useAppStore } from '../store';
@@ -47,6 +47,7 @@ export function GaragePaint({ id, waiting }: Props) {
       aria-label={'Paint: ' + finish.name + '. Choose paint'}
     >
       <span className="bay-paint-sample" style={{ '--paint': finish.hex } as CSSProperties} />
+      <span className="bay-paint-caption">Paint</span>
     </button>
   );
 }
@@ -54,6 +55,23 @@ export function GaragePaint({ id, waiting }: Props) {
 export function PaintSamples({ id, waiting }: Props) {
   const active = useAppStore((s) => s.activeBodyColor);
   const choices = paintChoices(CARS[id]);
+  const sampling = useRef(false);
+  const restore = useCallback(() => {
+    if (!sampling.current) return;
+    sampling.current = false;
+    const app = useAppStore.getState();
+    if (app.carIndex !== id) return;
+    app.applyBodyColor(app.activeBodyColor, true);
+    repaintStudio();
+  }, [id]);
+  useLayoutEffect(() => restore, [restore]);
+  function sample(value: string) {
+    const app = useAppStore.getState();
+    if (waiting || app.carIndex !== id) return;
+    sampling.current = true;
+    app.applyBodyColor(value, true);
+    repaintStudio();
+  }
   const selected = choices.find((s) => s.value === active) ?? choices.find((s) => s.hex === active);
   return (
     <>
@@ -63,7 +81,18 @@ export function PaintSamples({ id, waiting }: Props) {
           key={choice.value}
           aria-pressed={choice === selected}
           disabled={waiting}
+          onPointerEnter={(e) => {
+            if (e.pointerType === 'mouse') sample(choice.value);
+          }}
+          onPointerLeave={(e) => {
+            if (e.pointerType === 'mouse') restore();
+          }}
+          onFocus={(e) => {
+            if (e.currentTarget.matches(':focus-visible')) sample(choice.value);
+          }}
+          onBlur={restore}
           onClick={() => {
+            sampling.current = false;
             useAppStore.getState().applyBodyColor(choice.value);
             repaintStudio();
           }}

@@ -6,10 +6,12 @@ export function HeadlightButton({
   studio = false,
   waiting = false,
   onChange,
+  label = 'Lights',
 }: {
   studio?: boolean;
   waiting?: boolean;
   onChange?: () => void;
+  label?: string;
 }) {
   const carIndex = useAppStore((state) => state.carIndex);
   const raised = useAppStore((state) => state.headlightsRaised);
@@ -34,7 +36,7 @@ export function HeadlightButton({
       className={studio ? 'studio-lights-switch' : 'scene-control-button'}
     >
       {!studio && <ControlIcon name="headlights" />}
-      <span>Lights</span>
+      <span>{label}</span>
       {studio && <span className="studio-switch-track" aria-hidden="true" />}
     </button>
   );

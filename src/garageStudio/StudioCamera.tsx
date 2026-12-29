@@ -6,6 +6,7 @@ import { resetStudyCamera, useGarageStudy } from '../garageStudy/state';
 import { clamp } from '../math';
 import { useAppStore } from '../store';
 import { ControlIcon } from '../ui/ControlIcon';
+import { HeadlightButton } from '../ui/HeadlightButton';
 import { matchedRearYaw } from './matchedSwap';
 import { activeOrbit, repaintStudio, selectPose, useGarageStudio } from './state';
 import { StudioToolDialog } from './StudioToolDialog';
@@ -107,6 +108,14 @@ export function StudioCamera({ waiting }: { waiting: boolean }) {
               </button>
             </div>
           </div>
+          {standaloneGarage && walk && exhibit === 'free' && (
+            <HeadlightButton
+              studio
+              waiting={waiting}
+              onChange={repaintStudio}
+              label="Pop-up headlights"
+            />
+          )}
           {!standaloneGarage && chapter === 'light' && !CARS[id].fixedLivery && (
             <div className="studio-camera-row">
               <span className="studio-camera-label">Paint</span>

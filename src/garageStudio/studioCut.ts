@@ -22,6 +22,11 @@ export function clearStudioCut(cancelPending = true) {
 }
 
 export function stageStudioCut(run: () => void, waitForCar: boolean) {
+  if (standaloneGarage && waitForCar && hasHeldStudioFrame()) {
+    // Retarget a pending download without revealing its unfinished frame.
+    run();
+    return;
+  }
   clearStudioCut();
   if (!waitForCar && prefersReducedMotion()) {
     run();
@@ -35,10 +40,10 @@ export function stageStudioCut(run: () => void, waitForCar: boolean) {
   next = { run, waitForCar, timer };
 }
 
-function reveal(duration: number) {
+function reveal(duration: number, opacity = 1) {
   const plate = previous;
   if (!plate || animation) return;
-  animation = plate.animate([{ opacity: 1 }, { opacity: 0 }], {
+  animation = plate.animate([{ opacity }, { opacity: 0 }], {
     duration,
     easing: 'cubic-bezier(.22,.61,.36,1)',
     fill: 'forwards',
@@ -58,7 +63,10 @@ export function paintStudioCut(canvas: HTMLCanvasElement, loading: boolean, erro
   if (previous && waiting && (!loading || error)) {
     if (standaloneGarage && !error && !prefersReducedMotion()) {
       waiting = false;
-      reveal(320);
+      // Only a neutral exposure dip crosses the cut. Never mix car silhouettes.
+      previous.getContext('2d')?.clearRect(0, 0, previous.width, previous.height);
+      previous.style.background = '#020611';
+      reveal(260, 0.23);
     } else clearStudioCut(false);
   }
   const cut = next;
@@ -76,6 +84,13 @@ export function paintStudioCut(canvas: HTMLCanvasElement, loading: boolean, erro
     canvas.parentElement.append(plate);
     previous = plate;
     waiting = cut.waitForCar;
+    if (waiting && standaloneGarage && !prefersReducedMotion()) {
+      plate.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(.77)' }], {
+        duration: 155,
+        easing: 'ease-out',
+        fill: 'forwards',
+      });
+    }
     if (!waiting) expiry = window.setTimeout(clearStudioCut, 10000);
   }
   queueMicrotask(() => {

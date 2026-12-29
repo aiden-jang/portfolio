@@ -76,9 +76,9 @@ through an orbit. `studioReflection` reuses the live reflection target for the
 satin floor, with contact shadows fitted to the current car's geometry.
 The Ferrari's Studio shots include a rear three-quarter and a front-wheel
 close-up in Garage and Photo mode. The close-up pivots around the loaded
-wheel and widens back to the full car on a long drag. Walkaround offers Studio and
-After Hours. Blackout is available in Studio exhibits, and older Dusk links still
-open.
+wheel and widens back to the full car on a long drag. The standalone Garage offers
+Studio, After Hours and Blue Hour. The camera panel includes pop-up headlights on
+compatible cars. Older Blackout and Dusk links still open.
 The floor glow loads a lossless texture instead of creating another canvas.
 Regenerate it with `npm run generate:glow`; the generator verifies that encoding
 preserves every RGBA value from the original gradient.
@@ -90,8 +90,9 @@ Each car declares a named default finish in `cars.ts`; the Ferrari retains its
 authored red. `paint.ts` owns the complementary swatches, color labels and strict
 hex parsing. The existing `paint=original` URL token restores the selected car's
 curated default; explicit six-digit hex links remain usable after palette updates.
-Desktop swatches and mobile cycling share the same seven choices without duplicate
-colors. A `fixedLivery` car retains its authored finish: paint controls, repaint
+Each car has a short list of finishes. Desktop hover and keyboard focus preview a
+color without changing the shared URL. A click or tap commits it. A
+`fixedLivery` car retains its authored finish. Paint controls, repaint
 commands and paint shortcut hints are hidden; color actions, shared links and
 randomization preserve its original livery. Picker previews show each car's default finish.
 `useSceneUrl` restores and synchronizes the selected car, paint and lighting;
@@ -123,7 +124,9 @@ The stable car registry and curated picker order are separate. Retired cars reta
 their original IDs, models and credits for existing shared links. The closing F40
 and a small companion warm the HTTP cache only when the browser reports a
 fast connection without data saving; missing connection information disables
-these optional downloads. All other models load only on selection. Per-model source,
+these optional downloads. In the standalone Garage a sustained hover or keyboard focus
+on a car or navigation arrow can warm a single model on the same fast connections.
+Opening the Garage alone never triggers neighboring downloads. Per-model source,
 licensing, optimization and material decisions live in
 [the model license review](model-licenses.md).
 

@@ -78,6 +78,11 @@ export function GarageStudio() {
       event.preventDefault();
       event.stopImmediatePropagation();
       if (standaloneGarage && useCollection.getState().panel) return showPanel(null);
+      if (standaloneGarage && dialog.current?.querySelector('.bay-share')) {
+        clearOutput();
+        dialog.current.querySelector<HTMLButtonElement>('.bay-share-trigger')?.focus();
+        return;
+      }
       const { photo, study } = useGarageStudio.getState();
       leaveTool();
       if (!photo && !study) close();
@@ -98,7 +103,7 @@ export function GarageStudio() {
       repaintStudio();
       queueMicrotask(restoreStudioFocus);
     };
-  }, [close, leaveTool]);
+  }, [close, leaveTool, clearOutput]);
 
   function setStudy(pass: Study) {
     useGarageStudio.setState({ study: pass, photo: null });

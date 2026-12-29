@@ -28,6 +28,16 @@ for (const width of [1440, 390]) {
         'RB16B',
       ]);
       await expect(tiles.nth(7)).toBeInViewport();
+      await expect
+        .poll(() =>
+          cars
+            .locator('img')
+            .evaluateAll(
+              (images) =>
+                images.filter((image) => (image as HTMLImageElement).naturalWidth > 0).length,
+            ),
+        )
+        .toBe(8);
       await expect(tiles.first()).toBeFocused();
       await page.keyboard.press('ArrowRight');
       await expect(tiles.nth(1)).toBeFocused();
@@ -36,7 +46,12 @@ for (const width of [1440, 390]) {
         page.getByRole('dialog', { name: 'Model credits' }).getByRole('link', { name: /Model by/ }),
       ).toHaveCount(8);
       await page.keyboard.press('Escape');
+      const bar = () => button('Done').evaluate((el) => el.getBoundingClientRect().top);
+      const y = await bar();
       await button('Paint').click();
+      expect(Math.abs((await bar()) - y)).toBeLessThan(2);
+      await button('Giallo').hover();
+      expect(new URL(page.url()).searchParams.get('paint')).toBe('original');
       await button('Giallo').click();
       await button('Collection').click();
       await tiles.nth(1).click();

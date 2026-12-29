@@ -70,7 +70,7 @@ type AppState = {
   setCarLoading: (loading: boolean, renderedCarIndex?: number) => void;
   setCarLoadError: (error: string | null) => void;
   retryCar: () => void;
-  applyBodyColor: (color: ActiveBodyColor) => void;
+  applyBodyColor: (color: ActiveBodyColor, preview?: boolean) => void;
   cycleBodyColor: () => void;
 };
 
@@ -277,7 +277,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       isCarLoading: true,
       carRetryVersion: state.carRetryVersion + 1,
     })),
-  applyBodyColor: (color) => {
+  applyBodyColor: (color, preview = false) => {
     if (CARS[get().carIndex].fixedLivery) color = 'original';
     const refs = get().refs;
     const mat = refs.bodyMaterial;
@@ -289,7 +289,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     } else {
       mat.color.set(color);
     }
-    set({ activeBodyColor: color });
+    if (!preview) set({ activeBodyColor: color });
   },
   cycleBodyColor: () => {
     const order = paintChoices(CARS[get().carIndex]).map(({ value }) => value);

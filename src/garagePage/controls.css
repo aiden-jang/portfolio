@@ -1,0 +1,109 @@
+[data-private] .bay-bar .bay-paint-trigger {
+  border-radius: 3px;
+  gap: 10px;
+  padding-left: 5px;
+  margin-right: 14px;
+}
+.bay-paint-caption {
+  font-size: 14px;
+  color: var(--light);
+  letter-spacing: -0.018em;
+  padding-right: 15px;
+  border-right: 1px solid #fff5;
+}
+.bay-light-name {
+  display: none;
+}
+[data-private] .bay-tools,
+[data-private] .bay-nav .studio-preset-switch {
+  transition: opacity 0.28s ease;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-private][data-resting] .bay-tools,
+  [data-private][data-resting] .bay-nav .studio-preset-switch {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.65s ease,
+      visibility 0s 0.65s;
+  }
+  [data-private][data-resting] :is(.bay-tools, .studio-preset-switch) button {
+    pointer-events: none;
+  }
+  [data-private] .bay-hint {
+    animation: bay-hint-clear 0.65s 2.7s forwards;
+  }
+}
+@keyframes bay-hint-clear {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes bay-light-readout {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (max-width: 850px), (orientation: portrait) {
+  .bay-light-name {
+    display: block;
+    position: absolute;
+    right: 0;
+    top: 100%;
+    font-size: 13px;
+    font-weight: 490;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    text-shadow: 0 1px 6px #000;
+    opacity: 0;
+    animation: bay-light-readout 1.85s both;
+  }
+  [data-private] .bay-bar .bay-paint-trigger {
+    margin-right: 9px;
+    gap: 9px;
+  }
+  .bay-paint-caption {
+    font-size: 13px;
+    padding-right: 10px;
+  }
+  [data-private] .bay-selection {
+    margin-left: 0;
+  }
+  [data-private] .bay-selection .bay-name {
+    font-size: clamp(15px, 4.2vw, 19px);
+    gap: 5px;
+  }
+}
+@media (max-width: 369px), (orientation: landscape) and (max-width: 800px) {
+  .bay-paint-caption {
+    display: none;
+  }
+  [data-private] .bay-bar .bay-paint-trigger {
+    margin-right: 0;
+    padding-left: 0;
+  }
+}
+@media (orientation: portrait) {
+  [data-private] .bay-bar:not([data-secondary]) {
+    flex-direction: column-reverse;
+    gap: 3px;
+  }
+  [data-private] .bay-bar:not([data-secondary]) .bay-tools {
+    font-size: 14px;
+  }
+  [data-private] .bay-guide {
+    top: -46px;
+  }
+}
+@media (orientation: landscape) and (max-width: 1120px) {
+  [data-private] .bay-guide:has(.bay-hint) {
+    display: none;
+  }
+}

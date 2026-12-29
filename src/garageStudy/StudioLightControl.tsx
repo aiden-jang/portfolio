@@ -62,6 +62,11 @@ export function StudioLightControl({
 
   return (
     <div className="studio-preset-switch" role="group" aria-label="Garage lighting">
+      {standaloneGarage && (
+        <span className="bay-light-name" key={active} aria-hidden="true">
+          {LIGHTING_LABELS[active]}
+        </span>
+      )}
       {LIGHTING_MODES.filter((mode) => standaloneGarage || mode !== 'blue').map((mode) => (
         <button
           key={mode}

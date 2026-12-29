@@ -4,6 +4,8 @@ import { ControlIcon } from '../ui/ControlIcon';
 import { useMatchedSwap } from '../garageStudio/matchedSwap';
 import { collection, displayNames, modelName, showPanel, type Panel } from './collection';
 import { PaintSamples } from './GaragePaint';
+import { useStudioPreset } from '../garageStudy/useStudioPreset';
+import { cancelCarHint, carIntent } from './warmCars';
 import './collection.css';
 import './credits.css';
 
@@ -103,6 +105,7 @@ export function CollectionPanel({ id, panel, waiting, select }: Props) {
   const incoming = useMatchedSwap((s) => s.swap?.incoming);
   const active = incoming ?? id;
   const painting = panel === 'paint';
+  const preset = useStudioPreset();
   const canPaint = !CARS[id].fixedLivery;
   useLayoutEffect(() => {
     const group = ref.current;
@@ -110,6 +113,7 @@ export function CollectionPanel({ id, panel, waiting, select }: Props) {
       group?.querySelector<HTMLButtonElement>('button[aria-pressed=true]') ??
       group?.querySelector('button')
     )?.focus({ preventScroll: true });
+    return cancelCarHint;
   }, [panel]);
   return (
     <section className="collection-panel" data-panel={panel} aria-label="Customize car">
@@ -117,7 +121,7 @@ export function CollectionPanel({ id, panel, waiting, select }: Props) {
         <div className="collection-tabs">
           <button type="button" aria-pressed={!painting} onClick={() => showPanel('cars')}>
             Collection
-            {!painting && collection.includes(active) && (
+            {collection.includes(active) && (
               <small aria-hidden="true">
                 {String(collection.indexOf(active) + 1).padStart(2, '0')} /{' '}
                 {String(collection.length).padStart(2, '0')}
@@ -160,16 +164,18 @@ export function CollectionPanel({ id, panel, waiting, select }: Props) {
               aria-label={'Show ' + modelName(key)}
               aria-pressed={active === key}
               aria-busy={incoming === key}
+              {...carIntent(key, waiting || key === active)}
               onClick={() => {
+                cancelCarHint();
                 if (key !== active) select(key);
               }}
             >
               <span className="collection-still">
                 <img
-                  src={'/showroom/matched/1440-' + CARS[key].file.replace('.glb', '.webp')}
+                  src={'/showroom/collection/photo-' + preset + '-' + key + '.jpg'}
                   alt=""
-                  width="424"
-                  height="236"
+                  width="932"
+                  height="474"
                 />
               </span>
               <span className="collection-label">
