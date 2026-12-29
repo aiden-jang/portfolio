@@ -2,6 +2,9 @@
 // Keep intermediate colors linear. Apply Three's exact sRGB transfer only
 // on the final surface without compiling a second copy of every program.
 const display = { value: 0 };
+
+// The hero grade fades to zero during the move into Work. Garage uses the same optics.
+export const heroGrade = { value: 0 };
 const prepared = new WeakSet();
 export function sharePrograms(root) {
   if (root.isScene)
@@ -18,8 +21,9 @@ export function sharePrograms(root) {
     mat.onBeforeCompile = function (shader, renderer) {
       compile.call(this, shader, renderer);
       shader.uniforms.finalDisplay = display;
+      shader.uniforms.heroGrade = heroGrade;
       shader.fragmentShader =
-        'uniform float finalDisplay;\n' +
+        'uniform float heroGrade; uniform float finalDisplay;\n' +
         shader.fragmentShader.replace(
           '#include <colorspace_fragment>',
           'if(finalDisplay>.5)gl_FragColor=sRGBTransferOETF(gl_FragColor);',

@@ -1,7 +1,7 @@
 import { preview, safari } from './pacing.js';
 import { makeCar } from './car.js';
 import { framing } from './framing.js';
-import { sharePrograms } from './scene.js';
+import { heroGrade, sharePrograms } from './scene.js';
 import { track } from './tracking.js';
 import * as T from 'three';
 import { focusPass } from './finish.js';
@@ -142,6 +142,7 @@ export function createWideShots(
     }
   }
   function finale(box, state, warming = false) {
+    heroGrade.value = 0;
     rest();
     const { w, h } = box;
     camera.near = 0.085;
@@ -206,17 +207,9 @@ export function createWideShots(
     fresh.paint.uniforms.city.value = isRiver ? river : city;
     if (isRiver) aimLights(waterfront.uniforms, 0);
     const insert = id === 3;
-    const testAngle = boxes[0].angle;
-    const yaw =
-      id === 2
-        ? 42
-        : id === 1
-          ? testAngle === 'lights'
-            ? 0
-            : testAngle === 'overhead'
-              ? 53
-              : 90
-          : 141.5;
+    const angleName = boxes[0].angle;
+    const frontYaw = angleName === 'lights' ? 0 : angleName === 'overhead' ? 53 : 90;
+    const yaw = id === 2 ? 42 : id === 1 ? frontYaw : 141.5;
     if (rooftop.set.rotation.y !== angle(yaw)) {
       rooftop.set.rotation.y = angle(yaw);
       rooftop.set.updateMatrixWorld(true);
@@ -245,9 +238,12 @@ export function createWideShots(
       lightCar(id === 0 || id === 3, frontLamps);
       fresh.halo.opacity =
         (id === 3 ? 0.14 : isRiver ? 0 : 0.37) * (1 - T.MathUtils.smoothstep(p, 0.125, 0.435));
-      scene.environmentIntensity = profile === 7 ? 0.21 : 0.188;
-      key.intensity = id === 2 ? 0.77 : 0.455;
-      sky.intensity = id === 1 ? 0.94 : 0.795;
+      const grade = heroGrade.value;
+      if (id === 0 || id === 3) fresh.halo.opacity *= 1 + grade * 0.74;
+      if (frontLamps) flare.opacity *= 1 + grade * 1.04;
+      scene.environmentIntensity = (profile === 7 ? 0.21 : 0.188) * (1 - 0.12 * grade);
+      key.intensity = (id === 2 ? 0.77 : 0.455) * (1 + 0.29 * grade);
+      sky.intensity = (id === 1 ? 0.94 : 0.795) * (1 + 0.14 * grade);
       rooftop.uniforms.revised.value = 1;
       rooftop.uniforms.profile.value = profile;
       if (pose) {

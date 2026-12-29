@@ -121,6 +121,36 @@
       col+=vec3(.113,.073,.04)*head*wet*(profile==6.?1.43:profile==2.?.91:.13);
       col+=(vec3(.044,.0017,.0008)*tail+.195*bodyBounce*sill)*wet;
     }
+    if(river<.5&&heroGrade>0.){
+      vec2 ss=(gl_FragCoord.xy-region.xy)/region.zw;
+      float rip=noise(p*vec2(3.4,34.))-.5;
+      float silt=noise(p*vec2(8.3,67.))-.5;
+      float flow=clamp(.54+.59*rip+.36*silt+.51*fleck+.36*fine+.41*(puddle-.5),.04,1.27);
+      float gloss=flow*(1.-.96*min(1.,shade));
+      vec2 wobble=vec2(rip+.53*aggregate+.87*fleck, silt+fine);
+      float lamps=pool(ss,leftStreak,wobble)+pool(ss,rightStreak,wobble);
+      float surface=clamp(.88+.61*rip+fleck*.47+.31*silt,.37,1.53);
+      float farMix=smoothstep(.20,.85,ss.y);
+      vec3 stone=col*mix(.76,surface,.84)+vec3(.0048,.009,.015)*gloss*(.68+farMix);
+      float rear=gaussian(vec2(abs(q.x)-.655,q.y+2.61),vec2(.52,.93));
+      float guide=gaussian(vec2(abs(q.x)-1.,q.y),vec2(.67,1.83));
+      if(profile==0. || profile==3.){
+        float pools=lamps*(.54+heroGrade*.67)*(.24+gloss)*surface;
+        float landscape=smoothstep(.81,1.38,region.z/region.w);
+        float stripe=exp(-abs(ss.y-.104)*8.);
+        float sheen=clamp(.56+.69*fleck+.68*fine+.38*aggregate+.33*silt,.07,1.1);
+        stone+=vec3(.49,.019,.004)*pools*(.7+landscape*2.65)+gloss*vec3(.071,.004,.002)*rear;
+        stone+=landscape*lamps*vec3(.51,.026,.003)*stripe*sheen*(1.+.5*heroGrade);
+        stone+=guide*gloss*vec3(.03,.002,.001);
+      }else if(profile==2. || profile==6.){
+        stone+=vec3(.245,.117,.037)*gloss*lamps*(.67+heroGrade*.4);
+      }else{
+        stone+=gloss*vec3(.003,.008,.016)*(.68+.47*aggregate);
+        stone+=rear*gloss*vec3(.082,.004,.001);
+      }
+      col=mix(col,stone,heroGrade);
+    }
     gl_FragColor=vec4(col,1.);
     #include <colorspace_fragment>
+    if(finalDisplay>.5)gl_FragColor.rgb+=(hash(gl_FragCoord.xy)-.5)*(.036*heroGrade);
   }

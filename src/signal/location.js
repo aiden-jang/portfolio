@@ -1,3 +1,4 @@
+import skylineSource from './shaders/skyline.glsl?raw';
 import islandSource from './shaders/island.glsl?raw';
 import islandURL from './assets/liberty-harbor.webp';
 import { preview } from './pacing.js';
@@ -43,6 +44,7 @@ const common = `
 const buildings =
   common +
   islandSource +
+  skylineSource +
   `
   void main(){
     vec2 span = river>.5 ? vec2(19.12,10.47) : vec2(7.21,3.97);
@@ -99,8 +101,10 @@ const buildings =
       col=mix(col,vec3(.037,.053,.089),.115);
       col=mix(col,vec3(.006,.012,.032),.57*facing);
     }
+    if(river<.5 && heroGrade>0.)col=terraceSky(uv,col);
     gl_FragColor=vec4(col,1.);
     #include <colorspace_fragment>
+    if(river<.5 && finalDisplay>.5)gl_FragColor.rgb+=(hash(gl_FragCoord.xy)-.5)*(.037*heroGrade);
   }
 `;
 const water = (glints = '') =>

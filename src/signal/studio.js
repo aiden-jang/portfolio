@@ -1,7 +1,7 @@
 import { checkpoint, preview, progressive } from './pacing.js';
 import { buffered } from './surface.js';
 import { takeModel, modelPath } from './opening.js';
-import { sharePrograms } from './scene.js';
+import { heroGrade, sharePrograms } from './scene.js';
 import * as T from 'three';
 import { approach, projectEye } from './approach.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -103,6 +103,7 @@ export async function studio(canvas, onAssetsReady) {
   const up = new V(0, 1, 0);
 
   function draw(id, t, boxes, orbit, pose = null) {
+    heroGrade.value = 1 - T.MathUtils.smoothstep(pose?.t ?? 0, 0.24, 0.63);
     if (id !== 4) return wide.renderWide(id, t, boxes, orbit, pose);
     closeUp();
     renderer.setScissorTest(false);

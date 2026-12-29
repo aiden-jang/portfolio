@@ -120,6 +120,34 @@
       color+=vec3(.035,.044,.084)*strip(seam-.36,.177)*up;
     }
     if(profile==3. || profile==0.)color=rearFinish(color,P,n,ray);
+    if(heroGrade>0.){
+      float bodySide=smoothstep(.47,.94,side)*height*(1.-wing);
+      float swipe=ray.y+.38*(P.y-.646)+.027*P.z;
+      float band=strip(swipe-.014,.024)+.55*strip(swipe-.038,.009);
+      float shine=strip(swipe-.106,.124);
+      float contour=strip(P.y-.68+.019*P.z,.022)*.44;
+      float keyline=strip(ray.y-.61-.29*ray.x,.057)*up*split;
+      vec3 graded=color*vec3(.89,.78,.772);
+      graded*=1.-.22*bodySide*smoothstep(.27,.42,P.y)*(1.-smoothstep(.47,.66,P.y));
+      graded+=vec3(.15,.034,.009)*bodySide*(band+.17*shine+contour)*(.39+.58*grazing);
+      graded+=vec3(.067,.122,.193)*edge*height*(.11+.74*up);
+      graded+=vec3(.071,.061,.056)*keyline*(.73+.27*nose);
+      graded+=vec3(.102,.023,.011)*smoothstep(.6,.89,grazing)*height*(.26+wing);
+      graded+=heroGrade*vec3(.007,.0009,.001)*height*(.22+.78*up);
+      graded+=vec3(.023,.007,.008)*strip(roll-.347,.127)*side;
+      graded+=vec3(.069,.018,.009)*strip(softbox,.036)*up;
+      float ribbon=strip(P.y-.612+.019*P.z-.021*ray.y,.011);
+      float golden=strip(P.y-.606+.019*P.z-.013*ray.y,.04);
+      float skyline=strip(P.y-.656+.022*P.z,.044);
+      float ends=1.-smoothstep(1.1,1.96,abs(P.z));
+      float grazingLight=bodySide*ends*(.56+.36*grazing);
+      graded+=vec3(.27,.083,.025)*grazingLight*(.89*ribbon+.32*golden);
+      graded+=vec3(.08,.123,.235)*skyline*grazingLight*.32;
+      graded*=1.-.13*heroGrade*bodySide*(1.-smoothstep(.48,.657,P.y));
+      graded+=vec3(.061,.0007,.0002)*wing*(.16+.4*grazing);
+      graded*=mix(vec3(1.),vec3(1.,.88,.922),heroGrade*.86);
+      color=mix(color,graded,heroGrade);
+    }
     return color;
   }
   vec3 riverPaint(vec3 n,vec3 ray,float grazing){
@@ -218,5 +246,5 @@
     c=mix(c,c/(1.+c*.82),smoothstep(.19,.73,max(c.r,c.b)));
     gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
-    gl_FragColor.rgb+=(noise(gl_FragCoord.xy)-.5)*.014;
+    gl_FragColor.rgb+=(noise(gl_FragCoord.xy)-.5)*(.014+.028*heroGrade);
   }

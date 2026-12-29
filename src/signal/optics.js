@@ -62,6 +62,8 @@ const reflector =
     vec3 color = vec3(light,.00048,.00085) + vec3(3.75,.068,.019)*hot;
     color += vec3(3.2,.84,.34)*pow(hot,4.);
     color *= beam*(1.-.75*smoothstep(.79,1.,r));
+    float incandescent=(1.54*heroGrade)*falloff(p,vec2(.81,.79));
+    color+=vec3(.62,.054,.009)*incandescent*(.71+hot*.4);
     gl_FragColor=vec4(color,1.);
     #include <colorspace_fragment>
   }
@@ -124,6 +126,7 @@ const prisms =
       color+=close*(rim+(.034*grain-.013)*cavity*vec3(.89,.46,.23));
     }
     float fade = smoothstep(.42,.96,max(fw.x,fw.y));
+    color+=vec3(.31,.027,.004)*heroGrade*cavity*(.38+.62*hot)*(1.-smoothstep(.62,.99,r));
     gl_FragColor=vec4(color,alpha*(1.-fade*.67));
     #include <colorspace_fragment>
   }

@@ -61,3 +61,11 @@
     background-image: var(--d0);
   }
 }
+
+@media (min-aspect-ratio: 6/5) {
+  html .site.a .open[data-angle='rooftop'] .shade {
+    background:
+      linear-gradient(#030d2260, transparent 46%, transparent 80%, #060d1978),
+      linear-gradient(90deg, #01091b77, transparent 63%);
+  }
+}
