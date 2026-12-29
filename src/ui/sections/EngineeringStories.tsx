@@ -1,3 +1,4 @@
+import '../arrow.css';
 import { previews } from '../../data/engineeringPreviews';
 import { useContext, useState, type ComponentType } from 'react';
 import { batchingStory, experience } from '../../data/workBrowsing';
@@ -146,7 +147,9 @@ export function EngineeringStories({ diagram: Diagram }: Props) {
       <span className="preview-copy" aria-live="polite" aria-atomic="true">
         <span>{selected.label}</span>
         <b key={active}>{indexTitles[active]}</b>
-        <small>{selected.action} ↗</small>
+        <small>
+          {selected.action} <i aria-hidden="true" data-arrow="out" />
+        </small>
       </span>
       <span
         className="case-figure"
@@ -191,10 +194,10 @@ export function EngineeringStories({ diagram: Diagram }: Props) {
           {poster}
           <div className="preview-steps">
             <button type="button" aria-label="Previous preview" onClick={() => step(-1)}>
-              ←
+              <i aria-hidden="true" data-arrow="left" />
             </button>
             <button type="button" aria-label="Next preview" onClick={() => step(1)}>
-              →
+              <i aria-hidden="true" data-arrow="right" />
             </button>
           </div>
         </div>

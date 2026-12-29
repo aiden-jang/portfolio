@@ -1,3 +1,4 @@
+import './arrow.css';
 import { standaloneGarage } from '../garagePage/standalone';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -127,7 +128,8 @@ export function CarBrowser({
             aria-describedby="external-link-hint"
             rel="noopener noreferrer"
           >
-            {car.defaultPaint.name} · Model by {car.credit.author} ↗
+            {car.defaultPaint.name} · Model by {car.credit.author}{' '}
+            <i aria-hidden="true" data-arrow="out" />
           </a>
         )}
       </div>

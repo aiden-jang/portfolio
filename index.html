@@ -167,7 +167,9 @@
             ><button data-go="experience" class="moreNav">Experience</button
             ><button class="extraNav" data-go="garage">Garage</button
             ><button data-go="contact">Contact</button
-            ><a data-resume target="_blank" rel="noopener">Résumé <i>↗</i></a>
+            ><a data-resume target="_blank" rel="noopener"
+              >Résumé <i aria-hidden="true" data-arrow="out"></i
+            ></a>
           </nav>
           <button class="menuKey" aria-controls="menu" aria-expanded="false">Menu <i></i></button>
         </header>
@@ -194,7 +196,8 @@
               </p>
             </div>
             <div class="controls">
-              <button data-go="work" aria-label="Selected work">Work ↓</button
+              <button data-go="work" aria-label="Selected work">
+                Work <i aria-hidden="true" data-arrow="down"></i></button
               ><span class="loadingCue" aria-hidden="true"><i></i>Loading 3D</span
               ><button data-go="garage" class="garageLink">
                 <span class="twin" aria-hidden="true"></span>Garage
@@ -206,7 +209,7 @@
               <div class="sectionLine">
                 <span id="workLabel" class="label">Selected work</span
                 ><button type="button" class="indexLink" aria-haspopup="dialog">
-                  All projects <sup></sup><i>↗</i>
+                  All projects <sup></sup><i aria-hidden="true" data-arrow="out"></i>
                 </button>
               </div>
               <article class="orbit" aria-labelledby="meanTitle">
@@ -227,10 +230,10 @@
                       class="line"
                       aria-label="Matching reports, Meanwhile case study"
                     >
-                      Matching reports <i aria-hidden="true">↗</i></button
+                      Matching reports <i aria-hidden="true" data-arrow="out"></i></button
                     ><a href="https://meanwhile.aidenjang.com" target="_blank" rel="noopener"
-                      >Live globe <i>↗</i></a
-                    >
+                      >Live globe <i aria-hidden="true" data-arrow="out"></i
+                    ></a>
                   </div>
                 </div>
                 <div class="readings">
@@ -268,13 +271,13 @@
                       class="line"
                       aria-label="How Undo works, Iodine case study"
                     >
-                      How Undo works <i aria-hidden="true">↗</i></button
+                      How Undo works <i aria-hidden="true" data-arrow="out"></i></button
                     ><a
                       href="https://github.com/hyunwookshin/iodine/commits/main/?author=aiden-jang"
                       target="_blank"
                       rel="noopener"
-                      >View commits <i>↗</i></a
-                    >
+                      >View commits <i aria-hidden="true" data-arrow="out"></i
+                    ></a>
                   </div>
                 </div>
                 <div class="bench">
@@ -316,8 +319,10 @@
             <span class="label">Experience</span>
             <div class="experience-actions">
               <button class="engineering-link" aria-label="Engineering work" aria-haspopup="dialog">
-                Engineering work <i aria-hidden="true">↗</i></button
-              ><a data-resume target="_blank" rel="noopener">Résumé <i>↗</i></a>
+                Engineering work <i aria-hidden="true" data-arrow="out"></i></button
+              ><a data-resume target="_blank" rel="noopener"
+                >Résumé <i aria-hidden="true" data-arrow="out"></i
+              ></a>
             </div>
           </div>
           <div class="metric">
@@ -331,14 +336,14 @@
               <circle cx="475" cy="130" r="5" fill="currentColor" />
             </svg>
             <div>
-              <h2>120 <i>→</i> 1</h2>
+              <h2 aria-label="120 to 1">120 <i aria-hidden="true" data-arrow="right"></i> 1</h2>
               <p>API requests per ad slot.</p>
               <button
                 data-story="request-batching"
                 class="line"
                 aria-label="Case study, Ad Slot Details"
               >
-                Case study <i aria-hidden="true">↗</i>
+                Case study <i aria-hidden="true" data-arrow="out"></i>
               </button>
             </div>
           </div>
@@ -354,13 +359,15 @@
           <section data-key="garage" tabindex="-1" class="garage" data-car="0">
             <div class="sectionLine">
               <span class="label">Garage</span
-              ><button class="credit" aria-label="Model credits">Credits ↗</button>
+              ><button class="credit" aria-label="Model credits">
+                Credits <i aria-hidden="true" data-arrow="out"></i>
+              </button>
             </div>
             <div class="carCopy">
               <h2>Ferrari F40</h2>
               <div class="carAction">
                 <a class="line" id="inspect" href="/garage/?car=0&amp;light=blue"
-                  >Explore Garage <i aria-hidden="true">↗</i></a
+                  >Explore Garage <i aria-hidden="true" data-arrow="out"></i></a
                 ><span id="loading" aria-live="polite"></span>
               </div>
             </div>
@@ -384,7 +391,9 @@
               <div class="social"></div>
             </div>
             <div class="controls">
-              <button data-go="home" aria-label="Back to top">Top ↑</button>
+              <button data-go="home" aria-label="Back to top">
+                Top <i aria-hidden="true" data-arrow="up"></i>
+              </button>
             </div>
           </footer>
         </div>
@@ -415,7 +424,9 @@
         ><button data-go="experience">Experience</button><button data-go="garage">Garage</button
         ><button data-go="contact">Contact</button>
         <div class="menuTools">
-          <a data-resume target="_blank" rel="noopener">Résumé <i>↗</i></a>
+          <a data-resume target="_blank" rel="noopener"
+            >Résumé <i aria-hidden="true" data-arrow="out"></i
+          ></a>
         </div>
       </div>
     </dialog>

@@ -1,3 +1,4 @@
+import '../arrow.css';
 import { WORK_ITEMS } from '../../data/workItems';
 import { kamchatkaExample } from '../../data/kamchatkaExample';
 import type { MouseEventHandler, ReactNode } from 'react';
@@ -56,7 +57,7 @@ export function CasePageFrame({ id, backLabel, backHref, onBack, children }: Pro
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                View commits ↗
+                View commits <i aria-hidden="true" data-arrow="out" />
               </a>
             </p>
           ) : (

@@ -22,7 +22,7 @@ const globe = 'https://meanwhile.aidenjang.com',
 const link = (url: string, txt: string) =>
   `<a href="${url}" rel="noopener noreferrer" target="_blank">${txt} ${ext}</a>`;
 const dot = '<span class="project-dot">.</span>';
-const count = '120<span class="project-arrow">→</span>1';
+const count = '120<span aria-hidden="true" class="project-arrow" data-arrow="right"></span>1';
 const label = [
   'Personal project',
   'Open-source contribution',

@@ -1,3 +1,4 @@
+import '../arrow.css';
 import { kamchatkaExample as example } from '../../data/kamchatkaExample';
 import { useState } from 'react';
 import { SCREENSHOT_SIZES } from '../../data/screenshotSizes';
@@ -89,7 +90,7 @@ export function EarthquakeMatch() {
           rel="noopener"
           aria-describedby="external-link-hint"
         >
-          USGS report <span aria-hidden="true">↗</span>
+          USGS report <i aria-hidden="true" data-arrow="out" />
         </a>
       </figcaption>
     </figure>

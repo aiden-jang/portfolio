@@ -14,8 +14,14 @@ function link(label: string, href: string) {
 const email = document.querySelector<HTMLAnchorElement>('.email')!;
 email.textContent = contactEmail;
 email.href = 'mailto:' + contactEmail;
-for (const { label, url } of SOCIAL_LINKS)
-  document.querySelector('.social')!.append(link(label + ' ↗', url));
+for (const { label, url } of SOCIAL_LINKS) {
+  const social = link(label, url);
+  const icon = document.createElement('i');
+  icon.dataset.arrow = 'out';
+  icon.setAttribute('aria-hidden', 'true');
+  social.append(icon);
+  document.querySelector('.social')!.append(social);
+}
 for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-resume]')) a.href = resumeHref;
 
 function cell(text: string, className: string) {

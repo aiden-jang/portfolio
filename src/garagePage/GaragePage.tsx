@@ -1,3 +1,4 @@
+import '../ui/arrow.css';
 import { lazy, Suspense, useEffect } from 'react';
 import { CARS } from '../cars';
 import { useAppStore } from '../store';
@@ -24,7 +25,7 @@ function Photograph() {
   return (
     <main className="garage-arrival">
       <button type="button" onClick={backToSignal} autoFocus>
-        ← Back to portfolio
+        <i aria-hidden="true" data-arrow="left" /> Back to portfolio
       </button>
       <h1>{car.name}</h1>
       <img src={'/cars/' + car.file.replace('.glb', '.jpg')} alt={car.name} />
@@ -34,7 +35,7 @@ function Photograph() {
       </button>
       {car.credit && (
         <a href={car.credit.url} target="_blank" rel="noopener">
-          Model by {car.credit.author} ↗
+          Model by {car.credit.author} <i aria-hidden="true" data-arrow="out" />
         </a>
       )}
     </main>

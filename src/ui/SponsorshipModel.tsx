@@ -1,3 +1,4 @@
+import './arrow.css';
 import { Fragment, useId, useState, type KeyboardEvent } from 'react';
 import { SponsorshipLandscape } from './SponsorshipLandscape';
 import './sponsorship-model.css';
@@ -67,7 +68,7 @@ function IssuePreview({
       <div className="sch-credit">
         <span>{live ? 'Sponsored by Vale Rail' : 'From the travel desk'}</span>
         <span>
-          {live ? 'Explore routes' : 'Read the story'} <span aria-hidden="true">↗</span>
+          {live ? 'Explore routes' : 'Read the story'} <i aria-hidden="true" data-arrow="out" />
         </span>
       </div>
     </div>

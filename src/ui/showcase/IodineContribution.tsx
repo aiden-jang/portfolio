@@ -1,3 +1,4 @@
+import '../arrow.css';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useVisibleDemo } from '../../hooks/useVisibleDemo';
 import example from '../../data/iodineExample.json';
@@ -123,7 +124,7 @@ export function IodineContribution({
           rel="noopener"
           aria-describedby="external-link-hint"
         >
-          View Iodine’s restore code <span aria-hidden="true">↗</span>
+          View Iodine’s restore code <i aria-hidden="true" data-arrow="out" />
         </a>
       </p>
     );

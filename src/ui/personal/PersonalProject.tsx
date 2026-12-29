@@ -1,3 +1,4 @@
+import '../arrow.css';
 import { resumeHref } from '../../data/contact';
 import { sendDinner } from '../dinnerVisit';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
@@ -138,7 +139,7 @@ export function PersonalProject({ id, initialUrl }: { id: PersonalId; initialUrl
                 rel="noopener"
                 aria-describedby="external-link-hint"
               >
-                {label} <span aria-hidden="true">↗</span>
+                {label} <i aria-hidden="true" data-arrow="out" />
               </a>
             ))}
           </div>
