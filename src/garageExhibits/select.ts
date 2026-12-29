@@ -1,3 +1,5 @@
+import { standaloneGarage } from '../garagePage/standalone';
+import { initialYaw } from '../garageStudio/optics';
 import { clearStudioCut } from '../garageStudio/studioCut';
 import { useMatchedSwap } from '../garageStudio/matchedSwap';
 import { useGarageStudy } from '../garageStudy/state';
@@ -11,8 +13,18 @@ import { exhibitNames, resetExhibit, useGarageExhibit, type Exhibit } from './st
 export function selectExhibit(exhibit: Exhibit) {
   clearStudioCut();
   useMatchedSwap.setState({ swap: null });
-  useGarageStudy.setState({ look: null });
   const garage = useGarageStudio.getState();
+  if (standaloneGarage && exhibit === 'free') {
+    garage.select('walk');
+    resetExhibit();
+    resetStudyCamera();
+    useGarageStudio.setState({ proposed: true });
+    selectPose(initialYaw(useAppStore.getState().carIndex));
+    activeOrbit().zoom = 1;
+    repaintStudio();
+    return;
+  }
+  useGarageStudy.setState({ look: null });
   if (exhibit === 'free') {
     garage.close();
     garage.open();

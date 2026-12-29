@@ -12,13 +12,31 @@ describe('garage finishes', () => {
     }
   });
 
-  it('offers only the original finish for fixed liveries and seven swatches otherwise', () => {
+  it('keeps each livery intact and offers a short, distinct selection for every other model', () => {
     for (const car of CARS) {
       const choices = paintChoices(car);
-      expect(choices).toHaveLength(car.fixedLivery ? 1 : 7);
+      if (car.fixedLivery) expect(choices).toHaveLength(1);
+      else expect([3, 4]).toContain(choices.length);
+      for (const choice of choices) {
+        expect(choice.hex).toMatch(/^#[0-9a-f]{6}$/);
+        expect(paintFinish(car, choice.value).name).toBe(choice.name);
+      }
       expect(new Set(choices.map(({ hex }) => hex)).size).toBe(choices.length);
       expect(choices[0]).toMatchObject({ ...car.defaultPaint, value: 'original' });
     }
+  });
+
+  it('offers a distinct set of alternatives for each paintable model', () => {
+    const extras = CARS.filter((car) => !car.fixedLivery).map((car) =>
+      paintChoices(car)
+        .slice(1)
+        .map((c) => c.hex)
+        .sort()
+        .join(','),
+    );
+    expect(new Set(extras).size).toBe(extras.length);
+    expect(paintChoices(CARS[0]).map((c) => c.name)).toEqual(['Ferrari Red', 'Giallo', 'Graphite']);
+    expect(paintFinish(CARS[0], '#702c43').name).toBe('Bordeaux');
   });
 
   it('keeps older hex links usable even when they leave the visible palette', () => {

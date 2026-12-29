@@ -1,5 +1,5 @@
 import { stageStudioCut } from '../garageStudio/studioCut';
-import { privateGarage, standaloneGarage } from '../garagePage/standalone';
+import { standaloneGarage } from '../garagePage/standalone';
 import { useStudioPreset } from './useStudioPreset';
 import { LIGHTING_LABELS, LIGHTING_MODES } from '../lighting';
 import { useGarageExhibit } from '../garageExhibits/state';
@@ -44,8 +44,7 @@ export function StudioLightControl({
   function select(preset: 'studio' | 'night' | 'blue') {
     onChoose?.();
     if (
-      (privateGarage ||
-        (!standaloneGarage && (look === null || look === 'studio' || look === 'night'))) &&
+      (standaloneGarage || look === null || look === 'studio' || look === 'night') &&
       preset === active
     )
       return;
@@ -55,7 +54,7 @@ export function StudioLightControl({
       applyF40HeadlightPreset(preset);
       repaintStudio();
     }
-    if (privateGarage) {
+    if (standaloneGarage) {
       stageStudioCut(apply, false);
       repaintStudio();
     } else apply();
@@ -68,6 +67,7 @@ export function StudioLightControl({
           key={mode}
           type="button"
           disabled={waiting}
+          title={LIGHTING_LABELS[mode]}
           aria-pressed={mode === active}
           onClick={() => select(mode)}
         >

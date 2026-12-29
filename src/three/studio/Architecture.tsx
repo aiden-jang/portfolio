@@ -1,4 +1,4 @@
-import { privateGarage } from '../../garagePage/standalone';
+import { standaloneGarage } from '../../garagePage/standalone';
 import { useEffect, useMemo } from 'react';
 import { BoxGeometry, Float32BufferAttribute } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -73,7 +73,7 @@ const vertexShader = /* glsl */ `
  varying float kind,behind;
  varying vec3 local,side;
  void main(){
-   behind=step(${privateGarage ? '4.53' : '5.15'},-(inverse(modelMatrix)*vec4(cameraPosition,1.)).z);kind=finish;
+   behind=step(${standaloneGarage ? '4.53' : '5.15'},-(inverse(modelMatrix)*vec4(cameraPosition,1.)).z);kind=finish;
    local=position;
    side=normal;
    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);

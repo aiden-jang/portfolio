@@ -1,3 +1,4 @@
+import { standaloneGarage } from '../garagePage/standalone';
 import { prefersReducedMotion } from '../hooks/reducedMotion';
 
 type Cut = { run: () => void; waitForCar: boolean; timer: number };
@@ -54,7 +55,12 @@ export function hasHeldStudioFrame() {
 }
 
 export function paintStudioCut(canvas: HTMLCanvasElement, loading: boolean, error: boolean) {
-  if (previous && waiting && (!loading || error)) clearStudioCut(false);
+  if (previous && waiting && (!loading || error)) {
+    if (standaloneGarage && !error && !prefersReducedMotion()) {
+      waiting = false;
+      reveal(320);
+    } else clearStudioCut(false);
+  }
   const cut = next;
   if (!cut) return;
   clearTimeout(cut.timer);

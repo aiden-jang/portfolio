@@ -33,14 +33,18 @@ it('shows the actual named default and keeps mobile paint in sync with swatches'
     ),
   );
   const swatches = host.querySelectorAll<HTMLButtonElement>('[data-color-swatch]');
-  expect(swatches.length).toBe(7);
+  expect(Array.from(swatches, (swatch) => swatch.getAttribute('aria-label'))).toEqual([
+    'Paint: Amber Gold (default)',
+    'Paint: Titanium',
+    'Paint: Pacific Blue',
+  ]);
   const defaultButton = host.querySelector<HTMLButtonElement>(
     '[aria-label="Paint: Amber Gold (default)"]',
   )!;
   expect(defaultButton.getAttribute('aria-pressed')).toBe('true');
   expect(defaultButton.style.background).toBe('rgb(156, 97, 43)');
-  await act(() => host.querySelector<HTMLButtonElement>('[aria-label="Paint: Bordeaux"]')!.click());
-  expect(host.querySelector('[aria-label="Paint: Bordeaux. Change color"]')).not.toBeNull();
+  await act(() => host.querySelector<HTMLButtonElement>('[aria-label="Paint: Titanium"]')!.click());
+  expect(host.querySelector('[aria-label="Paint: Titanium. Change color"]')).not.toBeNull();
   await act(() => defaultButton.click());
   expect(host.querySelector('[aria-label="Paint: Amber Gold. Change color"]')).not.toBeNull();
 });

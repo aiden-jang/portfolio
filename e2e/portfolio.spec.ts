@@ -134,16 +134,16 @@ for (const width of [1440, 390]) {
           .filter({ visible: true });
         await expect(paint).toHaveAccessibleName('Paint: Ferrari Red. Change color');
         await paint.click();
-        await expect.poll(() => new URL(page.url()).searchParams.get('paint')).toBe('#702c43');
-        await expect(paint).toHaveAccessibleName('Paint: Bordeaux. Change color');
-        for (let i = 0; i < 6; i++) await paint.click();
+        await expect.poll(() => new URL(page.url()).searchParams.get('paint')).toBe('#edba20');
+        await expect(paint).toHaveAccessibleName('Paint: Giallo. Change color');
+        for (let i = 0; i < 2; i++) await paint.click();
         await expect(paint).toHaveAccessibleName('Paint: Ferrari Red. Change color');
       } else {
         await page
-          .getByRole('button', { name: 'Paint: Bordeaux', exact: true })
+          .getByRole('button', { name: 'Paint: Giallo', exact: true })
           .filter({ visible: true })
           .click();
-        await expect.poll(() => new URL(page.url()).searchParams.get('paint')).toBe('#702c43');
+        await expect.poll(() => new URL(page.url()).searchParams.get('paint')).toBe('#edba20');
         const defaultPaint = page
           .getByRole('button', { name: 'Paint: Ferrari Red (default)', exact: true })
           .filter({ visible: true });

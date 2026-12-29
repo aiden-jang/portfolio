@@ -3,7 +3,9 @@ import { ControlIcon } from '../ui/ControlIcon';
 
 type Props = {
   title: string;
-  icon: 'frame' | 'more' | 'chevron';
+  icon?: 'frame' | 'more' | 'chevron';
+  trigger?: ReactNode;
+  disabled?: boolean;
   triggerLabel?: string;
   triggerClass: string;
   panelClass: string;
@@ -13,6 +15,8 @@ type Props = {
 export function StudioToolDialog({
   title,
   icon,
+  trigger,
+  disabled,
   triggerLabel,
   triggerClass,
   panelClass,
@@ -27,6 +31,8 @@ export function StudioToolDialog({
     <>
       <button
         type="button"
+        disabled={disabled}
+        title={triggerLabel}
         className={triggerClass}
         aria-label={triggerLabel}
         aria-haspopup="dialog"
@@ -38,8 +44,8 @@ export function StudioToolDialog({
           setOpen(true);
         }}
       >
-        {icon !== 'chevron' && <ControlIcon name={icon} />}
-        {title}
+        {icon && icon !== 'chevron' && <ControlIcon name={icon} />}
+        {trigger ?? title}
         {icon === 'chevron' && <ControlIcon name={icon} />}
       </button>
       <dialog

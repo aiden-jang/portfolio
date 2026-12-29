@@ -131,7 +131,9 @@ for (const car of [18, 1]) {
       if (r.url().includes('garage-entry/blue-' + car + '-')) frames.push(r.url());
     });
     await page.goto('/garage/?car=' + car + '&light=blue');
-    const menu = page.getByRole('button', { name: /Blue Hour menu/ });
+    const menu = page
+      .getByRole('group', { name: 'Garage lighting' })
+      .getByRole('button', { name: 'Blue Hour', exact: true });
     await expect(menu).toBeVisible({ timeout: 4500 });
     await expect(page.locator('.garage-arrival-poster img')).toHaveJSProperty('complete', true);
     await expect
@@ -142,13 +144,7 @@ for (const car of [18, 1]) {
       )
       .toContain('blue-' + car + '-tall');
     expect(frames).toHaveLength(1);
-    await menu.click();
-    await expect(
-      page
-        .getByRole('group', { name: 'Garage lighting' })
-        .getByRole('button', { name: 'Blue Hour' }),
-    ).toHaveAttribute('aria-pressed', 'true');
-    await page.keyboard.press('Escape');
+    await expect(menu).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('button', { name: 'Retry', exact: true })).toBeVisible();
   });
 }
@@ -183,7 +179,7 @@ test('keyboard visitors can visit both work chapters without a wheel', async ({ 
   await expect(page.locator('[data-story="meanwhile"]').first()).toBeFocused();
 });
 
-test('a shared shot keeps the private Garage layout only when the link opts into it', async ({
+test('a shared shot opens the same Garage with or without the old preview flag', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -207,6 +203,38 @@ test('a shared shot keeps the private Garage layout only when the link opts into
   expect(shot.searchParams.get('studioLook')).toBe('night');
   shot.searchParams.delete('preview');
   await page.goto(shot.href);
-  await expect(garage.getByRole('button', { name: /After Hours menu/ })).toBeVisible();
-  await expect(button('Next car')).toHaveCount(0);
+  await ready();
+  await expect(button('After Hours')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button('Next car')).toBeVisible();
+  await expect(garage.getByRole('button', { name: /Choose paint/ })).toHaveCount(0);
+});
+
+test('the Garage offers model-specific finishes and restores the signature color', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/garage/?car=0&light=blue&paint=original');
+  const garage = page.getByRole('dialog', { name: 'Garage Studio' });
+  await expect(garage).toHaveAttribute('data-ready', 'true', { timeout: 90000 });
+  const swatch = garage.getByRole('button', { name: /Choose paint/ });
+  await expect(swatch).toHaveAccessibleName('Paint: Ferrari Red. Choose paint');
+  await swatch.click();
+  const options = page.getByRole('group', { name: 'Paint colors' });
+  await expect(options.getByRole('button')).toHaveText(['Ferrari Red', 'Giallo', 'Graphite']);
+  const yellow = options.getByRole('button', { name: 'Giallo' });
+  await yellow.click();
+  await expect(yellow).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(swatch).toBeFocused();
+  await expect(swatch).toHaveAccessibleName('Paint: Giallo. Choose paint');
+  await page.keyboard.press('c');
+  await expect(swatch).toHaveAccessibleName('Paint: Graphite. Choose paint');
+  await page.keyboard.press('c');
+  await expect(swatch).toHaveAccessibleName('Paint: Ferrari Red. Choose paint');
+  await garage.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('button', { name: 'Lineup', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Overhead', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Back to car', exact: true }).click();
+  await expect(swatch).toBeVisible();
+  await expect(page).toHaveURL(/\/garage\//);
 });

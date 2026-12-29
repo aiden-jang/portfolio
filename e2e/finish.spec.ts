@@ -19,13 +19,13 @@ for (const viewport of [
     await dock.getByRole('button', { name: /Choose paint/ }).click();
     const paints = page.getByRole('group', { name: 'Paint colors', exact: true });
     await expect(paints).toBeVisible();
-    await expect(paints.getByRole('button')).toHaveCount(7);
-    await paints.getByRole('button', { name: 'Paint: Bordeaux', exact: true }).click();
+    await expect(paints.getByRole('button')).toHaveCount(3);
+    await paints.getByRole('button', { name: 'Paint: Giallo', exact: true }).click();
     await expect(paints).toBeHidden();
     await expect(
-      dock.getByRole('button', { name: 'Paint: Bordeaux. Choose paint', exact: true }),
+      dock.getByRole('button', { name: 'Paint: Giallo. Choose paint', exact: true }),
     ).toBeFocused();
-    await expect.poll(() => new URL(page.url()).searchParams.get('paint')).toBe('#702c43');
+    await expect.poll(() => new URL(page.url()).searchParams.get('paint')).toBe('#edba20');
     const overflow = await page.evaluate(() => {
       const root = document.documentElement;
       return root.scrollWidth - root.clientWidth;

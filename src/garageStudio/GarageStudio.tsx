@@ -1,4 +1,4 @@
-import { privateGarage } from '../garagePage/standalone';
+import { standaloneGarage } from '../garagePage/standalone';
 import { useStudioOutput } from './useStudioOutput';
 import { useBlueHour } from './lighting';
 import { StudioTour } from './StudioTourPanel';
@@ -14,15 +14,7 @@ import { StudioPhotoControls } from './StudioPhotoControls';
 import { StudioTools } from './StudioTools';
 import { StudyControls, StudioInvitation } from '../garageStudy/StudyControls';
 import { useGarageStudy } from '../garageStudy/state';
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type MouseEventHandler,
-} from 'react';
+import { useCallback, useEffect, useRef, useState, type MouseEventHandler } from 'react';
 import { CARS } from '../config';
 import { useAppStore } from '../store';
 import { StudioHeading } from './StudioHeading';
@@ -41,8 +33,7 @@ import './garage-studio.css';
 import './compact-studio.css';
 import './studio-viewer.css';
 import '../ui/car-picker.css';
-
-const PrivateBay = lazy(() => import('../garagePage/PrivateBay'));
+import PrivateBay from '../garagePage/PrivateBay';
 
 export function GarageStudio() {
   const { chapter, proposed, photo, study, close, select, firstFrameShown } = useGarageStudio();
@@ -65,7 +56,7 @@ export function GarageStudio() {
     ? pairReady !== 'ready'
     : !firstFrameShown || loading || !!error || (swap !== null && swap.incoming !== id);
   const viewer = exhibit === 'free' && !study && !photo && (chapter === 'walk' || pair);
-  const privateView = privateGarage && viewer && !pair;
+  const privateView = standaloneGarage && !photo && !study;
   const progress = viewer && waiting && !swap && !error && (!pair || pairReady !== 'failed');
   const openPicker: MouseEventHandler<HTMLButtonElement> = (event) =>
     setPickerTrigger(event.currentTarget);
@@ -173,21 +164,20 @@ export function GarageStudio() {
       data-photo-review={image ? 'true' : undefined}
     >
       {privateView && (
-        <Suspense fallback={<GarageArrivalPoster car={id} />}>
-          <PrivateBay
-            {...tools}
-            id={swap && waiting ? swap.outgoing : id}
-            initial={!firstFrameShown && !error}
-            failed={!!error}
-            dragging={dragging}
-            exit={exit}
-            onExit={exitStudio}
-            onChapter={selectChapter}
-            notice={notice}
-            link={link}
-            dismiss={dismissLink}
-          />
-        </Suspense>
+        <PrivateBay
+          {...tools}
+          id={swap && waiting ? swap.outgoing : id}
+          initial={!firstFrameShown}
+          title={viewer && !pair ? undefined : title}
+          failed={!!error}
+          dragging={dragging}
+          exit={exit}
+          onExit={exitStudio}
+          onChapter={selectChapter}
+          notice={notice}
+          link={link}
+          dismiss={dismissLink}
+        />
       )}
       {!privateView && !firstFrameShown && !pair && !swap && <GarageArrivalPoster car={id} />}
       {!image && <StudioOrbit enabled={!waiting} onDrag={setDragging} />}

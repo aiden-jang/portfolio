@@ -1,3 +1,4 @@
+import { paintChoices } from './paint';
 import { afterEach, describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { CARS, GARAGE_INDICES } from './config';
@@ -147,11 +148,12 @@ describe('car paint defaults', () => {
     state.refs.bodyMaterial = new THREE.MeshStandardMaterial({ color: CARS[6].defaultPaint.hex });
     state.refs.bodyOriginalColor = state.refs.bodyMaterial.color!.clone();
     const visited = new Set<string>();
-    for (let i = 0; i < 7; i++) {
+    const colors = paintChoices(CARS[6]);
+    for (let i = 0; i < colors.length; i++) {
       visited.add(useAppStore.getState().activeBodyColor);
       state.cycleBodyColor();
     }
-    expect(visited.size).toBe(7);
+    expect([...visited]).toEqual(colors.map((c) => c.value));
     expect(useAppStore.getState().activeBodyColor).toBe('original');
     expect(state.refs.bodyMaterial.color!.getHexString()).toBe(CARS[6].defaultPaint.hex.slice(1));
   });

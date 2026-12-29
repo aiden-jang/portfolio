@@ -1,4 +1,4 @@
-import { privateGarage } from '../garagePage/standalone';
+import { standaloneGarage } from '../garagePage/standalone';
 import { localBounds, detailBounds, fitDistance } from './cameraBounds';
 import { frameMechanical } from '../garageExhibits/mechanicalFraming';
 import { advanceOrbit } from './orbitMotion';
@@ -15,7 +15,7 @@ import { prefersReducedMotion } from '../hooks/reducedMotion';
 import { KEYFRAMES } from '../config';
 import { activeOrbit, photoRatio, useGarageStudio } from './state';
 
-const sharedPose = privateGarage && new URLSearchParams(location.search).has('yaw');
+const sharedPose = standaloneGarage && new URLSearchParams(location.search).has('yaw');
 const pairBounds = new Box3(new Vector3(-2.75, 0, -4.18), new Vector3(2.53, 1.14, 3.57));
 const matchedBounds = new Box3(new Vector3(-1.19, 0, -2.3), new Vector3(1.19, 1.42, 2.3));
 const center = new Vector3();
@@ -72,7 +72,7 @@ export function StudioRig() {
       !photo &&
       !profile;
     const framed =
-      privateGarage &&
+      standaloneGarage &&
       view !== 'wheel' &&
       chapter === 'walk' &&
       exhibit === 'free' &&
@@ -222,7 +222,7 @@ export function StudioRig() {
       exhibitRadius(feature?.mode, fittedBase, fit, zoom) ??
       (deck ? Math.max(fittedBase, fit) * zoom : Math.max(fittedBase * zoom, fit) * clearance);
     const arriving = framed && !readableMotion && !direct && !sharedPose;
-    if (privateGarage && state.firstFrameShown) {
+    if (standaloneGarage && state.firstFrameShown) {
       arrival.current = arriving ? Math.min(1, arrival.current + Math.min(dt, 0.06) / 1.32) : 1;
       if (arrival.current < 1) invalidate();
     }
@@ -231,17 +231,18 @@ export function StudioRig() {
       const distance = portrait
         ? Math.max(fit * (id === 0 ? 0.83 : 0.805), fittedBase * 0.88)
         : Math.max(fit * 0.943, fittedBase * (aspect > 1.92 ? 0.94 : 0.985));
-      radius = Math.max(4.18, (distance + entry * 0.36) * zoom);
+      radius = Math.max(4.18, (distance + entry * 0.16) * zoom);
     }
     const realLift =
       framed && proposed && !profile
-        ? Math.max(0.36, (portrait ? 1.76 : 0.95) + pitch * (portrait ? 5.84 : 3.83)) + entry * 0.1
+        ? Math.max(0.36, (portrait ? 1.76 : 0.95) + pitch * (portrait ? 5.84 : 3.83)) +
+          entry * 0.045
         : chapter === 'walk' && proposed && !deck && !profile && !feature && !mechanical
           ? groundLift + (racePortrait ? 0.76 + pitch * 1.6 : Math.max(0, pitch) * 2.3)
           : at.y + radius * Math.sin(angle);
     const targetLift = realLift - at.y;
     const k = !current.ready || readableMotion ? 1 : 1 - Math.exp(-Math.min(dt, 0.06) * 11);
-    const landing = aim + 0.085 * entry;
+    const landing = aim + 0.024 * entry;
     const deltaYaw = Math.atan2(Math.sin(landing - current.yaw), Math.cos(landing - current.yaw));
     current.yaw = direct || !current.ready ? landing : current.yaw + deltaYaw * k;
     current.ready = true;

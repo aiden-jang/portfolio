@@ -1,4 +1,4 @@
-import { privateGarage } from '../garagePage/standalone';
+import { standaloneGarage } from '../garagePage/standalone';
 import { rearThreeQuarter, minZoom } from './optics';
 import { CARS } from '../config';
 import { useGarageExhibit } from '../garageExhibits/state';
@@ -39,12 +39,12 @@ export function StudioCamera({ waiting }: { waiting: boolean }) {
         selectPose(2.49);
         Object.assign(activeOrbit(), { pitch: 0.18, zoom: 0.94 });
       } else {
-        if (!privateGarage) useGarageStudy.setState({ camera: 'profile' });
+        if (!standaloneGarage) useGarageStudy.setState({ camera: 'profile' });
         activeOrbit().zoom = 1;
-        selectPose(privateGarage ? rearThreeQuarter : matchedRearYaw);
+        selectPose(standaloneGarage ? rearThreeQuarter : matchedRearYaw);
       }
     } else {
-      if (privateGarage) activeOrbit().zoom = 1;
+      if (standaloneGarage) activeOrbit().zoom = 1;
       selectPose(yaw);
     }
   }
@@ -107,7 +107,7 @@ export function StudioCamera({ waiting }: { waiting: boolean }) {
               </button>
             </div>
           </div>
-          {chapter === 'light' && !CARS[id].fixedLivery && (
+          {!standaloneGarage && chapter === 'light' && !CARS[id].fixedLivery && (
             <div className="studio-camera-row">
               <span className="studio-camera-label">Paint</span>
               <button

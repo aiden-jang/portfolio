@@ -1,3 +1,10 @@
+[data-garage-page] .studio-car-swap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 [data-garage-page] .garage-studio[data-private] {
   --edge: max(4.8vw, env(safe-area-inset-left), env(safe-area-inset-right), 20px);
   --bay-paper: #fff4de;
@@ -27,7 +34,24 @@
   background: radial-gradient(ellipse at 50% 75%, #122137, #050810 74%);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.66s;
+  transition: opacity 0.55s ease-out;
+  z-index: 0;
+}
+[data-private] .bay-loading .garage-arrival-poster {
+  z-index: 0;
+}
+[data-private] .bay-loading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #04060ccc,
+    transparent 17%,
+    transparent 76%,
+    #04050926 84%,
+    #020308ca
+  );
 }
 [data-private] .bay-loading[data-show='true'] {
   opacity: 1;
@@ -278,6 +302,7 @@ html:not(.bay-keyboard) [data-private] button:focus {
   opacity: 0.78;
   transition: opacity 0.42s;
 }
+[data-private] .bay-bar:has(dialog[open]) .bay-hint,
 [data-private][data-dragging='true'] .bay-hint {
   opacity: 0;
 }

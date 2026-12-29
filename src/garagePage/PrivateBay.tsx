@@ -1,3 +1,9 @@
+import { BayContext } from './BayContext';
+import { selectExhibit } from '../garageExhibits/select';
+import { useGarageExhibit } from '../garageExhibits/state';
+import { isMechanical } from '../garageExhibits/mechanical';
+import { GaragePaint } from './GaragePaint';
+import { BayArrival } from './BayArrival';
 import { rearThreeQuarter } from '../garageStudio/optics';
 import type { MouseEventHandler, RefObject } from 'react';
 import { useState, useEffect } from 'react';
@@ -12,7 +18,7 @@ import { StudioLightControl } from '../garageStudy/StudioLightControl';
 import { ExhibitGallery } from '../garageExhibits/ExhibitGallery';
 import { StudioInvitation } from '../garageStudy/StudyControls';
 import { useGarageStudy } from '../garageStudy/state';
-import { clearSignatureBookmark } from '../garageStudio/studioTour';
+import { clearSignatureBookmark, useSignatureBookmark, useTour } from '../garageStudio/studioTour';
 import { type Chapter, repaintStudio, selectPose, useGarageStudio } from '../garageStudio/state';
 import { chooseStudioCar } from '../garageStudio/matchedSwap';
 import { StudioProgress } from '../garageStudio/StudioLoading';
@@ -24,6 +30,7 @@ type Props = {
   id: number;
   waiting: boolean;
   initial: boolean;
+  title?: string;
   dragging: boolean;
   failed: boolean;
   exit: RefObject<HTMLButtonElement>;
@@ -71,6 +78,11 @@ export default function PrivateBay(p: Props) {
   const [orbited, setOrbited] = useState(false);
   const { id, waiting } = p;
   const camera = useGarageStudy((s) => s.camera);
+  const chapter = useGarageStudio((s) => s.chapter);
+  const exhibit = useGarageExhibit((s) => s.exhibit);
+  const bookmarked = useSignatureBookmark((s) => !!s.snapshot);
+  const guided = useTour((s) => s.index !== null);
+  const blackout = chapter === 'light' && exhibit === 'free';
   const model = id === 20 ? 'Corvette C8.R' : CARS[id].name;
   const deck = camera === 'deck';
   const cycle = (step: number) => {
@@ -97,41 +109,66 @@ export default function PrivateBay(p: Props) {
           <Monogram />
           <span>{arrow(true)} Portfolio</span>
         </button>
-        <StudioLightControl waiting={waiting} />
-      </header>
-      <div className="bay-type" aria-live="polite" data-detail={deck || camera === 'glide'}>
-        <Lettering id={id} />
-      </div>
-      <div className="bay-loading" data-show={p.initial} aria-hidden={!p.initial} />
-      <footer className="bay-bar">
-        <div className="bay-cars" role="group" aria-label="Collection">
-          <button
-            type="button"
-            aria-label="Previous car"
-            disabled={waiting}
-            onClick={() => cycle(-1)}
-          >
-            {arrow(true)}
-          </button>
-          <button
-            type="button"
-            className="bay-name"
-            aria-label="Choose car"
-            aria-haspopup="dialog"
-            onClick={p.onChoose}
-          >
-            {model}
-            <ControlIcon name="chevron" />
-          </button>
-          <button type="button" aria-label="Next car" disabled={waiting} onClick={() => cycle(1)}>
-            {arrow(false)}
-          </button>
-        </div>
-        <div className="bay-guide">
-          {waiting && !p.failed ? (
-            <StudioProgress car={id} pair={false} />
+        {p.title ? (
+          !guided &&
+          (bookmarked ? (
+            <StudioSignature car={id} available={false} waiting={waiting} />
           ) : (
-            !orbited && (
+            <button type="button" className="bay-return" onClick={() => selectExhibit('free')}>
+              {arrow(true)} Back to car
+            </button>
+          ))
+        ) : (
+          <StudioLightControl waiting={waiting} />
+        )}
+      </header>
+      {p.title ? (
+        <h2 className="bay-exhibit-title" aria-live="polite">
+          {p.title}
+        </h2>
+      ) : (
+        <div className="bay-type" aria-live="polite" data-detail={deck || camera === 'glide'}>
+          <Lettering id={id} />
+        </div>
+      )}
+      {!p.title && <BayArrival id={id} initial={p.initial} />}
+      <footer className="bay-bar" data-secondary={!!p.title || undefined}>
+        {p.title && !blackout ? (
+          <BayContext waiting={waiting} />
+        ) : (
+          <div className="bay-cars" role="group" aria-label="Collection">
+            <button
+              type="button"
+              aria-label="Previous car"
+              disabled={waiting}
+              onClick={() => cycle(-1)}
+            >
+              {arrow(true)}
+            </button>
+            <div className="bay-selection">
+              <GaragePaint key={id} id={id} waiting={waiting} />
+              <button
+                type="button"
+                className="bay-name"
+                aria-label="Choose car"
+                aria-haspopup="dialog"
+                onClick={p.onChoose}
+              >
+                {model}
+                <ControlIcon name="chevron" />
+              </button>
+            </div>
+            <button type="button" aria-label="Next car" disabled={waiting} onClick={() => cycle(1)}>
+              {arrow(false)}
+            </button>
+          </div>
+        )}
+        <div className="bay-guide">
+          {waiting && !p.failed && (!p.title || (chapter === 'lineup' && exhibit === 'free')) ? (
+            <StudioProgress car={id} pair={chapter === 'lineup'} />
+          ) : (
+            !orbited &&
+            !p.title && (
               <div
                 className="bay-hint"
                 onTransitionEnd={(e) => {
@@ -144,15 +181,18 @@ export default function PrivateBay(p: Props) {
           )}
         </div>
         <div className="bay-tools">
-          {deck ? (
-            <button type="button" onClick={() => lens('orbit')}>
-              Back to car
-            </button>
-          ) : (
-            <StudioSignature car={id} available waiting={waiting} />
-          )}
+          {!p.title &&
+            (deck ? (
+              <button type="button" onClick={() => lens('orbit')}>
+                Back to car
+              </button>
+            ) : (
+              <StudioSignature car={id} available waiting={waiting} />
+            ))}
           <div className="bay-actions">
-            <StudioCamera waiting={waiting} />
+            {(chapter === 'light' || chapter === 'walk') && !isMechanical(exhibit) && (
+              <StudioCamera waiting={waiting} />
+            )}
             <button
               type="button"
               className="bay-photo"
@@ -171,47 +211,51 @@ export default function PrivateBay(p: Props) {
             >
               {(close) => (
                 <div className="bay-menu-body">
-                  <HeadlightButton studio waiting={waiting} onChange={repaintStudio} />
-                  {id === 0 && (
-                    <button
-                      type="button"
-                      aria-pressed={deck}
-                      onClick={() => {
-                        close();
-                        lens(deck ? 'orbit' : 'deck');
-                      }}
-                    >
-                      Rear deck
-                    </button>
+                  {!p.title && (
+                    <>
+                      <HeadlightButton studio waiting={waiting} onChange={repaintStudio} />
+                      {id === 0 && (
+                        <button
+                          type="button"
+                          aria-pressed={deck}
+                          onClick={() => {
+                            close();
+                            lens(deck ? 'orbit' : 'deck');
+                          }}
+                        >
+                          Rear deck
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        aria-pressed={camera === 'profile'}
+                        onClick={() => {
+                          close();
+                          lens(camera === 'profile' ? 'orbit' : 'profile');
+                        }}
+                      >
+                        Long lens
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          close();
+                          p.onChapter('lineup');
+                        }}
+                      >
+                        Lineup
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          close();
+                          p.onChapter('detail');
+                        }}
+                      >
+                        {[10, 15, 16].includes(id) ? 'Details' : 'Explore RB16B'}
+                      </button>
+                    </>
                   )}
-                  <button
-                    type="button"
-                    aria-pressed={camera === 'profile'}
-                    onClick={() => {
-                      close();
-                      lens(camera === 'profile' ? 'orbit' : 'profile');
-                    }}
-                  >
-                    Long lens
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      close();
-                      p.onChapter('lineup');
-                    }}
-                  >
-                    Lineup
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      close();
-                      p.onChapter('detail');
-                    }}
-                  >
-                    {[10, 15, 16].includes(id) ? 'Details' : 'Explore RB16B'}
-                  </button>
                   <ExhibitGallery onChoose={close} />
                   <button
                     type="button"
@@ -235,6 +279,7 @@ export default function PrivateBay(p: Props) {
                   </button>
                   <div className="bay-keys">
                     <span>Orbit with arrow keys</span>
+                    {(!p.title || blackout) && !CARS[id].fixedLivery && <span>C for paint</span>}
                     <span>Esc to exit</span>
                   </div>
                 </div>

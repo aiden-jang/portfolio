@@ -1,3 +1,4 @@
+import { initialYaw } from './optics';
 import { standaloneGarage } from '../garagePage/standalone';
 import { DEFAULT_CAR_INDEX, CARS } from '../config';
 import { useAppStore } from '../store';
@@ -13,7 +14,7 @@ export function GarageArrivalPoster({ car }: { car: number }) {
   const defaultView =
     activeBodyColor === 'original' &&
     studio.chapter === 'walk' &&
-    Math.abs(orbit.yaw - 0.65) < 0.02 &&
+    Math.abs(orbit.yaw - initialYaw(car)) < 0.02 &&
     Math.abs(orbit.pitch) < 0.02 &&
     Math.abs(orbit.zoom - 1) < 0.02;
   const light = isGarageAfterHours(themeName, studio, look) ? 'night' : 'studio';

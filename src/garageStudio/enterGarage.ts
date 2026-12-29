@@ -27,7 +27,9 @@ async function downloadControls(): Promise<typeof import('./GarageStudio')> {
       throw error;
     const fresh = new URL(entry.href);
     fresh.searchParams.set('retry', String(Date.now()));
-    return import(/* @vite-ignore */ fresh.href);
+    const retry = await import(/* @vite-ignore */ fresh.href);
+    if (!retry.GarageStudio) throw new Error('Garage controls missing on retry', { cause: error });
+    return retry;
   }
 }
 
