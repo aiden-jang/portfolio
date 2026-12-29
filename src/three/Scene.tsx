@@ -1,3 +1,4 @@
+import { useBayLighting } from '../garagePage/room';
 import { usePhotoMode } from '../ui/photo/state';
 import { PhotoCapture } from './PhotoCapture';
 import { LoadingBar } from '../ui/LoadingBar';
@@ -58,6 +59,7 @@ export function Scene({ getScrollT, onCreated }: Props) {
     };
   }, [garageStudio]);
   const theme = useAppStore((s) => s.themeName);
+  const bay = useBayLighting();
   const exterior = openingStudio && !lineup && !garageStudio && openingSkyline(theme);
   const studio = openingStudio || lineup || garageStudio;
   return (
@@ -92,7 +94,13 @@ export function Scene({ getScrollT, onCreated }: Props) {
         <Lights />
         {studio &&
           !loadingInitialF40 &&
-          (exterior ? <City key={exterior} skyline={exterior} /> : <StudioRoom />)}
+          (bay ? (
+            <City key={bay} skyline="midtown.jpg" mood={bay} />
+          ) : exterior ? (
+            <City key={exterior} skyline={exterior} />
+          ) : (
+            <StudioRoom />
+          ))}
         {lineup ? (
           <Suspense fallback={<Floor studio lineup={null} />}>
             <LineupScene parked={parked} />

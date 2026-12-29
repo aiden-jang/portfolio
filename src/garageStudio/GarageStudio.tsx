@@ -1,3 +1,5 @@
+import { privateGarage } from '../garagePage/standalone';
+import { useStudioOutput } from './useStudioOutput';
 import { useBlueHour } from './lighting';
 import { StudioTour } from './StudioTourPanel';
 import { restoreStudioFocus, useStudioToolFocus } from './restoreStudioFocus';
@@ -8,29 +10,27 @@ import { StudioLoading, StudioProgress } from './StudioLoading';
 import { isMechanical } from '../garageExhibits/mechanical';
 import { StudioChapters } from './StudioChapters';
 import { exhibitNames, useGarageExhibit } from '../garageExhibits/state';
-import { exhibitLink } from '../garageExhibits/select';
 import { StudioPhotoControls } from './StudioPhotoControls';
 import { StudioTools } from './StudioTools';
 import { StudyControls, StudioInvitation } from '../garageStudy/StudyControls';
 import { useGarageStudy } from '../garageStudy/state';
-import { useCallback, useEffect, useRef, useState, type MouseEventHandler } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEventHandler,
+} from 'react';
 import { CARS } from '../config';
 import { useAppStore } from '../store';
 import { StudioHeading } from './StudioHeading';
 import { StudioCarPicker } from './StudioCarPicker';
 import { useDialogFocus } from '../ui/useDialogFocus';
 import { usePageScrollLock } from '../ui/usePageScrollLock';
-import { copyText } from '../browserSharing';
 import { useLineup } from '../lineup/state';
-import {
-  chapters,
-  repaintStudio,
-  shotUrl,
-  useGarageStudio,
-  type Chapter,
-  type Study,
-} from './state';
-import { captureScene } from '../ui/photo/capture';
+import { chapters, repaintStudio, useGarageStudio, type Chapter, type Study } from './state';
 import { StudioPhotoReview } from './StudioPhotoReview';
 import { StudioOrbit } from './StudioOrbit';
 import { StudioViews } from './StudioViews';
@@ -41,6 +41,8 @@ import './garage-studio.css';
 import './compact-studio.css';
 import './studio-viewer.css';
 import '../ui/car-picker.css';
+
+const PrivateBay = lazy(() => import('../garagePage/PrivateBay'));
 
 export function GarageStudio() {
   const { chapter, proposed, photo, study, close, select, firstFrameShown } = useGarageStudio();
@@ -53,12 +55,8 @@ export function GarageStudio() {
   const exit = useRef<HTMLButtonElement>(null);
   const [pickerTrigger, setPickerTrigger] = useState<HTMLButtonElement | null>(null);
   const [dragging, setDragging] = useState(false);
-  const shareVersion = useRef(0);
-  const [notice, setNotice] = useState('');
-  const captureVersion = useRef(0);
-  const [busy, setBusy] = useState(false);
-  const [image, setImage] = useState<{ src: string; frame: Blob } | null>(null);
-  const [link, setLink] = useState('');
+  const { busy, image, link, notice, clearOutput, dismissLink, share, takePhoto, retake } =
+    useStudioOutput(photo);
   const exhibit = useGarageExhibit((state) => state.exhibit);
   const louvers = useGarageExhibit((state) => state.louvers);
   const porsche = useGarageExhibit((state) => state.exhibit === 'porsche' && state.after);
@@ -67,6 +65,7 @@ export function GarageStudio() {
     ? pairReady !== 'ready'
     : !firstFrameShown || loading || !!error || (swap !== null && swap.incoming !== id);
   const viewer = exhibit === 'free' && !study && !photo && (chapter === 'walk' || pair);
+  const privateView = privateGarage && viewer && !pair;
   const progress = viewer && waiting && !swap && !error && (!pair || pairReady !== 'failed');
   const openPicker: MouseEventHandler<HTMLButtonElement> = (event) =>
     setPickerTrigger(event.currentTarget);
@@ -76,12 +75,9 @@ export function GarageStudio() {
   const leaveTool = useCallback(() => {
     useGarageStudio.setState({ photo: null, study: null });
     useAppStore.setState({ renderFinish: null });
-    captureVersion.current++;
-    setBusy(false);
-    setImage(null);
-    dismissLink();
+    clearOutput();
     repaintStudio();
-  }, []);
+  }, [clearOutput]);
 
   useEffect(() => {
     repaintStudio();
@@ -110,7 +106,6 @@ export function GarageStudio() {
       queueMicrotask(restoreStudioFocus);
     };
   }, [close, leaveTool]);
-  useEffect(() => (image ? () => URL.revokeObjectURL(image.src) : undefined), [image]);
 
   function setStudy(pass: Study) {
     useGarageStudio.setState({ study: pass, photo: null });
@@ -125,38 +120,24 @@ export function GarageStudio() {
       repaintStudio();
     } else select(next);
   }
-  function dismissLink() {
-    shareVersion.current++;
-    setLink('');
-    setNotice('');
-  }
-  async function share() {
-    const url = exhibitLink(shotUrl());
-    const version = ++shareVersion.current;
-    setLink(url);
-    const result = await copyText(url);
-    if (version === shareVersion.current)
-      setNotice(result === 'copied' ? 'Shot link copied.' : 'Your shot link is ready to copy.');
-  }
-  async function takePhoto() {
-    if (!photo || busy) return;
-    const version = ++captureVersion.current;
-    setBusy(true);
-    setNotice('');
-    try {
-      const frame = await captureScene();
-      if (version !== captureVersion.current) return;
-      setImage({ src: URL.createObjectURL(frame), frame });
-    } catch {
-      if (version === captureVersion.current) setNotice('Photo could not be captured. Try again.');
-    } finally {
-      if (version === captureVersion.current) setBusy(false);
-    }
-  }
   function exitStudio() {
     leaveTool();
     close();
   }
+  const tools = {
+    waiting,
+    onChoose: openPicker,
+    onPhoto: () => {
+      dismissLink();
+      useGarageStudy.setState({ playing: false });
+      useGarageStudio.setState({
+        photo: window.innerWidth < window.innerHeight ? 'portrait' : 'landscape',
+      });
+      repaintStudio();
+    },
+    onShare: () => void share(),
+    onStudy: () => setStudy('finished'),
+  };
   const views = <StudioChapters chapter={chapter} onSelect={selectChapter} />;
   const title = study
     ? 'Behind the render'
@@ -179,7 +160,8 @@ export function GarageStudio() {
       aria-label="Garage Studio"
       aria-modal="true"
       role="dialog"
-      data-blue-hour={(useBlueHour() && viewer && !pair) || undefined}
+      data-private={privateView || undefined}
+      data-blue-hour={(useBlueHour() && viewer && !pair && !privateView) || undefined}
       data-live-scene
       data-chapter={chapter}
       data-exhibit={exhibit}
@@ -190,9 +172,26 @@ export function GarageStudio() {
       data-photo-capture={photo && !image ? 'true' : undefined}
       data-photo-review={image ? 'true' : undefined}
     >
-      {!firstFrameShown && !pair && !swap && <GarageArrivalPoster car={id} />}
+      {privateView && (
+        <Suspense fallback={<GarageArrivalPoster car={id} />}>
+          <PrivateBay
+            {...tools}
+            id={swap && waiting ? swap.outgoing : id}
+            initial={!firstFrameShown && !error}
+            failed={!!error}
+            dragging={dragging}
+            exit={exit}
+            onExit={exitStudio}
+            onChapter={selectChapter}
+            notice={notice}
+            link={link}
+            dismiss={dismissLink}
+          />
+        </Suspense>
+      )}
+      {!privateView && !firstFrameShown && !pair && !swap && <GarageArrivalPoster car={id} />}
       {!image && <StudioOrbit enabled={!waiting} onDrag={setDragging} />}
-      {!photo && (
+      {!photo && !privateView && (
         <StudioHeading
           title={title}
           views={viewer && views}
@@ -228,8 +227,8 @@ export function GarageStudio() {
           still={swap?.still}
         />
       )}
-      {!photo && !study && <StudyControls waiting={waiting} />}
-      {!photo && (
+      {!photo && !study && !privateView && <StudyControls waiting={waiting} />}
+      {!photo && !privateView && (
         <footer className="garage-studio-footer">
           <StudioTour waiting={waiting} />
           {progress && <StudioProgress car={id} pair={pair} />}
@@ -246,24 +245,7 @@ export function GarageStudio() {
               <StudioViews chapter={chapter} waiting={waiting} />
             )}
             {study && <StudioStudy study={study} onSelect={setStudy} onDone={leaveTool} />}
-            {!study && (
-              <StudioTools
-                waiting={waiting}
-                pair={pair}
-                viewer={viewer}
-                onChoose={openPicker}
-                onPhoto={() => {
-                  dismissLink();
-                  useGarageStudy.setState({ playing: false });
-                  useGarageStudio.setState({
-                    photo: window.innerWidth < window.innerHeight ? 'portrait' : 'landscape',
-                  });
-                  repaintStudio();
-                }}
-                onShare={() => void share()}
-                onStudy={() => setStudy('finished')}
-              />
-            )}
+            {!study && <StudioTools {...tools} pair={pair} viewer={viewer} />}
             {(notice || link) && (
               <div className="studio-share">
                 {notice && (
@@ -284,7 +266,7 @@ export function GarageStudio() {
           name={pair ? 'lineup' : CARS[id].file.replace('.glb', '')}
           print={studioPrintDetails(id, chapter, subtitle)}
           onShape={(shape) => useGarageStudio.setState({ photo: shape })}
-          onRetake={() => setImage(null)}
+          onRetake={retake}
           onDone={leaveTool}
         />
       )}

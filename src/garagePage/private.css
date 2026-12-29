@@ -1,0 +1,484 @@
+[data-garage-page] .garage-studio[data-private] {
+  --edge: max(4.8vw, env(safe-area-inset-left), env(safe-area-inset-right), 20px);
+  --bay-paper: #fff4de;
+  --light: #fff8eb;
+  --ink: #090b11;
+  --body-size: clamp(14px, 1.04vw, 18px);
+  --floor: max(3.9vh, env(safe-area-inset-bottom), 16px);
+  background: linear-gradient(
+    180deg,
+    #04060ccc,
+    transparent 17%,
+    transparent 76%,
+    #04050926 84%,
+    #020308ca
+  );
+  color: var(--light);
+  font-size: var(--body-size);
+  font-weight: 480;
+  letter-spacing: -0.025em;
+}
+[data-private] .garage-studio-stage {
+  z-index: 1;
+}
+[data-private] .bay-loading {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 75%, #122137, #050810 74%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.66s;
+}
+[data-private] .bay-loading[data-show='true'] {
+  opacity: 1;
+}
+[data-private] .bay-nav,
+[data-private] .bay-bar {
+  position: absolute;
+  z-index: 3;
+  inset: auto var(--edge);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  color: var(--light);
+}
+[data-private] .bay-nav {
+  top: max(3.3svh, env(safe-area-inset-top), 12px);
+}
+[data-private] .bay-bar {
+  bottom: var(--floor);
+}
+[data-private] :is(.bay-nav, .bay-bar) :is(button, dialog, input) {
+  pointer-events: auto;
+}
+[data-private] :is(.bay-nav, .bay-bar) button:not(dialog *) {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  font: inherit;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: none;
+  transition:
+    color 0.23s,
+    opacity 0.23s;
+  cursor: pointer;
+  letter-spacing: inherit;
+}
+[data-private] .bay-exit .aj-mark {
+  height: clamp(26px, 2.12vw, 37px);
+  width: auto;
+  fill: currentColor;
+}
+[data-private] .bay-nav .bay-exit span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.93em;
+  margin-left: 13px;
+}
+[data-private] .bay-nav .bay-exit span svg {
+  width: 17px;
+}
+[data-private] .bay-exit:not(:focus-visible),
+html:not(.bay-keyboard) [data-private] button:focus {
+  outline: none;
+}
+[data-private] .bay-nav .studio-preset-switch {
+  display: flex;
+  position: static;
+  gap: clamp(20px, 2vw, 38px);
+  border: 0;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+}
+[data-private] .bay-nav .studio-preset-switch button[aria-pressed] {
+  position: relative;
+  white-space: nowrap;
+  background: none;
+  gap: 10px;
+  color: #e8e6e0ab;
+  font-weight: 470;
+}
+[data-private] .bay-nav .studio-preset-switch button[aria-pressed='true'] {
+  color: var(--light);
+}
+[data-private] .bay-nav .studio-preset-switch button[aria-pressed]::after {
+  content: none;
+}
+[data-private] .bay-nav .studio-preset-switch button::before {
+  content: '';
+  display: block;
+  width: 17px;
+  height: 17px;
+  box-sizing: border-box;
+  border: 1px solid #ffffff50;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #fffaf3, #999ca1 46%, #35373c 48%, #14161e);
+}
+[data-private] .bay-nav .studio-preset-switch button:nth-child(2)::before {
+  background: linear-gradient(
+    155deg,
+    #161328 21%,
+    #da6636 48%,
+    #ffab68 50%,
+    #321d1e 53%,
+    #0a0911 80%
+  );
+}
+[data-private] .bay-nav .studio-preset-switch button:nth-child(3)::before {
+  background: linear-gradient(157deg, #122353, #7ba8db 44%, #ffd4ac 51%, #202437 55%, #080b19 80%);
+}
+[data-private] .bay-nav .studio-preset-switch button[aria-pressed='true']::before {
+  outline: 1px solid var(--light);
+  outline-offset: 3px;
+}
+[data-private] .bay-type {
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+  top: 25.3%;
+  left: 50%;
+  width: 100%;
+  transform: translate(-50%, -50%);
+  transition:
+    opacity 0.55s ease,
+    translate 0.55s cubic-bezier(0.2, 0.7, 0.25, 1);
+}
+[data-private] .bay-lettering {
+  margin: 0 auto;
+  color: var(--bay-paper);
+  display: flex;
+  justify-content: center;
+  animation: bay-logo-in 0.8s cubic-bezier(0.18, 0.76, 0.16, 1) both;
+}
+.bay-lettering svg {
+  display: block;
+  height: clamp(42px, min(10.9svh, 10vw), 165px);
+  max-width: 78vw;
+  width: auto;
+  overflow: visible;
+  filter: drop-shadow(0 4px 15px #09091729);
+}
+[data-private][data-dragging='true'] .bay-type,
+[data-private] .bay-type[data-detail='true'] {
+  opacity: 0;
+  translate: 0 -8px;
+  transition-duration: 0.25s;
+}
+@keyframes bay-logo-in {
+  from {
+    opacity: 0;
+    transform: translateY(11px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+[data-private] :is(.bay-bar, .bay-nav) {
+  transition: opacity 0.3s;
+}
+[data-private][data-dragging='true'] :is(.bay-nav, .bay-bar) {
+  opacity: 0.16;
+  transition-duration: 0.18s;
+}
+[data-private] .bay-bar .bay-cars,
+[data-private] .bay-tools,
+[data-private] .bay-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  pointer-events: none;
+}
+[data-private] .bay-cars {
+  margin-left: -11px;
+  font-size: 1.15em;
+  letter-spacing: -0.032em;
+}
+[data-private] .bay-bar .bay-name {
+  font-weight: 560;
+  gap: 9px;
+}
+[data-private] .bay-name svg {
+  transform: rotate(90deg);
+  width: 14px;
+  height: 14px;
+  opacity: 0.69;
+}
+[data-private] .bay-tools {
+  margin-right: -11px;
+  gap: 17px;
+}
+[data-private] .bay-tools > .studio-signature-action {
+  display: flex;
+  font-size: 1em;
+  border-radius: 0;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  text-decoration-color: #fff5;
+}
+[data-private] .bay-actions {
+  gap: 1px;
+}
+[data-private] .bay-actions > button:is(.studio-camera-trigger, .bay-more) {
+  font-size: 0;
+  gap: 0;
+}
+[data-private] .bay-actions > button svg {
+  width: 23px;
+  height: 23px;
+  stroke-width: 1.6;
+}
+[data-private] .bay-guide {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+[data-private] .bay-guide :is(.studio-progress, .studio-invitation) {
+  padding: 0;
+  inset: auto;
+  margin: 0;
+  position: static;
+  transform: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.92em;
+  font-weight: 430;
+  line-height: 1.25;
+  color: var(--light);
+  text-shadow: 0 1px 5px #000;
+}
+[data-private] .bay-guide .studio-invitation svg {
+  width: 23px;
+  height: 23px;
+}
+[data-private] .bay-guide .studio-invitation {
+  height: 44px;
+  min-height: 0;
+  margin: 0;
+  inset: auto;
+  bottom: auto;
+  padding: 0;
+  transform: none;
+}
+[data-private] .bay-hint {
+  opacity: 0.78;
+  transition: opacity 0.42s;
+}
+[data-private][data-dragging='true'] .bay-hint {
+  opacity: 0;
+}
+[data-private] .bay-bar dialog:is(.bay-menu, .studio-camera-panel) {
+  box-sizing: border-box;
+  position: fixed;
+  inset: auto var(--edge) calc(var(--floor) + 57px) auto;
+  margin: 0;
+  padding: 17px 22px 20px;
+  background: #090e19f7;
+  color: var(--light);
+  border: 1px solid #f3f6ff30;
+  border-radius: 15px;
+  max-height: calc(100dvh - var(--floor) - 88px);
+  overflow-y: auto;
+  width: min(346px, 100vw - 2 * var(--edge));
+  font-size: 15px;
+  box-shadow: 0 18px 70px #0007;
+}
+.bay-menu::backdrop,
+.bay-bar .studio-camera-panel::backdrop {
+  background: #02050d57;
+}
+.bay-bar dialog.studio-camera-panel > header,
+.bay-menu > header,
+.bay-menu-body > button,
+.bay-keys {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+.bay-bar .studio-camera-panel > header,
+.bay-menu > header {
+  font-size: 21px;
+  letter-spacing: -0.04em;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #fff2;
+  margin-bottom: 6px;
+}
+.bay-bar .studio-camera-panel > header button,
+.bay-menu > header button {
+  display: grid;
+  min-width: 44px;
+  height: 44px;
+  place-content: center;
+  margin-right: -11px;
+}
+.bay-bar .studio-camera-panel > header button svg,
+.bay-menu > header svg {
+  width: 21px;
+  height: 21px;
+}
+[data-private] .bay-menu-body > button {
+  color: var(--light);
+  padding: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: none;
+  border: 0;
+  font-size: 15px;
+  letter-spacing: -0.015em;
+}
+.bay-menu-body > button svg {
+  width: 16px;
+}
+.bay-menu-body > button[aria-pressed='true']::after {
+  content: 'On';
+  font-size: 13px;
+  color: #efb79b;
+}
+.bay-keys {
+  border-top: 1px solid #fff2;
+  margin-top: 7px;
+  padding-top: 14px;
+  opacity: 0.73;
+  font-size: 12px;
+}
+.bay-share {
+  position: absolute;
+  bottom: 58px;
+  right: 0;
+  max-width: 88vw;
+  background: #090e19ed;
+  color: var(--light);
+  padding: 20px;
+  border-radius: 14px;
+  pointer-events: auto;
+}
+[data-private] .bay-bar button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+@media (hover: hover) {
+  [data-private] :is(.bay-nav, .bay-bar) button:not(:disabled):hover {
+    color: #ffcdb0;
+  }
+}
+@media (max-width: 850px), (orientation: portrait) {
+  [data-private] .bay-nav .studio-preset-switch {
+    gap: 0;
+    margin-right: -10px;
+  }
+  [data-private] .bay-nav .studio-preset-switch button[aria-pressed] {
+    font-size: 0px;
+    gap: 0;
+  }
+  [data-private] .bay-nav .studio-preset-switch button::before {
+    width: 20px;
+    height: 20px;
+  }
+  [data-private] .bay-guide {
+    display: none;
+  }
+}
+@media (orientation: portrait) {
+  [data-garage-page] .garage-studio[data-private] {
+    --floor: max(3.1svh, env(safe-area-inset-bottom), 16px);
+  }
+  [data-private] .bay-nav {
+    top: max(2.8svh, env(safe-area-inset-top), 10px);
+  }
+  [data-private] .bay-type {
+    top: 19.55%;
+  }
+  .bay-lettering svg {
+    height: min(7.1svh, 15vw);
+    max-width: 81vw;
+  }
+  [data-private] .bay-bar {
+    flex-direction: column;
+    gap: 12px;
+  }
+  [data-private] .bay-bar :is(.bay-cars, .bay-tools) {
+    width: 100%;
+    margin: 0;
+    justify-content: space-between;
+  }
+  [data-private] .bay-cars {
+    font-size: 1.36em;
+  }
+  [data-private] .bay-bar .bay-cars > button:first-child {
+    justify-content: start;
+  }
+  [data-private] .bay-bar .bay-cars > button:last-child {
+    justify-content: end;
+  }
+  [data-private] .bay-cars svg:not(.bay-name svg) {
+    width: 27px;
+    height: 27px;
+  }
+  [data-private] .bay-tools {
+    font-size: 15px;
+  }
+  [data-private] .bay-bar .bay-actions {
+    gap: 5px;
+    margin-right: -10px;
+  }
+  [data-private] .bay-guide {
+    display: block;
+    top: -4.8svh;
+  }
+  [data-private] .bay-keys {
+    display: none;
+  }
+  [data-private] .bay-bar dialog:is(.bay-menu, .studio-camera-panel) {
+    width: calc(100vw - 2 * var(--edge));
+    bottom: calc(var(--floor) + 56px);
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  [data-garage-page] .garage-studio[data-private] {
+    --floor: max(1svh, env(safe-area-inset-bottom), 4px);
+    --body-size: 13px;
+  }
+  [data-private] .bay-type {
+    top: 23%;
+  }
+  [data-private] .bay-nav {
+    top: 4px;
+  }
+  .bay-lettering svg {
+    height: 9svh;
+    max-width: 49vw;
+  }
+  [data-private] .bay-nav .bay-exit span,
+  [data-private] .bay-guide {
+    display: none;
+  }
+  [data-private] .bay-tools {
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-private] *,
+  [data-private] *::after,
+  [data-private] *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

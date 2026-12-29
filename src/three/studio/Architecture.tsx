@@ -1,3 +1,4 @@
+import { privateGarage } from '../../garagePage/standalone';
 import { useEffect, useMemo } from 'react';
 import { BoxGeometry, Float32BufferAttribute } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -72,7 +73,7 @@ const vertexShader = /* glsl */ `
  varying float kind,behind;
  varying vec3 local,side;
  void main(){
-   behind=step(5.15,-(inverse(modelMatrix)*vec4(cameraPosition,1.)).z);kind=finish;
+   behind=step(${privateGarage ? '4.53' : '5.15'},-(inverse(modelMatrix)*vec4(cameraPosition,1.)).z);kind=finish;
    local=position;
    side=normal;
    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
@@ -81,6 +82,7 @@ const vertexShader = /* glsl */ `
 const fragmentShader = /* glsl */ `
  uniform sampler2D concrete;
  uniform float blue;
+ uniform float cool;
  uniform float portrait;
  varying float kind,behind;
  varying vec3 local,side;
@@ -108,12 +110,12 @@ const fragmentShader = /* glsl */ `
      float column=smoothstep(4.64,4.96,abs(local.x));
      float pool=exp(-abs(local.y-1.43)*.78)*column;
      float lit=exp(-max(edge-.57,0.)*2.04-abs(height-2.15)*5.4);
-     vec3 tungsten=vec3(1.,.40,.158);
+     vec3 tungsten=mix(vec3(1.,.40,.158),vec3(.57,.58,.73),cool);
      surface=(vec3(.007,.006,.006)+tungsten*(.224*pool+.048*wash+.37*lit))
             *pores*(.62+.36*max(0.,side.z)-.10*side.y);
      surface*=1.-.54*step(local.y,1.37);
      if(kind>.5)surface=vec3(.0025,.003,.004)+tungsten*(.018*glow+.11*lit);
-     if(kind>1.5)surface=vec3(10.,4.1,1.15);
+     if(kind>1.5)surface=mix(vec3(10.,4.1,1.15),vec3(9.,6.,3.),cool);
      if(kind>4.5)surface=vec3(23.,14.,5.);
      if(kind>5.5)surface=vec3(.014,.017,.019)+tungsten*(.032*glow+.15*lit);
    }
@@ -122,16 +124,25 @@ const fragmentShader = /* glsl */ `
    #include <colorspace_fragment>
  }`;
 
-export function Architecture({ blue, portrait }: { blue: boolean; portrait: boolean }) {
+export function Architecture({
+  blue,
+  portrait,
+  cool = false,
+}: {
+  blue: boolean;
+  portrait: boolean;
+  cool?: boolean;
+}) {
   const shape = useMemo(() => shell(blue, portrait), [blue, portrait]);
   useEffect(() => () => shape.dispose(), [shape]);
   const uniforms = useMemo(
     () => ({
+      cool: { value: Number(cool) },
       concrete: { value: studioTexture('concrete.jpg').texture },
       blue: { value: Number(blue) },
       portrait: { value: Number(!blue && portrait) },
     }),
-    [blue, portrait],
+    [blue, portrait, cool],
   );
   return (
     <group rotation-y={blue ? 0.32 : 0.535}>

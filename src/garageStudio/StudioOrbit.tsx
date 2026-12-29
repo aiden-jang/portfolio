@@ -1,3 +1,4 @@
+import { canPinch, minZoom } from './optics';
 import { orbitDragYaw, releaseOrbit, startOrbitDrag, stopOrbitMotion } from './orbitMotion';
 import type { Orbit } from './state';
 import { track, useGarageStudy } from '../garageStudy/state';
@@ -35,7 +36,7 @@ export function StudioOrbit({
   function begin(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0 || !enabled) return;
     const { camera, playing } = useGarageStudy.getState();
-    if (camera === 'deck' && event.pointerType === 'touch') {
+    if (canPinch(camera) && event.pointerType === 'touch') {
       points.current.set(event.pointerId, {
         x: event.clientX,
         y: event.clientY,
@@ -78,7 +79,7 @@ export function StudioOrbit({
       if (pinch.current) {
         activeOrbit().zoom = clamp(
           (pinch.current.zoom * pinch.current.distance) / Math.max(1, distance()),
-          0.64,
+          minZoom(),
           1.65,
         );
         repaintStudio();
@@ -158,9 +159,9 @@ export function StudioOrbit({
       onLostPointerCapture={end}
       onKeyDown={arrow}
       onWheel={(event) => {
-        if (!enabled || useGarageStudy.getState().camera !== 'deck') return;
+        if (!enabled || !canPinch(useGarageStudy.getState().camera)) return;
         const orbit = activeOrbit();
-        orbit.zoom = clamp(orbit.zoom + event.deltaY * 0.0011, 0.64, 1.65);
+        orbit.zoom = clamp(orbit.zoom + event.deltaY * 0.0011, minZoom(), 1.65);
         repaintStudio();
       }}
     />

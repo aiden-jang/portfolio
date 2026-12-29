@@ -1,3 +1,4 @@
+import { bayLighting } from '../garagePage/room';
 import { inShowroom } from './studio/afterHoursLamps';
 import { exhibitWheel } from '../garageExhibits/geometry';
 import { useGarageExhibit } from '../garageExhibits/state';
@@ -225,7 +226,8 @@ export function Car() {
     const review = useGarageStudio.getState();
     const lineup = useLineup.getState().active;
     inShowroom.value = Number(
-      isOpeningStudio(app) && !review.active && !lineup && app.themeName === 'night',
+      !!bayLighting() ||
+        (isOpeningStudio(app) && !review.active && !lineup && app.themeName === 'night'),
     );
     const closing = app.isContactVisible;
     group.visible = !lineup && (!closing || review.active || displayedIndex.current === F40_INDEX);

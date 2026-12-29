@@ -1,4 +1,5 @@
-import { standaloneGarage } from '../garagePage/standalone';
+import { stageStudioCut } from '../garageStudio/studioCut';
+import { privateGarage, standaloneGarage } from '../garagePage/standalone';
 import { useStudioPreset } from './useStudioPreset';
 import { LIGHTING_LABELS, LIGHTING_MODES } from '../lighting';
 import { useGarageExhibit } from '../garageExhibits/state';
@@ -42,11 +43,22 @@ export function StudioLightControl({
 
   function select(preset: 'studio' | 'night' | 'blue') {
     onChoose?.();
-    if (standaloneGarage) useAppStore.getState().setThemeName(preset);
-    else if ((look === null || look === 'studio' || look === 'night') && preset === active) return;
-    useGarageStudy.setState({ look: preset === 'blue' ? 'night' : preset });
-    applyF40HeadlightPreset(preset);
-    repaintStudio();
+    if (
+      (privateGarage ||
+        (!standaloneGarage && (look === null || look === 'studio' || look === 'night'))) &&
+      preset === active
+    )
+      return;
+    function apply() {
+      if (standaloneGarage) useAppStore.getState().setThemeName(preset);
+      useGarageStudy.setState({ look: preset === 'blue' ? 'night' : preset });
+      applyF40HeadlightPreset(preset);
+      repaintStudio();
+    }
+    if (privateGarage) {
+      stageStudioCut(apply, false);
+      repaintStudio();
+    } else apply();
   }
 
   return (

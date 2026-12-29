@@ -1,3 +1,4 @@
+import { initialYaw, minZoom } from './optics';
 import { readLineupPosition, writeCameraLink } from '../garageStudy/lineupTiming';
 import { chapters, detailCarFor, detailYaw, supportsDetail, type Chapter } from './chapters';
 import { prefersReducedMotion } from '../hooks/reducedMotion';
@@ -104,7 +105,7 @@ export const useGarageStudio = create<StudioState>((set, get) => ({
       saved: setup(),
       walkLighting: null,
       beforeDetail: null,
-      orbit: pose(),
+      orbit: pose(initialYaw(useAppStore.getState().carIndex)),
       detailOrbit: pose(),
       pairOrbit: pose(window.innerWidth < 768 ? -0.58 : 0.72),
     });
@@ -284,7 +285,7 @@ export function startFromLink(params: URLSearchParams) {
     if (Number.isFinite(n))
       current[key] =
         key === 'zoom'
-          ? clamp(n, useGarageStudy.getState().camera === 'deck' ? 0.64 : 0.8, 1.65)
+          ? clamp(n, minZoom(), 1.65)
           : key === 'pitch'
             ? clamp(n, -0.18, 0.22)
             : Math.atan2(Math.sin(n), Math.cos(n));

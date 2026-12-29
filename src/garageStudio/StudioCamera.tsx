@@ -1,3 +1,5 @@
+import { privateGarage } from '../garagePage/standalone';
+import { rearThreeQuarter, minZoom } from './optics';
 import { CARS } from '../config';
 import { useGarageExhibit } from '../garageExhibits/state';
 import { resetStudyCamera, useGarageStudy } from '../garageStudy/state';
@@ -16,11 +18,7 @@ const angles = [
 
 function zoom(by: number) {
   const orbit = activeOrbit();
-  orbit.zoom = clamp(
-    orbit.zoom + by,
-    useGarageStudy.getState().camera === 'deck' ? 0.64 : 0.8,
-    1.65,
-  );
+  orbit.zoom = clamp(orbit.zoom + by, minZoom(), 1.65);
   repaintStudio();
 }
 
@@ -41,11 +39,14 @@ export function StudioCamera({ waiting }: { waiting: boolean }) {
         selectPose(2.49);
         Object.assign(activeOrbit(), { pitch: 0.18, zoom: 0.94 });
       } else {
-        useGarageStudy.setState({ camera: 'profile' });
+        if (!privateGarage) useGarageStudy.setState({ camera: 'profile' });
         activeOrbit().zoom = 1;
-        selectPose(matchedRearYaw);
+        selectPose(privateGarage ? rearThreeQuarter : matchedRearYaw);
       }
-    } else selectPose(yaw);
+    } else {
+      if (privateGarage) activeOrbit().zoom = 1;
+      selectPose(yaw);
+    }
   }
 
   return (

@@ -201,8 +201,10 @@
         }
         if(midtown){
           vec2 eye=bayRotation*cameraPosition.xz;
-          float streak=clamp(.8+1.19*brush+(relief-1.)*1.32,.16,2.24);
-          vec3 gold=vec3(1.,.464,.194);
+          bool privateBay=district>1.05;
+          float streak=privateBay ? clamp(.83+1.42*brush+(relief-1.)*1.64,.13,2.34) : clamp(.8+1.19*brush+(relief-1.)*1.32,.16,2.24);
+          bool coolBay=district>1.21;
+          vec3 gold=coolBay?vec3(.39,.56,.92):(privateBay?vec3(1.,.48,.221):vec3(1.,.464,.194));
           float shine=0.;
           float pools=0.;
           vec2 localEye=eye;
@@ -223,15 +225,17 @@
           float rearWash=exp(-abs(abs(ground.x)-afterHoursTailSpill.y)*4.6
              -abs(ground.y+afterHoursLampOrigin.y+.37)*2.02);
           float backdrop=exp(-abs(abs(apron.x)-3.55)*6.8-abs(apron.y+1.9)*.37);
-          vec3 lamp=vec3(.265,.004,.0007)*rear+gold*(shine*.255+backdrop*.21);
+          vec3 lamp=privateBay ? vec3(.54,.01,.0017)*rear+mix(gold,vec3(1.,.61,.36),.64)*(shine*.44+backdrop*.12)
+            : vec3(.265,.004,.0007)*rear+gold*(shine*.255+backdrop*.21);
           float gloss=mix(.2,.85,grazing);
           float edgeFade=1.-.73*smoothstep(3.3,5.35,length(ground));
-          floorTone=(vec3(.003,.0025,.003)+gold*pools*.21+vec3(.047,.002,.001)*rearWash*afterHoursTailSpill.x)*relief;
+          vec3 groundTint=privateBay ? (coolBay ? vec3(.004,.006,.010) : vec3(.004,.003,.003)) : vec3(.003,.0025,.003);
+          floorTone=(groundTint+gold*pools*(privateBay?.17:.21)+vec3(.047,.002,.001)*rearWash*afterHoursTailSpill.x)*relief;
           floorTone+=vec3(.002,.002,.003)*grazing*streak;
           floorTone*=1.-crack*.36;
           float glint=exp(-abs(apron.x+2.41)*2.8-abs(apron.y+.24)*.73);
-          floorTone+=vec3(.084,.043,.023)*glint*streak*relief;
-          reflection=(wet*mix(.66,.41,satinFalloff)*(.55+.62*streak)
+          floorTone+=(coolBay ? vec3(.033,.058,.103) : vec3(.084,.043,.023))*glint*streak*relief;
+          reflection=(wet*mix(.66,.41,satinFalloff)*(privateBay ? .49+.73*streak : .55+.62*streak)
             +lamp*gloss*streak+softBounce*.15)*reflectionStrength;
           floorTone*=edgeFade;
           reflection*=edgeFade;

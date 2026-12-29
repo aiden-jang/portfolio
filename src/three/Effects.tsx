@@ -1,3 +1,4 @@
+import { bayLighting } from '../garagePage/room';
 import { hasHeldStudioFrame, paintStudioCut } from '../garageStudio/studioCut';
 import { useGarageExhibit } from '../garageExhibits/state';
 import { useGarageStudio } from '../garageStudio/state';
@@ -121,7 +122,11 @@ export const Effects = memo(function Effects() {
     currentThreshold.current = smoothTowards(currentThreshold.current, target.bloomThreshold, k);
     const appState = useAppStore.getState();
     const night =
-      isOpeningStudio(appState) && appState.themeName === 'night' && !studioActive && !pair.active;
+      !!bayLighting() ||
+      (isOpeningStudio(appState) &&
+        appState.themeName === 'night' &&
+        !studioActive &&
+        !pair.active);
     graph.bloom.intensity = night ? 0.315 : currentStrength.current;
     graph.bloom.luminanceMaterial.threshold = night ? 0.74 : currentThreshold.current;
     const autoClear = gl.autoClear;
@@ -147,7 +152,7 @@ export const Effects = memo(function Effects() {
         !carLoadError &&
         app.renderedCarIndex === app.carIndex &&
         refs.carModel &&
-        studioSurfacesReady(state.size.width < 768)
+        studioSurfacesReady(state.size.width < 768, bayLighting() ? 'night' : 'studio')
       )
         useGarageStudio.setState({ firstFrameShown: true });
     }

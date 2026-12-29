@@ -1,3 +1,4 @@
+import { bayLighting } from '../garagePage/room';
 import { inStudioDusk, useGarageExhibit } from '../garageExhibits/state';
 import { inBlackout, useGarageStudio } from '../garageStudio/state';
 import { paintFinish } from '../paint';
@@ -97,8 +98,12 @@ export function Floor({ studio, lineup }: { studio: boolean; lineup?: LineupFoot
     );
     const uniforms = (reflector.material as THREE.ShaderMaterial).uniforms;
     if (studio) {
-      uniforms.district.value =
-        inLineup || preview.active
+      const bay = bayLighting();
+      uniforms.district.value = bay
+        ? bay === 'blue'
+          ? 1.35
+          : 1.1
+        : inLineup || preview.active
           ? 0
           : state.themeName === 'night'
             ? 1

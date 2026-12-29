@@ -16,6 +16,8 @@ const fragmentShader = /* glsl */ `
   varying vec3 point;
   uniform sampler2D city;
   uniform float blue;
+  uniform float bay;
+  uniform float twilight;
   ${midtown}
   vec3 waterfront() {
     // Map four city districts around the physical perimeter. Fade the texture
@@ -57,16 +59,26 @@ const fragmentShader = /* glsl */ `
     #include <colorspace_fragment>
   }`;
 
-export function City({ skyline }: { skyline: 'midtown.jpg' | 'river.jpg' }) {
+export function City({
+  skyline,
+  mood,
+}: {
+  skyline: 'midtown.jpg' | 'river.jpg';
+  mood?: 'blue' | 'night';
+}) {
   const blue = skyline === 'river.jpg';
-  const portrait = useThree((state) => state.size.width < 768);
+  const portrait = useThree((state) =>
+    mood ? state.size.height > state.size.width : state.size.width < 768,
+  );
   const uniforms = useMemo(
     () => ({
+      bay: { value: Number(!!mood) },
+      twilight: { value: Number(mood === 'blue') },
       city: { value: studioTexture(skyline).texture },
       portrait: { value: Number(portrait) },
       blue: { value: Number(blue) },
     }),
-    [blue, portrait, skyline],
+    [blue, portrait, skyline, mood],
   );
   return (
     <group key={portrait ? 'portrait' : 'wide'}>
@@ -79,7 +91,7 @@ export function City({ skyline }: { skyline: 'midtown.jpg' | 'river.jpg' }) {
           fragmentShader={fragmentShader}
         />
       </mesh>
-      <Architecture blue={blue} portrait={portrait} />
+      <Architecture cool={mood === 'blue'} blue={blue} portrait={portrait} />
     </group>
   );
 }

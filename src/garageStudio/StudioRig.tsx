@@ -1,3 +1,5 @@
+import { privateGarage } from '../garagePage/standalone';
+import { localBounds, detailBounds, fitDistance } from './cameraBounds';
 import { frameMechanical } from '../garageExhibits/mechanicalFraming';
 import { advanceOrbit } from './orbitMotion';
 import { exhibitRadius, frameExhibit, positionWheelMarker } from '../garageExhibits/framing';
@@ -7,22 +9,21 @@ import { frameGlide } from '../garageStudy/glide';
 import { useGarageStudy } from '../garageStudy/state';
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
-import { Box3, MathUtils, PerspectiveCamera, Vector3, type Object3D } from 'three';
+import { Box3, MathUtils, PerspectiveCamera, Vector3 } from 'three';
 import { useAppStore } from '../store';
 import { prefersReducedMotion } from '../hooks/reducedMotion';
-import { KEYFRAMES, CARS } from '../config';
+import { KEYFRAMES } from '../config';
 import { activeOrbit, photoRatio, useGarageStudio } from './state';
 
+const sharedPose = privateGarage && new URLSearchParams(location.search).has('yaw');
 const pairBounds = new Box3(new Vector3(-2.75, 0, -4.18), new Vector3(2.53, 1.14, 3.57));
 const matchedBounds = new Box3(new Vector3(-1.19, 0, -2.3), new Vector3(1.19, 1.42, 2.3));
-const fallback = new Box3(new Vector3(-1, 0, -2.25), new Vector3(1, 1.2, 2.25));
-const modelBoxes = new WeakMap<Object3D, Box3>();
-const parts = new WeakMap<Object3D, Box3>();
 const center = new Vector3();
 const deckBounds = new Box3(new Vector3(-0.63, 0.66, -1.78), new Vector3(0.63, 1.13, -0.34));
 
 export function StudioRig() {
   const offset = useRef(new Vector3());
+  const arrival = useRef(0);
   const frame = useRef({
     ready: false,
     yaw: 0,
@@ -31,7 +32,7 @@ export function StudioRig() {
     fov: 36,
     target: new Vector3(),
   });
-  useFrame(({ camera, size }, dt) => {
+  useFrame(({ camera, size, invalidate }, dt) => {
     if (!(camera instanceof PerspectiveCamera)) return;
     const state = useGarageStudio.getState();
     const { chapter, proposed, photo } = state;
@@ -70,6 +71,17 @@ export function StudioRig() {
       exhibit === 'free' &&
       !photo &&
       !profile;
+    const framed =
+      privateGarage &&
+      view !== 'wheel' &&
+      chapter === 'walk' &&
+      exhibit === 'free' &&
+      !deck &&
+      !state.study &&
+      !photo &&
+      !racePortrait &&
+      !f1;
+    const portrait = aspect < 1;
     const groundLift = f1 ? (mobile ? 0.78 : 0.7) : mobile ? 0.69 : 0.62;
     const current = frame.current;
     const bumperGlide = chapter === 'walk' && id === 1;
@@ -205,18 +217,33 @@ export function StudioRig() {
     const clearance =
       overhead && !photo ? 1 + narrow * 0.16 + short * 0.41 + (mobile ? 0 : 0.28 * (1 - short)) : 1;
     const fittedBase = (feature?.base ?? base) * (1 + short * 0.18);
-    const radius =
+    let radius =
       (mechanical ? (photo ? Math.max(mechanical.radius, fit) : mechanical.radius) : undefined) ??
       exhibitRadius(feature?.mode, fittedBase, fit, zoom) ??
       (deck ? Math.max(fittedBase, fit) * zoom : Math.max(fittedBase * zoom, fit) * clearance);
+    const arriving = framed && !readableMotion && !direct && !sharedPose;
+    if (privateGarage && state.firstFrameShown) {
+      arrival.current = arriving ? Math.min(1, arrival.current + Math.min(dt, 0.06) / 1.32) : 1;
+      if (arrival.current < 1) invalidate();
+    }
+    const entry = arriving ? (1 - arrival.current) ** 3 : 0;
+    if (framed) {
+      const distance = portrait
+        ? Math.max(fit * (id === 0 ? 0.83 : 0.805), fittedBase * 0.88)
+        : Math.max(fit * 0.943, fittedBase * (aspect > 1.92 ? 0.94 : 0.985));
+      radius = Math.max(4.18, (distance + entry * 0.36) * zoom);
+    }
     const realLift =
-      chapter === 'walk' && proposed && !deck && !profile && !feature && !mechanical
-        ? groundLift + (racePortrait ? 0.76 + pitch * 1.6 : Math.max(0, pitch) * 2.3)
-        : at.y + radius * Math.sin(angle);
+      framed && proposed && !profile
+        ? Math.max(0.36, (portrait ? 1.76 : 0.95) + pitch * (portrait ? 5.84 : 3.83)) + entry * 0.1
+        : chapter === 'walk' && proposed && !deck && !profile && !feature && !mechanical
+          ? groundLift + (racePortrait ? 0.76 + pitch * 1.6 : Math.max(0, pitch) * 2.3)
+          : at.y + radius * Math.sin(angle);
     const targetLift = realLift - at.y;
     const k = !current.ready || readableMotion ? 1 : 1 - Math.exp(-Math.min(dt, 0.06) * 11);
-    const deltaYaw = Math.atan2(Math.sin(aim - current.yaw), Math.cos(aim - current.yaw));
-    current.yaw = direct || !current.ready ? aim : current.yaw + deltaYaw * k;
+    const landing = aim + 0.085 * entry;
+    const deltaYaw = Math.atan2(Math.sin(landing - current.yaw), Math.cos(landing - current.yaw));
+    current.yaw = direct || !current.ready ? landing : current.yaw + deltaYaw * k;
     current.ready = true;
     orbit.shownYaw = current.yaw - yawOffset;
     current.lift = MathUtils.lerp(current.lift, targetLift, k);
@@ -234,67 +261,25 @@ export function StudioRig() {
       camera.fov = current.fov;
       camera.updateProjectionMatrix();
     }
+    if (framed) {
+      const shift =
+        (portrait ? 0.053 : 0.142 - short * 0.062) * MathUtils.clamp((zoom - 0.48) / 0.52, 0.18, 1);
+      const side = Math.sin(2 * current.yaw);
+      const balance =
+        ((portrait ? 0.044 : 0.056) * side * (id === 20 || id === 0 ? 1 : 0.74)) /
+        Math.max(0.8, zoom);
+      const centerOffset = (portrait ? 0.014 : 0.012) * Math.cos(current.yaw);
+      camera.setViewOffset(
+        size.width,
+        size.height,
+        -(balance - centerOffset) * size.width,
+        -shift * size.height,
+        size.width,
+        size.height,
+      );
+    }
     camera.lookAt(current.target);
     if (feature?.mode === 'wheel') positionWheelMarker(camera, size.width, size.height);
   }, 0.5);
   return null;
-}
-
-function localBounds(model: Object3D | null) {
-  if (!model) return fallback;
-  if (!modelBoxes.has(model)) modelBoxes.set(model, new Box3().setFromObject(model, true));
-  return modelBoxes.get(model) ?? fallback;
-}
-
-function detailBounds(model: Object3D | null, id: number, bounds: Box3) {
-  if (id === 10)
-    return new Box3(
-      new Vector3(-0.89, 0.24, bounds.max.z - 0.8),
-      new Vector3(0.89, 0.92, bounds.max.z + 0.1),
-    );
-  if (model && !parts.has(model)) {
-    const wing = CARS[id].drs?.node;
-    const node = wing ? model.getObjectByName(wing) : null;
-    const measured = node ? new Box3().setFromObject(node, true) : null;
-    if (measured && !measured.isEmpty()) {
-      measured.expandByVector(new Vector3(0.23, 0.22, 0.24));
-      parts.set(model, measured);
-    }
-  }
-  return (
-    (model && parts.get(model)) ||
-    new Box3(new Vector3(-0.8, 0.58, bounds.min.z), new Vector3(0.8, 1.22, bounds.min.z + 0.65))
-  );
-}
-
-function fitDistance(
-  bounds: Box3,
-  target: Vector3,
-  yaw: number,
-  pitch: number,
-  fov: number,
-  aspect: number,
-  crop: number,
-  margin: number,
-) {
-  const t = Math.tan(MathUtils.degToRad(fov / 2));
-  const h = t * Math.min(aspect, crop) * margin;
-  const v = t * Math.min(1, aspect / crop) * margin;
-  const sx = Math.sin(yaw),
-    cx = Math.cos(yaw),
-    sy = Math.sin(pitch),
-    cy = Math.cos(pitch);
-  let result = 0;
-  for (const x of [bounds.min.x - target.x, bounds.max.x - target.x]) {
-    for (const y of [bounds.min.y - target.y, bounds.max.y - target.y]) {
-      for (const z of [bounds.min.z - target.z, bounds.max.z - target.z]) {
-        const along = x * sx + z * cx;
-        const forward = along * cy + y * sy;
-        const across = x * cx - z * sx;
-        const up = y * cy - along * sy;
-        result = Math.max(result, forward + Math.abs(across) / h, forward + Math.abs(up) / v);
-      }
-    }
-  }
-  return result;
 }

@@ -1,3 +1,4 @@
+import { privateGarage } from '../../garagePage/standalone';
 import { Mesh, MeshStandardMaterial, type Object3D } from 'three';
 import { additionalAfterHoursLamps, type LampFloorProfile } from './afterHoursLampProfiles';
 import { parkedLampMaterials, studioLensReflection } from './studioLampMaterials';
@@ -35,7 +36,13 @@ const lampMaterials: Record<string, Record<string, string>> = {
       float detail = smoothstep(.008,.20,dot(totalEmissiveRadiance,vec3(.2126,.7152,.0722)));
       outgoingLight += vec3(1.15,.88,.55) * lens * (.32 + .63*detail) * lightView * front;
     `,
-    material_7: `
+    material_7: privateGarage
+      ? `
+      float lens = redLens(totalEmissiveRadiance);
+      float ring=redLens(diffuseColor.rgb)*smoothstep(.09,.28,diffuseColor.r)*back;
+      outgoingLight += vec3(1.48,.028,.012) * (lens * (.42 + 1.17 * totalEmissiveRadiance.r) + ring*.32*inShowroom) * lightView;
+    `
+      : `
       float lens = redLens(totalEmissiveRadiance);
       outgoingLight += vec3(1.39,.025,.016) * lens * (.34 + 1.1 * totalEmissiveRadiance.r) * lightView;
     `,

@@ -1,3 +1,5 @@
+import { bayLighting } from '../../garagePage/room';
+import type { Scene } from 'three';
 import { Color, MathUtils, type Light } from 'three';
 import { prefersReducedMotion } from '../../hooks/reducedMotion';
 
@@ -61,5 +63,32 @@ export function lightOpening(theme: string, key: Light, fill: Light, rim: Light)
     key.intensity += 0.31;
     rim.color.setHex(0xe0edff);
     rim.intensity += 0.26;
+  }
+}
+
+export function lightRoom(
+  scene: Scene,
+  [ambient, , key, fill, rim]: readonly [Light, Light, Light, Light, Light],
+  theme: string | null,
+  darkPaint: boolean,
+) {
+  if (theme) {
+    if (theme === 'night') scene.environmentIntensity *= darkPaint ? 0.86 : 0.61;
+    lightOpening(theme, key, fill, rim);
+  }
+  const bay = bayLighting();
+  if (bay) {
+    const warm = bay === 'night';
+    lightOpening(bay, key, fill, rim);
+    scene.environmentIntensity *= warm ? 0.68 : 0.81;
+    if (!warm) {
+      key.position.set(1.6, 4.65, 4.42);
+      key.color.setHex(0xffe2b8);
+      key.intensity += 0.38;
+      fill.color.setHex(0xaecaff);
+      rim.position.set(-3.8, 4.45, 3.85);
+    }
+    ambient.intensity *= warm ? 0.86 : 0.88;
+    fill.intensity *= warm ? 0.84 : 0.78;
   }
 }

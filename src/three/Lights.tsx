@@ -1,4 +1,3 @@
-import { lightOpening } from './studio/afterHoursLighting';
 import { computeSunPosition } from './studio/sunPosition';
 import { applyStudioAccent, updateDetailAccent } from './studio/detailAccent';
 import { inStudioDusk, useGarageExhibit } from '../garageExhibits/state';
@@ -17,7 +16,7 @@ import { useLineup } from '../lineup/state';
 import { F40_PAINT, openingStudioWeight } from './openingStudio';
 import { isOpeningStudio } from '../lighting';
 import { isAfterHoursScene } from '../garageStudio/lighting';
-import { applyAfterHoursLighting, sampleAfterHours } from './studio/afterHoursLighting';
+import { applyAfterHoursLighting, sampleAfterHours, lightRoom } from './studio/afterHoursLighting';
 import { afterHoursShadowWeight } from './studio/afterHoursTuning';
 import { updateMiataPaintReflection } from './studio/miataPaintReflection';
 import { useStudioEnvironment } from './studio/useStudioEnvironment';
@@ -219,15 +218,10 @@ export function Lights() {
       rim.current.position.set(-4.6, 2.35, 5.6);
       rim.current.intensity += 0.19;
     }
-    applyAfterHoursLighting(
-      [ambient.current, hemi.current, key.current, fill.current, rim.current],
-      low,
-      darkPaint,
-    );
-    if (isOpeningStudio(state) && !preview.active && !lineup) {
-      if (state.themeName === 'night') scene.environmentIntensity *= darkPaint ? 0.86 : 0.61;
-      lightOpening(state.themeName, key.current, fill.current, rim.current);
-    }
+    const lights = [ambient.current, hemi.current, key.current, fill.current, rim.current] as const;
+    applyAfterHoursLighting(lights, low, darkPaint);
+    const opening = isOpeningStudio(state) && !preview.active && !lineup;
+    lightRoom(scene, lights, opening ? state.themeName : null, darkPaint);
     const shadow = afterHoursShadowWeight(spec.file, state.activeBodyColor);
     ambient.current.intensity *= 1 + (0.08 + shadow * 0.28) * low;
     hemi.current.intensity *= 1 + shadow * 0.3 * low;

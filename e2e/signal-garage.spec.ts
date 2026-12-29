@@ -182,3 +182,31 @@ test('keyboard visitors can visit both work chapters without a wheel', async ({ 
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-story="meanwhile"]').first()).toBeFocused();
 });
+
+test('a shared shot keeps the private Garage layout only when the link opts into it', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('**/_vercel/**', (route) => route.fulfill({ body: '' }));
+  const garage = page.getByRole('dialog', { name: 'Garage Studio' });
+  const button = (name: string) => garage.getByRole('button', { name, exact: true });
+  const ready = () => expect(garage).toHaveAttribute('data-ready', 'true', { timeout: 90000 });
+  await page.goto('/garage/?preview=private&car=0&light=blue');
+  await ready();
+  await expect(button('Next car')).toBeVisible();
+  await button('After Hours').click();
+  await expect(button('After Hours')).toHaveAttribute('aria-pressed', 'true');
+  await button('Next car').click();
+  await expect(button('Choose car')).toHaveText('Corvette C8.R', { timeout: 60000 });
+  await ready();
+  await button('More').click();
+  await button('Share shot').click();
+  const shot = new URL(await garage.getByRole('textbox', { name: 'Exact shot link' }).inputValue());
+  expect(shot.searchParams.get('preview')).toBe('private');
+  expect(shot.searchParams.get('car')).toBe('20');
+  expect(shot.searchParams.get('studioLook')).toBe('night');
+  shot.searchParams.delete('preview');
+  await page.goto(shot.href);
+  await expect(garage.getByRole('button', { name: /After Hours menu/ })).toBeVisible();
+  await expect(button('Next car')).toHaveCount(0);
+});

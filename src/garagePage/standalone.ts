@@ -1,6 +1,9 @@
 export const standaloneGarage =
   typeof document !== 'undefined' && document.documentElement.hasAttribute('data-garage-page');
 
+export const privateGarage =
+  standaloneGarage && new URLSearchParams(location.search).get('preview') === 'private';
+
 let visit: AbortController | undefined;
 
 export function trackGarageDownloads(resume: () => void) {
