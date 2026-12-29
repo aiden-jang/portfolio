@@ -83,6 +83,7 @@
       color=mix(color,vec3(.031,.0005,.001)+vec3(.51,.005,.002)*direct*bell(body.y-.507,.004),.89);
     }
     color *= .32+.68*smoothstep(.18,.55,body.y);
+    color=rearFinish(color,body,n,ray);
     #ifdef WIDE
     // At the distances of the two establishing shots the whole shell catches the sky.
     float upper=smoothstep(.18,.66,body.y);

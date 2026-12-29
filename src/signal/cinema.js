@@ -3,6 +3,7 @@ import { reduced, section } from './opening.js';
 import * as surface from './surface.js';
 import { garageControls } from './garage.js';
 import { loadStudio, setShot, status3D, frameSize, openingReady, prepareAhead } from './startup.js';
+import { playbackScale } from './playbackScale.js';
 import { timeline } from './edit.js';
 const q = (s) => document.querySelector(s);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -42,12 +43,16 @@ let early = false,
   lightPass = false;
 const garage = garageControls({ load, refresh, unavailable: () => failed });
 const edit = timeline();
+const resolution = playbackScale();
 const filmHost = film.parentNode;
 function load() {
   if (!setup)
     setup = loadStudio()
       .then((engine) => {
         studio = engine;
+        engine.riverReady.then(() => {
+          if (!hero && near && final.classList.contains('ready')) refresh();
+        });
         last = 0;
         dirty = true;
         status3D('3D ready', true);
@@ -137,18 +142,13 @@ function paint(now, stillFrame = false) {
     const dt = last ? clock - last : 0;
     if (!matchPose && dt > 0) {
       time = edit.advance(time, dt > 900 ? 90 : dt);
-      slowFrames = dt > 40 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
     }
     last = matchPose ? 0 : clock;
     const cut = edit.at(time);
     box.angle = cut.name;
     shot = cut.id;
     fraction = (time - cut.start) / (cut.end - cut.start);
-    if (!matchPose && slowFrames >= 5 && rate > 0.7 && intro.dataset.angle !== cut.name) {
-      // Delay any resize until a cut, never during one continuous move.
-      rate = Math.max(0.695, rate * (slowFrames >= 11 ? 0.7 : 0.83));
-      slowFrames = 0;
-    }
+    if (!matchPose) rate = resolution(dt, intro.dataset.angle !== cut.name);
   }
   const scale = surface.renderScale(w, h, isOpening, rate);
   box.moving = !stillFrame && isOpening;
@@ -255,6 +255,7 @@ addEventListener('pageshow', () => {
 });
 new ResizeObserver(() => {
   frameSize();
+  last = 0;
   refresh();
 }).observe(intro);
 reduced.addEventListener('change', () => {

@@ -119,6 +119,7 @@
       color+=vec3(.085,.118,.161)*strip(seam-.482,.028)*up;
       color+=vec3(.035,.044,.084)*strip(seam-.36,.177)*up;
     }
+    if(profile==3. || profile==0.)color=rearFinish(color,P,n,ray);
     return color;
   }
   vec3 riverPaint(vec3 n,vec3 ray,float grazing){

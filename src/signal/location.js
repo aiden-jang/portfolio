@@ -1,3 +1,5 @@
+import islandSource from './shaders/island.glsl?raw';
+import islandURL from './assets/liberty-harbor.webp';
 import { preview } from './pacing.js';
 import pavementSource from './shaders/pavement.glsl?raw';
 import * as T from 'three';
@@ -40,8 +42,8 @@ const common = `
 // Only the sky and city above the original barrier are used on the far plane.
 const buildings =
   common +
+  islandSource +
   `
-  uniform sampler2D sidePlate;
   void main(){
     vec2 span = river>.5 ? vec2(19.12,10.47) : vec2(7.21,3.97);
     float scale = river>.5 ? 21.55/(21.55+215.) : 8.85/(8.85+96.);
@@ -83,10 +85,11 @@ const buildings =
       }
     }
     if(river<.5&&profile>0.)col=mix(vec3(.008,.014,.029),col,smoothstep(.501,.529,uv.y));
+    if(river>.5 && uv.x<.036) col=mix(col,westBank(uv),islandWeight(uv.x));
     col=mix(col,vec3(.0026,.009,.030),smoothstep(.80,1.68,uv.y));
     if(river>.5){
       float angle=atan(place.x,-place.z);
-      float edge=smoothstep(.91,1.04,uv.x)+1.-smoothstep(-.12,.03,uv.x);
+      float edge=smoothstep(.91,1.04,uv.x);
       float facing=smoothstep(1.42,3.14159,abs(angle));
       float vCity=clamp(uv.y+.036*smoothstep(.22,.62,uv.y),.215,1.);
       float uCity=.046+.61*mirrored(.62*angle+.07);
@@ -102,6 +105,7 @@ const buildings =
 `;
 const water = (glints = '') =>
   common +
+  islandSource +
   `
   uniform float time;
   void main(){
@@ -119,6 +123,20 @@ const water = (glints = '') =>
     vec2 uv=vec2(mirrored(u+ripple*.006+chop*.003),.224-.037*pow(v,3.)+.004*chop);
     vec3 col=texture2D(plate,uv).rgb;
     vec3 reflected=texture2D(plate,vec2(mirrored(u+.006*ripple),.246+.018*abs(chop))).rgb;
+    if(u<.036){
+      float weight=1.-smoothstep(-.047,.036,u);
+      if(islandReady>.5){
+        float x=islandU(u+.005*ripple);
+        vec2 seaUV=vec2(x+.003*chop,.154-.130*pow(v,2.)+.004*chop);
+        float piers=smoothstep(0.,.089,x);
+        vec3 sea=texture2D(sidePlate,seaUV).rgb*vec3(.88,.89,.93);
+        col=mix(col,mix(vec3(.042,.054,.097),sea,piers),weight);
+        reflected=mix(reflected,texture2D(sidePlate,vec2(x,.173+.027*abs(chop))).rgb*piers,weight);
+      }else{
+        col=mix(col,vec3(.042,.054,.097),weight*.82);
+        reflected*=1.-weight;
+      }
+    }
     col=col*(1.+ripple*.21+chop*.28)+reflected*vec3(.102,.073,.057)*max(0.,.12+ripple+chop);
     ${glints}
     col*=1.-.5*smoothstep(.91,1.08,u);
@@ -166,6 +184,7 @@ export function locationSet(isRiver, plate, sidePlate = plate) {
   set.updateMatrixWorld(true);
   const uniforms = {
     sidePlate: { value: sidePlate },
+    islandReady: { value: 0 },
     plate: { value: plate },
     revised: { value: 0 },
     profile: { value: 0 },
@@ -234,7 +253,19 @@ export function locationSet(isRiver, plate, sidePlate = plate) {
     apron.name = 'apron';
     apron.visible = false;
     const river = plane(460, 212, water(), -0.64, -110, true);
-    background = { river, water };
+    // The hero can start without waiting for the western shore.
+    const ready = new T.TextureLoader()
+      .loadAsync(islandURL)
+      .then((map) => {
+        map.colorSpace = plate.colorSpace;
+        map.anisotropy = plate.anisotropy;
+        uniforms.sidePlate.value = map;
+        uniforms.islandReady.value = 1;
+      })
+      .catch(() => {
+        console.warn('Keeping the distant shoreline');
+      });
+    background = { river, water, ready };
   } else {
     plane(86, 0.965, barrier, 0.4825, -5.3, false);
     const edge = new T.Mesh(

@@ -1,3 +1,5 @@
+import edgeSource from './shaders/edge.glsl?raw';
+import rearSource from './shaders/rear.glsl?raw';
 import lacquerSource from './shaders/lacquer.glsl?raw';
 import terrace from './shaders/terrace.glsl?raw';
 import * as T from 'three';
@@ -14,7 +16,7 @@ const panelVertex = `
   }
 `;
 
-const lacquer = terrace + lacquerSource;
+const lacquer = terrace + rearSource + lacquerSource;
 
 export function widePaint(city) {
   return new T.ShaderMaterial({
@@ -140,8 +142,9 @@ export function detailScene(model, city, environment, refined = false) {
 }
 
 // A depth-aware gather preserves the sharp lens perimeter against the defocused skyline.
-export function focusPass() {
+export function focusPass(samples = 0) {
   const color = new T.WebGLRenderTarget(2, 2, {
+    samples,
     minFilter: T.LinearMipMapLinearFilter,
     generateMipmaps: true,
     colorSpace: T.SRGBColorSpace,
@@ -183,6 +186,7 @@ export function focusPass() {
       uniform float dolly;
       uniform vec2 principal;
       varying vec2 v;
+      ${samples ? '' : edgeSource}
       float circle(vec2 uv) {
         float z=texture2D(depth,uv).x;
         float invZ=mix(1./distances.x,1./distances.y,z);
@@ -194,7 +198,7 @@ export function focusPass() {
       void main(){
         float coc=circle(v)*strength;
         vec3 base=textureLod(picture,v,0.).rgb;
-        vec3 col=base;
+        vec3 col=${samples ? 'base' : 'smoothDeck(base,coc)'};
         // With full diffusion the spill replaces the entire depth gather.
         if(coc>.34 && dolly<.736){
           vec2 d=vec2(1.,0.);

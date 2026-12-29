@@ -292,5 +292,5 @@ export function createWideShots(
     }
     return renderer.compileAsync(list, camera, scene);
   }
-  return { renderWide, finale, prepare, rest };
+  return { renderWide, finale, prepare, rest, riverReady: waterfront.background.ready };
 }

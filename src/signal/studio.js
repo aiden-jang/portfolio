@@ -70,7 +70,12 @@ export async function studio(canvas, onAssetsReady) {
     }
   });
 
-  const passes = [focusPass(), focusPass()];
+  // Keep the additional color and depth samples off touch devices.
+  const samples =
+    matchMedia('(pointer: fine)').matches && !navigator.maxTouchPoints
+      ? Math.min(4, renderer.capabilities.maxSamples)
+      : 0;
+  const passes = [focusPass(samples), focusPass(samples)];
   // The two close-ups never overlap. Reuse the depth texture and mip chain at the cut.
   const wide = createWideShots(
     renderer,
@@ -149,6 +154,7 @@ export async function studio(canvas, onAssetsReady) {
     draw,
     prepareMacro,
     reserveFocus: (phone, w, h) => passes[Number(phone)].reserve(renderer, w, h),
+    riverReady: wide.riverReady,
     finale: wide.finale,
     rest: wide.rest,
     resize: (w, h) => renderer.setSize(w, h, false),

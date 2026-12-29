@@ -1,3 +1,5 @@
+import rear from './shaders/rear.glsl?raw';
+import lamp from './shaders/headlamp.glsl?raw';
 import fragmentShaderSource from './shaders/paint.glsl?raw';
 import waterfront from './shaders/waterfront.glsl?raw';
 import terrace from './shaders/terrace.glsl?raw';
@@ -15,7 +17,7 @@ const vertexShader = `
     gl_Position=projectionMatrix*viewMatrix*at;
   }
 `;
-const fragmentShader = waterfront + terrace + fragmentShaderSource;
+const fragmentShader = waterfront + terrace + rear + fragmentShaderSource;
 export function rosso(city, district) {
   return new T.ShaderMaterial({
     uniforms: { city: { value: city }, district: { value: district }, profile: { value: 0 } },
@@ -138,11 +140,20 @@ export function frontOptics(profile) {
   const group = new T.Group();
   const glass = new T.ShaderMaterial({
     uniforms: { profile },
-    vertexShader: `varying vec2 local;
-      void main(){local=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    vertexShader: `
+      varying vec2 local;
+      varying vec3 eye;
+      void main(){
+        local=uv*2.-1.;
+        vec4 center=modelMatrix*vec4(position,1.);
+        eye=normalize(cameraPosition-center.xyz)*mat3(modelMatrix);
+        gl_Position=projectionMatrix*viewMatrix*center;
+      }`,
     fragmentShader: `
       varying vec2 local;
+      varying vec3 eye;
       uniform float profile;
+      ${lamp}
       void main(){
         vec2 p=abs(local);
         float r=length(max(p-vec2(.85,.67),0.)*vec2(1.,.45));
@@ -153,17 +164,7 @@ export function frontOptics(profile) {
           float core=exp(-dot(p,p)*3.5);
           c=(vec3(.69,.397,.213)+vec3(2.62,1.96,1.39)*core)*facets;
         }else{
-          // The hot filament sits behind a fluted glass face and a darker gasket.
-          float phase = local.x*49.+local.y*.31;
-          float ribs = (.5+.5*cos(phase))*(1.-smoothstep(1.4,4.,fwidth(phase)));
-          vec2 film = local*vec2(2.92,2.24);
-          float bulb = exp(-dot(film,film));
-          float edge = smoothstep(.65,.975,max(p.x,p.y));
-          float reflector = (.59+.43*ribs)*(.54+.46*facets);
-          c=vec3(.54,.345,.183)*reflector*(1.-.55*smoothstep(.52,.98,p.y));
-          c+=vec3(1.98,1.54,1.06)*bulb*(.78+.32*ribs);
-          c+=vec3(.39,.306,.191)*exp(-abs(local.y+.49)*18.)*(.68+.32*ribs);
-          c*=1.-.58*edge;
+          c=reflector(local,normalize(eye));
         }
         c*=1.-.78*smoothstep(.06,.131,r);
         gl_FragColor=vec4(c,1.);
