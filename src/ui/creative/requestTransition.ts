@@ -24,9 +24,9 @@ function fill(
 }
 
 const traceInk = [
-  [159, 230, 212],
-  [159, 230, 212],
-  [159, 230, 212],
+  [160, 188, 251],
+  [160, 188, 251],
+  [160, 188, 251],
 ];
 
 function paint(ctx: CanvasRenderingContext2D, from: Box, to: Box, time: number) {
@@ -35,9 +35,12 @@ function paint(ctx: CanvasRenderingContext2D, from: Box, to: Box, time: number) 
     const t = step((time - 0.04 - (0.16 * index) / (requestTiles.length - 1)) / 0.68);
     const row = requestGrid[index];
     const wave = Math.sin(t * Math.PI) * lift * Math.sin(0.019 * index + 1);
+    const taper = step((t - 0.65) / 0.35);
     const points = tile.map((v, k) => {
-      const x = (row.x + (k === 1 || k === 2 ? row.width : 0)) / 960;
-      const y = (row.y + (k > 1 ? row.height : 0)) / 240;
+      const x =
+        (row.x + row.width / 2 + (k === 1 || k === 2 ? 1 : -1) * lerp(row.width / 2, 9, taper)) /
+        960;
+      const y = (row.y + row.height / 2 + (k > 1 ? 1 : -1) * lerp(row.height / 2, 6, taper)) / 240;
       return {
         x: lerp(from.left + v.x * from.width, to.left + x * to.width, t) + wave * 0.62,
         y: lerp(from.top + v.y * from.height, to.top + y * to.height, t) - wave,

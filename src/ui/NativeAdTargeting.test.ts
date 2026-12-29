@@ -17,7 +17,7 @@ beforeEach(async () => {
   await act(() =>
     root.render(createElement(CareerEvidence, { id: 'google-ad-manager-native-integration' })),
   );
-  [york, jersey] = host.querySelectorAll<HTMLButtonElement>(
+  [jersey, york] = host.querySelectorAll<HTMLButtonElement>(
     '[aria-label="Reader location"] button',
   );
 });
@@ -28,10 +28,13 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-it('applies one targeting rule to both the map pins and the location picker', async () => {
+it('applies the targeting rule directly from the two accessible map pins', async () => {
   const result = host.querySelector('[role="status"]')!;
   const paper = host.querySelector('[aria-label="Illustrative newsletter"]')!;
   const pin = host.querySelector<HTMLButtonElement>('[aria-label="Place reader in New Jersey"]')!;
+  expect(host.querySelectorAll('button')).toHaveLength(2);
+  expect(pin).toBe(jersey);
+  expect(pin.tabIndex).toBe(0);
   expect(york.getAttribute('aria-controls')).toBe(paper.id);
   expect(york.getAttribute('aria-pressed')).toBe('true');
   expect(result.textContent).toBe('Ad eligible');
@@ -40,7 +43,7 @@ it('applies one targeting rule to both the map pins and the location picker', as
   await act(() => pin.click());
   expect(jersey.getAttribute('aria-pressed')).toBe('true');
   expect(york.getAttribute('aria-pressed')).toBe('false');
-  expect(pin.getAttribute('aria-pressed')).toBe('true');
+  expect(pin.getAttribute('aria-controls')).toBe(paper.id);
   expect(result.textContent).toBe('Ad excluded');
   expect(host.textContent).toContain('New York only');
   expect(paper.textContent).not.toContain('Sponsored');
@@ -68,9 +71,9 @@ it('keeps focus on the selected location and leaves browser shortcuts available'
     expect(host.querySelector('[role="status"]')?.textContent).toBe('Ad excluded');
     await press('ArrowDown');
     expect(document.activeElement).toBe(york);
-    await press('End');
-    expect(document.activeElement).toBe(jersey);
     await press('Home');
+    expect(document.activeElement).toBe(jersey);
+    await press('End');
     expect(document.activeElement).toBe(york);
     expect(navigate).not.toHaveBeenCalled();
     await press('ArrowLeft', true);

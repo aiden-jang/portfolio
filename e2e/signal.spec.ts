@@ -20,7 +20,9 @@ for (const [width, height] of [
     await expect(page.locator('#meanTitle')).toBeInViewport();
     await page.getByRole('button', { name: 'EMSC', exact: true }).click();
     await expect(page.locator('.sounding output span')).toHaveText('71.0');
-    await page.getByRole('button', { name: /Matching reports.*Meanwhile case study/i }).click();
+    await page
+      .getByRole('button', { name: /One quake, two depths.*Meanwhile case study/i })
+      .click();
     await expect(page.locator('#story')).toBeVisible();
     await expect(page).toHaveURL(/\/work\/meanwhile\/\?agency=EMSC$/);
     const icon = page.locator('head link[rel=icon]').first();
@@ -36,7 +38,7 @@ for (const [width, height] of [
     await expect(page.locator('#iodTitle')).toBeInViewport();
     await page.locator('.undo').click();
     await expect(page.locator('.editor mark')).toBeHidden();
-    await expect(page.locator('.status')).toContainText('edit_reverted');
+    await expect(page.locator('.status')).toContainText('Agent notified');
     await page.locator('.undo').click();
     await expect(page.locator('.editor mark')).toBeVisible();
     await page.getByRole('button', { name: /How Undo works.*Iodine case study/i }).click();

@@ -109,7 +109,7 @@ for (const width of [2560, 1440, 1024, 768, 390, 375, 320]) {
       await expect(architecture.getByText('Before migration', { exact: true })).toBeInViewport();
       await expect(architecture.getByText('PostgreSQL', { exact: true })).toBeInViewport();
       const scale = architecture.getByRole('status');
-      await expect(scale).toContainText('45,000+ active publisher newsletters');
+      await expect(scale).toContainText('45,000+ active newsletters');
       await scale.scrollIntoViewIfNeeded();
       await expect(scale).toBeInViewport();
       await rewrite

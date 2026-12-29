@@ -69,7 +69,7 @@ const previews: Record<CaseId, Preview> = {
     shareTitle: 'Ad Slot Details · 120 requests became one · Aiden Jang',
     description: requestBatch.summary,
     image: '/projects/batch-requests.png',
-    alt: '120 individual requests become one batched request.',
+    alt: 'Ad Slot Details combines 120 separate calls into one request for every line item.',
   },
   meanwhile: {
     description: 'How meanwhile. matches two agencies’ earthquake reports and keeps both readings.',
@@ -83,48 +83,48 @@ const previews: Record<CaseId, Preview> = {
   'sponsorships-audience-extension-blackout-periods': {
     description:
       'A single sponsorship reaches up to 35 newsletters with individual targeting checks, a shared budget and scheduled ads.',
-    alt: 'A sponsorship calendar shows scheduled placements around a blackout day.',
+    alt: 'One booking branches out to 35 newsletter placements.',
   },
   'sales-pricing': {
     description:
       'Sponsorship Sales Pricing supports flat fees, cost per drop and CPM while keeping commercial terms separate from ad delivery.',
-    alt: 'Sponsorship Sales Pricing flowing from commercial terms to the Reporting export.',
+    alt: 'Four newsletter sends reach 80,000 impressions for $800.',
   },
   liveslides: {
     description:
       'LiveClicker turns images into animated newsletter ads. If an upload redirects, the client retries with a fresh URL.',
-    alt: 'LiveSlides GIF generation and creative preview, with illustrated video frames.',
+    alt: 'A file upload branches into a regional redirect and a retry.',
   },
   cerberus: {
     description:
       'Cerberus links XML export history to ad-serving tests so engineers can trace a missing ad and reuse earlier scans.',
-    alt: 'A Cerberus illustration connects XML exports, entity history, and an ad-serving test.',
+    alt: 'A timeline of four XML exports shows that the ad was paused at 09:15.',
   },
   'google-ad-manager-native-integration': {
     description:
       'See how location targeting in Google Ad Manager changes what readers in New York and New Jersey see.',
-    alt: 'A map pin on the New York side of the Hudson illustrates location targeting.',
+    alt: 'The reader location is highlighted in New York across the Hudson from New Jersey.',
   },
   'monolith-django-rest-react-rewrite': {
     description:
       'Sponsorship inventory moves to the campaign while line items keep their targeting and the ad export keeps working.',
     image: '/projects/sponsorship-inventory-share.jpg',
-    alt: 'Sponsorship inventory migration across the campaign editor, API, and database.',
+    alt: 'One line item inherits Daybreak inventory. Another overrides it with Evening.',
   },
   'creative-mapping-v2': {
     description:
       'Move an ad from a banner into a newsletter story and follow the placement rule from the editor to XML delivery.',
-    alt: 'An illustrated sunset advertisement is selected inside a newsletter.',
+    alt: 'A placement rule connects the creative to the top banner of a newsletter.',
   },
   'publisher-account-migrations': {
     description:
       '13 publisher migrations, each with one transaction to move inventory, campaigns and permissions together.',
-    alt: 'An arrow shows a failed migration rolling back to the source account.',
+    alt: 'Inventory, campaigns and permissions move together between publisher accounts.',
   },
   'agentic-ai-playwright-framework': {
     description:
       'See how Playwright agents plan, write and repair automated tests when a publisher interface changes.',
-    alt: 'A repaired Playwright test passes after a button label changes.',
+    alt: 'The repaired test locates the renamed Save changes button and checks the result.',
   },
 };
 

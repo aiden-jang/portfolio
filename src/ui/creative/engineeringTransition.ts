@@ -15,7 +15,7 @@ function readPoster(destination: string) {
   if (!svg) return;
   const box = svg.getBoundingClientRect();
   if (!box.width || box.bottom <= 0 || box.top >= innerHeight) return;
-  const layers = [...svg.querySelectorAll<SVGGElement>('[data-slot]')].map(measure);
+  const layers = [...svg.querySelectorAll<SVGGraphicsElement>('[data-slot]')].map(measure);
   if (layers.some((layer) => !layer.width)) return;
   return { svg, box, layers };
 }
@@ -25,17 +25,10 @@ function readDiagram(migration: boolean) {
   if (!diagram) return;
   const box = diagram.getBoundingClientRect();
   if (!box.width || box.bottom <= 0 || box.top >= innerHeight) return;
-  const nodes = migration
-    ? Array.from(document.querySelectorAll('.migration-diagram > g[transform] > g[transform]'))
-    : ['.rewrite-form', '.rewrite-service', '.rewrite-storage'].map((s) =>
-        diagram.querySelector(s),
-      );
-  if (migration && nodes.length !== 6) return;
-  if (!nodes.every((node): node is Element => !!node)) return;
+  const nodes = Array.from(diagram.querySelectorAll('[data-terminal]'));
+  if (nodes.length !== (migration ? 6 : 3)) return;
   const points = nodes.map(measure);
-  if (points.some((p) => !p.width)) return;
-  // The source/destination columns are painted bottom first. Pair the two plates of each row.
-  return migration ? [2, 5, 1, 4, 0, 3].map((i) => points[i]) : points;
+  return points.every((point) => point.width) ? points : undefined;
 }
 
 type Poster = NonNullable<ReturnType<typeof readPoster>>;
@@ -45,7 +38,7 @@ function animate(poster: Poster, target: Point[], reverse: boolean, migration: b
   const { box, svg, layers } = poster;
   const art = svg.cloneNode(true) as SVGSVGElement;
   const guides = art.querySelector<SVGGElement>('.engineering-guides')!;
-  const units = 660 / box.width;
+  const units = svg.viewBox.baseVal.width / box.width;
   const paths = Array.from(art.querySelectorAll<SVGGElement>('[data-slot]'), (node, j) => {
     const slot = Number(node.dataset.slot);
     const i = migration ? Math.floor(slot / 2) : slot;
@@ -72,8 +65,6 @@ function animate(poster: Poster, target: Point[], reverse: boolean, migration: b
   layer.className = 'engineering-transfer';
   layer.setAttribute('aria-hidden', 'true');
   if (svg.isConnected) {
-    // During a return the mounted artwork already supplies the gradient definitions.
-    art.querySelector('defs')?.remove();
     svg.style.visibility = 'hidden';
   }
   Object.assign(art.style, {
@@ -102,7 +93,7 @@ function animate(poster: Poster, target: Point[], reverse: boolean, migration: b
     const elapsed = Math.max(0, (now - start) / 1100);
     if (elapsed >= 1) return cleanup();
     const t = reverse ? 1 - elapsed : elapsed;
-    layer.style.backgroundColor = 'rgba(14,17,20,' + (1 - ramp(elapsed, 0.34, 0.97)) + ')';
+    layer.style.backgroundColor = 'rgba(5,12,24,' + (1 - ramp(elapsed, 0.34, 0.97)) + ')';
     guides.style.opacity = String(1 - ramp(t, 0, 0.36));
     paths.forEach((draw) => draw(t));
     timer = requestAnimationFrame(tick);

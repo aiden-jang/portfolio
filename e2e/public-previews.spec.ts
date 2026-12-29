@@ -72,7 +72,7 @@ test('shared pages publish their own cards without JavaScript', async ({ page })
         await expect(page.getByRole('img', { name: /Upload redirected/ })).toBeVisible();
         await expect(page.getByRole('button', { name: 'Request fresh URL' })).toBeDisabled();
         await expect(
-          page.getByRole('heading', { name: 'Retrying a redirected upload.' }),
+          page.getByRole('heading', { name: 'LiveClicker', level: 1, exact: true }),
         ).toBeVisible();
         await expect(
           page.getByRole('heading', { name: 'Recovering from upload redirects' }),

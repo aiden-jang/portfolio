@@ -1,5 +1,57 @@
 import { test, expect } from '@playwright/test';
 
+test.describe('closing the project list after a mobile page transition', () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  });
+
+  test('Engineering defers the 3D studio until the collection closes', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const studio: string[] = [];
+    page.on('request', (request) => {
+      if (/\/assets\/studio-.*\.js|\/models\/ferrari-f120-f40\.glb/.test(request.url()))
+        studio.push(request.url());
+    });
+    await page.goto('/#engineering');
+    const panel = page.getByRole('dialog', { name: 'Engineering work' });
+    await expect(panel.locator('a.experience-outcome')).toHaveCount(10);
+    await panel.getByRole('button', { name: 'Next preview' }).tap();
+    expect(studio).toEqual([]);
+    await panel.getByRole('button', { name: 'Close' }).tap();
+    await expect(panel).toBeHidden();
+    await page.locator('.last').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
+    await expect.poll(() => studio.length).toBeGreaterThan(0);
+  });
+
+  for (const slug of ['iodine', 'meanwhile']) {
+    test(slug + ' returns to a usable Work section', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.goto('/work/' + slug + '/');
+      await page.locator('#story .all-work').first().tap();
+      const panel = page.getByRole('dialog', { name: 'All projects' });
+      await expect(panel.locator('.index-project')).toHaveCount(9);
+      const opener = page.locator('.indexLink');
+      await expect(opener).toBeInViewport();
+      const offset = await page.evaluate(() => scrollY);
+      await panel.evaluate((el) => el.scrollTo({ top: el.scrollHeight, behavior: 'instant' }));
+      await expect.poll(() => panel.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+      await panel.getByRole('button', { name: 'Close' }).tap();
+      await expect(panel).toBeHidden();
+      await expect(page).toHaveURL('/?start=work');
+      await expect(opener).toBeFocused();
+      await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(offset, 0);
+      await opener.tap();
+      await expect(panel).toBeVisible();
+      await page.goBack();
+      await expect(panel).toBeHidden();
+      await expect(opener).toBeFocused();
+    });
+  }
+});
+
 for (const width of [390, 1440]) {
   test('the former Work page opens the Signal collection at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });

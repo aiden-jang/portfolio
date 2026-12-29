@@ -39,29 +39,31 @@ function advance() {
 
 it('previews the recorded quake on hover and cancels a passing pointer', () => {
   const button = render('meanwhile');
+  expect(button.getAttribute('aria-describedby')).toBe('preview-quake');
   point(button, 'pointerover', 'mouse');
   point(button, 'pointerout', 'mouse');
   advance();
-  expect(button.textContent).toContain(kamchatkaExample.date);
+  expect(host.textContent).toContain(kamchatkaExample.date);
   point(button, 'pointerover', 'mouse');
   advance();
   const source = kamchatkaExample.sources[0];
-  expect(button.textContent).toContain(source.depthKm.toFixed(1) + ' km deep · ' + source.name);
+  expect(host.textContent).toContain(source.depthKm.toFixed(1) + ' km deep · ' + source.name);
   point(button, 'pointerout', 'mouse');
-  expect(button.textContent).toContain(kamchatkaExample.date);
+  expect(host.textContent).toContain(kamchatkaExample.date);
 });
 
 it('reveals a preview with keyboard focus and leaves focus in place on Escape', () => {
   const button = render('iodine');
+  expect(button.getAttribute('aria-describedby')).toBe('preview-edit');
   act(() => button.focus());
-  expect(button.textContent).toContain('Restored');
+  expect(host.textContent).toContain('Restored');
   act(() => {
     button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   });
-  expect(button.textContent).toContain('Agent edit');
+  expect(host.textContent).toContain('Agent edit');
   expect(document.activeElement).toBe(button);
   act(() => button.click());
-  expect(button.textContent).toContain('Restored');
+  expect(host.textContent).toContain('Restored');
 });
 
 it('undoes only the recorded Iodine change on a tap, then replays it', () => {
@@ -74,7 +76,7 @@ it('undoes only the recorded Iodine change on a tap, then replays it', () => {
     act(() => button.click());
     advance();
   };
-  const line = () => button.querySelector('code')?.textContent;
+  const line = () => host.querySelector('code')?.textContent;
   expect(line()).toBe(example.after.split('\n')[1].trim());
   tap();
   expect(line()).toBe(example.restored.split('\n')[1].trim());

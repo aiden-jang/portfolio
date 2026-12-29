@@ -192,12 +192,14 @@ dialog p {
   gap: 2.65vw;
 }
 .aj {
-  display: inline-block;
-  font:
-    860 3.25vw/1 Geist,
-    sans-serif;
-  letter-spacing: -0.12em;
-  transform: skewX(-13deg);
+  display: flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+.aj .aj-mark {
+  display: block;
+  width: clamp(43px, 4.45vw, 70px);
 }
 .site h1,
 .site h2,

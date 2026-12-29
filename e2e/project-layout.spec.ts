@@ -68,7 +68,7 @@ for (const width of [1440, 1024, 768, 390, 375, 320]) {
       await expect(
         page.getByRole('button', { name: preview + ' — ' + title, exact: true }),
       ).toBeVisible();
-      const titleLink = page.getByRole('link', { name: title + ' — Case study', exact: true });
+      const titleLink = page.getByRole('link', { name: title + ' Case study', exact: true });
       await expect(titleLink).toHaveAttribute('href', destination);
       await expect(titleLink.getByText('Case study', { exact: true })).toBeVisible();
     }
@@ -161,17 +161,17 @@ test('Work previews respond to hover, keyboard focus and Escape without changing
   await page.goto('/work/#projects-heading');
   const quake = page.locator('.index-project-meanwhile').getByRole('button');
   await quake.hover();
-  await expect(quake).toContainText('54.7 km deep · USGS');
+  await expect(quake.locator('..')).toContainText('54.7 km deep · USGS');
   await page.mouse.move(0, 0);
-  await expect(quake).toContainText('17 Aug 2026');
+  await expect(quake.locator('..')).toContainText('17 Aug 2026');
   const editor = page.locator('.index-project-iodine').getByRole('button');
   await page.getByRole('link', { name: 'Open app — meanwhile.', exact: true }).focus();
   await page.keyboard.press('Tab');
   await expect(editor).toBeFocused();
-  await expect(editor).toContainText('Restored');
+  await expect(editor.locator('..')).toContainText('Restored');
   await page.keyboard.press('Escape');
   await expect(editor).toBeFocused();
-  await expect(editor).toContainText('Agent edit');
+  await expect(editor.locator('..')).toContainText('Agent edit');
   await expect(page).toHaveURL(/\/#projects$/);
 });
 

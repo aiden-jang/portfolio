@@ -1,52 +1,113 @@
-.engineering-case #demo .batch-case-opening {
-  margin: 0 auto;
-  padding: clamp(14px, 2.3vw, 36px) 0;
-  border-block: 1px solid var(--opening-border);
-  color: #f6f2eb;
-  font: 460 clamp(16px, 1.35vw, 20px)/1.45 var(--font-display);
+.batch-case-opening {
+  color: var(--chalk);
+  font: 430 clamp(16px, 1.52vw, 23px)/1.28 var(--font-display);
+  letter-spacing: -0.035em;
 }
 .batch-case-opening p {
   margin: 0;
 }
 .batch-case-opening strong {
-  font: 460 clamp(52px, 7vw, 118px)/1 var(--font-display);
-  letter-spacing: -0.065em;
-  margin-right: 0.08em;
+  font: 445 clamp(60px, 6.92vw, 116px)/1 var(--font-display);
+  letter-spacing: -0.07em;
+  margin-right: 0.075em;
 }
-.batch-case-opening .request-grid {
-  display: block;
-  width: 100%;
-  height: clamp(80px, 10vw, 144px);
-  margin: clamp(16px, 2vw, 30px) 0;
-  fill: var(--case-tone);
+.batch-field {
+  position: relative;
+  margin: 0 auto clamp(25px, 3vw, 50px);
 }
-.batch-case-opening[data-batched='true'] rect:not(:first-child) {
-  opacity: 0.12;
+.batch-field svg.request-grid {
+  position: absolute;
+  top: 27.65%;
+  left: 53%;
+  width: 44.3%;
+  height: 50.6%;
+  fill: #a0bcfb;
+  filter: drop-shadow(0 0 3px #5283ce83);
 }
-.batch-case-opening div,
-.batch-case-opening button {
+.batch-field .batch-single {
+  opacity: 0;
+}
+.batch-case-opening[data-batched='true'] {
+  & .batch-single {
+    opacity: 1;
+  }
+  & .batch-multiple {
+    opacity: 0.15;
+  }
+  & .request-grid rect {
+    fill: #ff9a66;
+  }
+  & .request-grid {
+    filter: drop-shadow(0 0 4px #ff5719a3);
+  }
+}
+.batch-field span {
+  position: absolute;
+  bottom: 0;
+  font: 425 clamp(11px, 0.89vw, 14px)/1.25 var(--font-mono);
+  color: var(--silver);
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+.batch-field span:first-of-type {
+  left: 8.3%;
+  transform: translateX(-44%);
+}
+.batch-field span:last-child {
+  left: 75%;
+  transform: translateX(-50%);
+}
+.batch-response {
   display: flex;
   align-items: center;
-  gap: 10px;
-}
-.batch-case-opening div {
   justify-content: space-between;
-  flex-wrap: wrap;
+  gap: 12px;
+  border-top: 1px solid var(--hairline);
+  padding-top: 12px;
 }
-.batch-case-opening small {
-  color: #c6ced7;
-  font-size: 14px;
-}
-.batch-case-opening button {
-  color: var(--case-tone);
+.batch-response button {
+  display: flex;
+  align-items: center;
   min-height: 44px;
+  flex-shrink: 0;
+  gap: 10px;
+  letter-spacing: -0.026em;
+  color: inherit;
+  font-size: clamp(15px, 1.25vw, 19px);
+  text-align: left;
 }
-.batch-case-opening button svg {
-  width: 20px;
-  height: 20px;
+.batch-response button:hover {
+  color: #ff9679;
+}
+.batch-response svg {
+  width: 1.15em;
+  height: 1.15em;
+  color: var(--signal);
+  flex: none;
+}
+.batch-response small {
+  font: 405 clamp(13px, 1vw, 16px)/1.4 var(--font-display);
+  color: var(--silver);
+  letter-spacing: -0.018em;
+  text-align: right;
+}
+@media (max-width: 520px) {
+  .batch-response small {
+    max-width: 15ch;
+  }
+  .batch-response button {
+    gap: 6px;
+  }
+  .batch-field {
+    margin-top: 14px;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .request-grid rect {
-    transition: opacity 0.32s ease;
+  .batch-multiple,
+  .batch-single {
+    transition: opacity 0.58s ease;
+  }
+  .batch-field rect {
+    transition: fill 0.42s ease;
   }
 }

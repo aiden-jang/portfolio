@@ -174,3 +174,32 @@ body .request-transfer {
     opacity: 0;
   }
 }
+
+.project-continuation a {
+  border-block: 1px solid #ffffff2e;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(28px, 4vw, 64px) 0;
+  color: var(--case-tone, #ffbd95);
+  font: 500 clamp(14px, 1.2vw, 18px)/1.2 var(--font-display);
+  text-decoration: none;
+}
+.project-continuation strong {
+  color: #fff7e9;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: clamp(21px, 3.6vw, 48px);
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+  font-weight: 470;
+}
+.project-continuation svg {
+  width: 0.82em;
+  height: 0.82em;
+}
+.project-continuation a:hover strong {
+  color: inherit;
+}

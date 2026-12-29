@@ -74,8 +74,13 @@ function ProjectCase({
   const shareUrl = new URL(evidenceHref(id, evidenceState, pathname), origin).href;
   const browserUrl = root === pathname ? storyHref(id, evidenceState, pathname) : shareUrl;
   useEffect(() => {
-    document.title = story.title + ' | Aiden Jang';
-  }, [story.title]);
+    const label = fromProject
+      ? id === 'iodine'
+        ? 'Command approvals'
+        : 'Matching rules'
+      : story.title;
+    document.title = label + ' | Aiden Jang';
+  }, [story.title, id, fromProject]);
   useEffect(() => {
     history.replaceState(history.state, '', browserUrl);
     setShare('idle');
@@ -87,6 +92,7 @@ function ProjectCase({
     event.preventDefault();
     returnToPortfolio();
   };
+  const deepDive = id === 'iodine' ? <ScopedApprovals /> : <QuakeWalkthrough />;
   const shareControl = (
     <div className="creative-case-share">
       <button type="button" onClick={() => void copyText(shareUrl).then(setShare)}>
@@ -107,6 +113,7 @@ function ProjectCase({
     <IodineSession.Provider value={{ phase, setPhase }}>
       <CasePageFrame
         id={id}
+        continuation={fromProject}
         backLabel={fromProject ? 'Overview' : fromIndex ? collectionLabel : 'Portfolio'}
         backHref={fromProject ? '/work/' + id + '/' : fromIndex ? workIndex : root + section}
         onBack={
@@ -122,15 +129,17 @@ function ProjectCase({
               : returnClick
         }
       >
-        {id === 'meanwhile' ? (
-          <QuakeCaseOpening agency={agency} onSelect={setAgency} frame={frame} />
-        ) : (
-          <IodineCaseOpening
-            role={story.role}
-            restored={phase === 'restored'}
-            onToggleEdit={() => setPhase(phase === 'restored' ? 'edited' : 'restored')}
-          />
-        )}
+        {!fromProject &&
+          (id === 'meanwhile' ? (
+            <QuakeCaseOpening agency={agency} onSelect={setAgency} frame={frame} />
+          ) : (
+            <IodineCaseOpening
+              role={story.role}
+              restored={phase === 'restored'}
+              onToggleEdit={() => setPhase(phase === 'restored' ? 'edited' : 'restored')}
+            />
+          ))}
+        {fromProject && deepDive}
         {id === 'iodine' ? (
           <div className="iodine-recording-tools">
             <details className="iodine-case-screenshot">
@@ -142,11 +151,10 @@ function ProjectCase({
         ) : (
           shareControl
         )}
-        {id === 'iodine' && <ScopedApprovals />}
-        {id === 'meanwhile' && <QuakeWalkthrough />}
+        {!fromProject && deepDive}
         <WorkStory item={item} />
         <WorkStoryEnding item={item} compact />
-        <NextCase id={id} href={next} onClick={onNextCase} />
+        <NextCase id={id} href={next} onClick={onNextCase} continuation={fromProject} />
         <footer className="creative-case-footer">
           <a href={root + section} onClick={returnClick}>
             <ControlIcon name="arrow" /> Portfolio

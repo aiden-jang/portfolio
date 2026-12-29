@@ -4,8 +4,7 @@
   border: 0;
   -webkit-font-smoothing: antialiased;
 }
-.engineering-handoff::before,
-.engineering-handoff::after {
+.engineering-handoff::before {
   content: '';
   position: absolute;
   inset: 0 calc(50% - 50vw);
@@ -13,16 +12,10 @@
   z-index: -1;
 }
 .engineering-handoff::before {
-  background:
-    radial-gradient(ellipse at 69% 25%, #285f5c66, transparent 44%),
-    radial-gradient(ellipse at 64% 134%, #60361c60, transparent 50%),
-    linear-gradient(118deg, #121d20, #0e161c 58%, #101e24);
-  border-block: 1px solid #c1f6ff27;
+  background: radial-gradient(ellipse at 70% 32%, #132849, transparent 65%), #070f1f;
+  border-block: 1px solid #b6cdff28;
 }
-.engineering-handoff::after {
-  background: radial-gradient(circle, #f5e9ba44 0.95px, transparent 1.2px) 50% 50% / 20px 20px;
-  mask-image: linear-gradient(90deg, transparent 26%, #000 71%, transparent 102%);
-}
+
 .creative-case-next.engineering-handoff > a {
   min-height: clamp(320px, 31vw, 402px);
   display: grid;
@@ -62,23 +55,14 @@
   vertical-align: middle;
   margin-top: 28px;
 }
-.engineering-handoff[data-next='publisher-account-migrations'] {
-  &::before {
-    background:
-      radial-gradient(ellipse at 75% 30%, #4048785e, transparent 47%),
-      radial-gradient(ellipse at 51% 120%, #311d2d95, transparent 52%),
-      linear-gradient(118deg, #191921, #111321 53%, #171a23);
-  }
-  .request-preview-copy small {
-    color: #cec7e5;
-  }
-  .request-preview-action {
-    background: #d6cefd;
-    color: #17162c;
-  }
-  .request-preview-copy > span:not(.request-preview-action) {
-    color: #d4d2e2;
-  }
+.engineering-handoff .request-preview-copy .request-preview-action {
+  background: none;
+  color: #fff9ed;
+  padding: 0;
+  min-height: 44px;
+  border: 0;
+  border-bottom: 1px solid #ff7750;
+  border-radius: 0;
 }
 .engineering-handoff a:is(:hover, :focus-visible) .request-preview-action {
   filter: brightness(1.09);
@@ -122,7 +106,7 @@
   inset: 0;
   z-index: 100;
   pointer-events: none;
-  background: #0e1114;
+  background: #050c18;
 }
 .engineering-transfer .engineering-preview-art {
   position: absolute;

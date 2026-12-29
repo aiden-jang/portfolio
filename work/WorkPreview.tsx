@@ -90,58 +90,59 @@ export function WorkPreview({ id }: { id: 'meanwhile' | 'iodine' }) {
       : 'Undo change';
 
   return (
-    <button
-      type="button"
-      className="index-project-cover index-preview"
-      data-work-row={'cover-' + id}
-      data-active={active || undefined}
-      aria-label={action + (globe ? ' — meanwhile.' : ' — Iodine')}
-      aria-describedby={globe ? 'preview-quake' : 'preview-edit'}
-      onPointerEnter={(event) => {
-        if (event.pointerType !== 'mouse') return;
-        clearHover();
-        timer.current = window.setTimeout(
-          () => setState((current) => (current === 'idle' ? 'hover' : current)),
-          150,
-        );
-      }}
-      onPointerLeave={() => {
-        clearHover();
-        setState((current) => (current === 'hover' ? 'idle' : current));
-      }}
-      onPointerDown={clearHover}
-      onFocus={(event) => {
-        if (event.currentTarget.matches(':focus-visible'))
-          setState((current) => (current === 'pinned' ? current : 'focus'));
-      }}
-      onBlur={() => setState((current) => (current === 'focus' ? 'idle' : current))}
-      onClick={() => {
-        clearHover();
-        setState(active ? 'idle' : 'pinned');
-      }}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && active) {
-          event.preventDefault();
-          clearHover();
-          setState('idle');
-        }
-      }}
-    >
+    <div className="index-project-cover index-preview" data-active={active || undefined}>
       {globe ? <QuakePreview active={active} /> : <EditPreview active={active} />}
-      <span className="preview-action">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          {globe ? (
-            <>
-              <circle cx="12" cy="12" r="8" />
-              <circle cx="12" cy="12" r="2" fill="currentColor" />
-              <path d="M12 1v5M12 18v5M1 12h5M18 12h5" />
-            </>
-          ) : (
-            <path d="M9 3 3 9l6 6M3 9h11a6 6 0 0 1 0 12h-2" />
-          )}
-        </svg>
-        {action}
-      </span>
-    </button>
+      <button
+        type="button"
+        className="cover-trigger"
+        data-work-row={'cover-' + id}
+        aria-label={action + (globe ? ' — meanwhile.' : ' — Iodine')}
+        aria-describedby={globe ? 'preview-quake' : 'preview-edit'}
+        onPointerEnter={(event) => {
+          if (event.pointerType !== 'mouse') return;
+          clearHover();
+          timer.current = window.setTimeout(
+            () => setState((current) => (current === 'idle' ? 'hover' : current)),
+            150,
+          );
+        }}
+        onPointerLeave={() => {
+          clearHover();
+          setState((current) => (current === 'hover' ? 'idle' : current));
+        }}
+        onPointerDown={clearHover}
+        onFocus={(event) => {
+          if (event.currentTarget.matches(':focus-visible'))
+            setState((current) => (current === 'pinned' ? current : 'focus'));
+        }}
+        onBlur={() => setState((current) => (current === 'focus' ? 'idle' : current))}
+        onClick={() => {
+          clearHover();
+          setState(active ? 'idle' : 'pinned');
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && active) {
+            event.preventDefault();
+            clearHover();
+            setState('idle');
+          }
+        }}
+      >
+        <span className="preview-action">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            {globe ? (
+              <>
+                <circle cx="12" cy="12" r="8" />
+                <circle cx="12" cy="12" r="2" fill="currentColor" />
+                <path d="M12 1v5M12 18v5M1 12h5M18 12h5" />
+              </>
+            ) : (
+              <path d="M9 3 3 9l6 6M3 9h11a6 6 0 0 1 0 12h-2" />
+            )}
+          </svg>
+          {action}
+        </span>
+      </button>
+    </div>
   );
 }

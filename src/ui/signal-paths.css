@@ -1,0 +1,30 @@
+.path-field {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.path-current {
+  stroke-dasharray: 1.4 100;
+  opacity: 0.85;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .path-current {
+    animation: current-run 4.5s cubic-bezier(0.35, 0, 0.5, 1) infinite;
+  }
+}
+@keyframes current-run {
+  0% {
+    stroke-dashoffset: 2;
+    opacity: 0;
+  }
+  12%,
+  75% {
+    opacity: 1;
+  }
+  90%,
+  100% {
+    stroke-dashoffset: -99;
+    opacity: 0;
+  }
+}

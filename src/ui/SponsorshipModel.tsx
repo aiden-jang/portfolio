@@ -1,6 +1,6 @@
-import './arrow.css';
+import { fan } from './engineeringPaths';
+import { Beacon, Field, Threads } from './SignalPaths';
 import { Fragment, useId, useState, type KeyboardEvent } from 'react';
-import { SponsorshipLandscape } from './SponsorshipLandscape';
 import './sponsorship-model.css';
 
 const newsletters = ['Daybreak', 'Evening'];
@@ -14,62 +14,61 @@ function toggle(values: boolean[], index: number) {
   return values.map((value, i) => (i === index ? !value : value));
 }
 
-function IssuePreview({
+const destinations = Array.from({ length: 35 }, (_, i) => {
+  const a = (i - 17) * 0.065;
+  return { x: Math.round(362 + 244 * Math.cos(a)), y: Math.round(185 + 196 * Math.sin(a)) };
+});
+const paths = fan(35, (t, i) => {
+  const { x, y } = destinations[i];
+  return (
+    'M92 185 C' +
+    Math.round(290 + 108 * t) +
+    ' ' +
+    Math.round(185 + 36 * t) +
+    ' ' +
+    Math.round(x - 195) +
+    ' ' +
+    y +
+    ' ' +
+    x +
+    ' ' +
+    y
+  );
+});
+
+function Reach({
+  id,
   name,
   date,
   live,
-  id,
 }: {
+  id: string;
   name: string;
   date: string;
   live: boolean;
-  id: string;
 }) {
   return (
-    <div className="sch-paper" id={id}>
-      <div className="sch-mast">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 50 38"
-          fill="currentColor"
-          stroke="currentColor"
-          strokeWidth="2.5"
-        >
-          <path
-            fill="none"
-            d="M1 26h48M5 31h40M13 36h24M25 1v7M12 4l4 7M4 12l6 5M0 20l7 1M38 4l-4 7M46 12l-6 5M50 20l-7 1"
-          />
-          <path d="M12 25a13 13 0 0 1 26 0Z" />
-        </svg>
-        <span>{name}</span>
-        <small>{date}</small>
-      </div>
-      <div className="sch-print">
-        <SponsorshipLandscape />
-        <div className="sch-inset">
-          <small>{live ? 'Vale Rail' : 'Field report'}</small>
-          <span>
-            {live ? (
-              <>
-                Take the
-                <br />
-                long way.
-              </>
-            ) : (
-              <>
-                Into the
-                <br />
-                valley.
-              </>
-            )}
-          </span>
-        </div>
-      </div>
-      <div className="sch-credit">
-        <span>{live ? 'Sponsored by Vale Rail' : 'From the travel desk'}</span>
+    <div
+      id={id}
+      className="sch-reach"
+      role="img"
+      aria-label="One booking can reach up to 35 newsletters"
+    >
+      <Field name="booking">
+        <Threads name="booking" paths={paths} tone={live ? 'ember' : 'ice'} trail={live} />
+        <Beacon name="booking" x={92} y={185} size={112} tone={live ? 'ember' : 'ice'} />
+        {destinations.map(({ x, y }, i) => (
+          <g key={i}>
+            <circle cx={x} cy={y} r="3.1" fill={live ? '#ffb78a' : '#95b6ed'} />
+            {live && <circle cx={x} cy={y} r="14" fill="url(#booking-light-ember)" opacity=".72" />}
+          </g>
+        ))}
+      </Field>
+      <div className="sch-caption">
         <span>
-          {live ? 'Explore routes' : 'Read the story'} <i aria-hidden="true" data-arrow="out" />
+          {name} <i /> {date}
         </span>
+        <span>{live ? 'Sponsored by Vale Rail' : 'Field report'}</span>
       </div>
     </div>
   );
@@ -111,11 +110,8 @@ export function SponsorshipModel() {
 
   return (
     <section className="sch-stage" aria-label="Vale Rail example schedule" data-live={live}>
+      <Reach id={previewId} name={name} date={date} live={live} />
       <div className="sch-editor">
-        <div className="sch-label">
-          <b>Choose an issue</b>
-          <small>Sample week</small>
-        </div>
         <div
           className="sch-grid"
           role="group"
@@ -154,20 +150,6 @@ export function SponsorshipModel() {
             </Fragment>
           ))}
         </div>
-        <div className="sch-legend" aria-hidden="true">
-          <span>
-            <i className="sch-sample" data-state="booked" />
-            Scheduled
-          </span>
-          <span>
-            <i className="sch-sample" data-state="blocked" />
-            Blackout
-          </span>
-          <span>
-            <i className="sch-sample" />
-            Open
-          </span>
-        </div>
         <div className="sch-actions">
           <button
             type="button"
@@ -205,7 +187,6 @@ export function SponsorshipModel() {
                 : 'No ad scheduled for ' + name + ' on ' + date + '.'}
         </div>
       </div>
-      <IssuePreview id={previewId} name={name} date={date} live={live} />
     </section>
   );
 }

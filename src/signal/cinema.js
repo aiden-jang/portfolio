@@ -92,6 +92,11 @@ if (!reduced.matches) {
   if (!section) load();
 } else status3D('Reduced motion');
 
+// A direct Engineering link places the waterfront just below the dialog.
+// Wait until the reader leaves the collection before warming the 3D scene.
+function ensureStudio() {
+  if (active && !setup && !reduced.matches && (hero || near)) load();
+}
 function start() {
   if (!scheduled && active && !document.hidden && studio) scheduled = requestAnimationFrame(paint);
 }
@@ -113,7 +118,8 @@ function watchBudget(now) {
 let staging = false;
 let stageHeight = 0;
 async function stageGarage() {
-  if (staging || !studio || surface.currentSurface() === final || reduced.matches) return;
+  if (!active || staging || !studio || surface.currentSurface() === final || reduced.matches)
+    return;
   staging = true;
   await checkpoint();
   staging = false;
@@ -234,7 +240,7 @@ export function syncCinema(showHero, showFinal, progress, pose) {
     (surface.buffered && near && stageHeight !== final.parentElement.clientHeight);
   if (moved) dirty = true;
   if (preview && !hero && !near) stageGarage();
-  if (!studio && !failed && !reduced.matches && (hero || near)) load();
+  ensureStudio();
   if (((hero && pose) || (preview && near && moved)) && studio && active && !document.hidden) {
     if (scheduled) cancelAnimationFrame(scheduled);
     paint(performance.now());
@@ -243,6 +249,7 @@ export function syncCinema(showHero, showFinal, progress, pose) {
 export function pauseForLayer(value) {
   active = !value;
   last = 0;
+  ensureStudio();
   refresh();
 }
 document.addEventListener('visibilitychange', () => {
@@ -267,6 +274,6 @@ reduced.addEventListener('change', () => {
     delete intro.dataset.cut;
   }
 
-  if (!reduced.matches && (hero || near)) load();
+  ensureStudio();
   refresh();
 });

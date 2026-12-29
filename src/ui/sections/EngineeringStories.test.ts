@@ -45,7 +45,11 @@ it('keeps every engineering story in order and opens the batching overview from 
   expect(render(false).map((link) => storyAtLocation(link))).toEqual([...lane.slice(1), lane[0]]);
   const pages = render(true);
   expect(pages.map((link) => link.pathname)).toEqual(
-    lane.map((id) => {
+    [
+      lane[0],
+      'monolith-django-rest-react-rewrite',
+      ...lane.slice(1).filter((id) => id !== 'monolith-django-rest-react-rewrite'),
+    ].map((id) => {
       if (!(id in caseSlugs)) throw new Error('Unknown story ' + id);
       const slug = caseSlugs[id as keyof typeof caseSlugs];
       return (slug === 'request-batching' ? '/work/' : '/cases/') + slug + '/';
@@ -65,7 +69,11 @@ it('opens the focused story from the visual preview with the same evidence route
   expect(preview().href).toBe(first.href);
   act(() => second.focus());
   expect(preview().href).toBe(second.href);
-  expect(preview().querySelector('img')?.src).toContain('/projects/sales-pricing-share.jpg');
+  expect(preview().querySelector('img')).toBeNull();
+  expect(preview().querySelector('[data-diagram] svg')).not.toBeNull();
+  expect(preview().querySelector('[data-diagram]')?.getAttribute('data-diagram')).toBe(
+    second.pathname.split('/')[2],
+  );
   act(() => preview().click());
   expect(open.mock.calls[0][1]).toBe(second.dataset.workRow);
   act(() => first.click());

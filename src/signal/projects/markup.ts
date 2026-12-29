@@ -41,6 +41,7 @@ function vignette(i: number) {
     '<canvas class="project-tail" width="1200" height="760"></canvas>',
   ][i];
 }
+const followUp = ['Matching rules', 'Command approvals', 'Inside the endpoint'];
 const scrollText = ['How matching works', 'How Undo works', 'Inside the API'];
 function header(i: number) {
   return `<header class="project-bar">
@@ -112,21 +113,21 @@ function evidence(i: number) {
     ],
     [
       'Iodine &nbsp; / &nbsp; Agent edits',
-      'Undoing an edit<br><em>the agent made.</em>',
-      'Undo restores a snapshot from before the AI edit. An <code>edit_reverted</code> message tells the agent to read the file again.',
+      'When two edits<br><em>overlap.</em>',
+      'If the developer edits the same file, Iodine warns them before restoring the earlier snapshot. They can keep their changes or restore the file.',
       detail(
-        'What if you edited the file too?',
-        `<p>If the file has changed since the agent’s edit, Iodine warns you before restoring the snapshot. That gives you a chance to keep your own changes.</p>`,
+        'How does the agent find out?',
+        `<p>Undo restores a snapshot from before the AI edit. An <code>edit_reverted</code> message tells the agent to read the file again.</p>`,
       ),
       link(snapshot, 'Snapshot code') + link(commits, 'View commits'),
     ],
     [
       'Ad Slot Details &nbsp; / &nbsp; Zeta Global',
       'One request.<br><em>All the line items.</em>',
-      'The browser used to fetch each line item separately. A Django REST endpoint now joins the records and returns them in one response.',
+      'Ad Slot Details went from about 60 seconds to 2 seconds. A Django REST endpoint now returns the linked line items together.',
       detail(
         'What the numbers measure',
-        `<p>The illustration uses 120 line items to represent a large slot. The reduction is in browser requests for those items. Page load time and database queries are separate measurements.</p>`,
+        `<p>The example uses a slot with 120 line items. Each used to trigger a separate browser request. The timing covers the entire page load.</p>`,
       ),
       '<span class="project-tech">React &nbsp; · &nbsp; TypeScript &nbsp; · &nbsp; Django REST &nbsp; · &nbsp; PostgreSQL</span>',
     ],
@@ -143,7 +144,7 @@ function evidence(i: number) {
   return `<section id="method" tabindex="-1" class="project-method">
   <div class="project-content">
    <div class="project-prose"><div class="project-label"${i === 2 ? ' data-nosnippet' : ''}>${quote[0]}</div>
-   <h2>${quote[1]}</h2><p>${quote[2]}</p>${quote[3]}<div class="project-links">${quote[4]}<a class="project-full" href="/cases/${ids[i]}/">Full walkthrough ${go}</a></div></div>
+   <h2>${quote[1]}</h2><p>${quote[2]}</p>${quote[3]}<div class="project-links">${quote[4]}<a class="project-full" href="/cases/${ids[i]}/">${followUp[i]} ${go}</a></div></div>
    <div class="project-proof">${proof}</div>
   </div>
   ${!i ? '<figure class="project-screen"><a href="/projects/meanwhile.jpg" target="_blank" rel="noopener" aria-label="Enlarge the globe screenshot"><img loading="lazy" width="1440" height="721" src="/projects/meanwhile.jpg" alt="Earthquake and aurora layers on the Meanwhile globe"></a><figcaption>Shared links preserve the view, filters and pinned event. ' + link('/projects/meanwhile.jpg', 'Enlarge') + '</figcaption></figure>' : ''}

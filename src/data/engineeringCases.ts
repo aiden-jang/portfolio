@@ -56,7 +56,7 @@ export const engineeringCases = {
       ],
       [
         'Platform context',
-        'Two engineers migrated the live backend from PHP to Django REST and PostgreSQL in six months. Shared campaign inventory came later, as sponsorships grew to cover multiple line items.',
+        'Two engineers migrated a live PHP backend to Django REST and PostgreSQL in six months. Campaigns stayed live across 45,000+ newsletters serving over 20 billion monthly impressions.',
       ],
     ],
     tint: '#a3e9d7',
@@ -74,7 +74,7 @@ export const engineeringCases = {
     notes: [
       [
         'The Washington Post inventory change',
-        'The Washington Post needed finer control over inventory and targeted sends for sponsorships expected to reach millions of impressions a week. A prototype traced the effect on ad exports. The final design shares inventory across a campaign while preserving each line item’s overrides and Targeted Sends settings.',
+        'The Washington Post needed to share inventory across a campaign while keeping individual targeting rules. A prototype traced how those settings affected ad exports.',
       ],
       [
         'Multi-newsletter targeting',

@@ -1,4 +1,5 @@
 import type { MouseEventHandler } from 'react';
+import { caseScenes } from '../../data/caseScenes';
 import { ControlIcon } from '../ControlIcon';
 import { stories } from './caseStories';
 import { EngineeringArt } from './EngineeringArt';
@@ -9,11 +10,31 @@ export function NextCase({
   id,
   href,
   onClick,
+  continuation,
 }: {
   id: FeaturedStory;
+  continuation?: boolean;
   href: string;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
 }) {
+  if (continuation) {
+    const [slug, name] =
+      id === 'meanwhile'
+        ? ['iodine', 'Iodine']
+        : id === 'iodine'
+          ? ['request-batching', 'Ad Slot Details']
+          : ['meanwhile', 'meanwhile.'];
+    return (
+      <aside className="project-continuation">
+        <a href={'/work/' + slug + '/'}>
+          <span>Next project</span>
+          <strong>
+            {name} <ControlIcon name="arrow" />
+          </strong>
+        </a>
+      </aside>
+    );
+  }
   const story = stories[id];
   const batching = id === 'meanwhile';
   const preview = batching ? 'request-preview' : 'engineering-handoff';
@@ -22,7 +43,7 @@ export function NextCase({
       <a href={href} onClick={onClick}>
         <span className="request-preview-copy">
           <small>Next case study</small>
-          <strong>{story.nextLabel}</strong>
+          <strong>{caseScenes[story.next].title}</strong>
           <span>{story.nextDetail}</span>
           <span className="request-preview-action">
             Read the case study <ControlIcon name="arrow" />

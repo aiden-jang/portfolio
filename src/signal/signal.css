@@ -62,12 +62,17 @@
   font: inherit;
 }
 .site .works .passage .source .status .undo {
-  transition:
-    color 0.24s,
-    transform 0.3s var(--ease);
+  min-inline-size: 6.5em;
+  transition: color 0.24s;
 }
-.site .works .passage .source .status .undo:active {
-  transform: scale(0.96);
+@media (prefers-reduced-motion: no-preference) {
+  /* Keep the tap target still when the label changes during repeated edits. */
+  .source .status .undo > * {
+    transition: transform 0.3s var(--ease);
+  }
+  .source .status .undo:active > * {
+    transform: scale(0.96);
+  }
 }
 .site .works .passage .source .editor .edt:before {
   box-shadow: 0 0 12px #ff753070;
@@ -91,7 +96,8 @@
     font-size: 1.22em;
   }
   .site .works .passage .source .editor.restored .status > span {
-    font-size: 10px;
+    font-size: 13px;
+    letter-spacing: -0.02em;
   }
   .site .works .passage .source .editor .file,
   .site .works .passage .source .editor .status {

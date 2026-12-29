@@ -113,7 +113,7 @@ export function wireEditor(editor, invalidate) {
       if (t < 1) return;
       editor.classList.remove('editing');
       badge.textContent = undo ? 'Restored' : 'Agent edit';
-      status.textContent = undo ? 'Agent notified · edit_reverted' : '';
+      status.textContent = undo ? 'Agent notified' : '';
       if (event.isTrusted && !reduced.matches) {
         blink = caret.animate(
           [{ opacity: 1, easing: 'step-end' }, { opacity: 0 }, { opacity: 0 }],

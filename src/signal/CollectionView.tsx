@@ -20,11 +20,10 @@ function FeaturedEntry({ project }: { project: ProjectDestination }) {
           href={'/work/' + id + '/'}
           data-work-row={id}
           onClick={followWorkRow}
-          aria-label={title + ' — Case study'}
         >
           <h3>{title}</h3>
 
-          <span className="index-case-cue" aria-hidden="true">
+          <span className="index-case-cue">
             Case study <ControlIcon name="arrow" />
           </span>
         </a>

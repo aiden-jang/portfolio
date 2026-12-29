@@ -9,6 +9,13 @@ html {
 html:has(dialog[open]) {
   overflow: hidden;
 }
+/* The full-screen collection already contains touch scrolling. Changing the
+   root scroll layer on dismissal can crash mobile WebKit after a page transition. */
+@media (pointer: coarse) {
+  html:has(#allProjects[open]) {
+    overflow: visible;
+  }
+}
 :root {
   --pad: 5.5vw;
   --nav: clamp(68px, 6.2vw, 106px);

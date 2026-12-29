@@ -20,7 +20,7 @@
 }
 .creative-case[data-opening]:is(
     [data-case='meanwhile'],
-    [data-case='ad-slot-details-120-1-api-call']
+    [data-case='ad-slot-details-120-1-api-call']:not(:where(.engineering-case))
   ) {
   --case-width: min(1450px, 86vw);
   & .creative-case-content {
@@ -242,7 +242,9 @@
     }
   }
 }
-.creative-case[data-case='ad-slot-details-120-1-api-call'][data-opening] {
+.creative-case[data-case='ad-slot-details-120-1-api-call']:not(
+    :where(.engineering-case)
+  )[data-opening] {
   --room: #080e18;
   --silver: #c7d2df;
   --highlight: #ffd7b1;
@@ -279,7 +281,9 @@
 }
 
 @media (max-width: 410px) and (max-height: 720px) {
-  .creative-case[data-case='ad-slot-details-120-1-api-call'][data-opening] {
+  .creative-case[data-case='ad-slot-details-120-1-api-call']:not(
+      :where(.engineering-case)
+    )[data-opening] {
     & .creative-case-heading {
       padding: 16px 0 0;
     }

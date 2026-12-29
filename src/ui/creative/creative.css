@@ -212,6 +212,46 @@ html:root .earthquake-feature .orbit-event {
   color: #d1cfd3;
   font-size: clamp(14px, 1.6vw, 21px);
 }
+.creative-case[data-case='iodine'][data-opening] .creative-case-heading[data-continuation] {
+  & small {
+    font: 450 13px/1.4 var(--font-mono);
+    color: var(--opening-copy);
+  }
+  & h1 {
+    margin-block: 14px 16px;
+  }
+  & p {
+    font-size: clamp(16px, 1.45vw, 21px);
+  }
+}
+@media (min-width: 921px) {
+  .creative-case[data-case='meanwhile'][data-opening]
+    .creative-case-content:has(> [data-continuation]) {
+    display: block;
+  }
+  .creative-case[data-case][data-opening] .creative-case-heading[data-continuation] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr);
+    gap: 18px 6vw;
+    padding: clamp(36px, 5.5svh, 64px) 0 clamp(18px, 3.5svh, 44px);
+    & small {
+      grid-column: 1 / -1;
+      margin: 0;
+    }
+    & h1 {
+      font-size: min(4.85vw, 80px);
+      margin: 0;
+    }
+    & h1 em {
+      display: block;
+    }
+    & p {
+      align-self: center;
+      margin: 0;
+      max-width: 36ch;
+    }
+  }
+}
 .creative-case-heading p:first-child {
   margin-bottom: 13px;
   color: #deb990;

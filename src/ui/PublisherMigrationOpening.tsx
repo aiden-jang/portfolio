@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { prefersReducedMotion } from '../hooks/reducedMotion';
 import { ControlIcon } from './ControlIcon';
 import { MigrationDiagram } from './MigrationDiagram';
-import { migrationSteps, transactionAt } from './migrationTransaction';
+import { transactionAt } from './migrationTransaction';
 import './publisher-migration-opening.css';
 
 function chooseAction(event: KeyboardEvent<HTMLElement>) {
@@ -63,59 +63,22 @@ export function PublisherMigrationOpening() {
       aria-label="Publisher migrations and example transaction"
       data-outcome={transaction?.outcome ?? 'ready'}
     >
-      <div className="migration-summary">
-        <div className="migration-metric">
-          <span className="migration-count">13</span>
-          <div>
-            <strong>completed migrations</strong>
-            <p>Including BuzzFeed and Dotdash&nbsp;Meredith.</p>
-          </div>
-        </div>
-        <p className="migration-intro">
-          One transaction moves inventory, campaigns and permissions between publisher accounts.
-        </p>
-      </div>
       <figure className="migration-figure" onKeyDown={chooseAction}>
         <figcaption>
-          Transaction simulator
+          Transfer
           <span>{transaction?.title ?? 'Ready'}</span>
         </figcaption>
         <div className="migration-stage">
-          <MigrationDiagram progress={transaction?.progress} />
-          <div className="migration-accounts">
-            <span>Source</span>
-            <span>Destination</span>
-          </div>
-          <div className="migration-steps" role="group" aria-label="Simulate a failure">
-            {migrationSteps.map(({ label, icon, color }, i) => (
-              <button
-                key={label}
-                type="button"
-                aria-label={'Simulate a failure at ' + label}
-                data-active={i === transaction?.active}
-                data-failed={i === transaction?.failed}
-                style={{ '--step-color': color } as CSSProperties}
-                onClick={() => run(i)}
-              >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d={icon} />
-                </svg>
-                {label}
-              </button>
-            ))}
-          </div>
+          <MigrationDiagram
+            progress={transaction?.progress}
+            active={transaction?.active}
+            failed={transaction?.failed}
+            onFail={run}
+          />
         </div>
         <div className="migration-actions">
           <p role="status" aria-atomic="true">
-            {transaction?.message ?? 'Run the migration or select a step to simulate a failure.'}
+            {transaction?.message ?? 'Select a step to test a rollback.'}
           </p>
           <button type="button" onClick={() => run(null)}>
             {transaction?.outcome === 'commit' ? 'Run again' : 'Run migration'}

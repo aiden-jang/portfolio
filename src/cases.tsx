@@ -34,9 +34,26 @@ if (
   'activeViewTransition' in page &&
   matchMedia('(prefers-reduced-motion: no-preference)').matches
 ) {
-  requestAnimationFrame(() => {
+  // Never leave the static controls disabled if the browser stops sending frames.
+  let mounted = false;
+  const finish = () => {
+    if (mounted) return;
+    mounted = true;
+    clearTimeout(deadline);
+    mount();
+  };
+  const deadline = window.setTimeout(() => {
     const transition = page.activeViewTransition;
-    if (transition) void transition.finished.then(mount, mount);
-    else mount();
+    if (transition) {
+      void transition.ready.catch(() => {});
+      transition.skipTransition();
+    }
+    finish();
+  }, 900);
+  requestAnimationFrame(() => {
+    if (mounted) return;
+    const transition = page.activeViewTransition;
+    if (transition) void transition.finished.then(finish, finish);
+    else finish();
   });
 } else mount();

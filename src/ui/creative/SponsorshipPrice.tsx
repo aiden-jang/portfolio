@@ -1,4 +1,6 @@
 import './engineering-example.css';
+import { fan } from '../engineeringPaths';
+import { Beacon, Field, Threads } from '../SignalPaths';
 import { useState } from 'react';
 
 const drops = [20000, 20000, 20000, 20000];
@@ -9,59 +11,81 @@ const models = [
     name: 'Flat fee',
     total: 900,
     terms: 'One flat fee',
-    description:
-      'One fee covers the campaign. Changing the pricing model leaves all four sends in place.',
   },
   {
     name: 'Per drop',
     total: drops.length * 200,
     terms: `${drops.length} × $200`,
-    description: 'Each newsletter send costs $200. The schedule and targeting stay the same.',
   },
   {
     name: 'CPM',
     total: (impressions / 1000) * 12,
     terms: `${format.format(impressions)} ÷ 1,000 × $12`,
-    description: 'The rate is $12 per thousand impressions. Only the reported price changes.',
   },
 ];
 
+const pulses = fan(24, (t) => {
+  const unit = (x: number) =>
+    ' C' +
+    (x + 53) +
+    ' ' +
+    (187 + t * 62) +
+    ' ' +
+    (x + 66 + t * 34) +
+    ' ' +
+    (30 + t * 114) +
+    ' ' +
+    (x + 87.5) +
+    ' 157 S' +
+    (x + 118) +
+    ' ' +
+    (168 + t * 101) +
+    ' ' +
+    (x + 175) +
+    ' 187';
+  return 'M0 187' + drops.map((_, i) => unit(i * 175)).join('');
+});
 export default function SponsorshipPrice() {
   const [price, choose] = useState(models[1]);
   return (
     <>
-      <div className="viz">
-        <div className="fare">
-          <output aria-label="Campaign price">${format.format(price.total)}</output>
-          <span>{price.terms}</span>
-        </div>
-        <ol className="schedule" aria-label="Impressions per newsletter drop">
+      <div className="fare">
+        <output key={price.name} aria-label="Campaign price">
+          ${format.format(price.total)}
+        </output>
+        <span>{price.terms}</span>
+      </div>
+      <div className="fare-track">
+        <Field name="pricing" height={254}>
+          <Threads name="pricing" paths={pulses} tone="ice" />
+          {drops.map((_, i) => (
+            <Beacon key={i} name="pricing" x={i * 175 + 87.5} y={157} size={68} />
+          ))}
+        </Field>
+        <ol aria-label="Impressions per newsletter send">
           {drops.map((count, i) => (
             <li key={i}>
-              Drop {i + 1}
-              <b>{format.format(count)}</b>
+              <span>Send 0{i + 1}</span>
+              {format.format(count)}
             </li>
           ))}
         </ol>
-        <div className="legend">
-          {drops.length} sends with {format.format(impressions)} total impressions
-        </div>
       </div>
-      <div className="readout">
-        <strong>Same delivery, different price.</strong>
-        <p>{price.description}</p>
-        <div className="bar" role="group" aria-label="Pricing model">
-          {models.map((model) => (
-            <button
-              type="button"
-              key={model.name}
-              aria-pressed={model === price}
-              onClick={() => choose(model)}
-            >
-              {model.name}
-            </button>
-          ))}
-        </div>
+      <div className="case-options" role="group" aria-label="Pricing model">
+        {models.map((model) => (
+          <button
+            key={model.name}
+            type="button"
+            aria-pressed={model === price}
+            onClick={() => choose(model)}
+          >
+            {model.name}
+          </button>
+        ))}
+      </div>
+      <div className="case-reading">
+        <span>Example campaign</span>
+        <span>{format.format(impressions)} impressions</span>
       </div>
     </>
   );

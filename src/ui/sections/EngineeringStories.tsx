@@ -1,5 +1,7 @@
 import '../arrow.css';
+import { EngineeringDiagram } from '../../signal/EngineeringDiagram';
 import { previews } from '../../data/engineeringPreviews';
+import { caseScenes } from '../../data/caseScenes';
 import { useContext, useState, type ComponentType } from 'react';
 import { batchingStory, experience } from '../../data/workBrowsing';
 import { workId } from '../../data/workItems';
@@ -29,14 +31,13 @@ function isEngineeringId(id: string): id is EngineeringId {
 
 const items = [...experience.supporting, ...experience.additional];
 const rest = items.map(workId).filter(isEngineeringId);
-const workOrder: EngineeringId[] = [batchingStory, ...rest];
+const platform = 'monolith-django-rest-react-rewrite';
+const workOrder: EngineeringId[] = [
+  batchingStory,
+  platform,
+  ...rest.filter((id) => id !== platform),
+];
 const homeOrder: EngineeringId[] = [...rest, batchingStory];
-
-function art(id: EngineeringId) {
-  if (id === 'sales-pricing' || id === 'cerberus' || id === 'liveslides')
-    return '/projects/' + id + '-share.jpg';
-  return '/cases/art/' + caseSlugs[id] + '.svg';
-}
 
 type Props = { diagram?: ComponentType<{ id: EngineeringId }> };
 
@@ -71,7 +72,9 @@ export function EngineeringStories({ diagram: Diagram }: Props) {
               href={evidenceHref(active, undefined, '/')}
               onClick={(event) => openEvidence?.(event, active)}
             >
-              <img key={active} src={art(active)} alt="" loading="lazy" width={600} height={480} />
+              <span key={active} data-diagram={caseSlugs[active]} aria-hidden="true">
+                <EngineeringDiagram id={active} />
+              </span>
               <h4>{selected.title}</h4>
               <p>{selected.summary}</p>
               <span className="story-action">
@@ -141,11 +144,10 @@ export function EngineeringStories({ diagram: Diagram }: Props) {
       href={indexLink(active)}
       data-preview={active}
       data-work-preview={active === batchingStory ? 'request-batching' : active}
-      aria-label={selected.action + ' — ' + selected.label}
       onClick={followWorkRow}
     >
       <span className="preview-copy" aria-live="polite" aria-atomic="true">
-        <span>{selected.label}</span>
+        <span>{caseScenes[active].title}</span>
         <b key={active}>{indexTitles[active]}</b>
         <small>
           {selected.action} <i aria-hidden="true" data-arrow="out" />
@@ -178,7 +180,7 @@ export function EngineeringStories({ diagram: Diagram }: Props) {
           onClick={followWorkRow}
         >
           <span className="experience-story">
-            <strong>{previews[id].label}</strong>
+            <strong>{caseScenes[id].title}</strong>
             <span>{previews[id].detail}</span>
           </span>
           {id === batchingStory && <span className="index-result">{indexTitles[id]}</span>}

@@ -55,7 +55,7 @@ for (const phone of [false, true]) {
       await activate();
       await expect(button).toHaveAccessibleName(/Redo edit/);
       await expect(row).toHaveText(restored);
-      await expect(page.locator('.source .status')).toContainText('edit_reverted');
+      await expect(page.locator('.source .status')).toContainText('Agent notified');
       expect((await row.boundingBox())!.y).toBeCloseTo(start!.y, 0);
       await activate();
       await activate();
@@ -63,7 +63,7 @@ for (const phone of [false, true]) {
       await expect(row).toHaveText(original!);
       await expect(button).toHaveAccessibleName(/Undo edit/);
       if (!phone) await expect(button).toBeFocused();
-      await expect(page.locator('.source .status')).not.toContainText('edit_reverted');
+      await expect(page.locator('.source .status')).not.toContainText('Agent notified');
       await expect(row.locator('mark')).toBeVisible();
     });
   });

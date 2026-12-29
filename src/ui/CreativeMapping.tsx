@@ -1,4 +1,6 @@
 import { useId, useState, type KeyboardEvent } from 'react';
+import { fan } from './engineeringPaths';
+import { Beacon, Field, Threads } from './SignalPaths';
 import './creative-mapping.css';
 
 const placements = ['Top banner', 'Inline'] as const;
@@ -10,23 +12,24 @@ const pipeline = [
   ['XML', ' delivery'],
 ];
 
-function PlacementIcon({ inline }: { inline: boolean }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24">
-      <rect x="3" y="2" width="18" height="20" rx="2" />
-      <rect
-        x="6"
-        y={inline ? 9 : 5}
-        width="12"
-        height="6"
-        rx=".7"
-        fill="currentColor"
-        stroke="none"
-      />
-      <path d={inline ? 'M7 6H17M7 18H14' : 'M7 14.5H17M7 18H14'} />
-    </svg>
+const wires = (y: number) =>
+  fan(
+    36,
+    (t) =>
+      'M65 204 C' +
+      Math.round(224 + t * 183) +
+      ' ' +
+      Math.round(204 - 315 * t) +
+      ' ' +
+      Math.round(204 + 116 * t) +
+      ' ' +
+      Math.round(y + 199 * t) +
+      ' 381 ' +
+      y,
   );
-}
+const top = wires(100),
+  middle = wires(257);
+const copy = [205, 172, 197, 125];
 
 function Newsletter({ id, inline }: { id: string; inline: boolean }) {
   return (
@@ -36,41 +39,76 @@ function Newsletter({ id, inline }: { id: string; inline: boolean }) {
       role="img"
       aria-label={
         inline
-          ? 'A sunset creative appears inline beneath the newsletter’s coastal trail story.'
-          : 'A sunset creative appears in the newsletter’s top banner.'
+          ? 'A weekend rail ad appears inline beneath the newsletter’s first story.'
+          : 'A weekend rail ad appears in the newsletter’s top banner.'
       }
       data-inline={inline}
     >
-      <div className="mapping-masthead">
-        <svg viewBox="0 0 32 32" aria-hidden="true">
-          <path
-            d="M16 3v25M16 5L4 17h24ZM16 11 2 25h28Z"
-            fill="#286152"
-            stroke="#286152"
-            strokeWidth="2"
-            strokeLinejoin="round"
+      <Field name="placement" height={408}>
+        <g className="mapping-target">
+          <rect
+            x="381"
+            y="10"
+            width="282"
+            height="388"
+            rx="7"
+            stroke="#7f9bc6"
+            strokeOpacity=".65"
           />
-          <path d="M8 18L16 10 24 18" stroke="#fbf6e9" fill="none" strokeWidth="1.5" />
-        </svg>
-        Fieldnotes
-        <small>The weekend edition</small>
-      </div>
-      <div className="mapping-content">
-        <div className="mapping-position">
-          <div className="mapping-creative">
-            <strong>
-              Chase the
-              <br />
-              sunset.
-            </strong>
-            <span>Ad</span>
-          </div>
-        </div>
-        <div className="mapping-story">
-          <b>The coastal trail</b>
-          <span>Follow the ridge through the pines to the sea.</span>
-        </div>
-      </div>
+          <path d="M402 40H478" stroke="#c3d3f2" strokeWidth="8" />
+          <path d="M604 40H642" stroke="#7892bb" strokeWidth="4" />
+          <g className="mapping-article">
+            <path d="M405 177h144" stroke="#9bb3d6" strokeWidth="8" />
+            {copy.map((w, i) => (
+              <path
+                key={i}
+                d={'M405 ' + (201 + i * 18) + 'h' + w}
+                stroke="#6983ac"
+                strokeWidth="4"
+              />
+            ))}
+          </g>
+          <path
+            d="M405 318h135 M405 337h227 M405 356h185 M405 375h78"
+            stroke="#6781a8"
+            strokeOpacity=".6"
+            strokeWidth="4"
+          />
+        </g>
+        <g className="mapping-top">
+          <Threads name="placement" paths={top} />
+        </g>
+        <g className="mapping-mid">
+          <Threads name="placement" paths={middle} />
+        </g>
+        <g className="mapping-slot">
+          <rect
+            x="380"
+            y="61"
+            width="284"
+            height="78"
+            rx="2"
+            fill="#ff6839"
+            fillOpacity=".14"
+            stroke="#ff8d63"
+            strokeWidth="2"
+          />
+          <path d="M414 100H479" stroke="#ffb389" strokeWidth="4" />
+          <text
+            x="640"
+            y="107"
+            textAnchor="end"
+            fontSize="22"
+            fill="#ffccab"
+            fontFamily="monospace"
+          >
+            AD
+          </text>
+          <Beacon name="placement" x={381} y={100} size={81} />
+        </g>
+        <Beacon name="placement" x={65} y={204} tone="ice" size={99} />
+      </Field>
+      <span className="mapping-label">Creative</span>
     </div>
   );
 }
@@ -101,12 +139,8 @@ export function CreativeMapping() {
 
   return (
     <figure className="career-example mapping-example">
+      <Newsletter id={previewId} inline={placement === 'Inline'} />
       <figcaption>
-        <span>Example placement rule</span>
-        <h2>
-          Where should <br />
-          the ad run?
-        </h2>
         <div className="mapping-placements" role="group" aria-label="Ad placement">
           {placements.map((label, index) => (
             <button
@@ -117,13 +151,11 @@ export function CreativeMapping() {
               onClick={() => setChoice(label)}
               onKeyDown={(event) => move(event, index)}
             >
-              <PlacementIcon inline={label === 'Inline'} />
               {label}
             </button>
           ))}
         </div>
       </figcaption>
-      <Newsletter id={previewId} inline={placement === 'Inline'} />
       <ol
         key={choice}
         className="mapping-flow"

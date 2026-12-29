@@ -7,17 +7,14 @@ import './publisher-rewrite-opening.css';
 const layers = [
   {
     title: 'React + TypeScript',
-    work: 'The editor sets inventory for the campaign.',
     status: 'The wizard sends the selected inventory to the campaign API.',
   },
   {
     title: 'Django REST',
-    work: 'Line items inherit it or keep their overrides.',
     status: 'The API copies inventory to inheriting line items and keeps explicit overrides.',
   },
   {
     title: 'PostgreSQL',
-    work: 'The backfill supports dry runs and rollback.',
     status:
       'PostgreSQL stores campaign inventory. The export still reads the existing line-item records.',
   },
@@ -87,11 +84,6 @@ export function PublisherRewriteOpening() {
       aria-label="Sponsorship inventory before and after the migration"
       data-legacy={legacy}
     >
-      <h2>{legacy ? 'Inventory on the line item' : 'From campaign editor to ad export'}</h2>
-      <p className="rewrite-intro">
-        The campaign holds shared inventory. Line items inherit it or keep their own overrides.
-        Targeted Sends stays on each line item, and the ad export still reads the same records.
-      </p>
       <div
         className="rewrite-switch"
         role="group"
@@ -106,13 +98,12 @@ export function PublisherRewriteOpening() {
         </button>
       </div>
       <div className="rewrite-diagram">
-        <PublisherStack step={step} />
+        <PublisherStack step={step} legacy={legacy} />
         {legacy ? (
           <div className="rewrite-past">
-            <strong>Placeholder line item</strong>
             <span>
-              The wizard created a placeholder line item to store inventory before the user saved
-              the first real one.
+              The wizard created a placeholder line item to store inventory before the first real
+              item existed.
             </span>
           </div>
         ) : (
@@ -122,7 +113,7 @@ export function PublisherRewriteOpening() {
             aria-label="Request layers"
             onKeyDown={chooseWithArrows}
           >
-            {layers.map(({ title, work }, index) => (
+            {layers.map(({ title }, index) => (
               <button
                 key={title}
                 type="button"
@@ -130,7 +121,6 @@ export function PublisherRewriteOpening() {
                 onClick={() => select(index)}
               >
                 <strong>{title}</strong>
-                <span>{work}</span>
               </button>
             ))}
           </div>
@@ -138,7 +128,6 @@ export function PublisherRewriteOpening() {
       </div>
       <div className="rewrite-controls">
         <button className="rewrite-trace" type="button" onClick={trace}>
-          <ControlIcon name={playing ? 'arrow' : 'play'} />
           {legacy
             ? 'View new flow'
             : playing
@@ -148,6 +137,7 @@ export function PublisherRewriteOpening() {
                 : layer
                   ? 'Continue trace'
                   : 'Trace request'}
+          <ControlIcon name="arrow" />
         </button>
         <div role="status" aria-atomic="true">
           {layer ? (
@@ -157,7 +147,7 @@ export function PublisherRewriteOpening() {
             </>
           ) : (
             <span>
-              The platform serves <strong>45,000+</strong> active publisher newsletters.
+              <strong>45,000+</strong> active newsletters
             </span>
           )}
         </div>

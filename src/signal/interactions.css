@@ -73,6 +73,20 @@
 .site .works .sounding output {
   min-width: 3.8em;
   white-space: nowrap;
+  position: relative;
+  overflow: visible;
+}
+.sounding output::before {
+  content: 'Depth';
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4px);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #c6d3e6;
+  font:
+    450 clamp(11px, 0.89vw, 15px)/1.1 Mono,
+    monospace;
 }
 @media (max-width: 374px), (max-height: 550px) {
   .agencies {

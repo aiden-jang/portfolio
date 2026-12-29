@@ -24,6 +24,9 @@ import ExportHistory from './ExportHistory';
 import SponsorshipPrice from './SponsorshipPrice';
 import UploadRecovery from './UploadRecovery';
 import './engineering-page.css';
+import './engineering-scenes.css';
+import { CaseOpening } from './CaseScene';
+import { caseScenes } from '../../data/caseScenes';
 
 type Props = {
   id: EngineeringId;
@@ -48,13 +51,7 @@ function Demo({ id, interactive }: { id: EngineeringId; interactive: boolean }) 
       const { title, Component } = examples[id];
       return (
         <section className="case-example" aria-label={title}>
-          <div className="cap">
-            {title}
-            <span>Illustrative example</span>
-          </div>
-          <div className="play">
-            <Component />
-          </div>
+          <Component />
         </section>
       );
     }
@@ -136,6 +133,8 @@ export function EngineeringPage({
           ? collectionLabel
           : 'Experience';
   const next = evidenceHref(story.next, undefined, pathname);
+  const scene = caseScenes[id];
+  const number = Object.keys(engineeringCases).indexOf(id) + 1;
   useEffect(() => {
     document.title = title + ' | Aiden Jang';
   }, [title]);
@@ -155,6 +154,8 @@ export function EngineeringPage({
       className="creative-case engineering-case"
       data-case={id}
       data-opening="engineering"
+      data-reader="engineering"
+      data-scene={scene.key}
       style={
         {
           '--case-tone': story.tint,
@@ -167,30 +168,22 @@ export function EngineeringPage({
         <a href={back} onClick={onBack}>
           <ControlIcon name="arrow" /> {backLabel}
         </a>
-        <span className="case-opening-label">{story.label}</span>
+        <span className="case-opening-label">
+          <span>{String(number).padStart(2, '0')}</span>
+          <i aria-hidden="true" />
+          {Object.keys(engineeringCases).length}
+        </span>
         <ShareCase url={new URL(href, origin).href} />
       </header>
       <main className="creative-case-content">
-        <header className="creative-case-heading">
-          <div>
-            <small>
-              <span>{story.company}</span> <span>{story.area}</span>
-            </small>
-            <h1 tabIndex={-1}>
-              {story.headline[0]} <br />
-              <em>{story.headline[1]}</em>
-            </h1>
-          </div>
-          <p>
-            {story.intro}
-            <span className="case-stack">{item.stack?.join(' · ')}</span>
-          </p>
-        </header>
-
-        <div id="demo">
-          <Demo id={id} interactive={!initialUrl} />
-        </div>
-        <div className="case-notes work-story">
+        <CaseOpening scene={scene} company={story.company}>
+          {fromProject ? (
+            <RequestComparison startBatched />
+          ) : (
+            <Demo id={id} interactive={!initialUrl} />
+          )}
+        </CaseOpening>
+        <div className="case-notes work-story" id="case-notes" tabIndex={-1}>
           {story.notes.map(([heading, copy]) => (
             <section key={heading}>
               <h2>{heading}</h2>
@@ -200,18 +193,19 @@ export function EngineeringPage({
         </div>
         <details className="case-implementation">
           <summary>Engineering details</summary>
+          <p className="case-stack">{item.stack?.join(' · ')}</p>
           {item.body.map((text) => (
             <p key={text}>{text}</p>
           ))}
         </details>
         {id === batchingStory ? (
-          <NextCase id={id} href={next} onClick={onNextCase} />
+          <NextCase id={id} href={next} onClick={onNextCase} continuation={fromProject} />
         ) : (
           <aside className="creative-case-next engineering-continue">
             <a href={next} onClick={onNextCase}>
               <span>Next case study</span>
               <strong>
-                {engineeringCases[story.next].label} <ControlIcon name="arrow" />
+                {caseScenes[story.next].title} <ControlIcon name="arrow" />
               </strong>
             </a>
           </aside>
