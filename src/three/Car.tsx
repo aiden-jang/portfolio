@@ -4,7 +4,7 @@ import { exhibitWheel } from '../garageExhibits/geometry';
 import { useGarageExhibit } from '../garageExhibits/state';
 import { prepareBrakePivot } from '../garageExhibits/parts';
 import { prepareRaceWear } from '../garageExhibits/wear';
-import { useGarageStudy } from '../garageStudy/state';
+import { scissorDoors, useGarageStudy } from '../garageStudy/state';
 import { tuneStudyMaterials } from '../garageStudy/materials';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
@@ -268,12 +268,13 @@ export function Car() {
       studio && group.visible && (!review.active || (finished && review.chapter !== 'lineup')),
     );
     headlights.current?.setRaised(app.headlightsRaised, reduced);
+    headlights.current?.setDoors?.(useGarageStudy.getState().doorsOpen, reduced);
     headlights.current?.update(dt, lampLevel, lampPreset);
     const { refs } = app;
     refs.popupHeadlightBeam = headlights.current?.beam;
+    scissorDoors.follow(headlights.current?.doorLift);
     const target = THEMES.studio;
     const k = Math.min(1, dt * TRANSITION_RATE);
-
     currentUnderglow.current = smoothColorHex(currentUnderglow.current, target.underglow, k);
     underglowMat.color.setHex(currentUnderglow.current);
 

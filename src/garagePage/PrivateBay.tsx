@@ -82,6 +82,8 @@ export default function PrivateBay(p: Props) {
   const [orbited, setOrbited] = useState(false);
   const { id, waiting, link, dismiss: dismissShot } = p;
   const camera = useGarageStudy((s) => s.camera);
+  const doorsOpen = useGarageStudy((s) => s.doorsOpen);
+  const doorsRaised = useGarageStudy((s) => s.doorsRaised);
   const chapter = useGarageStudio((s) => s.chapter);
   const exhibit = useGarageExhibit((s) => s.exhibit);
   const bookmarked = useSignatureBookmark((s) => !!s.snapshot);
@@ -153,6 +155,7 @@ export default function PrivateBay(p: Props) {
           aria-live="polite"
           data-browsing={panel ? true : undefined}
           data-detail={!panel && (deck || camera === 'glide')}
+          data-doors={id === 19 && (doorsOpen || doorsRaised)}
         >
           <Lettering id={id} />
           {panel && (
@@ -232,7 +235,23 @@ export default function PrivateBay(p: Props) {
           )}
         </div>
         <div className="bay-tools">
-          {!p.title && !bookmarked && <StudioSignature car={id} available waiting={waiting} />}
+          {!p.title &&
+            !bookmarked &&
+            (id === 19 ? (
+              <button
+                type="button"
+                className="studio-signature-action"
+                disabled={waiting}
+                onClick={() => {
+                  useGarageStudy.setState({ doorsOpen: !doorsOpen });
+                  repaintStudio();
+                }}
+              >
+                {doorsOpen ? 'Close doors' : 'Open doors'}
+              </button>
+            ) : (
+              <StudioSignature car={id} available waiting={waiting} />
+            ))}
           <div className="bay-actions">
             {!p.title && <VehicleLights id={id} waiting={waiting} />}
             {(chapter === 'light' || chapter === 'walk') && !isMechanical(exhibit) && (

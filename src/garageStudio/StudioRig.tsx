@@ -1,13 +1,13 @@
 import { collectionLift, updateBrowse } from '../garagePage/collection';
 import { standaloneGarage } from '../garagePage/standalone';
-import { localBounds, detailBounds, fitDistance } from './cameraBounds';
+import { localBounds, detailBounds, fitDistance, frameCountach } from './cameraBounds';
 import { frameMechanical } from '../garageExhibits/mechanicalFraming';
 import { advanceOrbit, returnStep } from './orbitMotion';
 import { exhibitRadius, frameExhibit, positionWheelMarker } from '../garageExhibits/framing';
 import { pairFrame } from '../garageExhibits/geometry';
 import { useGarageExhibit } from '../garageExhibits/state';
 import { frameGlide } from '../garageStudy/glide';
-import { useGarageStudy } from '../garageStudy/state';
+import { scissorDoors, useGarageStudy } from '../garageStudy/state';
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import { Box3, MathUtils, PerspectiveCamera, Vector3 } from 'three';
@@ -238,6 +238,8 @@ export function StudioRig() {
       radius = Math.max(4.18, (distance + entry * 0.16) * zoom);
     }
     radius *= 1 + move * (portrait ? 0.025 : 0.055);
+    if (standaloneGarage && id === 19)
+      radius *= frameCountach(at, scissorDoors.lift, portrait, aim);
     const realLift =
       framed && proposed && !profile
         ? Math.max(0.36, (portrait ? 1.76 : 0.95) + pitch * (portrait ? 5.84 : 3.83)) +

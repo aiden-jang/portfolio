@@ -14,6 +14,7 @@ import { sealedBeams } from './studio/miataDetails';
 import { standaloneGarage } from '../garagePage/standalone';
 import type { CarSpec } from '../types';
 import { createF40Headlights } from './f40Headlights';
+import { createCountachRig } from './countach';
 
 const BULB_COLOR = 0xfff2d8;
 
@@ -138,7 +139,9 @@ export function createPopupHeadlights(
 
 type HeadlightController = Omit<NonNullable<ReturnType<typeof createPopupHeadlights>>, 'beam'> & {
   setActive?: (active: boolean) => void;
+  setDoors?: (open: boolean, immediate?: boolean) => void;
   readonly beam?: number;
+  readonly doorLift?: number;
 };
 
 export function prepareModelHeadlights(
@@ -147,5 +150,7 @@ export function prepareModelHeadlights(
   spec: CarSpec,
 ): HeadlightController | null {
   if (spec.file === 'ferrari-f120-f40.glb') return createF40Headlights(model);
+  if (standaloneGarage && spec.file === 'lamborghini-countach-5000qv.glb')
+    return createCountachRig(model);
   return createPopupHeadlights(model, clips, spec.popupHeadlights);
 }

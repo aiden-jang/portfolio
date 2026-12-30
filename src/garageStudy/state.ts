@@ -10,7 +10,22 @@ export const useGarageStudy = create(() => ({
   playing: false,
   look: null as StudioLighting | null,
   lamps: null as boolean | null,
+  doorsOpen: false,
+  doorsRaised: false,
 }));
+
+// The camera samples the live angle. Notify the UI only when the doors
+// cross the lettering, including when a visitor reverses the swing.
+export const scissorDoors = {
+  lift: 0,
+  follow(lift = 0) {
+    if (lift === this.lift) return;
+    this.lift = lift;
+    const doorsRaised = lift > 0.22;
+    if (doorsRaised !== useGarageStudy.getState().doorsRaised)
+      useGarageStudy.setState({ doorsRaised });
+  },
+};
 
 export const track = {
   position: 0,

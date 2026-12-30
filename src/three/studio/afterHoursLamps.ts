@@ -22,6 +22,34 @@ export const afterHoursLampStyles: Partial<Record<string, LampFloorProfile>> = {
 
 export const inShowroom = { value: 0 };
 
+// The 5000 QV texture packs amber, red and reversing glass in one row.
+// Only the red chambers have running lights. Leave the other lenses passive.
+const countachLenses = `
+  #ifdef USE_MAP
+    if (lampPosition.z < -1.85) {
+      vec2 st = fract(vMapUv);
+      bool cluster = st.y > .76;
+      bool centre = cluster && st.x > .29 && st.x < .58;
+      bool lower = cluster && st.x > .58 && st.y > .9;
+      vec2 p = (st - vec2(.438,.89)) / vec2(.135,.10);
+      float core = exp(-3.8 * dot(p,p));
+      float rim = 1.-smoothstep(.69,1.,max(abs(p.x),abs(p.y)));
+      float red = smoothstep(.012,.14,diffuseColor.r-diffuseColor.g);
+      float flutes = 1.+.15*cos(46.*p.x)*(1.-smoothstep(.035,.13,fwidth(p.x)));
+      float facing = smoothstep(.08,.85,abs(dot(normal,normalize(vViewPosition))));
+      float light = lampLevel * (.29+.71*facing);
+      float depth = .17 + .22*min(totalDiffuse.r,1.);
+      vec3 glass = diffuseColor.rgb*depth + min(totalSpecular,vec3(.16))*.34;
+      if (centre) {
+        glass += vec3(1.,.009,.002) * light * (.085+rim*.29+core*2.32) * flutes;
+        glass += vec3(.8,.088,.017) * light * core * core;
+      } else if (lower) glass += vec3(.28,.002,.001) * red * light;
+      outgoingLight = glass;
+      diffuseColor.a = .97;
+    }
+  #endif
+`;
+
 const lampMaterials: Record<string, Record<string, string>> = {
   'ferrari-f120-f40.glb': {
     Translucent: `
@@ -86,6 +114,10 @@ export function prepareAfterHoursLamps(model: Object3D, file: string) {
       const auxiliary = exterior?.[material.name];
       const mask = masks?.[material.name];
       const reflection = studioLensReflection[file]?.[material.name];
+      const countach =
+        standaloneGarage &&
+        file === 'lamborghini-countach-5000qv.glb' &&
+        material.name === 'Meshpart17Mtl';
       if (!file.includes('corvette') && !lens && !auxiliary && !mask && !reflection) continue;
       visited.add(material);
       if (standaloneGarage && file === MIATA_MODEL && material.name === 'Material.012') {
@@ -176,6 +208,7 @@ export function prepareAfterHoursLamps(model: Object3D, file: string) {
             outgoingLight=mix(outgoingLight*grade*spill*(1.-.67*rearShade),outgoingLight*vec3(1.73,.60,.32),redOptic);
             outgoingLight+=vec3(.032,.021,.014)*edge*(1.-amberPaint);
           }
+          ${countach ? countachLenses : ''}
           #include <opaque_fragment>
         `,
           );

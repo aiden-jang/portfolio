@@ -67,7 +67,10 @@ export function saveStudioLighting(
   params.set('light', theme === 'blue' && preset === 'night' ? 'blue' : 'studio');
   if (preset) params.set('studioLook', preset);
   else params.delete('studioLook');
-  const { lamps } = useGarageStudy.getState();
+  const { lamps, doorsOpen } = useGarageStudy.getState();
+  if (standaloneGarage && doorsOpen && useAppStore.getState().carIndex === 19)
+    params.set('doors', 'open');
+  else params.delete('doors');
   if (standaloneGarage && lamps !== null) params.set('lamps', lamps ? 'on' : 'off');
   else params.delete('lamps');
 }
@@ -80,7 +83,7 @@ export function parseStudioLighting(look: string | null, chapter: StudioView['ch
 }
 
 function hasPopups(id: number) {
-  return id === F40_INDEX || (standaloneGarage && !!CARS[id].popupHeadlights);
+  return id === F40_INDEX || (standaloneGarage && (id === 19 || !!CARS[id].popupHeadlights));
 }
 
 export function applyPopupPreset(look: string | null = null) {
@@ -104,7 +107,10 @@ export function restoreStudioParts(params: URLSearchParams, walk: boolean) {
     let lamps = requested === 'on' || requested === 'off' ? requested === 'on' : null;
     // Older F40 and Miata shots only stored the position of the lamp housings.
     if (lamps === null && popup && (part === 'up' || part === 'down')) lamps = part === 'up';
-    useGarageStudy.setState({ lamps });
+    useGarageStudy.setState({
+      lamps,
+      doorsOpen: useAppStore.getState().carIndex === 19 && params.get('doors') === 'open',
+    });
   }
   if (walk && (part === null || popup)) applyPopupPreset(useGarageStudy.getState().look);
 }

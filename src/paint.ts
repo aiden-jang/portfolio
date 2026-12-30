@@ -4,7 +4,9 @@ import type { CarSpec } from './types';
 export type ActiveBodyColor = 'original' | string;
 
 type Finish = { name: string; hex: string };
+export const pearlWhite = { name: 'Pearl White', hex: '#f3f3ee' };
 const colors = {
+  pearlWhite,
   yellow: { name: 'Giallo', hex: '#edba20' },
   graphite: { name: 'Graphite', hex: '#3f464e' },
   silver: { name: 'Silver', hex: '#b6babd' },
@@ -42,7 +44,7 @@ const alternatives: Record<string, (keyof typeof colors)[]> = {
   'porsche-992-911-gt3.glb': ['speed', 'silver', 'white'],
   'lamborghini-aventador.glb': ['orange', 'violet', 'black'],
   'nissan-r35-aimgain.glb': ['purple', 'pacific', 'black'],
-  'lamborghini-countach-5000qv.glb': ['ivory', 'black', 'bordeaux'],
+  'lamborghini-countach-5000qv.glb': ['pearlWhite', 'black', 'bordeaux'],
 };
 
 export function paintChoices(car: CarSpec) {

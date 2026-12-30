@@ -5,6 +5,12 @@ const fallback = new Box3(new Vector3(-1, 0, -2.25), new Vector3(1, 1.2, 2.25));
 const modelBoxes = new WeakMap<Object3D, Box3>();
 const parts = new WeakMap<Object3D, Box3>();
 
+// Follow the moving door tips without changing the saved orbit or pinch zoom.
+export function frameCountach(at: Vector3, lift: number, portrait: boolean, yaw: number) {
+  if (!portrait) at.y += lift * 0.31;
+  return portrait ? 1.02 + 0.16 * Math.sin(yaw) ** 4 + 0.025 * lift : 1 + 0.12 * lift;
+}
+
 export function localBounds(model: Object3D | null) {
   if (!model) return fallback;
   if (!modelBoxes.has(model)) modelBoxes.set(model, new Box3().setFromObject(model, true));

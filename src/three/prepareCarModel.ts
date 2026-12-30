@@ -34,7 +34,7 @@ export function prepareCarModel(gltf: GLTF, carIndex: number) {
   const lamps =
     spec.roadLights === false
       ? []
-      : buildLamps(staging, orientedSize, scale, !spec.popupHeadlights || !headlights);
+      : buildLamps(staging, orientedSize, scale, !headlights || carIndex === F40_INDEX);
   return { model, review, studio, surfaces, headlights, lamps, staging };
 }
 

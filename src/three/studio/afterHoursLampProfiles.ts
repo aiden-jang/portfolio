@@ -155,7 +155,7 @@ export const additionalAfterHoursLamps: Partial<Record<string, LampProfile>> = {
     },
   },
   'lamborghini-countach-5000qv.glb': {
-    head: { spacing: 0.48, warmth: 0.84 },
+    head: { spacing: 0.7, warmth: 0.84 },
     tail: 0.69,
     materials: {
       F1Mtl: head(warm, '.72'),

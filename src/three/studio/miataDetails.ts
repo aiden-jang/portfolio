@@ -183,14 +183,14 @@ export function refineMiata(model: Object3D) {
   }
 }
 
-// The two circular lenses share a mesh. Project onto each tilted lens in local
-// space so the reflector and the flutes travel with the pop-up mechanism.
-export function sealedBeams(glass: MeshStandardMaterial) {
+// The Miata has one mesh for both lenses. The Countach uses individual discs.
+export function sealedBeams(glass: MeshStandardMaterial, separateLens = false) {
   glass.opacity = 1;
   glass.transparent = false;
   glass.depthWrite = true;
   glass.roughness = 0.185;
   glass.metalness = 0.18;
+  glass.customProgramCacheKey = () => (separateLens ? 'individual-lens' : 'paired-lenses');
   glass.onBeforeCompile = (shader) => {
     const uv = 'varying vec2 beamPosition;\n';
     shader.vertexShader =
@@ -199,8 +199,14 @@ export function sealedBeams(glass: MeshStandardMaterial) {
         '#include <begin_vertex>',
         `
     #include <begin_vertex>
-    vec2 axis = position.yz + vec2(.6022,.4383);
-    beamPosition = vec2(abs(position.x)-.3347, dot(axis,vec2(.779,-.627))) / .0543;
+      ${
+        separateLens
+          ? 'beamPosition = position.yx;'
+          : `
+      vec2 axis = position.yz + vec2(.6022,.4383);
+      beamPosition = vec2(abs(position.x)-.3347, dot(axis,vec2(.779,-.627))) / .0543;
+      `
+      }
   `,
       );
     shader.fragmentShader =

@@ -198,6 +198,13 @@ html:not(.bay-keyboard) [data-private] button:focus {
   translate: 0 -8px;
   transition-duration: 0.25s;
 }
+@media (min-aspect-ratio: 3/4) {
+  [data-private] .bay-type[data-doors='true'] {
+    opacity: 0;
+    translate: 0 -8px;
+    transition-duration: 0.28s;
+  }
+}
 @keyframes bay-logo-in {
   from {
     opacity: 0;
