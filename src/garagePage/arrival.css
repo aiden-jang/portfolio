@@ -1,0 +1,135 @@
+/* The visitor can enter before the first 3D frame or with motion reduced. */
+[data-bay-model] .bay-loading[data-waterfront] {
+  background: #081422 var(--still) 77% center / cover no-repeat;
+}
+[data-bay-model='0'] .bay-loading[data-waterfront] {
+  --still: url(../signal/assets/d4.webp);
+  --tall: url(../signal/assets/p4.webp);
+}
+[data-bay-model='18'] .bay-loading[data-waterfront] {
+  --still: url(../signal/assets/roof-1-wide.webp);
+  --tall: url(../signal/assets/roof-1-tall.webp);
+}
+[data-bay-model='1'] .bay-loading[data-waterfront] {
+  --still: url(../signal/assets/roof-2-wide.webp);
+  --tall: url(../signal/assets/roof-2-tall.webp);
+}
+@media (orientation: portrait) {
+  [data-bay-model] .bay-loading[data-waterfront] {
+    background-image: var(--tall);
+    background-position: 50% 83%;
+  }
+}
+html[data-waterfront-entry] #root,
+html[data-waterfront-entry] canvas {
+  animation: none;
+}
+html[data-arriving='river'] [data-bay-model] .bay-guide {
+  display: block;
+  top: 50%;
+}
+html[data-arriving='river'] [data-bay-model] .bay-progress {
+  color: #fff8efde;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  animation: bay-reveal 0.48s 0.29s ease-out backwards;
+}
+.bay-progress::after {
+  content: '';
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(90deg, #fff3 20%, #ff694f 49%, #ffbda4 52%, #fff3 80%);
+  background-size: 250% 100%;
+  animation: bay-glint 1.6s ease-in-out infinite;
+}
+@keyframes bay-glint {
+  from {
+    background-position: 100%;
+  }
+  to {
+    background-position: 0;
+  }
+}
+#waterfront-entry {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  z-index: 1;
+}
+html[data-arriving='river'] #waterfront-entry {
+  animation: bay-push 5s cubic-bezier(0.23, 0.44, 0.42, 1) both;
+}
+@keyframes bay-push {
+  to {
+    transform: scale(1.054);
+  }
+}
+/* The canvas contains the scene. Carry the homepage shading over it until the studio draws. */
+html[data-arriving] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(#060b16 0.68svh, transparent 34svh),
+    linear-gradient(90deg, #060b16ed, #060b1663 43%, transparent 75%),
+    linear-gradient(#060b16bb, transparent 40%, transparent 70%, #060b16bd);
+}
+@media (max-width: 720px) {
+  html[data-arriving] body::after {
+    background: linear-gradient(
+      #060b16 3%,
+      #060b16cd 26%,
+      transparent 54%,
+      transparent 70%,
+      #060b16 99%
+    );
+  }
+}
+html:is([data-arriving='room'], [data-arriving='lens']) body::after,
+html:is([data-arriving='room'], [data-arriving='lens']) #waterfront-entry {
+  opacity: 0;
+  transition: opacity 380ms ease-in-out;
+}
+html[data-arriving] .garage-arrival {
+  visibility: hidden;
+}
+html:is([data-arriving='river'], [data-arriving='lens'])
+  :is(.bay-type, .bay-cars, .bay-tools, .studio-preset-switch, .bay-hint) {
+  opacity: 0;
+  visibility: hidden;
+}
+html[data-arriving='room'] [data-bay-model='0'] .bay-lettering {
+  animation: bay-reveal 0.48s ease-out backwards;
+}
+html[data-arriving='room'] [data-bay-model]:not([data-bay-model='0']) .bay-lettering {
+  animation: bay-reveal 0.74s 0.36s cubic-bezier(0.21, 0.76, 0.15, 1) backwards;
+}
+html[data-arriving='room']
+  [data-bay-model]
+  :is(.bay-cars, .bay-tools, .studio-preset-switch, .bay-hint) {
+  animation: bay-reveal 0.56s 0.61s ease-out backwards;
+}
+html[data-arriving='room']
+  [data-bay-model='0']
+  :is(.bay-cars, .bay-tools, .studio-preset-switch, .bay-hint) {
+  animation-delay: 0.1s;
+  animation-duration: 0.43s;
+}
+@keyframes bay-reveal {
+  from {
+    opacity: 0;
+    translate: 0 7px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

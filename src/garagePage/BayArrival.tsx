@@ -13,8 +13,10 @@ export function BayArrival({ id, initial }: { id: number; initial: boolean }) {
     const timeout = window.setTimeout(() => setCover(false), prefersReducedMotion() ? 0 : 620);
     return () => window.clearTimeout(timeout);
   }, [cover, initial]);
-  if (!cover) return null;
+  if (!cover || document.documentElement.dataset.arriving) return null;
   const shot = new URLSearchParams(location.search);
+  const waterfront =
+    [0, 1, 18].includes(id) && history.state?.fromSignal && !shot.has('yaw') && theme === 'blue';
   const matched =
     [0, 1, 18, 20].includes(id) &&
     theme === 'blue' &&
@@ -22,8 +24,13 @@ export function BayArrival({ id, initial }: { id: number; initial: boolean }) {
     (!shot.has('paint') || shot.get('paint') === 'original') &&
     !['yaw', 'zoom', 'pitch', 'camera', 'part'].some((key) => shot.has(key));
   return (
-    <div className="bay-loading" data-show={initial} aria-hidden="true">
-      {matched && <GarageArrivalPoster car={id} />}
+    <div
+      className="bay-loading"
+      data-show={initial}
+      data-waterfront={waterfront || undefined}
+      aria-hidden="true"
+    >
+      {!waterfront && matched && <GarageArrivalPoster car={id} />}
     </div>
   );
 }

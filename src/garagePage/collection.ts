@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { CARS } from '../cars';
-import { pearlWhite } from '../paint';
+import { champagne, pearlWhite } from '../paint';
 import { useGarageStudy } from '../garageStudy/state';
 import { useAppStore } from '../store';
 import { standaloneGarage } from './standalone';
@@ -34,6 +34,7 @@ export const displayNames = [
 
 const finishes = new Map<number, string>();
 finishes.set(19, pearlWhite.hex);
+finishes.set(18, champagne.hex);
 export function changeStudioModel(id: number) {
   const current = useAppStore.getState();
   if (current.carIndex === 19) useGarageStudy.setState({ doorsOpen: false });

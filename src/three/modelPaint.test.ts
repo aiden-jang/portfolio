@@ -7,6 +7,7 @@ import { autoFitToLength, detectBodyMaterial, hideBakedPlanes } from './carHelpe
 import { prepareModelFinish } from './modelFinishes';
 
 it.each([
+  ['porsche-992-gt3-rs.glb', 'Wheel_Paint_Red_35'],
   ['porsche-917k-lm-red.glb', 'body'],
   ['mazda-mx5-na.glb', 'Material.002'],
   ['toyota-gr-supra.glb', 'carpaint'],

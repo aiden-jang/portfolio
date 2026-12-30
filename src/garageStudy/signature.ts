@@ -27,8 +27,8 @@ const shots = [
   [1.16, 0.015, 0.92],
 ] satisfies readonly (readonly [yaw: number, pitch: number, zoom: number, camera?: StudyCamera])[];
 
-export function showSignature(car: number) {
-  const shot = shots[car];
+export function showSignature(car: number, front = false) {
+  const shot: (typeof shots)[number] | undefined = car === 18 && front ? [0.66, 0, 1] : shots[car];
   if (!shot) return;
   const [yaw, pitch, zoom, camera = 'orbit'] = shot;
   useGarageStudy.setState({ camera, playing: false, look: car === 15 ? 'blackout' : 'studio' });

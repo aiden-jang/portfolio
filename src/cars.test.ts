@@ -26,7 +26,8 @@ describe('curated garage', () => {
     expect(GARAGE_INDICES).not.toContain(19);
     expect(GARAGE_INDICES).not.toContain(2);
     expect(GARAGE_INDICES).not.toContain(13);
-    expect(CARS[18].fixedLivery).toBe(true);
+    expect(CARS[18].paintMaterial).toBe('Wheel_Paint_Red_35');
+    expect(CARS[18].defaultPaint.preserveSource).toBe(true);
     expect(CARS[18].preserveFlatMeshes).toBe(true);
     expect(GARAGE_INDICES).toContain(18);
     expect(GARAGE_INDICES).not.toContain(12);

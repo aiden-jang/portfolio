@@ -46,7 +46,11 @@ export function GaragePaint({ id, waiting }: Props) {
       title={`${finish.name} · Choose paint`}
       aria-label={'Paint: ' + finish.name + '. Choose paint'}
     >
-      <span className="bay-paint-sample" style={{ '--paint': finish.hex } as CSSProperties} />
+      <span
+        className="bay-paint-sample"
+        data-heritage={(id === 18 && active === 'original') || undefined}
+        style={{ '--paint': finish.hex } as CSSProperties}
+      />
     </button>
   );
 }
@@ -54,6 +58,7 @@ export function GaragePaint({ id, waiting }: Props) {
 export function PaintSamples({ id, waiting }: Props) {
   const active = useAppStore((s) => s.activeBodyColor);
   const choices = paintChoices(CARS[id]);
+  if (id === 18) choices.reverse();
   const sampling = useRef(false);
   const restore = useCallback(() => {
     if (!sampling.current) return;
@@ -96,7 +101,11 @@ export function PaintSamples({ id, waiting }: Props) {
             repaintStudio();
           }}
         >
-          <i aria-hidden="true" style={{ '--paint': choice.hex } as CSSProperties} />
+          <i
+            aria-hidden="true"
+            data-heritage={(id === 18 && choice.value === 'original') || undefined}
+            style={{ '--paint': choice.hex } as CSSProperties}
+          />
           <span>{choice.name}</span>
         </button>
       ))}

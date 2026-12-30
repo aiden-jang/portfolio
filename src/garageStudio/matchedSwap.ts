@@ -1,3 +1,5 @@
+import { nextView } from '../garagePage/views';
+import { standaloneGarage } from '../garagePage/standalone';
 import { resetExhibit, useGarageExhibit } from '../garageExhibits/state';
 import { useEffect } from 'react';
 import { create } from 'zustand';
@@ -8,6 +10,7 @@ import { stopOrbitMotion } from './orbitMotion';
 import { activeOrbit, repaintStudio, supportsDetail, useGarageStudio } from './state';
 import { clearStudioCut, stageStudioCut } from './studioCut';
 
+const sharedPose = standaloneGarage && new URLSearchParams(location.search).has('yaw');
 export const matchedRearYaw = 2.53;
 type Swap = {
   outgoing: number;
@@ -33,8 +36,12 @@ function swapStudioCar(incoming: number) {
     return;
   }
   const orbit = activeOrbit();
-  stopOrbitMotion(orbit);
   const { camera, look } = useGarageStudy.getState();
+  const shot =
+    standaloneGarage && camera === 'orbit' && !sharedPose
+      ? nextView(app.carIndex, incoming, orbit)
+      : undefined;
+  stopOrbitMotion(orbit, shot ? 'requested' : 'shown');
   const atRear =
     camera === 'profile' &&
     (!look || look === 'studio') &&
@@ -56,6 +63,7 @@ function swapStudioCar(incoming: number) {
   stageStudioCut(() => {
     const studio = useGarageStudio.getState();
     if (!studio.active || useMatchedSwap.getState().swap?.incoming !== incoming) return;
+    if (shot) Object.assign(orbit, shot, { shownYaw: shot.yaw });
     studio.selectCar(incoming);
     useAppStore.setState({ isCarLoading: true });
     useGarageStudy.setState({ camera, look });

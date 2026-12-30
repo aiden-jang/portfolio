@@ -4,10 +4,10 @@ uniform sampler2D sidePlate;
 uniform float islandReady;
 float islandU(float bearing) {
   float x=.662+(bearing+0.139)/1.01;
-  // Let the last of the industrial waterfront recede into the haze.
-  float west=max(0.,.49-x);
-  x+=.32*west*smoothstep(0.,.16,west);
-  return x;
+  // Hold the island fixed and ease the outer piers into the full camera sweep.
+  float west=max(0.,.54-x);
+  x+=.47*west*west/(west+.075);
+  return x<.045 ? .008+.037*exp((x-.045)/.037) : x;
 }
 float islandWeight(float bearing) {
   return 1.-smoothstep(.0135,.025,bearing);
@@ -37,9 +37,6 @@ vec3 westBank(vec2 uv) {
   shore=mix(shore,vec3(.043,.068,.119),.124*ambient*distant);
   float lamps=smoothstep(.071,.24,shore.r-shore.b)*(1.-smoothstep(.174,.193,y));
   shore+=shore*vec3(.45,.50,.53)*lamps;
-  float haze=(1.-smoothstep(.0,.089,x))*(1.-smoothstep(.208,.326,y));
-  vec3 farShore=mix(vec3(.025,.034,.063),vec3(.148,.082,.12),smoothstep(.172,.207,y));
-  shore=mix(shore,farShore,haze);
   // Keep the small torch visible as the island recedes on narrow screens.
   vec2 flame=(vec2(x,y)-vec2(.6584,.263))*vec2(2.403,1.);
   shore+=vec3(.48,.21,.052)*exp(-dot(flame,flame)*149000.);

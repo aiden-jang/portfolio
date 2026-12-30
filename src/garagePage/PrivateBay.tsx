@@ -216,7 +216,13 @@ export default function PrivateBay(p: Props) {
         )}
         <div className="bay-guide">
           {waiting && !p.failed && (!p.title || blackout) ? (
-            <StudioProgress car={id} pair={false} />
+            document.documentElement.dataset.arriving ? (
+              <span className="bay-progress" role="status">
+                Opening Garage
+              </span>
+            ) : (
+              <StudioProgress car={id} pair={false} />
+            )
           ) : (
             !orbited &&
             !p.title && (

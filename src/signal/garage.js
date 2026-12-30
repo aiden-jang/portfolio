@@ -1,6 +1,6 @@
 import { rememberVisit, returnPoint } from '../garagePage/visit';
 import { cars } from './portfolio';
-import { buffered, canvas, currentSurface, fixedSurfaces } from './surface.js';
+import { buffered, canvas, currentSurface, fixedSurfaces, snapshot } from './surface.js';
 import { reduced } from './opening.js';
 const names = cars.map((car) => car.name);
 const final = document.querySelector('#finale');
@@ -129,7 +129,10 @@ export function garageControls({ load, refresh, unavailable }) {
     .querySelectorAll('[data-car-pick]')
     .forEach((b) => (b.onclick = () => pick(+b.dataset.carPick, b)));
 
-  const selected = cars.findIndex((c) => c.id === returnPoint()?.car);
+  const params = new URLSearchParams(location.search);
+  const model = params.get('start') === 'garage' ? params.get('model') : null;
+  const startCar = model === 'gt3rs' ? 18 : model === '300sl' ? 1 : 0;
+  const selected = cars.findIndex((c) => c.id === (returnPoint()?.car ?? startCar));
   if (selected > 0) void pick(selected, q('[data-car-pick="' + selected + '"]'), true);
   reduced.addEventListener('change', () => {
     if (reduced.matches) q('.last').dataset.poster = String(cam.car);
@@ -147,6 +150,33 @@ export function garageControls({ load, refresh, unavailable }) {
     )
       return;
     rememberVisit(link, garage, cars[destination].id);
+    if (
+      destination !== cam.car ||
+      cam.frame?.car !== destination ||
+      !final.classList.contains('ready') ||
+      reduced.matches ||
+      currentSurface() !== final
+    )
+      return;
+    // Pass the displayed frame to this tab only. The studio takes over after its first GPU draw.
+    const plate = document.createElement('canvas');
+    try {
+      snapshot(plate, final, true);
+      if (!plate.width || !plate.height) return;
+      sessionStorage.setItem(
+        'signal:waterfront',
+        JSON.stringify({
+          url: link.href,
+          time: Date.now(),
+          pose: cam.frame,
+          image: plate.toDataURL('image/jpeg', 0.94),
+        }),
+      );
+    } catch {
+      // A blocked snapshot should never keep a visitor on the waterfront.
+    } finally {
+      plate.width = 1;
+    }
   });
   return {
     cam,

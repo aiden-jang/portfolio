@@ -16,5 +16,12 @@ vec3 steel=negativeFill(totalSpecular,3.95)*.18;
 vec3 filmReflection=ceiling(p,ray,edge)*.174+reflectedBay(p,ray,edge)*.24;
 float windowReflection=falloff(ray.y-.34,.021,.019)*smoothstep(.76,1.,p.y);
 filmReflection+=vec3(.096,.134,.18)*windowReflection*(.33+.6*edge);
+#ifdef RS_CABIN
+  windowMask=smoothstep(.78,.82,p.y);
+  blueBase=vec3(.027,.045,.084);
+  opacity=.61+.18*edge;
+  filmReflection*=.73;
+  steel*=.52;
+#endif
 outgoingLight=mix(outgoingLight,blueBase+(steel+filmReflection)/opacity,windowMask);
 diffuseColor.a=mix(diffuseColor.a,opacity,windowMask);

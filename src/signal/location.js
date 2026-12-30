@@ -1,3 +1,4 @@
+import { makeRail, harborWater, westEnd } from './pier.js';
 import skylineSource from './shaders/skyline.glsl?raw';
 import islandSource from './shaders/island.glsl?raw';
 import islandURL from './assets/liberty-harbor.webp';
@@ -132,10 +133,9 @@ const water = (glints = '') =>
       if(islandReady>.5){
         float x=islandU(u+.005*ripple);
         vec2 seaUV=vec2(x+.003*chop,.154-.130*pow(v,2.)+.004*chop);
-        float piers=smoothstep(0.,.089,x);
         vec3 sea=texture2D(sidePlate,seaUV).rgb*vec3(.88,.89,.93);
-        col=mix(col,mix(vec3(.042,.054,.097),sea,piers),weight);
-        reflected=mix(reflected,texture2D(sidePlate,vec2(x,.173+.027*abs(chop))).rgb*piers,weight);
+        col=mix(col,sea,weight);
+        reflected=mix(reflected,texture2D(sidePlate,vec2(x,.173+.027*abs(chop))).rgb,weight);
       }else{
         col=mix(col,vec3(.042,.054,.097),weight*.82);
         reflected*=1.-weight;
@@ -162,23 +162,6 @@ const barrier =
   }
 `;
 const pavement = common + pavementSource;
-
-function makeRail(set) {
-  const concrete = new T.MeshStandardMaterial({ color: 0x5a504d, roughness: 0.98 });
-  const metal = new T.MeshStandardMaterial({ color: 0x18202e, roughness: 0.51, metalness: 0.61 });
-  const curb = new T.Mesh(new T.BoxGeometry(440, 0.135, 0.26), concrete);
-  curb.position.set(0, 0.057, -4.53);
-  set.add(curb);
-  const top = new T.Mesh(new T.CylinderGeometry(0.028, 0.028, 440, 12), metal);
-  top.rotation.z = Math.PI / 2;
-  top.position.set(0, 0.59, -4.55);
-  set.add(top);
-  const posts = new T.InstancedMesh(new T.CylinderGeometry(0.027, 0.03, 0.49, 10), metal, 167);
-  const transform = new T.Matrix4();
-  for (let i = 0; i < 167; i++)
-    posts.setMatrixAt(i, transform.makeTranslation((i - 83) * 2.632 + 0.51, 0.35, -4.55));
-  set.add(posts);
-}
 
 export function locationSet(isRiver, plate, sidePlate = plate) {
   const set = new T.Group();
@@ -207,7 +190,9 @@ export function locationSet(isRiver, plate, sidePlate = plate) {
     rightStreak: { value: new T.Vector4() },
   };
   function plane(width, height, fragment, y, z, flat) {
-    const geometry = new T.PlaneGeometry(width, height);
+    return mesh(new T.PlaneGeometry(width, height), fragment, y, z, flat);
+  }
+  function mesh(geometry, fragment, y, z, flat) {
     const material = new T.ShaderMaterial({
       uniforms,
       vertexShader: locationVertex,
@@ -235,7 +220,8 @@ export function locationSet(isRiver, plate, sidePlate = plate) {
   set.add(skyline);
   if (isRiver) {
     const boundary = 4.6;
-    plane(440, 225, pavement, -0.001, 112.5 - boundary, true);
+    const deck = plane(220 - westEnd + 0.12, 225, pavement, -0.001, 112.5 - boundary, true);
+    deck.position.x = (220 + westEnd - 0.12) / 2;
     const rail = new T.Group();
     rail.name = 'railing';
     makeRail(rail);
@@ -243,7 +229,7 @@ export function locationSet(isRiver, plate, sidePlate = plate) {
     const apron = plane(440, 45, pavement, -0.001, -22.5 - boundary, true);
     apron.name = 'apron';
     apron.visible = false;
-    const river = plane(460, 212, water(), -0.64, -110, true);
+    const river = mesh(harborWater(), water(), -0.64, 0, false);
     // The hero can start without waiting for the western shore.
     const ready = new T.TextureLoader()
       .loadAsync(islandURL)

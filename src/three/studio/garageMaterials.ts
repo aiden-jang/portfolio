@@ -33,6 +33,7 @@ type Finish = keyof typeof finishes;
 const profilesByCar: Partial<Record<number, Partial<Record<Finish, string>>>> = profiles;
 
 function surfaceCode(id: number, key: Finish) {
+  if (id === 18 && key === 'glass') return '#define RS_CABIN\n#define CINEMA_WINDOWS\n' + windows;
   if (key === 'race' && id === 15) return '#define CINEMA_MATTE\n' + livery;
   if (id !== 0 && id !== 19) {
     if (key === 'body') return '#define CINEMA_ROAD\n' + paint;
@@ -61,11 +62,41 @@ function coat(mat: MeshStandardMaterial, id: number, key: Finish, shaded: boolea
   const reflective = key === 'glass' || key === 'body' || key === 'race';
   const varying =
     'varying vec3 garageWorld;\n' + (shaded ? 'varying float garageVisibility;\n' : '');
-  const code = surfaceCode(id, key);
+  const rs = id === 18 && key === 'race';
+  const code = rs
+    ? `if (heritage) { ${livery} } else {
+        #define CINEMA_ROAD
+        ${paint}
+        // Keep the champagne shoulders warm while the sides pick up the blue hour sky.
+        float low = 1.-smoothstep(.44,.89,p.y);
+        float dusk = 1.-warm;
+        float arc = falloff(ray.y-.11,.115,.09) * (.22+.78*upper);
+        vec3 apron = vec3(.16,.095,.055) * arc;
+        outgoingLight *= mix(vec3(1.),vec3(.82,.75,.84),dusk)*(1.-.18*low);
+        outgoingLight += (apron+.25*brushed+.23*city)*ao;
+      }`
+    : surfaceCode(id, key);
+  if (rs) mat.userData.heritage = { value: true };
   mat.customProgramCacheKey = () => cache + ':garage:' + id + ':' + key;
   mat.onBeforeCompile = (shader, renderer) => {
     // Preserve the existing light levels, paint maps and sealed-beam optics.
     previous(shader, renderer);
+    if (rs) {
+      // Keep the original map resident so switching finishes never recompiles the shader.
+      shader.uniforms.heritage = mat.userData.heritage;
+      shader.fragmentShader =
+        'uniform bool heritage;\n' +
+        shader.fragmentShader
+          .replace('#include <map_fragment>', 'if (heritage) {\n#include <map_fragment>\n}')
+          .replace(
+            '#include <metalnessmap_fragment>',
+            '#include <metalnessmap_fragment>\nif (!heritage) metalnessFactor = .41;',
+          )
+          .replace(
+            '#include <roughnessmap_fragment>',
+            '#include <roughnessmap_fragment>\nif (!heritage) roughnessFactor = .223;',
+          );
+    }
     shader.uniforms.eveningTint = eveningTint;
     if (reflective) shader.uniforms.garageWindows = { value: studioTexture('midtown.jpg').texture };
     shader.vertexShader =

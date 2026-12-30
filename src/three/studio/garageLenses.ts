@@ -24,6 +24,19 @@ export const tail = /* glsl */ `
   vec3 lit=lensRed*energy*intensity*1.35;
   lit+=vec3(1.,.086,.019)*center*intensity*2.91;
   lit+=vec3(.34,.052,.017)*rim*inside*intensity;
+  // At macro distance the pressed grid resolves into individual reflector cells.
+  float closeView=1.-smoothstep(1.75,4.2,distance(cameraPosition,p));
+  vec2 cells=lens*vec2(13.5,10.3);
+  vec2 fw=max(fwidth(cells),vec2(.001));
+  vec2 borders=smoothstep(vec2(.39)-fw*.4,vec2(.45)+fw*.4,abs(fract(cells)-.5));
+  float facet=(1.-.8*borders.x)*(1.-.65*borders.y);
+  vec2 bulb=lens-vec2(mix(.11,-.025,outer),mix(-.13,-.28,outer));
+  float hot=exp(-dot(bulb*vec2(2.4,3.2),bulb*vec2(2.4,3.2)));
+  float glint=.85+.15*cos(cells.x*6.283-1.8)*cos(cells.y*6.283);
+  vec3 glow=vec3(.37,.002,.001)*(.32+.74*center+rim*.16)+vec3(2.9,.27,.056)*hot;
+  glow+=vec3(1.4,.65,.22)*hot*hot*hot;
+  glow*=intensity*inside*(.60+.40*outer)*(.20+facet*glint*1.12);
+  lit=mix(lit,glow,closeView*(1.-smoothstep(.42,.92,max(fw.x,fw.y))));
   outgoingLight=mix(outgoingLight,passive+lit,mask);
   diffuseColor.a=mix(diffuseColor.a,.975,mask);
 `;

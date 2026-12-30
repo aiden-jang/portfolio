@@ -23,7 +23,7 @@ const registry: Omit<CarSpec, 'credit'>[] = [
     file: 'mercedes-benz-w198-300-sl.glb',
     defaultPaint: {
       name: 'Silver Blue',
-      hex: '#839aa4',
+      hex: '#9db2c0',
     },
     exposure: 0.65,
   },
@@ -224,7 +224,7 @@ const registry: Omit<CarSpec, 'credit'>[] = [
     file: 'porsche-992-gt3-rs.glb',
     name: 'Porsche 911 GT3 RS',
     code: '992',
-    fixedLivery: true,
+    paintMaterial: 'Wheel_Paint_Red_35',
     preserveFlatMeshes: true,
     defaultPaint: {
       name: 'RS Heritage Livery',

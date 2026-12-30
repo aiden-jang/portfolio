@@ -1,3 +1,6 @@
+import { composed, entranceProgress, phoneMargin } from '../garagePage/views';
+import { placeOrbit, shiftLens, sideOffset } from './optics';
+import { crossWaterfront } from '../garagePage/waterfront';
 import { collectionLift, updateBrowse } from '../garagePage/collection';
 import { standaloneGarage } from '../garagePage/standalone';
 import { localBounds, detailBounds, fitDistance, frameCountach } from './cameraBounds';
@@ -24,7 +27,7 @@ const deckBounds = new Box3(new Vector3(-0.63, 0.66, -1.78), new Vector3(0.63, 1
 
 export function StudioRig() {
   const offset = useRef(new Vector3());
-  const arrival = useRef(0);
+  const arrival = useRef({ id: -1, time: 0 });
   const browse = useRef(0);
   const frame = useRef({
     ready: false,
@@ -81,8 +84,7 @@ export function StudioRig() {
       !deck &&
       !state.study &&
       !photo &&
-      !racePortrait &&
-      !f1;
+      (!f1 || (id === 15 && view === 'orbit'));
     const portrait = aspect < 1;
     const move = (browse.current = standaloneGarage
       ? updateBrowse(browse.current, dt, readableMotion, invalidate)
@@ -225,17 +227,23 @@ export function StudioRig() {
       (mechanical ? (photo ? Math.max(mechanical.radius, fit) : mechanical.radius) : undefined) ??
       exhibitRadius(feature?.mode, fittedBase, fit, zoom) ??
       (deck ? Math.max(fittedBase, fit) * zoom : Math.max(fittedBase * zoom, fit) * clearance);
-    const arriving = framed && !readableMotion && !direct && !sharedPose;
-    if (standaloneGarage && state.firstFrameShown) {
-      arrival.current = arriving ? Math.min(1, arrival.current + Math.min(dt, 0.06) / 1.32) : 1;
-      if (arrival.current < 1) invalidate();
-    }
-    const entry = arriving ? (1 - arrival.current) ** 3 : 0;
+    if (standaloneGarage && arrival.current.id !== id) current.ready = false;
+    const entry = standaloneGarage
+      ? entranceProgress(
+          arrival.current,
+          id,
+          dt,
+          framed && !readableMotion && !direct && !sharedPose && composed(id, orbit),
+          state.firstFrameShown && !app.isCarLoading,
+          invalidate,
+        )
+      : 0;
     if (framed) {
       const distance = portrait
         ? Math.max(fit * (id === 0 ? 0.83 : 0.805), fittedBase * 0.88)
         : Math.max(fit * 0.943, fittedBase * (aspect > 1.92 ? 0.94 : 0.985));
-      radius = Math.max(4.18, (distance + entry * 0.16) * zoom);
+      const margin = portrait ? phoneMargin(id) : 1;
+      radius = Math.max(4.18, (distance * margin + entry * 0.16) * zoom);
     }
     radius *= 1 + move * (portrait ? 0.025 : 0.055);
     if (standaloneGarage && id === 19)
@@ -251,7 +259,7 @@ export function StudioRig() {
     const step = returnStep(orbit, readableMotion, invalidate);
     const k =
       step ?? (!current.ready || readableMotion ? 1 : 1 - Math.exp(-Math.min(dt, 0.06) * 11));
-    const landing = aim + 0.024 * entry;
+    const landing = aim + (Math.cos(aim) > 0 ? -0.137 : 0.169) * entry;
     const deltaYaw = Math.atan2(Math.sin(landing - current.yaw), Math.cos(landing - current.yaw));
     current.yaw = direct || !current.ready ? landing : current.yaw + deltaYaw * k;
     current.ready = true;
@@ -261,39 +269,25 @@ export function StudioRig() {
     current.fov = MathUtils.lerp(current.fov, lens, k);
     current.target.lerp(at, k);
 
-    const horizontal = Math.sqrt(Math.max(0.12, current.radius ** 2 - current.lift ** 2));
-    camera.position.set(
-      current.target.x + Math.sin(current.yaw) * horizontal,
-      current.target.y + current.lift,
-      current.target.z + Math.cos(current.yaw) * horizontal,
-    );
-    if (Math.abs(camera.fov - current.fov) > 0.001) {
-      camera.fov = current.fov;
-      camera.updateProjectionMatrix();
-    }
+    placeOrbit(camera, current);
     if (framed || move) {
       const shift = !framed
         ? 0
         : (portrait ? 0.053 : 0.142 - short * 0.062) *
           MathUtils.clamp((zoom - 0.48) / 0.52, 0.18, 1);
-      const side = Math.sin(2 * current.yaw);
-      const balance =
-        ((portrait ? 0.044 : 0.056) * side * (id === 20 || id === 0 ? 1 : 0.74)) /
-        Math.max(0.8, zoom);
-      const centerOffset = (portrait ? 0.014 : 0.012) * Math.cos(current.yaw);
-      const previous = camera.view?.enabled ? camera.view : null;
-      const x = framed ? centerOffset - balance : 0;
+      const x = framed ? sideOffset(current.yaw, portrait, id, zoom) : 0;
       const y = move * (framed ? collectionLift(portrait, size.height, short) : 0.012) - shift;
-      camera.setViewOffset(
-        size.width,
-        size.height,
-        MathUtils.lerp(previous?.offsetX ?? 0, x * size.width, step ?? 1),
-        MathUtils.lerp(previous?.offsetY ?? 0, y * size.height, step ?? 1),
-        size.width,
-        size.height,
-      );
+      shiftLens(camera, size, x, y, step);
     } else if (camera.view?.enabled) camera.clearViewOffset();
-    camera.lookAt(current.target);
+    else camera.updateProjectionMatrix();
+    crossWaterfront(
+      camera,
+      current,
+      orbit,
+      invalidate,
+      state.firstFrameShown,
+      framed && !readableMotion,
+    );
     if (feature?.mode === 'wheel') positionWheelMarker(camera, size.width, size.height);
   }, 0.5);
   return null;

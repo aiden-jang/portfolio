@@ -78,5 +78,17 @@ export function track(camera, box, state) {
   camera.projectionMatrix.elements[9] = 2 * cy - 1;
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   camera.updateMatrixWorld();
+  state.frame = {
+    car,
+    angle,
+    elevation,
+    distance,
+    x: aim.x,
+    height: aim.y,
+    z: aim.z,
+    cx,
+    cy,
+    focal,
+  };
   return framing;
 }

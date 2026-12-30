@@ -150,8 +150,14 @@ export const additionalAfterHoursLamps: Partial<Record<string, LampProfile>> = {
     materials: {
       Wheel_Paint_Red: tail(),
       Wheel_Paint_Red_0: head(cool, '1.45'),
-      Wheel_Paint_Red_4: projectorCover,
-      Wheel_Paint_Red_59: tail('.92'),
+      Wheel_Paint_Red_4:
+        projectorCover +
+        `
+        // This glass wraps around the thin light bar as well as both headlamps.
+        float strip = exp(-abs(lampPosition.y-.751)*78.) * back;
+        outgoingLight += vec3(1.6,.038,.011)*strip*lampLevel;
+      `,
+      Wheel_Paint_Red_59: tail('2.75'),
     },
   },
   'lamborghini-countach-5000qv.glb': {

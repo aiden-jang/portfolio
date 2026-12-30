@@ -1,0 +1,201 @@
+/* Signal's main type, gutters and active rule stay aligned at the cut. */
+[data-garage-page] .garage-studio[data-bay-model] {
+  --edge: max(5.5vw, env(safe-area-inset-left), env(safe-area-inset-right), 20px);
+  --paper: #fff9ef;
+  --light: var(--paper);
+  --bay-paper: var(--paper);
+  --accent: #ff674c;
+  --body-size: clamp(15px, 1.22vw, 21px);
+  --bar-height: clamp(68px, 6.2vw, 106px);
+  --floor: max(4.2svh, env(safe-area-inset-bottom), 16px);
+  font-weight: 450;
+  letter-spacing: -0.033em;
+  -webkit-font-smoothing: antialiased;
+  background: linear-gradient(180deg, #020a1bd9, transparent 19%, transparent 74%, #040917bb);
+}
+[data-bay-model] .bay-nav {
+  top: max(calc(var(--bar-height) / 2 - 22px), env(safe-area-inset-top));
+}
+[data-bay-model] .bay-exit .aj-mark {
+  height: clamp(26px, 2.46vw, 44px);
+}
+[data-bay-model] .bay-nav .bay-exit span {
+  font-size: 0.95em;
+  margin-left: 20px;
+}
+[data-bay-model] .bay-nav .studio-preset-switch {
+  gap: clamp(24px, 2.4vw, 50px);
+  margin: 0;
+}
+[data-bay-model] .bay-nav .studio-preset-switch button[aria-pressed] {
+  font-size: var(--body-size);
+  font-weight: 450;
+  color: #fff9efc4;
+  text-shadow: 0 1px 12px #03060b;
+}
+[data-bay-model] .bay-nav .studio-preset-switch button[aria-pressed='true'],
+[data-bay-model] .bay-nav .studio-preset-switch button[aria-pressed]:hover {
+  color: var(--light);
+}
+[data-bay-model] .bay-nav .studio-preset-switch button::before,
+[data-bay-model] .bay-light-name {
+  display: none;
+}
+[data-bay-model] .bay-nav .studio-preset-switch button[aria-pressed]::after {
+  content: '';
+  position: absolute;
+  bottom: 10%;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s cubic-bezier(0.22, 0.68, 0.22, 1);
+}
+[data-bay-model] .bay-nav .studio-preset-switch button:is([aria-pressed='true'], :hover)::after {
+  transform: scaleX(1);
+}
+[data-bay-model] .bay-type:not([data-browsing]) .bay-lettering svg {
+  height: min(9.6svh, 9.2vw, 151px);
+  max-width: 76vw;
+}
+[data-bay-model] .bay-lettering {
+  animation: none;
+}
+[data-bay-model] .bay-cars {
+  font-size: 1.1em;
+}
+[data-bay-model] .bay-bar .bay-name {
+  letter-spacing: -0.04em;
+  font-weight: 450;
+}
+[data-bay-model] .bay-bar .bay-tools > .studio-signature-action {
+  font-size: 0.94em;
+  text-underline-offset: 0.42em;
+}
+[data-bay-model] [data-heritage] {
+  --paint: linear-gradient(
+    115deg,
+    #f7f4eb 31%,
+    #b11d29 31% 43%,
+    #101725 43% 54%,
+    #62b5db 54% 66%,
+    #f8f7f4 66%
+  ) !important;
+}
+[data-bay-model] .bay-paint-trigger .bay-paint-sample {
+  width: 22px;
+}
+[data-bay-model] .collection-samples {
+  gap: clamp(25px, 4.7vw, 70px);
+}
+[data-bay-model] .collection-samples button {
+  font-size: clamp(14px, 1.18vw, 21px);
+  font-weight: 450;
+}
+[data-bay-model] .collection-samples i {
+  transform: none;
+  border-radius: 2px;
+}
+[data-bay-model] .collection-samples [aria-pressed='true'] i::before {
+  border-radius: 3px;
+  border-width: 1px;
+}
+@media (orientation: portrait) {
+  [data-garage-page] .garage-studio[data-bay-model] {
+    --bar-height: clamp(62px, 17vw, 80px);
+    --edge: max(6.1vw, env(safe-area-inset-left), env(safe-area-inset-right), 18px);
+    --floor: max(3.3svh, env(safe-area-inset-bottom), 14px);
+    --body-size: clamp(13px, 3.66vw, 18px);
+  }
+  [data-bay-model] .bay-type:not([data-browsing]) {
+    top: 24.4%;
+  }
+  [data-bay-model] .bay-type:not([data-browsing]) .bay-lettering svg {
+    height: min(7.1svh, 14vw);
+    max-width: 79vw;
+  }
+  [data-bay-model] .bay-bar:not([data-secondary]) {
+    gap: 10px;
+  }
+  [data-bay-model] .bay-selection .bay-name {
+    font-size: clamp(14px, 4.35vw, 20px);
+  }
+  [data-bay-model] .bay-bar .bay-cars {
+    padding-top: 9px;
+    border-top: 1px solid #bfcce140;
+  }
+  [data-bay-model] .bay-bar .bay-tools > .studio-signature-action {
+    font-size: min(4vw, 17px);
+  }
+  [data-bay-model] .bay-nav .studio-preset-switch {
+    gap: 4.6vw;
+  }
+  [data-bay-model] .bay-bar .bay-guide {
+    top: -49px;
+  }
+  [data-bay-model] .collection-samples {
+    padding: 0 4vw;
+    gap: 7vw;
+  }
+  [data-bay-model] .collection-samples:has(button:nth-child(3)) {
+    padding: 0;
+    gap: clamp(10px, 3.8vw, 24px);
+    align-items: start;
+    align-content: center;
+    flex-wrap: wrap;
+  }
+  [data-bay-model] .collection-samples:has(button:nth-child(3)) button {
+    min-width: 0;
+    font-size: clamp(12px, 3.4vw, 15px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  [data-bay-model] .collection-samples button span {
+    line-height: 1.16;
+    overflow-wrap: anywhere;
+  }
+  [data-bay-model] .collection-samples i {
+    width: 100%;
+  }
+}
+@media (max-width: 650px) {
+  [data-bay-model] .bay-nav .bay-exit span {
+    display: none;
+  }
+  [data-bay-model] .bay-nav .bay-exit {
+    justify-content: start;
+    gap: 8px;
+  }
+  [data-bay-model] .bay-nav .bay-exit .aj-mark {
+    height: clamp(20px, 6.3vw, 27px);
+  }
+}
+@media (max-width: 365px) {
+  [data-bay-model] .bay-bar .bay-cars > button {
+    min-width: 37px;
+  }
+  [data-bay-model] .bay-bar .bay-actions {
+    gap: 0;
+  }
+  [data-bay-model] .bay-selection .bay-name {
+    font-size: 14px;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  [data-garage-page] .garage-studio[data-bay-model] {
+    --bar-height: 52px;
+    --floor: max(1svh, env(safe-area-inset-bottom), 4px);
+    --body-size: 13px;
+  }
+  [data-bay-model] .bay-type:not([data-browsing]) .bay-lettering svg {
+    height: 8.8svh;
+  }
+  [data-bay-model] .collection-samples button {
+    max-width: 30vw;
+    font-size: 13px;
+  }
+  [data-bay-model] .collection-samples i {
+    width: min(17vw, 145px);
+  }
+}

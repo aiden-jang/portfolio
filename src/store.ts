@@ -282,13 +282,12 @@ export const useAppStore = create<AppState>((set, get) => ({
     const refs = get().refs;
     const mat = refs.bodyMaterial;
     if (!mat?.color) return;
+    if (mat.userData?.heritage) mat.userData.heritage.value = color === 'original';
     if (color === 'original') {
       const finish = CARS[get().carIndex].defaultPaint;
       if (finish.preserveSource && refs.bodyOriginalColor) mat.color.copy(refs.bodyOriginalColor);
       else mat.color.set(finish.hex);
-    } else {
-      mat.color.set(color);
-    }
+    } else mat.color.set(color);
     if (!preview) set({ activeBodyColor: color });
   },
   cycleBodyColor: () => {

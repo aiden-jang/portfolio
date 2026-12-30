@@ -5,7 +5,9 @@ export type ActiveBodyColor = 'original' | string;
 
 type Finish = { name: string; hex: string };
 export const pearlWhite = { name: 'Pearl White', hex: '#f3f3ee' };
+export const champagne = { name: 'Champagne', hex: '#d1b78d' };
 const colors = {
+  champagne,
   pearlWhite,
   yellow: { name: 'Giallo', hex: '#edba20' },
   graphite: { name: 'Graphite', hex: '#3f464e' },
@@ -41,6 +43,7 @@ const alternatives: Record<string, (keyof typeof colors)[]> = {
   'bmw-g82-m4-adro.glb': ['bordeaux', 'emerald', 'silver'],
   'mazda-mx5-na.glb': ['red', 'gulf'],
   'toyota-gr-supra.glb': ['red', 'graphite'],
+  'porsche-992-gt3-rs.glb': ['champagne'],
   'porsche-992-911-gt3.glb': ['speed', 'silver', 'white'],
   'lamborghini-aventador.glb': ['orange', 'violet', 'black'],
   'nissan-r35-aimgain.glb': ['purple', 'pacific', 'black'],

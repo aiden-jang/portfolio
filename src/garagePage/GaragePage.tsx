@@ -10,6 +10,9 @@ import '../ui/showroom-layout.css';
 import '../ui/garage-responsive.css';
 import '../ui/dialog-motion.css';
 import './page.css';
+import './collection-style.css';
+import './arrival.css';
+import { cancelArrival } from './waterfront';
 
 const Scene = lazy(() => import('../three/Scene').then((m) => ({ default: m.Scene })));
 
@@ -50,6 +53,10 @@ export function GaragePage() {
   useEffect(() => {
     document.body.dataset.theme = theme;
   }, [theme]);
+  const failed = useAppStore((state) => !!state.carLoadError);
+  useEffect(() => {
+    if (unavailable || failed) cancelArrival();
+  }, [unavailable, failed]);
   if (unavailable) return <Photograph />;
   return (
     <>

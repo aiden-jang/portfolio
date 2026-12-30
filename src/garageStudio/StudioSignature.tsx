@@ -1,3 +1,4 @@
+import { activeOrbit } from './state';
 import { useGarageStudy } from '../garageStudy/state';
 import { standaloneGarage } from '../garagePage/standalone';
 import { openRearLouvers, selectExhibit } from '../garageExhibits/select';
@@ -35,7 +36,7 @@ export function StudioSignature({
   const views: Partial<Record<number, string>> = {
     4: 'Front quarter',
     5: 'Side view',
-    18: 'Rear quarter',
+    18: Math.cos(activeOrbit().yaw) < 0 ? 'Front quarter' : 'Rear quarter',
   };
   const view = standaloneGarage ? views[car] : undefined;
   const name = snapshot ? 'Previous view' : (current?.title ?? view ?? 'Signature view');
@@ -57,7 +58,7 @@ export function StudioSignature({
           useSignatureBookmark.setState({ snapshot });
           const { look } = useGarageStudy.getState();
           if (current) current.run();
-          else showSignature(car);
+          else showSignature(car, view === 'Front quarter');
           if (standaloneGarage) useGarageStudy.setState({ look });
           queueMicrotask(() => {
             if (document.activeElement === document.body)

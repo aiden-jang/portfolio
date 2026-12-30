@@ -161,6 +161,7 @@ export function GarageStudio() {
       aria-modal="true"
       role="dialog"
       data-private={privateView || undefined}
+      data-bay-model={privateView ? id : undefined}
       data-blue-hour={(useBlueHour() && viewer && !pair && !privateView) || undefined}
       data-live-scene
       data-chapter={chapter}

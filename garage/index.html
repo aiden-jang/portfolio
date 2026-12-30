@@ -16,6 +16,39 @@
     <script type="module" src="/src/garagePage/main.tsx"></script>
   </head>
   <body>
+    <script>
+      // Paint the exact outgoing view before the studio modules and shaders finish loading.
+      try {
+        const shot = JSON.parse(sessionStorage.getItem('signal:waterfront'));
+        sessionStorage.removeItem('signal:waterfront');
+        if (
+          shot &&
+          shot.url === location.href &&
+          Date.now() - shot.time < 15000 &&
+          shot.image.startsWith('data:image/jpeg;base64,') &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+          const image = new Image();
+          image.id = 'waterfront-entry';
+          image.alt = '';
+          image.fetchPriority = 'high';
+          image.dataset.pose = JSON.stringify(shot.pose);
+          image.style.transformOrigin = shot.pose.cx * 100 + '% ' + shot.pose.cy * 100 + '%';
+          image.src = shot.image;
+          document.documentElement.dataset.waterfrontEntry = '';
+          document.documentElement.dataset.arriving = 'river';
+          document.body.append(image);
+          setTimeout(() => {
+            if (image.isConnected && document.documentElement.dataset.arriving === 'river') {
+              image.remove();
+              delete document.documentElement.dataset.arriving;
+            }
+          }, 45000);
+        }
+      } catch {
+        // The normal Garage poster remains available without per-tab storage.
+      }
+    </script>
     <div id="root">
       <main class="garage-arrival">
         <a href="/?start=garage">← Back to portfolio</a>

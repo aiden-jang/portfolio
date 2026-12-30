@@ -16,6 +16,8 @@ describe('garage finishes', () => {
     for (const car of CARS) {
       const choices = paintChoices(car);
       if (car.fixedLivery) expect(choices).toHaveLength(1);
+      else if (car === CARS[18])
+        expect(choices.map((choice) => choice.name)).toEqual(['RS Heritage Livery', 'Champagne']);
       else expect([3, 4]).toContain(choices.length);
       for (const choice of choices) {
         expect(choice.hex).toMatch(/^#[0-9a-f]{6}$/);
