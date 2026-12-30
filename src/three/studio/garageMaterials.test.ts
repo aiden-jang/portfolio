@@ -7,7 +7,10 @@ import { CARS } from '../../cars';
 import { collection } from '../../garagePage/collection';
 import { applyGarageMaterials, bindOcclusion } from './garageMaterials';
 
-it.each(collection)('matches baked visibility to the shipped geometry for car %i', async (id) => {
+// Shared Miata shots still use their original visibility map.
+const withLegacy = [...collection, 10];
+
+it.each(withLegacy)('matches baked visibility to the shipped geometry for car %i', async (id) => {
   const bytes = readFileSync(new URL(`../../../public/models/${CARS[id].file}`, import.meta.url));
   // Keep the actual mesh names, transforms and vertex order without decoding textures in Node.
   const end = 20 + bytes.readUInt32LE(12);

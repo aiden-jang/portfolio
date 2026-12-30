@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 for (const width of [1440, 390]) {
   test(
-    'the Garage collection keeps one camera, all nine cars and remembered finishes at ' +
+    'the Garage collection keeps one camera, all eight cars and remembered finishes at ' +
       width +
       'px',
     async ({ page }) => {
@@ -24,7 +24,6 @@ for (const width of [1440, 390]) {
         '300 SL',
         'M3',
         '280Z',
-        'MX-5',
         'COUNTACH',
         'RB16B',
       ]);
@@ -38,14 +37,23 @@ for (const width of [1440, 390]) {
                 images.filter((image) => (image as HTMLImageElement).naturalWidth > 0).length,
             ),
         )
-        .toBe(9);
+        .toBe(8);
+      const rows = await tiles.evaluateAll(
+        (items) => new Set(items.map((el) => el.getBoundingClientRect().top)).size,
+      );
+      expect(rows).toBe(width === 390 ? 2 : 1);
+      expect(
+        await cars
+          .locator('.collection-label')
+          .evaluateAll((items) => items.every((el) => el.scrollWidth <= el.clientWidth + 1)),
+      ).toBe(true);
       await expect(tiles.first()).toBeFocused();
       await page.keyboard.press('ArrowRight');
       await expect(tiles.nth(1)).toBeFocused();
       await button('Credits').click();
       await expect(
         page.getByRole('dialog', { name: 'Model credits' }).getByRole('link', { name: /Model by/ }),
-      ).toHaveCount(9);
+      ).toHaveCount(8);
       await page.keyboard.press('Escape');
       const bar = () => button('Done').evaluate((el) => el.getBoundingClientRect().top);
       const y = await bar();
@@ -90,7 +98,7 @@ test('old pair links reopen a single car and keep old model ids reachable', asyn
   await expect(page).not.toHaveURL(/lineup|exhibit|aligned/);
 });
 
-test('the MX-5 pop-ups work in place with one share action and return to the chosen finish', async ({
+test('a legacy MX-5 shot preserves the pop-ups, share action and chosen finish', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });

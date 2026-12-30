@@ -5,7 +5,7 @@ import { useGarageStudy } from '../garageStudy/state';
 import { useAppStore } from '../store';
 import { standaloneGarage } from './standalone';
 
-export const collection: readonly number[] = [0, 20, 18, 1, 4, 5, 10, 19, 15];
+export const collection: readonly number[] = [0, 20, 18, 1, 4, 5, 19, 15];
 
 export const displayNames = [
   'F40',
