@@ -148,8 +148,9 @@ export function prepareModelHeadlights(
   model: Object3D,
   clips: AnimationClip[],
   spec: CarSpec,
+  fitF40Lens?: (bulb: MeshStandardMaterial) => void,
 ): HeadlightController | null {
-  if (spec.file === 'ferrari-f120-f40.glb') return createF40Headlights(model);
+  if (spec.file === 'ferrari-f120-f40.glb') return createF40Headlights(model, fitF40Lens);
   if (standaloneGarage && spec.file === 'lamborghini-countach-5000qv.glb')
     return createCountachRig(model);
   return createPopupHeadlights(model, clips, spec.popupHeadlights);

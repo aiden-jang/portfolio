@@ -5,11 +5,7 @@ import { useGarageStudy } from '../garageStudy/state';
 import { useAppStore } from '../store';
 import { standaloneGarage } from './standalone';
 
-const comparison =
-  standaloneGarage &&
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('compare') === 'countach';
-export const collection: readonly number[] = comparison ? [19, 10] : [0, 20, 18, 1, 4, 5, 10, 15];
+export const collection: readonly number[] = [0, 20, 18, 1, 4, 5, 10, 19, 15];
 
 export const displayNames = [
   'F40',
@@ -37,7 +33,7 @@ export const displayNames = [
 ];
 
 const finishes = new Map<number, string>();
-if (comparison) finishes.set(19, pearlWhite.hex);
+finishes.set(19, pearlWhite.hex);
 export function changeStudioModel(id: number) {
   const current = useAppStore.getState();
   if (current.carIndex === 19) useGarageStudy.setState({ doorsOpen: false });

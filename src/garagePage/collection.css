@@ -129,14 +129,8 @@
 .collection-strip {
   display: grid;
   min-height: var(--tray);
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: clamp(6px, 0.9vw, 16px);
-}
-.collection-strip:has(> button:nth-child(2):last-child) {
-  --frame: min(12svh, 20vw);
-  grid-template-columns: repeat(2, minmax(0, calc(var(--frame) * 2)));
-  justify-content: center;
-  align-items: center;
 }
 .collection-strip button {
   display: flex;
@@ -308,10 +302,10 @@
   }
   .collection-panel,
   .collection-panel[data-panel='paint'] {
-    --frame: min(7svh, 10.6vw);
-    --tray: calc(
-      2 * (var(--frame) + 5px + clamp(14.4px, 4.02vw, 19.2px)) + clamp(7px, 1.6svh, 16px)
-    );
+    --frame: min(6.25svh, 14vw);
+    --row-gap: clamp(6px, 1.15svh, 13px);
+    --label: clamp(12px, 3.2vw, 16px);
+    --tray: calc(3 * (var(--frame) + 5px + 1.2 * var(--label)) + 2 * var(--row-gap));
     padding: 0 var(--edge) max(3.8svh, env(safe-area-inset-bottom));
     gap: clamp(5px, 1.4svh, 16px);
     display: flex;
@@ -339,14 +333,14 @@
     font-size: 12px;
   }
   .collection-strip {
-    grid-template-columns: repeat(4, 1fr);
-    gap: clamp(7px, 1.6svh, 16px) 7px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--row-gap) 9px;
   }
   .collection-strip button {
     gap: 5px;
   }
   .collection-label {
-    font-size: clamp(12px, 3.35vw, 16px);
+    font-size: var(--label);
   }
   .collection-samples {
     gap: 0;
@@ -365,12 +359,15 @@
   }
 }
 @media (orientation: landscape) and (max-width: 950px) {
+  .collection-strip {
+    gap: 5px;
+  }
   .collection-tabs {
     gap: 12px;
     font-size: 15px;
   }
   .collection-label {
-    font-size: 12px;
+    font-size: clamp(10px, 1.31vw, 12px);
   }
   .collection-samples {
     gap: 20px;
@@ -422,7 +419,7 @@
     font-size: 13px;
   }
   .collection-label {
-    font-size: 11px;
+    font-size: clamp(8px, 1.43vw, 10px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -121,14 +121,11 @@ export const Effects = memo(function Effects() {
     currentStrength.current = smoothTowards(currentStrength.current, target.bloomStrength, k);
     currentThreshold.current = smoothTowards(currentThreshold.current, target.bloomThreshold, k);
     const appState = useAppStore.getState();
+    const bay = bayLighting();
     const night =
-      !!bayLighting() ||
-      (isOpeningStudio(appState) &&
-        appState.themeName === 'night' &&
-        !studioActive &&
-        !pair.active);
-    graph.bloom.intensity = night ? 0.315 : currentStrength.current;
-    graph.bloom.luminanceMaterial.threshold = night ? 0.74 : currentThreshold.current;
+      isOpeningStudio(appState) && appState.themeName === 'night' && !studioActive && !pair.active;
+    graph.bloom.intensity = bay ? 0.519 : night ? 0.315 : currentStrength.current;
+    graph.bloom.luminanceMaterial.threshold = bay ? 0.58 : night ? 0.74 : currentThreshold.current;
     const autoClear = gl.autoClear;
     gl.autoClear = true;
     try {

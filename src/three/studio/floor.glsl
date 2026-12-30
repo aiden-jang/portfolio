@@ -265,4 +265,8 @@
       if (garageStudioPass > 1.9) {
         litFloor = vec3(.004,.004,.004) + satinMirror * rimFade * .87 * contact;
       }
+      #ifdef GARAGE_CINEMA
+        float nearCar=1.-smoothstep(.3,2.6,length(ground*vec2(.91,.55)));
+        litFloor*=vec3(.81,.91,1.03)*(1.-.24*nearCar);
+      #endif
       gl_FragColor.rgb = litFloor;

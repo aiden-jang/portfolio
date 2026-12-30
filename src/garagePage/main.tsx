@@ -1,4 +1,5 @@
 import { singleCarParams } from './collection';
+import { pearlWhite } from '../paint';
 import { createRoot } from 'react-dom/client';
 import { F40_INDEX } from '../cars';
 import { useAppStore } from '../store';
@@ -17,6 +18,9 @@ trackGarageDownloads(() => {
   if (app.isCarLoading) app.retryCar();
 });
 if (!params.has('car')) useAppStore.getState().setCarIndex(F40_INDEX);
+if (params.get('car') === '19' && !params.has('paint')) {
+  useAppStore.setState({ activeBodyColor: pearlWhite.hex });
+}
 if (!params.has('light')) useAppStore.getState().setThemeName('blue');
 startFromLink(params);
 openLinkedExhibit();

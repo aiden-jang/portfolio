@@ -1,0 +1,61 @@
+{
+  "0": {
+    "body": "Metallic",
+    "glass": "Translucent",
+    "tail": "material_7",
+    "tyre": "material_9",
+    "wheel": "material"
+  },
+  "1": {
+    "body": "main_color",
+    "glass": "Material.004",
+    "tyre": "tire",
+    "wheel": "mid-chrome",
+    "chrome": "chrome"
+  },
+  "4": {
+    "body": "BMW_E30_M3_PAINT",
+    "glass": "BMW_E30_M3_WINDOWS",
+    "tyre": "BMW_E30_M3_TIRE",
+    "wheel": "BMW_E30_M3_RIM",
+    "chrome": "BMW_E30_M3_CHROME"
+  },
+  "5": {
+    "body": "280z_CarPaint",
+    "glass": "280z_Windows",
+    "tyre": "SSR_Tire",
+    "wheel": "SSR_Rim",
+    "chrome": "280z_Chrome"
+  },
+  "10": {
+    "body": "Material.002",
+    "glass": "Material.004 Material.010",
+    "tyre": "Material.014",
+    "wheel": "Material.015"
+  },
+  "15": {
+    "race": "redbull_paint",
+    "carbon": "redbull_carbon1",
+    "rubber": "Material_27 Material_29 Material_26 Material_25 Material_30 Material_31 Material_33 Material_32",
+    "alloy": "redbull_wheel_hub"
+  },
+  "18": {
+    "race": "Wheel_Paint_Red_35",
+    "glass": "Wheel_Paint_Red_4",
+    "rubber": "Wheel_Paint_Red_41 Wheel_Paint_Red_42",
+    "alloy": "Wheel_Paint_Red_37"
+  },
+  "19": {
+    "body": "Meshpart19Mtl",
+    "glass": "Meshpart24Mtl",
+    "wheel": "Meshpart3Mtl",
+    "tyre": "Meshpart2Mtl",
+    "trim": "Meshpart47Mtl Meshpart18Mtl Fri1Mtl"
+  },
+  "20": {
+    "race": "BODY",
+    "glass": "GLASS",
+    "rubber": "TIRE",
+    "alloy": "WHEELFRONT WHEELREAR"
+  }
+}

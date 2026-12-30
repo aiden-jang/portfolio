@@ -10,11 +10,13 @@ it('hinges both F40 housings in place and restores the stock geometry outside th
     (node) => node instanceof Mesh && node.material.name === 'Metallic',
   ) as Mesh;
   const original = hood.geometry;
-  const controller = createF40Headlights(model)!;
+  const fitted: MeshStandardMaterial[] = [];
+  const controller = createF40Headlights(model, (lamp) => fitted.push(lamp))!;
   expect(controller).not.toBeNull();
   expect(hood.geometry).toBe(original);
   expect(parent.children.filter((object) => object instanceof Group)).toHaveLength(0);
 
+  expect(fitted).toHaveLength(0);
   controller.setActive(true);
   const pivots = parent.children.filter((object) => object instanceof Group);
   expect(pivots).toHaveLength(2);
@@ -78,6 +80,7 @@ it('hinges both F40 housings in place and restores the stock geometry outside th
       ),
     );
     expect(bulbs).toHaveLength(2);
+    expect(fitted).toEqual(bulbs);
     expect(bulbs.every((bulb) => bulb.emissiveIntensity > 0)).toBe(true);
     controller.update(0, 0);
     expect(bulbs.every((bulb) => bulb.emissiveIntensity === 0)).toBe(true);

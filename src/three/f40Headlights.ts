@@ -95,7 +95,10 @@ function splitHeadlights(surfaces: SurfaceMeshes, parent: Object3D) {
   return { pivots, bulbs, ownedMaterials, stationary };
 }
 
-export function createF40Headlights(model: Object3D) {
+export function createF40Headlights(
+  model: Object3D,
+  fitLens?: (bulb: MeshStandardMaterial) => void,
+) {
   const surfaces: SurfaceMeshes = new Map();
   model.traverse((node) => {
     if (node instanceof Mesh && node.material instanceof MeshStandardMaterial) {
@@ -129,7 +132,11 @@ export function createF40Headlights(model: Object3D) {
   const setActive = (value: boolean) => {
     if (active === value) return;
     active = value;
-    rig ??= splitHeadlights(surfaces, parent);
+    if (!rig) {
+      rig = splitHeadlights(surfaces, parent);
+      // These lenses only exist after the first activation, after the body has been shaded.
+      if (fitLens) rig.bulbs.forEach(fitLens);
+    }
     for (const { mesh, original, separated } of rig.stationary) {
       mesh.geometry = active ? separated : original;
     }

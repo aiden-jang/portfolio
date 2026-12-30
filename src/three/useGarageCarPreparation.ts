@@ -5,9 +5,7 @@ import { usesDesktopPicker } from '../garageStudio/desktopPicker';
 import { useMatchedSwap } from '../garageStudio/matchedSwap';
 import { useGarageStudio } from '../garageStudio/state';
 import { useAppStore } from '../store';
-import { disposeModel } from './carHelpers';
-import { loadCarModel } from './loadCarModel';
-import { discardCarModel, prepareCarModel } from './prepareCarModel';
+import { discardCarModel, loadPreparedCar, type prepareCarModel } from './prepareCarModel';
 import { prepareCarShaders } from './prepareCarShaders';
 import { useGarageF40Warmup } from './useGarageF40Warmup';
 
@@ -65,12 +63,8 @@ export function useGarageCarPreparation(loader: GLTFLoader) {
         if (signal.aborted) return null;
       }
 
-      const gltf = await loadCarModel(loader, `/models/${file}`, signal, progress);
-      if (signal.aborted) {
-        disposeModel(gltf.scene);
-        return null;
-      }
-      const car = prepareCarModel(gltf, carIndex);
+      const car = await loadPreparedCar(loader, carIndex, file, signal, progress);
+      if (!car) return null;
       const garageCorvette =
         file === 'corvette-c8r-tf-sport.glb' && useGarageStudio.getState().active;
       if (prepareSL || garageCorvette) {

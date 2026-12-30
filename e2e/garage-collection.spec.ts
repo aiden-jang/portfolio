@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 for (const width of [1440, 390]) {
   test(
-    'the Garage collection keeps one camera, the same eight cars and remembered finishes at ' +
+    'the Garage collection keeps one camera, all nine cars and remembered finishes at ' +
       width +
       'px',
     async ({ page }) => {
@@ -25,9 +25,10 @@ for (const width of [1440, 390]) {
         'M3',
         '280Z',
         'MX-5',
+        'COUNTACH',
         'RB16B',
       ]);
-      await expect(tiles.nth(7)).toBeInViewport();
+      for (const tile of await tiles.all()) await expect(tile).toBeInViewport({ ratio: 1 });
       await expect
         .poll(() =>
           cars
@@ -37,14 +38,14 @@ for (const width of [1440, 390]) {
                 images.filter((image) => (image as HTMLImageElement).naturalWidth > 0).length,
             ),
         )
-        .toBe(8);
+        .toBe(9);
       await expect(tiles.first()).toBeFocused();
       await page.keyboard.press('ArrowRight');
       await expect(tiles.nth(1)).toBeFocused();
       await button('Credits').click();
       await expect(
         page.getByRole('dialog', { name: 'Model credits' }).getByRole('link', { name: /Model by/ }),
-      ).toHaveCount(8);
+      ).toHaveCount(9);
       await page.keyboard.press('Escape');
       const bar = () => button('Done').evaluate((el) => el.getBoundingClientRect().top);
       const y = await bar();

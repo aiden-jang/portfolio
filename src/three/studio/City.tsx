@@ -55,6 +55,11 @@ const fragmentShader = /* glsl */ `
   }
   void main(){
     gl_FragColor=vec4(blue>.5?waterfront():skyline(point),1.);
+    if (bay > .5) {
+      float lum=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));
+      gl_FragColor.rgb=gl_FragColor.rgb*vec3(.74,.81,.925)+vec3(.001,.004,.008)
+        + smoothstep(.055,.48,lum)*vec3(.15,.041,.009);
+    }
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`;

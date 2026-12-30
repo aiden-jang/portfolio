@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { standaloneGarage } from '../garagePage/standalone';
 import { getStudioProjection, photoProjectionGlsl } from './studio/projection';
 import { studioTexture } from './studio/textures';
 import floorGlsl from './studio/floor.glsl?raw';
@@ -6,6 +7,7 @@ import floorGlsl from './studio/floor.glsl?raw';
 const varying = 'varying vec4 vUv; varying vec3 vFloorPosition;';
 
 const roomUniforms = `
+  ${standaloneGarage ? '#define GARAGE_CINEMA' : ''}
   uniform sampler2D studioConcrete;
   uniform float district;
   uniform vec3 garageTube;

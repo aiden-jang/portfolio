@@ -185,6 +185,7 @@ export function refineMiata(model: Object3D) {
 
 // The Miata has one mesh for both lenses. The Countach uses individual discs.
 export function sealedBeams(glass: MeshStandardMaterial, separateLens = false) {
+  glass.userData.sealedBeam = true;
   glass.opacity = 1;
   glass.transparent = false;
   glass.depthWrite = true;

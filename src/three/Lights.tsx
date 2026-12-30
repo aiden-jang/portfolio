@@ -25,6 +25,7 @@ import {
 import { afterHoursShadowWeight } from './studio/afterHoursTuning';
 import { updateMiataPaintReflection } from './studio/miataPaintReflection';
 import { useStudioEnvironment } from './studio/useStudioEnvironment';
+import { exposeGarage } from './studio/garageLighting';
 
 const TRANSITION_RATE = 2.5;
 
@@ -236,6 +237,7 @@ export function Lights() {
       rim.current.position.set(-2.1, 2.0, -5.65);
       rim.current.intensity *= 0.86;
     }
+    exposeGarage(scene, lights, rearFill.current, state.themeName);
   }, -1);
   useFrame((_state, dt) => updateDetailAccent(detailAccent.current, dt));
 

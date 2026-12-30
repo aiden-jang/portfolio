@@ -1,6 +1,6 @@
   uniform float portrait;
   vec3 citySample(float x, float y) {
-    return texture2D(city,vec2(x,clamp(y,.004,.996))).rgb;
+    return texture2D(city,vec2(x,clamp(y,.004,.996)),1.58*bay).rgb;
   }
 
   // Reserve the Empire State Building for the east windows. Adjacent bays

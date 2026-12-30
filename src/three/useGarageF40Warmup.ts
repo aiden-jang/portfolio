@@ -7,9 +7,7 @@ import { useMatchedSwap } from '../garageStudio/matchedSwap';
 import { useGarageStudio } from '../garageStudio/state';
 import { useAppStore } from '../store';
 import { reportCarDownload } from './carDownload';
-import { disposeModel } from './carHelpers';
-import { loadCarModel } from './loadCarModel';
-import { discardCarModel, prepareCarModel } from './prepareCarModel';
+import { discardCarModel, loadPreparedCar, type prepareCarModel } from './prepareCarModel';
 import { prepareCarShaders } from './prepareCarShaders';
 
 type Preparation = {
@@ -46,16 +44,12 @@ export function useGarageF40Warmup(loader: GLTFLoader) {
 
       const controller = new AbortController();
       const { signal } = controller;
-      const task = loadCarModel(loader, `/models/${CARS[F40_INDEX].file}`, signal, (percent) => {
+      const task = loadPreparedCar(loader, F40_INDEX, CARS[F40_INDEX].file, signal, (percent) => {
         if (!signal.aborted && pending.current?.controller !== controller)
           reportCarDownload(F40_INDEX, percent);
       })
-        .then(async (gltf) => {
-          if (signal.aborted) {
-            disposeModel(gltf.scene);
-            return null;
-          }
-          const car = prepareCarModel(gltf, F40_INDEX);
+        .then(async (car) => {
+          if (!car) return null;
           car.headlights?.setRaised(useAppStore.getState().headlightsRaised, true);
           car.studio?.(true);
           try {

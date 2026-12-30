@@ -39,18 +39,17 @@ test('Countach shared paint and selection work across phone and desktop layouts'
   await expect(page.locator('.portfolio-scene canvas')).toBeVisible();
 });
 
-test('the Countach comparison keeps lights separate from the doors and preserves paint when swapping', async ({
-  page,
-}) => {
+test('Countach doors and lamps work independently across the full collection', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/garage/?car=10&light=blue&compare=countach');
+  await page.goto('/garage/?car=10&light=blue');
   const garage = page.locator('.garage-studio');
   const button = (name: string) => garage.getByRole('button', { name, exact: true });
   const lights = garage.getByRole('switch', { name: 'Vehicle lights' });
   await expect(lights).toBeEnabled({ timeout: 90000 });
   await button('Choose car').click();
   const group = garage.getByRole('group', { name: 'Car collection' });
-  await expect(group.getByRole('button')).toHaveText(['COUNTACH', 'MX-5']);
+  await expect(group.getByRole('button')).toHaveCount(9);
+  await expect(button('Show Lamborghini Countach')).toBeInViewport({ ratio: 1 });
   await expect
     .poll(
       () =>
@@ -77,12 +76,12 @@ test('the Countach comparison keeps lights separate from the doors and preserves
   expect(params.get('lamps')).toBe('off');
   expect(params.get('paint')).toBe('#f3f3ee');
   await button('Dismiss shot link').click();
-  await button('Next car').click();
+  await button('Previous car').click();
   await expect(button('Pop-up headlights')).toBeEnabled({ timeout: 90000 });
   await expect(lights).not.toBeChecked();
   await expect(button('Close doors')).toHaveCount(0);
   await page.setViewportSize({ width: 1280, height: 800 });
-  await button('Previous car').click();
+  await button('Next car').click();
   await expect(button('Open doors')).toBeEnabled({ timeout: 90000 });
   await expect(button('Paint: Pearl White. Choose paint')).toBeEnabled();
   await expect(lights).not.toBeChecked();
