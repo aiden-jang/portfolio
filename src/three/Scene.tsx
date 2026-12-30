@@ -1,3 +1,4 @@
+import { standaloneGarage } from '../garagePage/standalone';
 import { useBayLighting } from '../garagePage/room';
 import { usePhotoMode } from '../ui/photo/state';
 import { PhotoCapture } from './PhotoCapture';
@@ -39,7 +40,11 @@ type Props = {
 export function Scene({ getScrollT, onCreated }: Props) {
   // Let the F40 download and decode before compiling the showroom and its reflection.
   const loadingInitialF40 = useAppStore(
-    (state) => state.carIndex === F40_INDEX && state.isCarLoading && !state.refs.carModel,
+    (state) =>
+      !standaloneGarage &&
+      state.carIndex === F40_INDEX &&
+      state.isCarLoading &&
+      !state.refs.carModel,
   );
   const paused = useScenePaused();
   const active = useSceneActivity();

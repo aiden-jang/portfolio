@@ -1,3 +1,4 @@
+import { takeFirstCar } from '../garagePage/firstCar';
 import { useThree } from '@react-three/fiber';
 import { useCallback, useEffect, useRef } from 'react';
 import type { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -63,7 +64,8 @@ export function useGarageCarPreparation(loader: GLTFLoader) {
         if (signal.aborted) return null;
       }
 
-      const car = await loadPreparedCar(loader, carIndex, file, signal, progress);
+      const car = await (takeFirstCar(carIndex, signal) ??
+        loadPreparedCar(loader, carIndex, file, signal, progress));
       if (!car) return null;
       const garageCorvette =
         file === 'corvette-c8r-tf-sport.glb' && useGarageStudio.getState().active;

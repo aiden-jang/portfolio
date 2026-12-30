@@ -1,3 +1,4 @@
+import { standaloneGarage } from '../garagePage/standalone';
 import { bayLighting } from '../garagePage/room';
 import { hasHeldStudioFrame, paintStudioCut } from '../garageStudio/studioCut';
 import { useGarageExhibit } from '../garageExhibits/state';
@@ -32,6 +33,7 @@ const BLOOM_RADIUS = 0.6;
 
 // Reuse the existing renderer; a second context probe can block startup on slower devices.
 export const Effects = memo(function Effects() {
+  const primed = useRef(false);
   const matte = useCarMatte();
   const posterScroll = useRef(0);
   const drawTypeOverlap = useCarTypeOverlap(matte.lift);
@@ -107,6 +109,22 @@ export const Effects = memo(function Effects() {
     // Avoid drawing the empty room and its reflection behind an opaque loading image.
     if (studioActive) {
       if (pair.active && pair.status === 'loading' && hasHeldStudioFrame()) return;
+      if (standaloneGarage && !studio.firstFrameShown) {
+        if (!scene.environment) return;
+        // Match the HDR pass while the opening car's detail maps are finishing.
+        if (!primed.current && isCarLoading && refs.carModel && !pair.active) {
+          primed.current = true;
+          const target = gl.getRenderTarget();
+          const face = gl.getActiveCubeFace();
+          const level = gl.getActiveMipmapLevel();
+          try {
+            gl.setRenderTarget(graph.composer.inputBuffer);
+            gl.compile(refs.carModel, camera, scene);
+          } finally {
+            gl.setRenderTarget(target, face, level);
+          }
+        }
+      }
       if (!pair.active && !studio.firstFrameShown && isCarLoading) return;
     } else if (refs.onOpeningFrame && document.body.hasAttribute('data-opening-poster')) {
       // A late model can become ready in the middle of the first swipe. Keep the

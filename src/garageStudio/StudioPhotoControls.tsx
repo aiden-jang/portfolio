@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useLayoutEffect, type CSSProperties } from 'react';
 import { useGarageStudy } from '../garageStudy/state';
 import { PhotoIcon, PhotoRatios, PhotoShutter } from '../ui/photo/PhotoControls';
 import { StudioChapterPicker } from './StudioChapters';
@@ -36,6 +36,11 @@ export function StudioPhotoControls({
   onDone,
   onExit,
 }: Props) {
+  useLayoutEffect(() => {
+    document
+      .querySelector<HTMLButtonElement>('[aria-label="Photo controls"] button[aria-pressed="true"]')
+      ?.focus({ preventScroll: true });
+  }, []);
   function setShape(shape: PhotoShape) {
     useGarageStudio.setState({ photo: shape });
     repaintStudio();

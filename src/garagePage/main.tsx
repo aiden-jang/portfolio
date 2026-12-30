@@ -1,3 +1,7 @@
+import { startCar } from './firstCar';
+import { studioSurfacesReady } from '../three/studio/textures';
+import { bayLighting } from './room';
+import { startReflections } from '../three/studio/bakedEnvironment';
 import { waterfrontPose } from './views';
 import { singleCarParams } from './collection';
 import { champagne, pearlWhite } from '../paint';
@@ -7,7 +11,7 @@ import { useAppStore } from '../store';
 import { startFromLink, useGarageStudio } from '../garageStudio/state';
 import { openLinkedExhibit } from '../garageExhibits/select';
 import { acceptVisit, backToSignal } from './visit';
-import { trackGarageDownloads } from './standalone';
+import { trackGarageDownloads, garageDownloadSignal } from './standalone';
 import { GaragePage } from './GaragePage';
 
 acceptVisit();
@@ -32,6 +36,12 @@ if (entrance) {
   Object.assign(useGarageStudio.getState().orbit, entrance, { shownYaw: entrance.yaw });
 }
 openLinkedExhibit();
+if (bayLighting()) {
+  startCar(useAppStore.getState().carIndex);
+  startReflections(garageDownloadSignal(AbortSignal.timeout(4500)));
+  studioSurfacesReady(innerWidth < 768, 'night');
+  void import('../three/Effects').catch(() => {});
+}
 
 // The independent page has no underlying portfolio to unmount the studio onto.
 useGarageStudio.setState({

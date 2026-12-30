@@ -1,3 +1,4 @@
+import { prepareGarage } from './prepareGarage.js';
 import { rememberVisit, returnPoint } from '../garagePage/visit';
 import { cars } from './portfolio';
 import { buffered, canvas, currentSurface, fixedSurfaces, snapshot } from './surface.js';
@@ -15,8 +16,10 @@ const models = new Map();
 export function garageControls({ load, refresh, unavailable }) {
   const link = q('#inspect');
   let destination = 0;
+  const plan = prepareGarage(link, () => cars[destination].id);
   function target(n) {
     destination = n;
+    plan();
     link.href = '/garage/?car=' + cars[n].id + '&light=blue';
   }
   async function move(duration, step) {
@@ -159,6 +162,19 @@ export function garageControls({ load, refresh, unavailable }) {
     )
       return;
     // Pass the displayed frame to this tab only. The studio takes over after its first GPU draw.
+    const began = Date.now();
+    const origin = cam.frame.cx * 100 + '% ' + cam.frame.cy * 100 + '%';
+    const active = buffered ? final : canvas;
+    const motion = active.animate?.(
+      [
+        { scale: 1, transformOrigin: origin },
+        { scale: 1.054, transformOrigin: origin },
+      ],
+      { duration: 5000, easing: 'cubic-bezier(.23,.44,.42,1)', fill: 'forwards' },
+    );
+    const restore = () => motion?.cancel();
+    window.addEventListener('pagehide', restore, { once: true });
+    setTimeout(restore, 5500);
     const plate = document.createElement('canvas');
     try {
       snapshot(plate, final, true);
@@ -167,7 +183,7 @@ export function garageControls({ load, refresh, unavailable }) {
         'signal:waterfront',
         JSON.stringify({
           url: link.href,
-          time: Date.now(),
+          time: began,
           pose: cam.frame,
           image: plate.toDataURL('image/jpeg', 0.94),
         }),

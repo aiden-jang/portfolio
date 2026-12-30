@@ -1,3 +1,4 @@
+import { offerFerrari } from './prepareGarage.js';
 import { checkpoint, preview, progressive } from './pacing.js';
 import { buffered, fixedSurfaces } from './surface.js';
 import { takeModel, modelPath } from './opening.js';
@@ -29,9 +30,10 @@ export async function studio(canvas, onAssetsReady) {
   const [gltf, city, river, environment, renderer] = await Promise.all([
     Promise.resolve(modelSource).then(async (bytes) => {
       if (preview) await checkpoint();
-      return bytes
-        ? gltfLoader.parseAsync(bytes, new URL('.', location.href).href)
-        : gltfLoader.loadAsync(modelPath);
+      const source =
+        bytes ?? (await new T.FileLoader().setResponseType('arraybuffer').loadAsync(modelPath));
+      offerFerrari(modelPath, source);
+      return gltfLoader.parseAsync(source, new URL('.', location.href).href);
     }),
     loader.loadAsync('/dusk/terrace.webp'),
     loader.loadAsync('/dusk/bank.webp'),

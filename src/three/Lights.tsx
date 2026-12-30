@@ -4,6 +4,7 @@ import { inStudioDusk, useGarageExhibit } from '../garageExhibits/state';
 import { useGarageStudy } from '../garageStudy/state';
 import { motionState } from './studioEntrance';
 import { useFrame, useThree } from '@react-three/fiber';
+import { standaloneGarage } from '../garagePage/standalone';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -34,13 +35,14 @@ const NIGHT_KEY_FLOOR = 0.2;
 
 export function Lights() {
   const { gl, scene } = useThree();
-  const { getEnvironment, canFade } = useStudioEnvironment(gl);
+  const { getEnvironment, canFade, waitingForMap } = useStudioEnvironment(gl);
   const afterHoursProgress = useRef<number | null>(null);
   const baseEnvironmentIntensity = useRef(0.22);
   const duskMix = useRef(0);
   const dim = useRef(0);
   const defaultMap = useRef<THREE.Texture | null>(null);
   useEffect(() => {
+    if (standaloneGarage) return;
     const room = new RoomEnvironment();
     const generator = new THREE.PMREMGenerator(gl);
     const environment = generator.fromScene(room, 0.04);
@@ -110,6 +112,7 @@ export function Lights() {
     const optics =
       preview.active && !dark && refined && (!preview.study || preview.study === 'finished');
     const preset = dusk ? 'dusk' : dark ? 'blackout' : optics ? 'optics' : 'studio';
+    if (standaloneGarage && low > 0 && waitingForMap()) return;
     scene.environment = studio ? getEnvironment(preset, low) : defaultMap.current;
     const lighting = studio ? 'studio' : 'dusk';
     const target = THEMES[lighting];

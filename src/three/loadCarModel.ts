@@ -1,4 +1,8 @@
+import { takeSelection } from '../garagePage/modelHandoff';
+import { standaloneGarage } from '../garagePage/standalone';
 import type { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+let firstRequest = true;
 
 type Progress = (percent: number) => void;
 
@@ -31,9 +35,16 @@ export async function loadCarModel(
 ) {
   loader.manager.itemStart(url);
   try {
-    const response = await fetch(url, { signal });
-    if (!response.ok) throw new Error(`Model download failed (${response.status})`);
-    const bytes = await modelBytes(response, progress);
+    const arrival = firstRequest && standaloneGarage && history.state?.fromSignal;
+    firstRequest = false;
+    const saved = arrival ? await takeSelection(url) : undefined;
+    signal.throwIfAborted();
+    let bytes = saved;
+    if (!bytes) {
+      const response = await fetch(url, arrival ? { signal, cache: 'force-cache' } : { signal });
+      if (!response.ok) throw new Error(`Model download failed (${response.status})`);
+      bytes = await modelBytes(response, progress);
+    }
     signal.throwIfAborted();
     progress?.(100);
     return await loader.parseAsync(bytes, url.slice(0, url.lastIndexOf('/') + 1));

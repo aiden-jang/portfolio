@@ -1,3 +1,4 @@
+import { saveSelection } from '../garagePage/modelHandoff';
 import { cars } from './portfolio';
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -9,9 +10,13 @@ const aim = new T.Vector3();
 
 export async function loadCar(index, onProgress) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const { scene } = await loader.loadAsync('/models/' + cars[index].model, (e) => {
+  const path = '/models/' + cars[index].model;
+  const progress = (e) => {
     if (e.lengthComputable) onProgress(e.loaded / e.total);
-  });
+  };
+  const bytes = await new T.FileLoader().setResponseType('arraybuffer').loadAsync(path, progress);
+  saveSelection(path, bytes);
+  const { scene } = await loader.parseAsync(bytes, '/models/');
   const bounds = new T.Box3().setFromObject(scene, true);
   const size = bounds.getSize(new T.Vector3());
   if (size.x > size.z) scene.rotation.y = Math.PI / 2;

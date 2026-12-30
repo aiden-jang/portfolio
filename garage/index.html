@@ -33,6 +33,7 @@
           image.alt = '';
           image.fetchPriority = 'high';
           image.dataset.pose = JSON.stringify(shot.pose);
+          image.style.animationDelay = -Math.max(0, Date.now() - shot.time) + 'ms';
           image.style.transformOrigin = shot.pose.cx * 100 + '% ' + shot.pose.cy * 100 + '%';
           image.src = shot.image;
           document.documentElement.dataset.waterfrontEntry = '';

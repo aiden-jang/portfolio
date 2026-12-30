@@ -1,10 +1,10 @@
-import { garageDownloadSignal } from '../../garagePage/standalone';
+import { garageDownloadSignal, standaloneGarage } from '../../garagePage/standalone';
 import { useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import { PMREMGenerator, type Texture, type WebGLRenderer } from 'three';
 import { createStudioEnvironment } from './environment';
 import { createEnvironmentBlend } from './environmentBlend';
-import { loadBakedAfterHours } from './bakedEnvironment';
+import { takeReflections } from './bakedEnvironment';
 
 type Preset = NonNullable<Parameters<typeof createStudioEnvironment>[1]>;
 type Environment = { texture: Texture; width: number; height: number; dispose: () => void };
@@ -29,7 +29,7 @@ export function useStudioEnvironment(renderer: WebGLRenderer) {
       pending.current = false;
       invalidate();
     }, 4000);
-    void loadBakedAfterHours(signal)
+    void takeReflections(signal)
       .then((map) => {
         if (signal.aborted || renderer.getContext().isContextLost()) {
           map.dispose();
@@ -82,7 +82,8 @@ export function useStudioEnvironment(renderer: WebGLRenderer) {
     const slot = preset === 'miata' ? 'miata' : 'room';
     const warmable = preset === 'studio' || preset === 'optics' || preset === 'miata';
     let blend = blends.current.get(slot);
-    if (level <= 0 && (blend || !warmable || !maps.current.has('low-light'))) return studio.texture;
+    if (level <= 0 && (standaloneGarage || blend || !warmable || !maps.current.has('low-light')))
+      return studio.texture;
     const evening = getMap('low-light');
     if (!blend) {
       blend = createEnvironmentBlend(renderer, studio.width, studio.height);
@@ -95,7 +96,9 @@ export function useStudioEnvironment(renderer: WebGLRenderer) {
 
   return {
     getEnvironment,
+    waitingForMap: () => pending.current,
     canFade: () =>
-      !pending.current && (!maps.current.has('low-light') || blends.current.has('room')),
+      standaloneGarage ||
+      (!pending.current && (!maps.current.has('low-light') || blends.current.has('room'))),
   };
 }
