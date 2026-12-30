@@ -231,6 +231,18 @@
           float edgeFade=1.-.73*smoothstep(3.3,5.35,length(ground));
           vec3 groundTint=privateBay ? (coolBay ? vec3(.004,.006,.010) : vec3(.004,.003,.003)) : vec3(.003,.0025,.003);
           floorTone=(groundTint+gold*pools*(privateBay?.17:.21)+vec3(.047,.002,.001)*rearWash*afterHoursTailSpill.x)*relief;
+          if(privateBay && afterHoursHeadSpill.x>.001 && ground.y>1.){
+            vec3 tint=mix(vec3(.57,.73,1.),vec3(1.,.73,.41),afterHoursHeadSpill.z);
+            vec3 power=tint*afterHoursHeadSpill.x*studioCarReady;
+            vec2 bulb=vec2(afterHoursHeadSpill.y,afterHoursLampOrigin.x);
+            float reach=ground.y-bulb.y;
+            float axis=abs(ground.x)-bulb.x-.09*reach;
+            vec2 wash=vec2(axis/(.22+.19*max(0.,reach)),(reach-.91)/1.32);
+            floorTone+=power*.012*exp(-dot(wash,wash))*smoothstep(-.05,.38,reach)*relief;
+            float glimmer=lampStreak(ground,cameraPosition.xz,bulb,.46,.116,.87)
+              +lampStreak(ground,cameraPosition.xz,vec2(-bulb.x,bulb.y),.46,.116,.87);
+            lamp+=power*.089*glimmer*smoothstep(.06,.43,toEye.z);
+          }
           floorTone+=vec3(.002,.002,.003)*grazing*streak;
           floorTone*=1.-crack*.36;
           float glint=exp(-abs(apron.x+2.41)*2.8-abs(apron.y+.24)*.73);

@@ -54,6 +54,7 @@ const lampMaterials: Record<string, Record<string, string>> = {
       float optic = smoothstep(.025,.23,dot(totalEmissiveRadiance,vec3(.2126,.7152,.0722)));
       float strip = max(redLens(diffuseColor.rgb),optic*.50);
       outgoingLight += (vec3(.85,.94,1.18)*optic*2.5*front + vec3(1.48,.018,.008)*strip*back) * lightView;
+      ${standaloneGarage ? 'diffuseColor.a = max(diffuseColor.a, .91 * optic * front * lampLevel);' : ''}
     `,
   },
   'mercedes-benz-w198-300-sl.glb': {

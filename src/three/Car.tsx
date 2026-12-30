@@ -249,7 +249,13 @@ export function Car() {
     reviewFinish.current?.(refinements);
     const studio = review.active || isOpeningStudio(app);
     const lampPreset = usesVehicleLampPreset(app, review, exhibit.exhibit);
-    const lampLevel = afterHoursSurfaces.current?.(app.refs.afterHoursBlend, lampPreset) ?? 0;
+    const { afterHoursBlend, vehicleLampLevel } = app.refs;
+    const lampLevel =
+      afterHoursSurfaces.current?.(
+        vehicleLampLevel ?? afterHoursBlend,
+        lampPreset,
+        afterHoursBlend,
+      ) ?? 0;
     studioFinish.current?.(
       studio,
       studio ? getStudioProjection(state.size.width < 768) : undefined,

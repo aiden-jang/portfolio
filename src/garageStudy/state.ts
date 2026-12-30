@@ -9,6 +9,7 @@ export const useGarageStudy = create(() => ({
   camera: 'orbit' as StudyCamera,
   playing: false,
   look: null as StudioLighting | null,
+  lamps: null as boolean | null,
 }));
 
 export const track = {

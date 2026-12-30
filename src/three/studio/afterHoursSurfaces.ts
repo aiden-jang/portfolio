@@ -74,8 +74,8 @@ export function prepareAfterHoursSurfaces(model: Object3D, carFile: string) {
     }
   });
   const lamps = prepareAfterHoursLamps(model, carFile);
-  return (amount: number, manageLamps = false) => {
-    evening.value = amount;
-    return lamps?.(amount, manageLamps) ?? 0;
+  return (lampLevel: number, manageLamps = false, ambient = lampLevel) => {
+    evening.value = ambient;
+    return lamps?.(lampLevel, manageLamps) ?? 0;
   };
 }

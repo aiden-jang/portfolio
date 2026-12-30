@@ -15,8 +15,13 @@ import { activeOrbit, inBlackout, useGarageStudio } from '../garageStudio/state'
 import { useLineup } from '../lineup/state';
 import { F40_PAINT, openingStudioWeight } from './openingStudio';
 import { isOpeningStudio } from '../lighting';
-import { isAfterHoursScene } from '../garageStudio/lighting';
-import { applyAfterHoursLighting, sampleAfterHours, lightRoom } from './studio/afterHoursLighting';
+import { isAfterHoursScene, usesVehicleLampPreset } from '../garageStudio/lighting';
+import {
+  applyAfterHoursLighting,
+  fadeVehicleLamps,
+  sampleAfterHours,
+  lightRoom,
+} from './studio/afterHoursLighting';
 import { afterHoursShadowWeight } from './studio/afterHoursTuning';
 import { updateMiataPaintReflection } from './studio/miataPaintReflection';
 import { useStudioEnvironment } from './studio/useStudioEnvironment';
@@ -105,13 +110,15 @@ export function Lights() {
     );
     const low = sampleAfterHours(afterHoursProgress, targetLevel, afterHoursAvailable, dt);
     state.refs.afterHoursBlend = low;
+    const { lamps, refined } = useGarageStudy.getState();
+    state.refs.vehicleLampLevel =
+      lamps !== null && usesVehicleLampPreset(state, preview, exhibit.exhibit)
+        ? fadeVehicleLamps(state.refs.vehicleLampLevel, lamps, dt)
+        : low;
     dim.current = THREE.MathUtils.lerp(dim.current, Number(dark), Math.min(1, dt * 12));
     const amount = dim.current;
     const optics =
-      preview.active &&
-      !dark &&
-      (!preview.study || preview.study === 'finished') &&
-      useGarageStudy.getState().refined;
+      preview.active && !dark && refined && (!preview.study || preview.study === 'finished');
     const preset = dusk ? 'dusk' : dark ? 'blackout' : optics ? 'optics' : 'studio';
     scene.environment = studio ? getEnvironment(preset, low) : defaultMap.current;
     const lighting = studio ? 'studio' : 'dusk';

@@ -12,6 +12,7 @@ type Refs = {
   bodyOriginalColor: THREE.Color | null;
   lamps: Lamp[];
   f40HeadlightBeam?: number;
+  vehicleLampLevel?: number;
   afterHoursBlend: number;
   exposureCurrent: number;
   floorReflection: number;
@@ -54,7 +55,6 @@ type AppState = {
   hasPopupHeadlights: boolean;
   toggleHeadlights: () => void;
   refs: Refs;
-
   setCarIndex: (i: number) => void;
   cycleCar: () => void;
   prevCar: () => void;

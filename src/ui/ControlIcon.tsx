@@ -22,6 +22,9 @@ const paths = {
   car: 'm3 13 1.2-2.2 2.7-.5 2-3h5.7l3.2 3.1 2.8.6.5 2.4v2.1h-2M3 13v2.5h2.3m3.9 0h5.5M9.1 15a1.9 1.9 0 1 1-3.8 0 1.9 1.9 0 0 1 3.8 0m9.6 0a1.9 1.9 0 1 1-3.8 0 1.9 1.9 0 0 1 3.8 0',
   more: 'M4 12a1 1 0 1 0 2 0 1 1 0 0 0-2 0m7 0a1 1 0 1 0 2 0 1 1 0 0 0-2 0m7 0a1 1 0 1 0 2 0 1 1 0 0 0-2 0',
   headlights: 'M13 7a5 5 0 0 0 0 10V7Zm4 1h4m-4 4h4m-4 4h4',
+  lampsOn: 'M12 5.5c12 0 12 13 0 13a17 17 0 0 1 0-13ZM2 8h5.5M1.5 12H7m-5 4h5.5',
+  lampsOff:
+    'M12 5.5c9.4 0 11.5 8 5.7 11.6M14 18.4l-2 .1a17 17 0 0 1-1.2-8.7M2 8h3M1.5 12H7m-5 4h5.5M3.5 3.5l17 17',
 };
 
 export function ControlIcon({ name, className }: { name: keyof typeof paths; className?: string }) {

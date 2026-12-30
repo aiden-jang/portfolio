@@ -125,7 +125,8 @@ export function Floor({ studio, lineup }: { studio: boolean; lineup?: LineupFoot
       const tail = uniforms.afterHoursTailSpill.value as THREE.Vector2;
       const car = CARS[state.carIndex];
       const lamps = afterHoursLampStyles[car.file];
-      const lampLevel = lamps && !state.isCarLoading ? afterHours : 0;
+      const lampLevel =
+        lamps && !inLineup && !state.isCarLoading ? (refs.vehicleLampLevel ?? afterHours) : 0;
       const beam = refs.f40HeadlightBeam ?? Number(!car.popupHeadlights || state.headlightsRaised);
       head.x = lamps?.head ? beam * lampLevel * 3.08 : 0;
       tail.x = lampLevel * 1.79;

@@ -6,6 +6,13 @@ import { prefersReducedMotion } from '../../hooks/reducedMotion';
 const blueEdge = new Color(0.23, 0.53, 1);
 const iceRim = new Color(0.61, 0.81, 1);
 
+export function fadeVehicleLamps(previous: number | undefined, on: boolean, dt: number) {
+  const target = Number(on);
+  if (previous === undefined || previous === target || prefersReducedMotion()) return target;
+  const step = Math.min(dt, 0.05) / 0.18;
+  return MathUtils.clamp(target, previous - step, previous + step);
+}
+
 export function sampleAfterHours(
   progress: { current: number | null },
   target: number,

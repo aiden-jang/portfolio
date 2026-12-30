@@ -196,10 +196,15 @@ test('a shared shot opens the same Garage with or without the old preview flag',
   await expect(button('Choose car')).toHaveText('Corvette C8.R', { timeout: 60000 });
   await ready();
   await expect(button('More')).toHaveCount(0);
+  const lights = garage.getByRole('switch', { name: 'Vehicle lights' });
+  await expect(lights).toBeChecked();
+  await lights.click();
+  await expect(lights).not.toBeChecked();
   await button('Share shot').click();
   const shot = new URL(await garage.getByRole('textbox', { name: 'Exact shot link' }).inputValue());
   expect(shot.searchParams.get('preview')).toBe('private');
   expect(shot.searchParams.get('car')).toBe('20');
+  expect(shot.searchParams.get('lamps')).toBe('off');
   expect(shot.searchParams.get('studioLook')).toBe('night');
   await page.keyboard.press('Escape');
   await expect(button('Share shot')).toBeFocused();
@@ -210,6 +215,9 @@ test('a shared shot opens the same Garage with or without the old preview flag',
   shot.searchParams.delete('preview');
   await page.goto(shot.href);
   await ready();
+  await expect(lights).not.toBeChecked();
+  await lights.click();
+  await expect(lights).toBeChecked();
   await expect(button('After Hours')).toHaveAttribute('aria-pressed', 'true');
   await expect(button('Next car')).toBeVisible();
   await expect(garage.getByRole('button', { name: /Choose paint/ })).toHaveCount(0);
@@ -247,14 +255,15 @@ test('the Garage offers model-specific finishes and restores the signature color
       name: /More|Blackout|Lineup|Race pairing|Explore RB16B|Studio exhibits/,
     }),
   ).toHaveCount(0);
-  const lights = garage.getByRole('switch', { name: 'Pop-up headlights' });
+  await page.keyboard.press('Escape');
+  const lights = garage.getByRole('switch', { name: 'Vehicle lights' });
   await expect(lights).toBeChecked();
   await lights.click();
   await expect(lights).not.toBeChecked();
-  await page.keyboard.press('Escape');
   await garage.getByRole('button', { name: 'Share shot', exact: true }).click();
   const shot = new URL(await garage.getByRole('textbox', { name: 'Exact shot link' }).inputValue());
   expect(shot.searchParams.get('part')).toBe('down');
+  expect(shot.searchParams.get('lamps')).toBe('off');
   expect(shot.searchParams.get('paint')).toBe('#3f464e');
   await page.goto('/garage/?car=0&scene=light&studioLook=blackout');
   await expect(page.getByRole('heading', { name: 'Blackout' })).toBeVisible();

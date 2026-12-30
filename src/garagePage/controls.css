@@ -107,3 +107,11 @@
     display: none;
   }
 }
+@media (orientation: landscape) and (max-width: 620px) {
+  [data-private] .bay-tools > .studio-signature-action {
+    max-width: 78px;
+  }
+  [data-private] .bay-selection .bay-name {
+    gap: 3px;
+  }
+}

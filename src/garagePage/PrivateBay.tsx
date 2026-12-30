@@ -4,6 +4,7 @@ import { selectExhibit } from '../garageExhibits/select';
 import { useGarageExhibit } from '../garageExhibits/state';
 import { isMechanical } from '../garageExhibits/mechanical';
 import { GaragePaint } from './GaragePaint';
+import { VehicleLights } from './VehicleLights';
 import { BayArrival } from './BayArrival';
 import { CollectionPanel } from './CollectionPanel';
 import { adjacentModel, modelName, showPanel, useCollection, type Panel } from './collection';
@@ -236,6 +237,7 @@ export default function PrivateBay(p: Props) {
         <div className="bay-tools">
           {!p.title && <StudioSignature car={id} available waiting={waiting} />}
           <div className="bay-actions">
+            {!p.title && <VehicleLights id={id} waiting={waiting} />}
             {(chapter === 'light' || chapter === 'walk') && !isMechanical(exhibit) && (
               <StudioCamera waiting={waiting} />
             )}

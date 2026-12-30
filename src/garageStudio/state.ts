@@ -6,7 +6,12 @@ import { prefersReducedMotion } from '../hooks/reducedMotion';
 import { clearStudioCut } from './studioCut';
 import { useMatchedSwap } from './matchedSwap';
 import { stopOrbitMotion } from './orbitMotion';
-import { applyF40HeadlightPreset, parseStudioLighting, saveStudioLighting } from './lighting';
+import {
+  applyPopupPreset,
+  parseStudioLighting,
+  restoreStudioParts,
+  saveStudioLighting,
+} from './lighting';
 import { resetExhibit } from '../garageExhibits/state';
 import { resetStudyCamera, startLineupGlide, track, useGarageStudy } from '../garageStudy/state';
 import { create } from 'zustand';
@@ -184,7 +189,7 @@ export const useGarageStudio = create<StudioState>((set, get) => ({
     if (app.carIndex !== id) {
       resetStudyCamera();
       changeStudioModel(id);
-      if (get().chapter === 'walk') applyF40HeadlightPreset(useGarageStudy.getState().look);
+      if (get().chapter === 'walk') applyPopupPreset(useGarageStudy.getState().look);
     }
     if (supportsDetail(id)) Object.assign(get().detailOrbit, pose(detailYaw(id)));
   },
@@ -291,8 +296,5 @@ export function startFromLink(params: URLSearchParams) {
             ? clamp(n, -0.18, 0.22)
             : Math.atan2(Math.sin(n), Math.cos(n));
   }
-  if (params.has('part')) {
-    const up = params.get('part') === 'up';
-    useAppStore.setState({ drsOpen: up, headlightsRaised: up });
-  } else if (view === 'walk') applyF40HeadlightPreset(useGarageStudy.getState().look);
+  restoreStudioParts(params, view === 'walk');
 }
