@@ -1,10 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
+import { softwareSceneTest as play } from './softwareSceneTest';
 
 function navShade(page: Page) {
   return page.locator('.siteNav').evaluate((nav) => getComputedStyle(nav, '::before').opacity);
 }
 
-test('the header clears over Contact and returns when leaving the waterfront', async ({ page }) => {
+play('the header clears over Contact and returns when leaving the waterfront', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.addInitScript(() => localStorage.setItem('signal.motion', 'off'));
