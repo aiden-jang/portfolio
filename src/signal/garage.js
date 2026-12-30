@@ -16,10 +16,10 @@ const models = new Map();
 export function garageControls({ load, refresh, unavailable }) {
   const link = q('#inspect');
   let destination = 0;
-  const plan = prepareGarage(link, () => cars[destination].id);
+  const preload = prepareGarage(link, () => cars[destination].id);
   function target(n) {
     destination = n;
-    plan();
+    preload.schedule();
     link.href = '/garage/?car=' + cars[n].id + '&light=blue';
   }
   async function move(duration, step) {
@@ -152,6 +152,7 @@ export function garageControls({ load, refresh, unavailable }) {
       event.altKey
     )
       return;
+    preload.depart();
     rememberVisit(link, garage, cars[destination].id);
     if (
       destination !== cam.car ||

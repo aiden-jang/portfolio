@@ -38,10 +38,11 @@ async function prefetch(path) {
 
 export function prepareGarage(link, selected) {
   let near = false;
+  let departing = false;
   let timer;
   let previous;
   async function warm() {
-    if (!eligible() || !near || document.querySelector('dialog[open]')) return;
+    if (departing || !eligible() || !near || document.querySelector('dialog[open]')) return;
     const id = selected();
     if (previous !== id) {
       requested = id === 0;
@@ -55,7 +56,8 @@ export function prepareGarage(link, selected) {
     }
     const plan = await manifest;
     if (!plan) manifest = undefined;
-    if (!near || !plan || !eligible()) return;
+    // The manifest can arrive after the tap but before WebKit hides the page.
+    if (departing || !near || !plan || !eligible()) return;
     const finish = plan.finishes[id];
     if (finish && selected() === id) void prefetch('/' + finish);
     const page = innerWidth < 768 ? 'mobile' : 'desktop';
@@ -76,7 +78,11 @@ export function prepareGarage(link, selected) {
   function schedule() {
     if (selected() !== 0) requested = false;
     clearTimeout(timer);
-    if (near) timer = setTimeout(warm, 320);
+    if (near && !departing) timer = setTimeout(warm, 320);
+  }
+  function depart() {
+    departing = true;
+    clearTimeout(timer);
   }
   const observer = new IntersectionObserver(
     ([entry]) => {
@@ -88,5 +94,11 @@ export function prepareGarage(link, selected) {
   observer.observe(link);
   link.addEventListener('pointerenter', warm);
   link.addEventListener('focus', warm);
-  return schedule;
+  window.addEventListener('pagehide', depart);
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    departing = false;
+    schedule();
+  });
+  return { schedule, depart };
 }
