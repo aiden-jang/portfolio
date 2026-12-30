@@ -220,35 +220,22 @@ export function locationSet(isRiver, plate, sidePlate = plate) {
     return object;
   }
   let background;
+  const skyline = new T.Mesh(
+    isRiver
+      ? new T.CylinderGeometry(215, 215, 640, 144, 1, true)
+      : new T.CylinderGeometry(96, 96, 280, 256, 1, true),
+    new T.ShaderMaterial({
+      uniforms,
+      vertexShader: locationVertex,
+      fragmentShader: buildings,
+      side: T.BackSide,
+    }),
+  );
+  if (preview) skyline.renderOrder = 1;
+  set.add(skyline);
   if (isRiver) {
-    const skyline = new T.Mesh(
-      new T.CylinderGeometry(215, 215, 640, 144, 1, true),
-      new T.ShaderMaterial({
-        uniforms,
-        vertexShader: locationVertex,
-        fragmentShader: buildings,
-        side: T.BackSide,
-      }),
-    );
-    if (preview) skyline.renderOrder = 1;
-    set.add(skyline);
-  } else {
-    const sky = new T.Mesh(
-      new T.CylinderGeometry(96, 96, 280, 256, 1, true),
-      new T.ShaderMaterial({
-        uniforms,
-        vertexShader: locationVertex,
-        fragmentShader: buildings,
-        side: T.BackSide,
-      }),
-    );
-    if (preview) sky.renderOrder = 1;
-    set.add(sky);
-  }
-  const boundary = isRiver ? 4.6 : 5.3;
-  if (isRiver) plane(440, 225, pavement, -0.001, 112.5 - boundary, true);
-  else plane(92, 42, pavement, -0.001, 21 - boundary, true);
-  if (isRiver) {
+    const boundary = 4.6;
+    plane(440, 225, pavement, -0.001, 112.5 - boundary, true);
     const rail = new T.Group();
     rail.name = 'railing';
     makeRail(rail);
@@ -271,29 +258,36 @@ export function locationSet(isRiver, plate, sidePlate = plate) {
       });
     background = { river, water, ready };
   } else {
-    plane(86, 0.965, barrier, 0.4825, -5.3, false);
+    // The descending camera can see past all four corners. End the roof and
+    // coping at the walls and tuck their bases just below the pavement.
+    const width = 17.2,
+      depth = 17.3,
+      center = 3.35;
+    const capDepth = 0.24,
+      inset = 0.03;
+    const overhang = capDepth - inset;
+    const capOffset = capDepth / 2 - inset;
+    plane(width, depth, pavement, -0.001, center, true);
     const edge = new T.Mesh(
-      new T.BoxGeometry(86, 0.022, 0.24),
+      new T.BoxGeometry(width + 2 * overhang, 0.022, capDepth),
       new T.MeshStandardMaterial({ color: 0x465365, roughness: 0.55, metalness: 0.22 }),
     );
-    edge.position.set(0, 0.964, -5.39);
-    set.add(edge);
     for (const sign of [-1, 1]) {
-      const wall = plane(17.4, 0.965, barrier, 0.4825, 3.38, false);
-      wall.position.x = sign * 8.6;
+      const z = center + (sign * depth) / 2;
+      const end = plane(width, 0.975, barrier, 0.4775, z, false);
+      if (sign > 0) end.rotation.y = Math.PI;
+      const top = sign < 0 ? edge : edge.clone();
+      top.position.set(0, 0.964, z + sign * capOffset);
+      set.add(top);
+      const wall = plane(depth, 0.975, barrier, 0.4775, center, false);
+      wall.position.x = (sign * width) / 2;
       wall.rotation.y = (-sign * Math.PI) / 2;
       const cap = edge.clone();
-      cap.scale.x = 17.4 / 86;
-      cap.position.set(sign * 8.69, 0.964, 3.38);
+      cap.scale.x = (depth - 2 * inset) / (width + 2 * overhang);
+      cap.position.set(sign * (width / 2 + capOffset), 0.964, center);
       cap.rotation.y = wall.rotation.y;
       set.add(cap);
     }
-    const end = plane(17.2, 0.965, barrier, 0.4825, 12, false);
-    end.rotation.y = Math.PI;
-    const cap = edge.clone();
-    cap.scale.x = 17.2 / 86;
-    cap.position.set(0, 0.964, 12.09);
-    set.add(cap);
   }
   return { set, uniforms, background };
 }

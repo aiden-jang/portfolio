@@ -1,3 +1,29 @@
+// Continue below the horizon with windows from the waterfront photograph.
+// Project the nearer rooftops at 42 m so they move against the distant city.
+vec3 belowRoof(){
+  vec3 eye=(localFrame*vec4(cameraPosition,1.)).xyz;
+  vec3 sight=place-eye;
+  vec3 ray=sight/length(sight.xz);
+  float b=dot(eye.xz,ray.xz);
+  vec3 hit=eye+ray*(sqrt(b*b+42.*42.-dot(eye.xz,eye.xz))-b);
+  float street=.11+.54*mirrored(.745+atan(place.x,-place.z)*.82);
+  float band=.312+place.y*.006;
+  vec3 farCity=textureLod(sidePlate,vec2(street,band),1.15).rgb;
+  vec3 haze=vec3(.005,.011,.024)+farCity*vec3(.315,.37,.48)*smoothstep(.265,.284,band);
+
+  float bay=atan(hit.x,-hit.z)*4.6;
+  float seed=hash(vec2(floor(bay),13.7));
+  float offset=hit.y+.45+3.85*seed;
+  float edge=.5-abs(fract(bay)-.5);
+  float mask=smoothstep(.0,.054,edge)*(1.-smoothstep(-.46,.15,offset));
+  float u=.270+seed*.303+fract(bay)*.054;
+  float v=.313+offset*.0096;
+  vec3 face=textureLod(sidePlate,vec2(u,v),.96).rgb;
+  vec3 shade=vec3(.002,.005,.012)+vec3(.006,.009,.015)*seed;
+  vec3 front=shade+face*vec3(.52,.47,.43)*smoothstep(.263,.282,v);
+  return mix(haze,front,mask*.85);
+}
+
 // Keep the defocus on the distant plate, leaving the car and parapet sharp.
 vec3 terraceSky(vec2 uv, vec3 col){
   float sky=uv.y-.502;
@@ -17,5 +43,9 @@ vec3 terraceSky(vec2 uv, vec3 col){
   evening+=vec3(.315,.166,.052)*specks*(.30+.70*diffuse.g);
   evening+=vec3(.12,.045,.005)*glint*within;
   evening+=heroGrade*(vec3(.0025,.006,.009)+vec3(.011,.029,.048)*smoothstep(.059,.345,sky));
-  return mix(col,evening,heroGrade);
+  vec3 graded=mix(col,evening,heroGrade);
+  // The overhead camera sees below the last row of the skyline photograph.
+  if(profile==7. && uv.y<.52)
+    return mix(belowRoof(),graded,smoothstep(.497,.52,uv.y));
+  return graded;
 }
