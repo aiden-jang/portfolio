@@ -91,6 +91,8 @@ export function restoreStudioSnapshot(snapshot: ReturnType<typeof takeStudioSnap
     if (target?.isConnected && target.getClientRects().length)
       target.focus({ preventScroll: true });
     else
-      document.querySelector<HTMLButtonElement>('.studio-return')?.focus({ preventScroll: true });
+      document
+        .querySelector<HTMLButtonElement>('[data-private] .studio-signature-action, .studio-return')
+        ?.focus({ preventScroll: true });
   });
 }

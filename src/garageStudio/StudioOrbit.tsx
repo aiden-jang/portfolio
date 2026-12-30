@@ -1,4 +1,5 @@
 import { canPinch, minZoom } from './optics';
+import { inGarageDetail, returnToCar } from '../garagePage/detail';
 import { orbitDragYaw, releaseOrbit, startOrbitDrag, stopOrbitMotion } from './orbitMotion';
 import type { Orbit } from './state';
 import { track, useGarageStudy } from '../garageStudy/state';
@@ -8,13 +9,16 @@ import { activeOrbit, repaintStudio } from './state';
 
 export function StudioOrbit({
   enabled,
+  returnEnabled,
   onDrag,
 }: {
   enabled: boolean;
+  returnEnabled: boolean;
   onDrag: (active: boolean) => void;
 }) {
   const drag = useRef<{
     pointer: number;
+    tapAt: number | null;
     orbit: Orbit;
     lastX: number;
     lastAt: number;
@@ -34,6 +38,7 @@ export function StudioOrbit({
   }
 
   function begin(event: PointerEvent<HTMLDivElement>) {
+    if (drag.current) drag.current.tapAt = null;
     if (event.button !== 0 || !enabled) return;
     const { camera, playing } = useGarageStudy.getState();
     if (canPinch(camera) && event.pointerType === 'touch') {
@@ -57,6 +62,7 @@ export function StudioOrbit({
     startOrbitDrag(orbit);
     drag.current = {
       pointer: event.pointerId,
+      tapAt: returnEnabled && inGarageDetail() ? event.timeStamp : null,
       orbit,
       lastX: event.clientX,
       lastAt: event.timeStamp,
@@ -68,6 +74,13 @@ export function StudioOrbit({
     };
     event.currentTarget.setPointerCapture(event.pointerId);
     onDrag(true);
+  }
+
+  function withinTap(event: PointerEvent<HTMLDivElement>, start: { x: number; y: number }) {
+    return (
+      Math.hypot(event.clientX - start.x, event.clientY - start.y) <=
+      (event.pointerType === 'touch' ? 9 : 4)
+    );
   }
 
   function move(event: PointerEvent<HTMLDivElement>) {
@@ -89,6 +102,10 @@ export function StudioOrbit({
     const start = drag.current;
     if (!enabled || !start || start.pointer !== event.pointerId || start.orbit !== activeOrbit())
       return;
+    if (start.tapAt !== null) {
+      if (withinTap(event, start)) return;
+      start.tapAt = null;
+    }
     if (useGarageStudy.getState().camera === 'glide') {
       track.position = clamp(
         glideStart.current +
@@ -121,14 +138,20 @@ export function StudioOrbit({
     const start = drag.current;
     if (start?.pointer !== event.pointerId) return;
     drag.current = null;
+    const released = enabled && event.type === 'pointerup' && activeOrbit() === start.orbit;
+    const tap =
+      released &&
+      start.tapAt !== null &&
+      event.timeStamp - start.tapAt < 500 &&
+      withinTap(event, start);
     const flick =
-      enabled &&
-      event.type === 'pointerup' &&
+      released &&
+      !tap &&
       event.timeStamp - start.lastAt < 85 &&
-      activeOrbit() === start.orbit &&
       useGarageStudy.getState().camera !== 'glide';
     releaseOrbit(start.orbit, flick ? start.speed : 0);
     onDrag(false);
+    if (tap) returnToCar();
   }
 
   function arrow(event: KeyboardEvent<HTMLDivElement>) {
@@ -159,6 +182,7 @@ export function StudioOrbit({
       onLostPointerCapture={end}
       onKeyDown={arrow}
       onWheel={(event) => {
+        if (drag.current) drag.current.tapAt = null;
         if (!enabled || !canPinch(useGarageStudy.getState().camera)) return;
         const orbit = activeOrbit();
         orbit.zoom = clamp(orbit.zoom + event.deltaY * 0.0011, minZoom(), 1.65);

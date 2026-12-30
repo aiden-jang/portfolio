@@ -1,6 +1,6 @@
 import { CARS } from '../cars';
 import { BayContext } from './BayContext';
-import { selectExhibit } from '../garageExhibits/select';
+import { returnToCar } from './detail';
 import { useGarageExhibit } from '../garageExhibits/state';
 import { isMechanical } from '../garageExhibits/mechanical';
 import { GaragePaint } from './GaragePaint';
@@ -97,10 +97,11 @@ export default function PrivateBay(p: Props) {
       if (e.target instanceof Element && !e.target.closest('.bay-share, .bay-share-trigger'))
         dismissShot();
     };
-    window.addEventListener('pointerdown', dismiss, true);
+    // Let the scene see the open share panel before the same tap dismisses it.
+    window.addEventListener('pointerdown', dismiss);
     window.addEventListener('focusin', dismiss, true);
     return () => {
-      window.removeEventListener('pointerdown', dismiss, true);
+      window.removeEventListener('pointerdown', dismiss);
       window.removeEventListener('focusin', dismiss, true);
     };
   }, [link, dismissShot]);
@@ -134,14 +135,10 @@ export default function PrivateBay(p: Props) {
           <Monogram />
           <span>{arrow(true)} Portfolio</span>
         </button>
-        {p.title ? (
-          bookmarked ? (
-            <StudioSignature car={id} available={false} waiting={waiting} />
-          ) : (
-            <button type="button" className="bay-return" onClick={() => selectExhibit('free')}>
-              {arrow(true)} Back to car
-            </button>
-          )
+        {p.title || bookmarked ? (
+          <button type="button" className="bay-return" onClick={returnToCar}>
+            {arrow(true)} {bookmarked ? 'Back' : 'Back to car'}
+          </button>
         ) : (
           <StudioLightControl waiting={waiting} />
         )}
@@ -235,7 +232,7 @@ export default function PrivateBay(p: Props) {
           )}
         </div>
         <div className="bay-tools">
-          {!p.title && <StudioSignature car={id} available waiting={waiting} />}
+          {!p.title && !bookmarked && <StudioSignature car={id} available waiting={waiting} />}
           <div className="bay-actions">
             {!p.title && <VehicleLights id={id} waiting={waiting} />}
             {(chapter === 'light' || chapter === 'walk') && !isMechanical(exhibit) && (

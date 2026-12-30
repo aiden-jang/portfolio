@@ -2,7 +2,7 @@ import { collectionLift, updateBrowse } from '../garagePage/collection';
 import { standaloneGarage } from '../garagePage/standalone';
 import { localBounds, detailBounds, fitDistance } from './cameraBounds';
 import { frameMechanical } from '../garageExhibits/mechanicalFraming';
-import { advanceOrbit } from './orbitMotion';
+import { advanceOrbit, returnStep } from './orbitMotion';
 import { exhibitRadius, frameExhibit, positionWheelMarker } from '../garageExhibits/framing';
 import { pairFrame } from '../garageExhibits/geometry';
 import { useGarageExhibit } from '../garageExhibits/state';
@@ -100,7 +100,6 @@ export function StudioRig() {
       current.ready = true;
       return;
     }
-    if (camera.view?.enabled) camera.clearViewOffset();
     const short = MathUtils.clamp((520 - size.height) / 190, 0, 1);
     const narrow = MathUtils.clamp((390 - size.width) / 70, 0, 1);
     const verticalBias = detailPart
@@ -247,7 +246,9 @@ export function StudioRig() {
           ? groundLift + (racePortrait ? 0.76 + pitch * 1.6 : Math.max(0, pitch) * 2.3)
           : at.y + radius * Math.sin(angle);
     const targetLift = realLift - at.y;
-    const k = !current.ready || readableMotion ? 1 : 1 - Math.exp(-Math.min(dt, 0.06) * 11);
+    const step = returnStep(orbit, readableMotion, invalidate);
+    const k =
+      step ?? (!current.ready || readableMotion ? 1 : 1 - Math.exp(-Math.min(dt, 0.06) * 11));
     const landing = aim + 0.024 * entry;
     const deltaYaw = Math.atan2(Math.sin(landing - current.yaw), Math.cos(landing - current.yaw));
     current.yaw = direct || !current.ready ? landing : current.yaw + deltaYaw * k;
@@ -278,16 +279,18 @@ export function StudioRig() {
         ((portrait ? 0.044 : 0.056) * side * (id === 20 || id === 0 ? 1 : 0.74)) /
         Math.max(0.8, zoom);
       const centerOffset = (portrait ? 0.014 : 0.012) * Math.cos(current.yaw);
+      const previous = camera.view?.enabled ? camera.view : null;
+      const x = framed ? centerOffset - balance : 0;
+      const y = move * (framed ? collectionLift(portrait, size.height, short) : 0.012) - shift;
       camera.setViewOffset(
         size.width,
         size.height,
-        framed ? -(balance - centerOffset) * size.width : 0,
-        (move * (framed ? collectionLift(portrait, size.height, short) : 0.012) - shift) *
-          size.height,
+        MathUtils.lerp(previous?.offsetX ?? 0, x * size.width, step ?? 1),
+        MathUtils.lerp(previous?.offsetY ?? 0, y * size.height, step ?? 1),
         size.width,
         size.height,
       );
-    }
+    } else if (camera.view?.enabled) camera.clearViewOffset();
     camera.lookAt(current.target);
     if (feature?.mode === 'wheel') positionWheelMarker(camera, size.width, size.height);
   }, 0.5);

@@ -43,11 +43,10 @@ export function GaragePaint({ id, waiting }: Props) {
       className="bay-paint-trigger"
       onClick={() => showPanel('paint')}
       disabled={!ready || waiting}
-      title="Choose paint"
+      title={`${finish.name} · Choose paint`}
       aria-label={'Paint: ' + finish.name + '. Choose paint'}
     >
       <span className="bay-paint-sample" style={{ '--paint': finish.hex } as CSSProperties} />
-      <span className="bay-paint-caption">Paint</span>
     </button>
   );
 }

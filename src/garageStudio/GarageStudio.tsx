@@ -1,4 +1,5 @@
 import { showPanel, useCollection } from '../garagePage/collection';
+import { returnToCar } from '../garagePage/detail';
 import { standaloneGarage } from '../garagePage/standalone';
 import { useStudioOutput } from './useStudioOutput';
 import { useBlueHour } from './lighting';
@@ -84,6 +85,7 @@ export function GarageStudio() {
         return;
       }
       const { photo, study } = useGarageStudio.getState();
+      if (returnToCar()) return;
       leaveTool();
       if (!photo && !study) close();
     };
@@ -186,7 +188,9 @@ export function GarageStudio() {
         />
       )}
       {!privateView && !firstFrameShown && !pair && !swap && <GarageArrivalPoster car={id} />}
-      {!image && <StudioOrbit enabled={!waiting} onDrag={setDragging} />}
+      {!image && (
+        <StudioOrbit enabled={!waiting} returnEnabled={privateView && !link} onDrag={setDragging} />
+      )}
       {!photo && !privateView && (
         <StudioHeading
           title={title}

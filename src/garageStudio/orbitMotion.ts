@@ -5,9 +5,29 @@ import type { Orbit } from './state';
 const ORBIT_SPEED = 0.012;
 const DECAY = 22;
 const dragged = new WeakSet<Orbit>();
+const returns = new WeakMap<Orbit, { start: number; progress: number }>();
+
+export function beginOrbitReturn(orbit: Orbit) {
+  stopOrbitMotion(orbit, 'requested');
+  if (!prefersReducedMotion()) returns.set(orbit, { start: performance.now(), progress: 0 });
+}
+
+export function returnStep(orbit: Orbit, reduced: boolean, invalidate: () => void) {
+  const move = returns.get(orbit);
+  if (!move) return;
+  const t = reduced ? 1 : Math.min(1, (performance.now() - move.start) / 350);
+  const progress = t * t * (3 - 2 * t);
+  // Interpolate the remaining distance so the lens and orbit land on the same frame.
+  const step = (progress - move.progress) / (1 - move.progress);
+  move.progress = progress;
+  if (t === 1) returns.delete(orbit);
+  else invalidate();
+  return step;
+}
 const motion = new WeakMap<Orbit, { velocity: number; replayAt?: number; origin?: number }>();
 
 export function stopOrbitMotion(orbit: Orbit, pose: 'shown' | 'requested' = 'shown') {
+  returns.delete(orbit);
   dragged.delete(orbit);
   motion.delete(orbit);
   if (pose === 'shown') orbit.yaw = orbit.shownYaw;

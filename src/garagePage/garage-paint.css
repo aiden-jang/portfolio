@@ -51,9 +51,6 @@
   [data-private] .bay-selection {
     margin-left: -12px;
   }
-  [data-private] .bay-paint-trigger {
-    margin-right: 2px;
-  }
   [data-private] .bay-selection .bay-name {
     font-size: clamp(15px, 4.75vw, 20px);
   }

@@ -67,11 +67,11 @@ for (const width of [1440, 390]) {
       await expect(button('Blue Hour')).toHaveAttribute('aria-pressed', 'true');
       await expect.poll(() => new URL(page.url()).searchParams.get('paint')).toBe('#edba20');
       await button('Rear louvers').click();
-      await expect(button('Previous view')).toBeVisible();
+      await expect(button('Back')).toBeVisible();
       await expect(
         page.getByRole('button', { name: /Race pairing|RB16B wing|Lineup/ }),
       ).toHaveCount(0);
-      await button('Previous view').click();
+      await button('Back').click();
       await expect(button('Choose car')).toHaveText('Ferrari F40');
     },
   );
@@ -104,7 +104,63 @@ test('the MX-5 pop-ups work in place with one share action and return to the cho
   await button('Raise headlights').click();
   await button('Lower headlights').click();
   await expect(button('Raise headlights')).toBeVisible();
-  await button('Previous view').click();
+  await page.keyboard.press('Escape');
+  await expect(button('Pop-up headlights')).toBeFocused();
   await expect(button('Blue Hour')).toHaveAttribute('aria-pressed', 'true');
   await expect(button('Paint: Glacier Blue. Choose paint')).toBeVisible();
+});
+
+test('a scene tap leaves the detail and restores the original orbit while a drag stays in it', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/garage/?car=0&light=blue&yaw=1.91&pitch=0.1&zoom=1.23');
+  const garage = page.locator('.garage-studio');
+  const button = (name: string) => garage.getByRole('button', { name, exact: true });
+  const scene = garage.getByRole('region', { name: 'Drag to orbit' });
+  await expect(garage).toHaveAttribute('data-ready', 'true', { timeout: 90000 });
+  const swatch = button('Paint: Ferrari Red. Choose paint');
+  expect(await swatch.textContent()).toBe('');
+  await expect(swatch).toHaveAttribute('title', /Ferrari Red/);
+  await button('Rear louvers').click();
+  await expect(button('Back')).toBeVisible();
+  await button('Share shot').click();
+  const link = garage.getByRole('textbox', { name: 'Exact shot link' });
+  await expect(link).toBeVisible();
+  await scene.click();
+  await expect(link).toHaveCount(0);
+  await expect(button('Back')).toBeVisible();
+  await page.mouse.move(155, 415);
+  await page.mouse.down();
+  await page.mouse.move(238, 415);
+  await page.mouse.move(155, 415);
+  await page.mouse.up();
+  await expect(button('Back')).toBeVisible();
+  await scene.click();
+  await expect(button('Rear louvers')).toBeFocused();
+  await button('Share shot').click();
+  const params = new URL(await link.inputValue()).searchParams;
+  expect(params.get('yaw')).toBe('1.91000');
+  expect(params.get('pitch')).toBe('0.1000');
+  expect(params.get('zoom')).toBe('1.2300');
+  expect(params.has('exhibit')).toBe(false);
+});
+
+test('leaving a detail keeps changes to paint and vehicle lights', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/garage/?car=4&light=blue&paint=original');
+  const garage = page.locator('.garage-studio');
+  const button = (name: string) => garage.getByRole('button', { name, exact: true });
+  const lights = garage.getByRole('switch', { name: 'Vehicle lights' });
+  await expect(garage).toHaveAttribute('data-ready', 'true', { timeout: 90000 });
+  await button('Front quarter').click();
+  await lights.click();
+  await button('Paint: Atlantic Blue. Choose paint').click();
+  await button('Signal Red').click();
+  await page.keyboard.press('Escape');
+  await expect(button('Back')).toBeVisible();
+  await button('Back').click();
+  await expect(button('Front quarter')).toBeFocused();
+  await expect(button('Paint: Signal Red. Choose paint')).toBeVisible();
+  await expect(lights).not.toBeChecked();
 });

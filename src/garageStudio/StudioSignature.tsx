@@ -52,7 +52,9 @@ export function StudioSignature({
           restoreStudioSnapshot(snapshot);
           clearSignatureBookmark();
         } else {
-          useSignatureBookmark.setState({ snapshot: takeStudioSnapshot() });
+          const snapshot = takeStudioSnapshot();
+          snapshot.focus = event.currentTarget;
+          useSignatureBookmark.setState({ snapshot });
           const { look } = useGarageStudy.getState();
           if (current) current.run();
           else showSignature(car);
@@ -60,7 +62,7 @@ export function StudioSignature({
           queueMicrotask(() => {
             if (document.activeElement === document.body)
               rail
-                ?.querySelector<HTMLButtonElement>('.studio-signature-action')
+                ?.querySelector<HTMLButtonElement>('.bay-return, .studio-signature-action')
                 ?.focus({ preventScroll: true });
           });
         }
