@@ -127,7 +127,7 @@ export function Floor({ studio, lineup }: { studio: boolean; lineup?: LineupFoot
       const lamps = afterHoursLampStyles[car.file];
       const lampLevel =
         lamps && !inLineup && !state.isCarLoading ? (refs.vehicleLampLevel ?? afterHours) : 0;
-      const beam = refs.f40HeadlightBeam ?? Number(!car.popupHeadlights || state.headlightsRaised);
+      const beam = refs.popupHeadlightBeam ?? Number(!car.popupHeadlights);
       head.x = lamps?.head ? beam * lampLevel * 3.08 : 0;
       tail.x = lampLevel * 1.79;
       if (lamps) {
@@ -146,16 +146,10 @@ export function Floor({ studio, lineup }: { studio: boolean; lineup?: LineupFoot
       uniforms.garageStudioDim.value = Math.max(dim.value, afterHours * 0.82);
       const extendedLamp = preview.active && useGarageExhibit.getState().exhibit === 'lamps';
       uniforms.extendedLamp.value = Number(extendedLamp);
-      uniforms.garageStudioLamps.value +=
-        (Number(
-          preview.active &&
-            preview.chapter === 'detail' &&
-            preview.proposed &&
-            state.carIndex === 10 &&
-            state.headlightsRaised,
-        ) -
-          uniforms.garageStudioLamps.value) *
-        settle;
+      uniforms.garageStudioLamps.value =
+        preview.active && preview.chapter === 'detail' && preview.proposed && state.carIndex === 10
+          ? beam
+          : 0;
       uniforms.garageStudioLow.value = Number(
         preview.active && preview.chapter === 'walk' && preview.proposed,
       );

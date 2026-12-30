@@ -55,10 +55,15 @@ for (const width of [1440, 390]) {
       await button('Giallo').click();
       await button('Collection').click();
       await tiles.nth(1).click();
-      await expect(tiles.nth(1)).toHaveAttribute('aria-pressed', 'true', { timeout: 60000 });
+      await expect(cars).toHaveCount(0);
+      await expect(button('Choose car')).toBeFocused();
+      await expect(button('Choose car')).toHaveText('Corvette C8.R', { timeout: 60000 });
       await ready();
+      await button('Choose car').click();
+      await expect(tiles.nth(1)).toHaveAttribute('aria-pressed', 'true', { timeout: 60000 });
       await expect(button('Paint')).toHaveCount(0);
-      await button('Done').click();
+      await page.keyboard.press('Enter');
+      await expect(cars).toHaveCount(0);
       await expect(button('Choose car')).toBeFocused();
       await button('Previous car').click();
       await expect(button('Choose car')).toHaveText('Ferrari F40', { timeout: 60000 });

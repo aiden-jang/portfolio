@@ -168,6 +168,7 @@ export function CollectionPanel({ id, panel, waiting, select }: Props) {
               onClick={() => {
                 cancelCarHint();
                 if (key !== active) select(key);
+                showPanel(null);
               }}
             >
               <span className="collection-still">

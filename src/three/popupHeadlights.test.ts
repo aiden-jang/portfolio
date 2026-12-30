@@ -148,16 +148,33 @@ it('lights both actual lens surfaces, follows the hinges and restores owned reso
   root.updateMatrixWorld(true);
   const openedPosition = lights[0].getWorldPosition(new Vector3());
   controller.setRaised(false);
-  for (let i = 0; i < 3; i++) controller.update(0.1);
+  controller.update(0.1);
   expect(glowing.emissiveIntensity).toBeGreaterThan(0);
   expect(glowing.emissiveIntensity).toBeLessThan(4);
+  controller.update(0.1);
+  expect(glowing.emissiveIntensity).toBe(0);
+  expect(lights.every((light) => light.intensity === 0)).toBe(true);
   controller.setRaised(false, true);
   expect(glowing.emissiveIntensity).toBe(0);
   expect(lights.every((light) => light.intensity === 0)).toBe(true);
   expect(lights[0].getWorldPosition(new Vector3()).distanceTo(openedPosition)).toBeGreaterThan(
     0.01,
   );
+  controller.setRaised(true);
+  for (let i = 0; i < 5; i++) controller.update(0.1, 1, true);
+  expect(glowing.emissiveIntensity).toBe(0);
+  expect(controller.beam).toBe(0);
+  controller.update(0.1, 1, true);
+  expect(controller.beam).toBeGreaterThan(0);
+  expect(controller.beam).toBeLessThan(1);
+  expect(glowing.emissiveIntensity).toBeCloseTo(controller.beam * 4 * 1.65);
+  controller.setRaised(false);
+  controller.update(0.1, 1, true);
+  expect(controller.beam).toBe(0);
+  expect(glowing.emissiveIntensity).toBe(0);
+  controller.update(0, 0, false);
   controller.setRaised(true, true);
+  expect(controller.beam).toBe(1);
   expect(glowing.emissiveIntensity).toBe(4);
   expect(lights.every((light) => light.intensity > 0)).toBe(true);
   controller.update(0.1, 0, true);

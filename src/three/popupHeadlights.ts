@@ -96,16 +96,22 @@ export function createPopupHeadlights(
   action.play();
   let position = 1;
   let target = 1;
+  let beam = 1;
   let afterHours = 0;
   let followPreset = false;
   const sample = () => {
     const eased = position * position * (3 - 2 * position);
     mixer.setTime(settings.closedTime + (settings.openTime - settings.closedTime) * eased);
     const power = followPreset ? afterHours * 1.65 : 1 + afterHours * 0.32;
-    illumination.setBrightness(MathUtils.smoothstep(eased, 0.4, 1) * power);
+    // Match the F40. At this point the Miata lenses are within 1.4° of upright.
+    beam = MathUtils.smoothstep(eased, 0.88, 1);
+    illumination.setBrightness(beam * power);
   };
   sample();
   return {
+    get beam() {
+      return beam;
+    },
     setRaised(raised: boolean, immediate = false) {
       target = raised ? 1 : 0;
       if (immediate && position !== target) {
@@ -130,7 +136,7 @@ export function createPopupHeadlights(
   };
 }
 
-type HeadlightController = ReturnType<typeof createPopupHeadlights> & {
+type HeadlightController = Omit<NonNullable<ReturnType<typeof createPopupHeadlights>>, 'beam'> & {
   setActive?: (active: boolean) => void;
   readonly beam?: number;
 };

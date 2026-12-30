@@ -221,6 +221,7 @@ export function Car() {
     };
   }, [scene, group, underglow, underglowMat, releaseDetails]);
 
+  // Sample the hinges after the lamp preset (-1) and before floor and accent lighting (0).
   useFrame((state, dt) => {
     const app = useAppStore.getState();
     const review = useGarageStudio.getState();
@@ -269,7 +270,7 @@ export function Car() {
     headlights.current?.setRaised(app.headlightsRaised, reduced);
     headlights.current?.update(dt, lampLevel, lampPreset);
     const { refs } = app;
-    refs.f40HeadlightBeam = headlights.current?.beam;
+    refs.popupHeadlightBeam = headlights.current?.beam;
     const target = THEMES.studio;
     const k = Math.min(1, dt * TRANSITION_RATE);
 
@@ -292,7 +293,7 @@ export function Car() {
 
     updateVehicleLights(refs.lamps, studio, lampPreset, lampLevel, pulse);
     updateDetails(dt);
-  });
+  }, -0.5);
 
   return null;
 }

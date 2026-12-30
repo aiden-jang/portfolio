@@ -11,7 +11,7 @@ import { CARS, THEMES } from '../config';
 import { smoothTowards } from '../math';
 import { smoothColorHex } from './colorMath';
 import { useAppStore } from '../store';
-import { activeOrbit, inBlackout, useGarageStudio } from '../garageStudio/state';
+import { inBlackout, useGarageStudio } from '../garageStudio/state';
 import { useLineup } from '../lineup/state';
 import { F40_PAINT, openingStudioWeight } from './openingStudio';
 import { isOpeningStudio } from '../lighting';
@@ -92,17 +92,6 @@ export function Lights() {
       Math.min(1, dt * 8),
     );
     cabin.current.visible = cabin.current.intensity > 0.002;
-    updateDetailAccent(
-      detailAccent.current,
-      preview.active && !dark && !dusk,
-      exhibit.exhibit,
-      exhibit.shot,
-      state.headlightsRaised,
-      state.carIndex === 8 && preview.chapter === 'walk'
-        ? THREE.MathUtils.smoothstep(-Math.cos(activeOrbit(preview).yaw), 0.28, 0.86)
-        : 0,
-      dt,
-    );
     const studio = lineup || preview.active || isOpeningStudio(state);
     const afterHoursAvailable = studio && !lineup && !dark && !dusk;
     const targetLevel = Number(
@@ -248,6 +237,7 @@ export function Lights() {
       rim.current.intensity *= 0.86;
     }
   }, -1);
+  useFrame((_state, dt) => updateDetailAccent(detailAccent.current, dt));
 
   const init = current.current;
   return (

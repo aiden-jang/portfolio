@@ -11,7 +11,7 @@ type Refs = {
   bodyMaterial: ColorMaterial | null;
   bodyOriginalColor: THREE.Color | null;
   lamps: Lamp[];
-  f40HeadlightBeam?: number;
+  popupHeadlightBeam?: number;
   vehicleLampLevel?: number;
   afterHoursBlend: number;
   exposureCurrent: number;

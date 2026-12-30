@@ -1,33 +1,35 @@
 import type { AmbientLight, DirectionalLight, HemisphereLight, PointLight } from 'three';
 import { smoothTowards } from '../../math';
-import type { Exhibit } from '../../garageExhibits/state';
+import { MathUtils } from 'three';
+import { inStudioDusk, useGarageExhibit } from '../../garageExhibits/state';
+import { activeOrbit, inBlackout, useGarageStudio } from '../../garageStudio/state';
+import { useAppStore } from '../../store';
 
-export function updateDetailAccent(
-  accent: PointLight,
-  active: boolean,
-  exhibit: Exhibit,
-  shot: number,
-  headlights: boolean,
-  rear917: number,
-  dt: number,
-) {
+export function updateDetailAccent(accent: PointLight, dt: number) {
+  const preview = useGarageStudio.getState();
+  const { exhibit, shot } = useGarageExhibit.getState();
+  const { carIndex, refs } = useAppStore.getState();
   let accentTarget = 0;
-  if (active) {
+  if (preview.active && !inBlackout() && !inStudioDusk(preview)) {
     if (exhibit === 'wings' && shot === 1) {
       accent.position.set(0.67, 1.31, -2.8);
       accentTarget = 4.2;
-    } else if (exhibit === 'lamps' && headlights) {
+    } else if (exhibit === 'lamps') {
       accent.position.set(1.9, 0.82, 2.35);
-      accentTarget = 1.4;
+      accentTarget = 1.4 * (refs.popupHeadlightBeam ?? 0);
     } else if (exhibit === 'brakes') {
       accent.position.set(1.72, 0.8, 1.6);
       accentTarget = 2.2;
-    } else if (rear917 > 0) {
+    } else if (carIndex === 8 && preview.chapter === 'walk') {
+      const rear917 = MathUtils.smoothstep(-Math.cos(activeOrbit(preview).yaw), 0.28, 0.86);
       accent.position.set(1.62, 1.06, -2.94);
       accentTarget = 2.6 * rear917;
     }
   }
-  accent.intensity = smoothTowards(accent.intensity, accentTarget, Math.min(1, dt * 10));
+  accent.intensity =
+    exhibit === 'lamps'
+      ? accentTarget
+      : smoothTowards(accent.intensity, accentTarget, Math.min(1, dt * 10));
   accent.visible = accent.intensity > 0.002;
 }
 
