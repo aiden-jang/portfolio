@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 
 // Fetching the entry as data keeps the Garage's React and WebGL setup off the homepage.
@@ -6,6 +7,15 @@ export function garagePreload(): Plugin {
     name: 'garage-preload',
     apply: 'build',
     enforce: 'post',
+    buildStart() {
+      // Retry Garage imports the built URL directly, so its public export must keep its name.
+      this.emitFile({
+        type: 'chunk',
+        id: fileURLToPath(new URL('../src/garageStudio/GarageStudio.tsx', import.meta.url)),
+        name: 'GarageStudio',
+        preserveSignature: 'allow-extension',
+      });
+    },
     generateBundle(_, bundle) {
       const common = new Set<string>();
       const finishes: Record<string, string> = {};
