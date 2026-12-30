@@ -407,6 +407,8 @@
 [data-look='c'] .site .works .sphere {
   border-radius: 0;
   box-shadow: none;
+}
+[data-look='c'] .site .works .fallback .sphere {
   mask-image: linear-gradient(black 20%, #000a 44%, transparent 82%);
 }
 [data-look='c'] .works .sphere canvas {
@@ -745,15 +747,9 @@
     right: calc(50% - 101.5vw);
     top: 30%;
   }
+  /* At this crop the rim falls outside the screen. Keep the visible sky glow. */
   [data-look='c'] .site .works .planet:before {
-    width: 304.5vw;
-    height: 304.5vw;
-    box-shadow:
-      0 -0.5vw 1vw #ffecc6,
-      0 -0.9vw 1.8vw #ffa380,
-      0 -2vw 4vw #c64f508c,
-      0 -4vw 9vw #4568c186,
-      0 -6vw 15vw #2a53a682;
+    display: none;
   }
   [data-look='c'] .site .works .planet:after {
     inset: -22vw 0 auto;

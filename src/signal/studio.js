@@ -1,5 +1,5 @@
 import { checkpoint, preview, progressive } from './pacing.js';
-import { buffered } from './surface.js';
+import { buffered, fixedSurfaces } from './surface.js';
 import { takeModel, modelPath } from './opening.js';
 import { heroGrade, sharePrograms } from './scene.js';
 import * as T from 'three';
@@ -70,9 +70,10 @@ export async function studio(canvas, onAssetsReady) {
     }
   });
 
-  // Keep the additional color and depth samples off touch devices.
+  // WebKit can lose the color image when resolving the multisampled focus target.
+  // Render straight into the lens texture there, as on touch devices.
   const samples =
-    matchMedia('(pointer: fine)').matches && !navigator.maxTouchPoints
+    !fixedSurfaces && matchMedia('(pointer: fine)').matches && !navigator.maxTouchPoints
       ? Math.min(4, renderer.capabilities.maxSamples)
       : 0;
   const passes = [focusPass(samples), focusPass(samples)];

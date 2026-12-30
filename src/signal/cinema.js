@@ -116,14 +116,22 @@ function watchBudget(now) {
 // Once the film is fully obscured, use a pause in scrolling to draw the
 // first waterfront frame at its final size. A reversal cancels the handoff.
 let staging = false;
+let enteringWork = false;
 let stageHeight = 0;
 async function stageGarage() {
-  if (!active || staging || !studio || surface.currentSurface() === final || reduced.matches)
+  if (
+    enteringWork ||
+    !active ||
+    staging ||
+    !studio ||
+    surface.currentSurface() === final ||
+    reduced.matches
+  )
     return;
   staging = true;
   await checkpoint();
   staging = false;
-  if (!hero && !near && !scheduled && surface.currentSurface() !== final)
+  if (!enteringWork && !hero && !near && !scheduled && surface.currentSurface() !== final)
     paint(performance.now(), true);
 }
 function paint(now, stillFrame = false) {
@@ -202,7 +210,8 @@ function refresh() {
   dirty = true;
   start();
 }
-export function syncCinema(showHero, showFinal, progress, pose) {
+export function syncCinema(showHero, showFinal, progress, pose, approachingWork) {
+  enteringWork = approachingWork;
   if (pose && !matchPose) enterApproach();
   if (early && pose) earlyProgress(pose.t);
   else if (early && !showHero) earlyProgress(1);

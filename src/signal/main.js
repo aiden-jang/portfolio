@@ -14,6 +14,7 @@ import './sequel.css';
 import './reader.css';
 import './interactions.css';
 import { reduced } from './opening.js';
+import { clip as clamp, ease as ramp } from './interpolation.js';
 import { startFrom, playingMove, rememberChapter } from './chapters.js';
 import { opening } from './continuity.js';
 import { signal, stops } from './signal.js';
@@ -23,11 +24,6 @@ document.getElementById('summary')?.remove();
 const q = (s) => document.querySelector(s);
 const all = (s) => Array.from(document.querySelectorAll(s));
 
-const clamp = (x) => Math.max(0, Math.min(1, x));
-function ramp(x, a, b) {
-  const u = clamp((x - a) / (b - a));
-  return u * u * (3 - 2 * u);
-}
 const style = (el, key, v) => el.style.setProperty('--' + key, v);
 const open = q('.open'),
   nav = q('.siteNav'),
@@ -121,9 +117,12 @@ function scrollFrame() {
           : work.getBoundingClientRect().top < h * 0.37
             ? 'work'
             : 'home';
+  // On phones the globe is still moving after the F40 has left the frame.
+  // Keep the header blur and offscreen Garage out until the Work stop.
+  const enteringWork = phone && span - scrollY > nav.offsetHeight;
   rememberChapter(current, span - scrollY, tail);
   nav.classList.toggle('away', scrollY > 38);
-  nav.classList.toggle('filming', !still && intro < 0.91);
+  nav.classList.toggle('filming', !still && (intro < 0.91 || enteringWork));
   if (lastSection !== current) {
     if (current === 'work' || current === 'experience') prepareStory();
     [...topLinks, ...all('#menu [data-go]')].forEach((link) => {
@@ -152,7 +151,7 @@ function scrollFrame() {
   q('.garage').inert = scene > 0.43;
   style(last, 'close', still ? 1 : ramp(travel, 0.58, 0.93));
   if (pose) pose.automatic = autoRail;
-  syncCinema(intro < 0.817, tail.top < h * 1.23, scene, pose);
+  syncCinema(intro < 0.817, tail.top < h * 1.23, scene, pose, enteringWork);
 }
 function queue() {
   if (!requested) requested = requestAnimationFrame(scrollFrame);
