@@ -3,7 +3,7 @@ import { CARS, GARAGE_INDICES, SECTION_IDS, SECTION_LABELS } from '../config';
 import { useAppStore } from '../store';
 import { projectDestinations } from '../data/projectDestinations';
 import { contactEmail, resumeHref } from '../data/contact';
-import { buildCommands, matchCommands, modifierKey } from './commands';
+import { buildCommands, matchCommands } from './commands';
 
 const build = () => buildCommands({ onSection: vi.fn(), setNotice: vi.fn() });
 
@@ -93,12 +93,17 @@ describe('matchCommands', () => {
   });
 });
 
-it('labels the shortcut for the current keyboard platform', () => {
-  vi.stubGlobal('navigator', { platform: 'MacIntel' });
-  expect(modifierKey()).toBe('⌘');
-  vi.stubGlobal('navigator', { platform: 'Linux x86_64' });
-  expect(modifierKey()).toBe('Ctrl');
-  vi.unstubAllGlobals();
+it('offers recovery and hides unavailable car controls when the scene fails', () => {
+  const commands = buildCommands({
+    onSection: vi.fn(),
+    setNotice: vi.fn(),
+    sceneUnavailable: true,
+  });
+  const ids = commands.map((command) => command.id);
+  expect(ids).toContain('retry-scene');
+  expect(ids).not.toContain('repaint');
+  expect(ids).not.toContain('garage-studio');
+  expect(ids.some((id) => id.startsWith('car-'))).toBe(false);
 });
 
 it('omits repainting commands for fixed liveries and restores them for other cars', () => {

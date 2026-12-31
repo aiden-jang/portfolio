@@ -1,4 +1,4 @@
-import { copyText, shareLink, type ShareResult } from './browserSharing';
+import { shareLink, type ShareResult } from './browserSharing';
 import { useAppStore } from './store';
 
 export function currentSceneUrl(): string {
@@ -8,10 +8,6 @@ export function currentSceneUrl(): string {
   url.searchParams.set('paint', activeBodyColor);
   url.searchParams.set('light', themeName);
   return url.toString();
-}
-
-export async function copyCurrentSceneUrl(): Promise<boolean> {
-  return (await copyText(currentSceneUrl())) === 'copied';
 }
 
 export async function shareCurrentScene(): Promise<ShareResult> {

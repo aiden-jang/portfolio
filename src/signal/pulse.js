@@ -27,7 +27,7 @@ function beam(c, x, y, r, span, w, color, alpha, from = 0, to = 1) {
   c.arc(x, y, r, Math.PI / 2 + span * (1 - 2 * to), Math.PI / 2 + span * (1 - 2 * from));
   c.stroke();
 }
-export function trace(p, g, x, y, r, line, fold, lock, ghost) {
+export function trace(p, g, x, y, r, line, lock, ghost) {
   const { w, h, phone, width } = g,
     c = ctx;
   c.clearRect(0, 0, w, h);

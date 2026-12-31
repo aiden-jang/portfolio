@@ -3,7 +3,7 @@
   "private": true,
   "version": "3.0.0",
   "type": "module",
-  "description": "Aiden Jang's portfolio \u2014 React + R3F hero scene.",
+  "description": "Aiden Jang's portfolio \u2014 Signal homepage, interactive projects and a Three.js garage.",
   "license": "MIT",
   "scripts": {
     "dev": "vite",

@@ -281,7 +281,7 @@ export const CARS: CarSpec[] = registry.map((car) => ({
   credit: credits[car.file as keyof typeof credits],
 }));
 
-// Retired cars remain available to existing links, outside the curated picker.
+// The classic picker has its own order. The standalone Garage uses garagePage/collection.ts.
 export const GARAGE_INDICES: readonly number[] = [0, 1, 10, 5, 4, 3, 9, 17, 18, 20, 16, 15];
 
 export function adjacentCar(index: number, direction: -1 | 1): number {

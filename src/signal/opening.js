@@ -3,7 +3,7 @@ import { requestSky } from './sky.js';
 import { returnPoint } from '../garagePage/visit';
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const sections = ['work', 'iodine', 'move', 'experience', 'garage', 'contact'];
-export const stories = {
+const stories = {
   meanwhile: 'work',
   iodine: 'iodine',
   'request-batching': 'experience',

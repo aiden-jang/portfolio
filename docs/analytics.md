@@ -1,10 +1,10 @@
 # Analytics
 
-Vercel Web Analytics and Speed Insights report the public portfolio. Both use
-`publicAnalyticsUrl` before sending to normalize URLs to the public home page;
-scene settings, arbitrary paths, incoming query values and fragments are removed.
-Invalid URLs and other hosts are dropped. No paid custom-events feature is enabled.
+The classic React app (`src/App.tsx`) and its Dusk entry (`src/dusk/Dusk.tsx`)
+mount Vercel Web Analytics and Speed Insights. The Signal homepage and standalone
+Garage do not mount these components. The dashboard therefore covers only part
+of the site.
 
-Vercel → portfolio → Analytics shows traffic; Speed Insights shows performance.
-Cloudflare Web Analytics remains excluded for the portfolio to avoid double counting.
-These are aggregate, best-effort visitor and performance estimates, not unique people.
+Both components use `publicAnalyticsUrl` to normalize URLs to the public home
+page before sending them. It removes scene settings, arbitrary paths, query
+values and fragments, and drops invalid URLs and other hosts.

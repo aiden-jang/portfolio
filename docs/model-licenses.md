@@ -111,14 +111,11 @@ shared model indices and loads only when selected.
 
 ## Curated lineup and new exports
 
-The picker order moves from classics through modified road cars to racing:
-F40, 300 SL, stock MX-5 NA, Datsun 280Z, E30, 911 RWB, M4 ADRO, Aimgain R35,
-911 GT3 RS, Corvette TF Sport, Ferrari F1-75 and RB16B.
-The R8, stock 930, 917K, A80 Supra, modified GR Supra, standard GT3, 296 GT3,
-Countach and Aventador remain hosted and credited
-for older shared URLs, but are
-absent from the picker, cycling, randomization and selection commands. Registry
-indices stay permanent; display order is independent.
+The [standalone Garage](../src/garagePage/collection.ts) presents the Ferrari F40,
+Corvette C8.R, Porsche 911 GT3 RS, Mercedes-Benz 300 SL, BMW M3, Datsun 280Z,
+Lamborghini Countach and Red Bull RB16B. The classic showroom uses its own
+`GARAGE_INDICES` list. Both rely on [stable model IDs](../src/cars.ts).
+Cars outside the current collection remain hosted and credited for shared links.
 
 The lossless web exports retain every decoded vertex attribute and triangle,
 including the Supra’s detailed interior. Original texture dimensions and RGBA
@@ -289,7 +286,7 @@ losslessly meshopt-compressed. Eight important textures, including the exterior
 livery, remain at 2048 × 2048. Seventeen supporting maps are resampled to
 1024 × 1024 and encoded as lossless WebP. The Garage asset is 24,197,748 bytes.
 The yellow TF Sport livery is fixed, with no repaint controls or authored animations.
-Flat aero and underbody meshes remain visible. The homepage uses a separate
+Flat aero and underbody meshes remain visible. The classic Corvette opening uses a separate
 [lighter copy](../public/models/corvette-opening.glb) with simplified geometry and
 smaller WebP textures. It retains the original hierarchy, embedded credits and
 racing livery. Garage Studio loads the full mesh for close-ups.

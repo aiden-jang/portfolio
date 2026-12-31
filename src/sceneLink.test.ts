@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { copyCurrentSceneUrl, currentSceneUrl, shareCurrentScene } from './sceneLink';
+import { currentSceneUrl, shareCurrentScene } from './sceneLink';
 import { useAppStore } from './store';
 
 function visit(href: string): void {
@@ -51,17 +51,14 @@ describe('currentSceneUrl', () => {
   });
 });
 
-describe('copyCurrentSceneUrl', () => {
-  it('reports failure instead of throwing when the clipboard is blocked', async () => {
-    vi.stubGlobal('navigator', {
-      clipboard: { writeText: vi.fn().mockRejectedValue(new Error('blocked')) },
-    });
-
-    await expect(copyCurrentSceneUrl()).resolves.toBe(false);
-  });
-});
-
 describe('shareCurrentScene', () => {
+  it('reports failure when the clipboard fallback is blocked', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('blocked'));
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    await expect(shareCurrentScene()).resolves.toBe('failed');
+    expect(writeText).toHaveBeenCalledWith(currentSceneUrl());
+  });
+
   it('reports unavailable sharing without treating cancellation as failure', async () => {
     vi.stubGlobal('navigator', {});
     await expect(shareCurrentScene()).resolves.toBe('failed');

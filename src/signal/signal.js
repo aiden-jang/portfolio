@@ -145,7 +145,7 @@ function measure(w, h, still) {
   }
   ctx.setTransform(d, 0, 0, d, 0, 0);
 }
-export function layout() {
+function layout() {
   const w = innerWidth,
     h =
       w <= 720 && innerHeight > innerWidth
@@ -259,8 +259,7 @@ export function signal(queue, auto) {
     toEditor = ease(p, 0.595, 0.943);
   const line = mix(mix(pinY + r, h * (phone ? 0.547 : 0.573), catchUp), ty, toEditor),
     y = line - r;
-  const ink = ease(p, 0.341, 0.632),
-    depart = ease(p, 0.478, 0.69);
+  const ink = ease(p, 0.341, 0.632);
   if (p > 0.065 && p < 0.627 && render) {
     live = render(w, h, g.glscale, x, y, radius * zoom, focus, ink);
   } else if (!render) live = false;
@@ -273,7 +272,7 @@ export function signal(queue, auto) {
   }
   fade(planet, (1 - blend) * (1 - ease(p, 0.29, 0.55)));
   fade(pulse, ease(p, 0.017, 0.12) * (1 - ease(p, 0.923, 0.98)));
-  if (p > 0.017 && p < 0.98) trace(p, g, x, y, r, line, depart, lock, ease(p, 0.12, 0.295));
+  if (p > 0.017 && p < 0.98) trace(p, g, x, y, r, line, lock, ease(p, 0.12, 0.295));
   // Work from the live inline box, so the underline sits on the glyphs at any
   // screen width, font setting or zoom. The text itself stays selectable.
   const present = ease(p, 0.554, 0.743),

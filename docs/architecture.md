@@ -1,6 +1,27 @@
 # Architecture
 
-## Page and navigation
+## Portfolio navigation
+
+The homepage loads Signal from `index.html` and `src/signal/main.js`. Work, Experience,
+Garage and Contact are scroll destinations. The three featured cars stay in the
+page. Explore Garage opens `/garage/` with the selected car and lighting. Back
+restores the selection, scroll position and keyboard focus. A direct Garage
+visit returns to `/?start=garage`.
+
+The Signal dialog has two views, Projects at `/#projects` and Engineering at
+`/#engineering`. It loads on demand, pauses the film while open and returns
+focus to its launcher. Saved `/work/` bookmarks open the corresponding view or
+the Experience chapter. Both `/#about` and `/work/#about` lead to the homepage.
+The Markdown profile is available by direct link at `/work/#agent`. The Work
+entry also includes a directory of native links for browsers without JavaScript.
+Saved scene parameters, story links and older homepage anchors still open the
+reader at `/classic/`.
+
+The opening film uses the F40. The Garage chapter and Contact share one
+waterfront scene and a choice of three cars. The standalone viewer at
+`/garage/` has a separate collection. Its car IDs come from the same registry.
+
+## Classic reader and showroom
 
 `src/App.tsx` composes the decorative scene, page chrome and content. It keeps the
 scene behind a lazy-loading boundary so portfolio content can load independently.
@@ -41,7 +62,7 @@ a hover highlight on the previous result. Commands are grouped into garage actio
 section navigation and cars, with one flat keyboard order across the groups.
 Selecting a car command reveals the showroom.
 
-## Scene and state
+## Classic scene and state
 
 `three/Scene.tsx` composes the canvas, models, lighting, floor and effects.
 Effects have their own lazy-loading boundary inside the canvas, so their download
@@ -147,23 +168,6 @@ The `?clean` capture mode keeps the scene visible without section bounds or page
 chrome, with a fixed camera. Use it for model previews; normal browsing continues
 to derive visibility from actual section positions.
 
-## Portfolio navigation
-
-The homepage loads Signal from `index.html` and `src/signal/main.js`. Work, Experience,
-Garage and Contact are scroll destinations. The three featured cars stay in the
-page. Explore Garage opens `/garage/` with the selected car and lighting. Back
-restores the selection, scroll position and keyboard focus. A direct Garage
-visit returns to `/?start=garage`.
-
-The Signal dialog has two views, Projects at `/#projects` and Engineering at
-`/#engineering`. It loads on demand, pauses the film while open and returns
-focus to its launcher. Saved `/work/` bookmarks open the corresponding view or
-the Experience chapter. Both `/#about` and `/work/#about` lead to the homepage.
-The Markdown profile is available by direct link at `/work/#agent`. The Work
-entry also includes a directory of native links for browsers without JavaScript.
-Saved scene parameters, story links and older homepage anchors still open the
-reader at `/classic/`.
-
 ## Projects and dialogs
 
 The Projects view leads with meanwhile. and Iodine. `ProjectCovers` pairs each
@@ -236,8 +240,9 @@ with `https://www.aidenjang.com/`.
 
 `public/` assets are copied to `dist/` by Vite. Vercel serves the built static site;
 GitHub Actions runs verification and does not deploy. `vercel.json` sets immutable
-caching for fingerprinted `/assets/` files. Analytics and Speed Insights mount in
-`App`; the app has no portfolio backend.
+caching for fingerprinted `/assets/` files. The build also emits the unversioned icon and legacy share image
+URLs through [public aliases](../scripts/public-aliases.ts). See
+[analytics coverage](analytics.md) for the entries that mount Vercel telemetry.
 
 ## Validation
 
@@ -247,12 +252,18 @@ caching for fingerprinted `/assets/` files. Analytics and Speed Insights mount i
 
 Add the compressed model to `public/models/`, a matching JPEG preview to
 `public/cars/`, and append a specification to the stable registry in `src/cars.ts`.
-Put attribution in `src/data/carCredits.json`. Never reorder registry IDs: numeric
-shared URLs resolve through that registry, including retired cars. `GARAGE_INDICES`
-defines the visible order for the picker, previous/next, number shortcuts, commands,
-and randomization. Add the new ID there; removing an ID retires it from
-selection without breaking old links. Keep the default and the explicit prefetch pool lightweight;
-full-detail models load only when selected. Check framing, paint detection, disposal,
+Put attribution in `src/data/carCredits.json`. Append new car IDs without
+reordering existing ones so saved links still resolve.
+
+The [standalone collection](../src/garagePage/collection.ts) controls the
+picker and previous/next order on `/garage/`. Keep `displayNames` aligned
+with the registry. Supply the blue, night and studio thumbnails under
+`public/showroom/collection/` for each visible ID. Removing an ID from
+`collection` retires its picker entry while preserving shared URLs.
+`GARAGE_INDICES` controls the classic showroom, including its shortcuts,
+commands and randomization. The three featured cars on Signal are a separate choice.
+
+Check framing, paint detection, disposal,
 loading failure and attribution before committing. Verify both the publisher license
 and any credited upstream sources using [the model license review](model-licenses.md).
 Preserve embedded attribution, original material names, paint detection, source

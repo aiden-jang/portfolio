@@ -50,7 +50,7 @@ export function applyAfterHoursLighting(
   }
 }
 
-export function lightOpening(theme: string, key: Light, fill: Light, rim: Light) {
+function lightOpening(theme: string, key: Light, fill: Light, rim: Light) {
   if (theme === 'night') {
     rim.color.setHex(0xffd899);
     key.color.setHex(0xffdfae);

@@ -12,7 +12,8 @@ npm run verify
 This runs the dependency audit, typechecking, lint, formatting, repository checks, unit and DOM tests,
 and a production build. TypeScript rejects unused locals and parameters. The
 repository checks cover source size, comments, documentation links and headings,
-public asset references, and consistent search metadata. The unit test floor
+public asset paths in JavaScript, TypeScript and CSS, and consistent search metadata.
+Asset tests cover model files, thumbnails, collection lighting presets and responsive plates. The unit test floor
 prevents a partial or accidentally skipped suite from looking complete.
 
 ## Browser and accessibility regressions
@@ -33,11 +34,11 @@ The standalone browser command still builds by default. Use the flag locally onl
 immediately after a successful verification, with no intervening source changes.
 
 CI pins Ubuntu 24.04 to keep browser system dependencies stable across runner-image migrations.
-Every change runs the core suite in Chromium and WebKit. It includes a live Corvette
+Every change runs the core suite in Chromium and WebKit. It includes a classic Corvette
 handoff, desktop camera restart, Garage open and exit, Contact, the first short-phone
 batching swipe, and the landscape batching deep link. CI also selects detailed Garage,
-Intro, and portfolio flows when their code or assets change. Shared hooks and styles
-enable all three groups. A missing commit comparison also runs all coverage.
+Intro, and portfolio flows when their code or assets change. Shared hooks, styles and changes under `e2e/`
+enable all three groups because a spec can mix detail tags. A missing commit comparison also runs all coverage.
 Local runs include detailed checks by default. Set `PORTFOLIO_BROWSER_CORE_ONLY=1`
 to reproduce the core selection locally.
 

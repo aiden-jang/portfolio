@@ -36,7 +36,7 @@ export function ExperienceSection() {
   );
 }
 
-export function ExperienceRoles() {
+function ExperienceRoles() {
   return (
     <div className="experience-history">
       <ol role="list">

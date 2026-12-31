@@ -278,7 +278,3 @@ export function matchCommands(commands: Command[], query: string): Command[] {
   const rank = (item: Command) => (item === best ? 0 : commandGroup(item) === group ? 1 : 2);
   return matches.sort((a, b) => rank(a) - rank(b));
 }
-
-export function modifierKey(): '⌘' | 'Ctrl' {
-  return /Mac|iPhone|iPad|iPod/.test(navigator.platform) ? '⌘' : 'Ctrl';
-}

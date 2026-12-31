@@ -133,6 +133,11 @@ test('featured cases show their evidence on the first phone screen without JavaS
 
 test('unversioned public URLs return the original images', async ({ request }) => {
   for (const [url, filename, mime] of [
+    [
+      '/projects/publisher-platform-share.jpg',
+      'projects/sponsorship-inventory-share.jpg',
+      'image/jpeg',
+    ],
     ['/favicon.svg', 'favicon-after-hours.svg', 'image/svg+xml'],
     ['/apple-touch-icon.png', 'apple-touch-icon-after-hours.png', 'image/png'],
   ]) {
