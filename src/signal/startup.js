@@ -1,4 +1,4 @@
-import { checkpoint, preview, progressive, safari } from './pacing.js';
+import { checkpoint, stagedMotion, progressiveLoading, frameContinuity } from './pacing.js';
 import { warmLens } from './signal.js';
 import { reduced } from './opening.js';
 import { buffered, canvas, publish, renderScale } from './surface.js';
@@ -52,17 +52,17 @@ async function prepareWarm(engine) {
     (n) => (intro.dataset.warm = Math.round(n * 100)),
     show,
   );
-  if (safari && complete) primed = size;
+  if (frameContinuity && complete) primed = size;
 }
 
 export async function loadStudio() {
   const mod = await import('./studio.js');
-  if (preview) await checkpoint();
-  const engine = await mod.studio(canvas, progressive ? warmLens : undefined);
+  if (stagedMotion) await checkpoint();
+  const engine = await mod.studio(canvas, progressiveLoading ? warmLens : undefined);
   if (!reduced.matches) {
     try {
       await prepareWarm(engine);
-      if (preview) intro.dataset.macro = 'ready';
+      if (stagedMotion) intro.dataset.macro = 'ready';
     } catch (error) {
       console.warn('Could not prepare every camera', error);
       intro.dataset.warm = 'partial';

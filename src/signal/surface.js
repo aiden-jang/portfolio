@@ -1,4 +1,4 @@
-import { preview, safari } from './pacing.js';
+import { stagedMotion, frameContinuity } from './pacing.js';
 const film = document.querySelector('#film');
 let mounting = null;
 export const currentSurface = () => mounting;
@@ -7,7 +7,7 @@ export const fixedSurfaces =
   /AppleWebKit/.test(navigator.userAgent) &&
   (!/Chrome|Chromium|Edg\//.test(navigator.userAgent) ||
     /iP(hone|ad|od)/.test(navigator.userAgent));
-export const buffered = safari && fixedSurfaces;
+export const buffered = frameContinuity && fixedSurfaces;
 export const canvas = document.createElement('canvas');
 canvas.setAttribute('aria-hidden', 'true');
 canvas.className = 'imageSurface';
@@ -30,7 +30,7 @@ export function present(target) {
     return;
   }
   if (mounting === target) return;
-  if (!preview && mounting && mounting !== film) {
+  if (!stagedMotion && mounting && mounting !== film) {
     mounting.width = canvas.width;
     mounting.height = canvas.height;
     mounting.getContext('2d', { alpha: false }).drawImage(canvas, 0, 0);

@@ -392,11 +392,11 @@
 /* Night Orbit */
 /* Contact Sheet */
 /* Signal. The view widens to the horizon, then resolves onto a single line of code. */
-[data-look='c'] .site .works .orbit {
+[data-signal] .site .works .orbit {
   --block: max(45vw, calc(100svh - var(--band) - var(--nav)), 520px);
   align-items: stretch;
 }
-[data-look='c'] .site .works .planet {
+[data-signal] .site .works .planet {
   top: 40%;
   width: 100vw;
   height: 45vw;
@@ -404,17 +404,17 @@
   isolation: isolate;
   z-index: -1;
 }
-[data-look='c'] .site .works .sphere {
+[data-signal] .site .works .sphere {
   border-radius: 0;
   box-shadow: none;
 }
-[data-look='c'] .site .works .fallback .sphere {
+[data-signal] .site .works .fallback .sphere {
   mask-image: linear-gradient(black 20%, #000a 44%, transparent 82%);
 }
-[data-look='c'] .works .sphere canvas {
+[data-signal] .works .sphere canvas {
   filter: saturate(1.2) contrast(1.08);
 }
-[data-look='c'] .works .planet:before {
+[data-signal] .works .planet:before {
   inset: 0 auto auto 50%;
   transform: translate(-50%, 0);
   width: 150vw;
@@ -429,7 +429,7 @@
     0 -4vw 9vw #2a53a650;
   mask-image: linear-gradient(black 20%, transparent 35%);
 }
-[data-look='c'] .works .planet:after {
+[data-signal] .works .planet:after {
   inset: -10vw 0 auto;
   height: 25vw;
   border: none;
@@ -441,12 +441,12 @@
   );
   mix-blend-mode: screen;
 }
-[data-look='c'] .site .works .sphere:before,
-[data-look='c'] .site .works .sphere:after,
-[data-look='c'] .works .planet i:nth-child(-n + 3) {
+[data-signal] .site .works .sphere:before,
+[data-signal] .site .works .sphere:after,
+[data-signal] .works .planet i:nth-child(-n + 3) {
   display: none;
 }
-[data-look='c'] .works .orbit:after {
+[data-signal] .works .orbit:after {
   pointer-events: none;
   content: '';
   position: absolute;
@@ -455,7 +455,7 @@
   background: radial-gradient(ellipse 75% 37% at 50% 54%, #a549523b, #14294a99 58%, transparent);
   opacity: var(--readOn);
 }
-[data-look='c'] .works .geo {
+[data-signal] .works .geo {
   left: 50%;
   top: var(--y);
   translate: 5vw -48%;
@@ -463,20 +463,20 @@
   gap: 0;
   align-items: center;
 }
-[data-look='c'] .works .geo b {
+[data-signal] .works .geo b {
   top: 50%;
   width: 2.6vw;
   right: calc(100% + 0.66vw);
   transform: none;
 }
-[data-look='c'] .site .works .orbit .copy {
+[data-signal] .site .works .orbit .copy {
   position: static;
   isolation: auto;
   width: 100%;
   transform: none;
 }
-[data-look='c'] .site .works .orbit .copy h2,
-[data-look='c'] .site .works .orbit .copy .label {
+[data-signal] .site .works .orbit .copy h2,
+[data-signal] .site .works .orbit .copy .label {
   position: absolute;
   left: 0;
   width: 100%;
@@ -484,28 +484,28 @@
   justify-content: center;
   margin: 0;
 }
-[data-look='c'] .site .works .orbit .copy h2 {
+[data-signal] .site .works .orbit .copy h2 {
   top: 10.5%;
   font-size: min(10.8vw, 17.2svh);
   font-weight: 440;
   letter-spacing: -0.082em;
 }
-[data-look='c'] .site .works .orbit .copy .label {
+[data-signal] .site .works .orbit .copy .label {
   top: 4.7%;
 }
-[data-look='c'] .site .works .orbit .detailLinks {
+[data-signal] .site .works .orbit .detailLinks {
   position: absolute;
   left: 0;
   bottom: 7%;
 }
-[data-look='c'] .works .source:before {
+[data-signal] .works .source:before {
   inset: 5% -7%;
   background:
     radial-gradient(ellipse 57% 29% at 60% 61%, #eb604329, transparent),
     radial-gradient(ellipse 66% 40% at 36% 57%, #284a8266, transparent);
   mask-image: linear-gradient(transparent, #000 34%, #000 80%, transparent);
 }
-[data-look='c'] .site .works .source {
+[data-signal] .site .works .source {
   flex-direction: column;
   gap: 4.3vw;
   padding-top: 8vw;
@@ -513,7 +513,7 @@
   justify-content: center;
   margin-top: 3vw;
 }
-[data-look='c'] .site .works .source .copy {
+[data-signal] .site .works .source .copy {
   width: 100%;
   display: grid;
   grid-template-columns: 1.18fr 1fr;
@@ -521,13 +521,13 @@
   grid-template-rows: 1fr auto;
   gap: clamp(10px, 1.12vw, 22px) 6%;
 }
-[data-look='c'] .works .source .copy h2 {
+[data-signal] .works .source .copy h2 {
   font-size: 11.2vw;
 }
-[data-look='c'] .works .source .copy .label {
+[data-signal] .works .source .copy .label {
   margin: 0;
 }
-[data-look='c'] .site .works .source .copy .detailLinks {
+[data-signal] .site .works .source .copy .detailLinks {
   grid-column: 2;
   grid-row: 2;
   align-self: end;
@@ -535,58 +535,35 @@
   justify-content: flex-end;
   margin-bottom: clamp(6px, 0.94vw, 24px);
 }
-[data-look='c'] .site .works .bench {
+[data-signal] .site .works .bench {
   width: 100%;
 }
-[data-look='c'] .site .works .editor {
+[data-signal] .site .works .editor {
   font-size: 2.56vw;
   background: transparent;
   border-radius: 0;
   border-inline: 0;
   box-shadow: none;
 }
-[data-look='c'] .works .editor :is(.file, .status) {
+[data-signal] .works .editor :is(.file, .status) {
   font-size: clamp(14px, 1.05vw, 22px);
   padding: 0.65em 0.1em;
 }
-[data-look='c'] .works .editor .linecode {
+[data-signal] .works .editor .linecode {
   padding: 1.35em 0.2em;
   line-height: 1.7;
 }
-[data-look='c'] .works .editor .linecode > *:nth-child(-n + 2),
-[data-look='c'] .works .editor .linecode > *:nth-last-child(-n + 2) {
+[data-signal] .works .editor .linecode > *:nth-child(-n + 2),
+[data-signal] .works .editor .linecode > *:nth-last-child(-n + 2) {
   opacity: 0.66;
 }
-[data-look='c'] .works .editor mark {
+[data-signal] .works .editor mark {
   background: none;
   color: #ffbf98;
   text-shadow: 0 0 1.4em #ff3e1cb3;
 }
-[data-look='c'] .works .editor .status button {
+[data-signal] .works .editor .status button {
   font-size: 1.18em;
-}
-#story .storyIntro h2 {
-  font-size: 7.1vw;
-}
-#story .storyArt .fullScreen {
-  margin: 0;
-  width: 100%;
-  text-decoration: none;
-  display: block;
-}
-#story .fullScreen img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid #cbdfff30;
-  box-shadow: 0 2vw 9vw #0308139a;
-}
-#story .fullScreen span {
-  display: block;
-  color: #c8d6eb;
-  font: 440 clamp(14px, 1.08vw, 20px) Geist;
-  margin-top: 1em;
-  text-align: right;
 }
 @media (min-width: 721px) and (max-width: 899px) {
   .works .readings {
@@ -619,7 +596,7 @@
     font-size: clamp(11px, 1.12vw, 15px);
   }
 }
-[data-look='c'] .site .works .orbit:before {
+[data-signal] .site .works .orbit:before {
   content: '';
   position: absolute;
   z-index: 0;
@@ -631,7 +608,7 @@
   opacity: var(--readOn);
   mask-image: linear-gradient(transparent, #000 27%, #000 74%, transparent);
 }
-[data-look='c'] .works .orbit .detailLinks a {
+[data-signal] .works .orbit .detailLinks a {
   color: #dce6f6;
 }
 @media (max-width: 720px) {
@@ -721,50 +698,50 @@
     right: calc(100% + 1.2vw);
     transform: rotate(-34deg);
   }
-  [data-look='c'] .site .works .orbit {
+  [data-signal] .site .works .orbit {
     --block: max(435px, 117vw, calc(100svh - var(--nav) - var(--band)));
     --rest: clamp(27px, calc(26% - 110px), 104px);
     min-height: var(--block);
     display: block;
     isolation: isolate;
   }
-  [data-look='c'] .site .works .orbit .copy {
+  [data-signal] .site .works .orbit .copy {
     display: flex;
     align-items: center;
     flex-direction: column;
     width: 100%;
   }
-  [data-look='c'] .site .works .orbit .copy h2 {
+  [data-signal] .site .works .orbit .copy h2 {
     font-size: 16.5vw;
     top: 11%;
   }
-  [data-look='c'] .site .works .orbit .copy .label {
+  [data-signal] .site .works .orbit .copy .label {
     top: 5%;
   }
-  [data-look='c'] .site .works .planet {
+  [data-signal] .site .works .planet {
     width: 203vw;
     height: 91.35vw;
     right: calc(50% - 101.5vw);
     top: 30%;
   }
   /* At this crop the rim falls outside the screen. Keep the visible sky glow. */
-  [data-look='c'] .site .works .planet:before {
+  [data-signal] .site .works .planet:before {
     display: none;
   }
-  [data-look='c'] .site .works .planet:after {
+  [data-signal] .site .works .planet:after {
     inset: -22vw 0 auto;
     height: 55vw;
   }
-  [data-look='c'] .site .works .planet .geo {
+  [data-signal] .site .works .planet .geo {
     translate: 8.2vw -48%;
     font-size: 9.5px;
   }
-  [data-look='c'] .site .works .planet .geo b {
+  [data-signal] .site .works .planet .geo b {
     transform: none;
     width: 4vw;
     right: calc(100% + 1vw);
   }
-  [data-look='c'] .site .works .orbit .detailLinks {
+  [data-signal] .site .works .orbit .detailLinks {
     width: 100%;
     bottom: var(--rest);
     justify-content: space-between;
@@ -799,47 +776,44 @@
     font-size: clamp(11px, 2.85vw, 15px);
     letter-spacing: 0.03em;
   }
-  [data-look='c'] .site .works .source .copy .detailLinks {
+  [data-signal] .site .works .source .copy .detailLinks {
     margin: clamp(15px, 2.65svh, 31px) 0 0;
     justify-self: stretch;
     justify-content: flex-start;
     gap: clamp(23px, 6vw, 43px);
   }
-  [data-look='c'] .site .works .source .copy .label {
+  [data-signal] .site .works .source .copy .label {
     margin-bottom: clamp(11px, 1.93svh, 21px);
   }
-  [data-look='c'] .site .works .source {
+  [data-signal] .site .works .source {
     gap: 11vw;
     margin: 2vw 0 0;
     padding-top: 11vw;
     min-height: auto;
   }
-  [data-look='c'] .site .works .source .copy {
+  [data-signal] .site .works .source .copy {
     display: block;
   }
-  [data-look='c'] .site .works .source .copy h2 {
+  [data-signal] .site .works .source .copy h2 {
     font-size: 20vw;
   }
-  [data-look='c'] .site .works .source .bench {
+  [data-signal] .site .works .source .bench {
     order: 2;
   }
-  [data-look='c'] .site .works .source .editor {
+  [data-signal] .site .works .source .editor {
     border-radius: 0;
     font-size: 3.12vw;
   }
-  [data-look='c'] .site .works .editor .linecode {
+  [data-signal] .site .works .editor .linecode {
     padding: 9vw 0;
   }
-  [data-look='c'] .site .works .source .editrow {
+  [data-signal] .site .works .source .editrow {
     font-size: 1.23em;
     margin-left: -1.09em;
     letter-spacing: -0.06em;
   }
-  [data-look='c'] .site .works .editor :is(.file, .status) {
+  [data-signal] .site .works .editor :is(.file, .status) {
     padding-inline: 0;
-  }
-  #story .storyIntro h2 {
-    font-size: 14vw;
   }
 }
 @media (max-width: 365px) {
@@ -870,10 +844,10 @@
   }
 }
 
-[data-look='c'] .site .works .orbit .copy :is(h2, .label) {
+[data-signal] .site .works .orbit .copy :is(h2, .label) {
   translate: 0 var(--titleLift, 0px);
 }
-[data-look='c'] .site .works .orbit:before {
+[data-signal] .site .works .orbit:before {
   inset: 55% calc(-1 * var(--pad)) -10vw;
   background:
     radial-gradient(ellipse 57% 58% at 12% 49%, #020916f5, #02091688 53%, transparent),
@@ -884,70 +858,70 @@
   mask-image: linear-gradient(black 55%, transparent 95%);
 }
 @media (max-width: 720px) {
-  [data-look='c'] .site .works .orbit:before {
+  [data-signal] .site .works .orbit:before {
     inset: 52% calc(-1 * var(--pad)) -4vw;
   }
-  [data-look='c'] .site .works .orbit .copy :is(h2, .label) {
+  [data-signal] .site .works .orbit .copy :is(h2, .label) {
     translate: 0 min(0px, calc(0.5 * var(--titleLift, 0px)));
   }
 }
 
-[data-look='c'] .site .works .source .copy h2 {
+[data-signal] .site .works .source .copy h2 {
   grid-column: 1;
   grid-row: 1/3;
   align-self: end;
   font-size: 10.7vw;
 }
-[data-look='c'] .site .works .source .copy .label {
+[data-signal] .site .works .source .copy .label {
   grid-column: 1;
   grid-row: 1;
   align-self: start;
 }
 @media (min-width: 721px) and (max-width: 1060px) {
-  [data-look='c'] .site .works .planet .geo {
+  [data-signal] .site .works .planet .geo {
     translate: 5vw -50%;
   }
-  [data-look='c'] .site .works .source .copy {
+  [data-signal] .site .works .source .copy {
     grid-template-columns: 1fr 1.18fr;
     gap: 12px 6%;
   }
-  [data-look='c'] .site .works .source .copy h2 {
+  [data-signal] .site .works .source .copy h2 {
     align-self: center;
     padding-top: 35px;
     font-size: 12vw;
   }
 }
 @media (min-width: 721px) and (max-aspect-ratio: 11/10) {
-  [data-look='c'] .site .works .source {
+  [data-signal] .site .works .source {
     min-height: max(65vw, 485px);
   }
-  [data-look='c'] .site .works .orbit {
+  [data-signal] .site .works .orbit {
     --block: max(680px, 92vw);
   }
-  [data-look='c'] .site .works .orbit .copy h2 {
+  [data-signal] .site .works .orbit .copy h2 {
     top: 11%;
     font-size: 13.2vw;
   }
-  [data-look='c'] .site .works .planet {
+  [data-signal] .site .works .planet {
     top: 35%;
     width: 133.33vw;
     height: 60vw;
     right: calc(50% - 66.665vw);
   }
-  [data-look='c'] .site .works .planet:before {
+  [data-signal] .site .works .planet:before {
     width: 200vw;
     height: 200vw;
   }
 }
 @media (max-width: 720px) {
-  [data-look='c'] .site .works .orbit .copy {
+  [data-signal] .site .works .orbit .copy {
     min-height: var(--block);
     pointer-events: none;
   }
-  [data-look='c'] .site .works .orbit .copy > * {
+  [data-signal] .site .works .orbit .copy > * {
     pointer-events: auto;
   }
-  [data-look='c'] .site .works .source .copy h2 {
+  [data-signal] .site .works .source .copy h2 {
     padding: 0;
     font-size: 19vw;
     margin: 0;
@@ -957,15 +931,15 @@
   .site .works .readings .sounding output {
     font-size: 19px;
   }
-  [data-look='c'] .site .works .orbit {
+  [data-signal] .site .works .orbit {
     --block: max(129vw, 750px);
   }
-  [data-look='c'] .site .works .orbit .copy h2 {
+  [data-signal] .site .works .orbit .copy h2 {
     font-size: 14vw;
   }
 }
 @media (min-width: 721px) {
-  [data-look='c'] .site .works .source .copy h2 {
+  [data-signal] .site .works .source .copy h2 {
     padding-top: clamp(40px, 3.25vw, 68px);
   }
 }

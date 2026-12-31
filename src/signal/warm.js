@@ -1,4 +1,4 @@
-import { checkpoint, preview, progressive, safari } from './pacing.js';
+import { checkpoint, stagedMotion, progressiveLoading, frameContinuity } from './pacing.js';
 import { timeline } from './edit.js';
 
 // Wait for the last hidden render without a pixel readback or gl.finish().
@@ -54,16 +54,16 @@ export async function warm(engine, { phone, w, h, canvas, signal }, progress, on
     [at('lights'), 0.182],
   ];
   // Drawing the real lens once also uploads its unique geometry and material maps.
-  if (preview) samples.push([at('taillight'), 0]);
-  if (safari) samples.push([null, 0]);
-  if (progressive) samples.push([at('rooftop'), 0]);
+  if (stagedMotion) samples.push([at('taillight'), 0]);
+  if (frameContinuity) samples.push([null, 0]);
+  if (progressiveLoading) samples.push([at('rooftop'), 0]);
   const frames = [box];
   try {
     engine.resize(box.w, box.h);
     for (const [index, [shot, t]] of samples.entries()) {
-      if (preview) await checkpoint();
+      if (stagedMotion) await checkpoint();
       if (signal?.aborted) return false;
-      const opening = progressive && index === samples.length - 1;
+      const opening = progressiveLoading && index === samples.length - 1;
       if (opening) {
         // Let the GPU allocate and fill the real rooftop surface before the film clock starts.
         box.w = w;
@@ -80,7 +80,7 @@ export async function warm(engine, { phone, w, h, canvas, signal }, progress, on
       }
       if (index === samples.length - 1) {
         if (opening) onOpening?.();
-        if (preview) engine.reserveFocus(phone, w, h);
+        if (stagedMotion) engine.reserveFocus(phone, w, h);
         await drain(gl, signal);
       }
       if (signal?.aborted) return false;
@@ -88,6 +88,6 @@ export async function warm(engine, { phone, w, h, canvas, signal }, progress, on
     }
     return true;
   } finally {
-    if (!progressive || canvas?.width !== w || canvas.height !== h) engine.resize(w, h);
+    if (!progressiveLoading || canvas?.width !== w || canvas.height !== h) engine.resize(w, h);
   }
 }

@@ -171,7 +171,6 @@ dialog p {
 .sectionLine,
 .social,
 .garageLink,
-.byline,
 .picker,
 .marks {
   display: flex;
@@ -179,8 +178,7 @@ dialog p {
 }
 .siteNav,
 .controls,
-.sectionLine,
-.byline {
+.sectionLine {
   justify-content: space-between;
 }
 .siteNav {
@@ -258,8 +256,6 @@ dialog p {
 .film canvas,
 .shade,
 .water,
-.carArt,
-.carArt:after,
 .water:after {
   position: absolute;
   inset: 0;
@@ -267,8 +263,7 @@ dialog p {
   height: 100%;
 }
 .film,
-.water,
-.carArt {
+.water {
   z-index: -1;
   background-color: var(--bg);
   background-position: center;
@@ -348,8 +343,7 @@ dialog p {
   border: none;
   padding: 0;
 }
-.metric p,
-.xpSpread p {
+.metric p {
   margin: 1.8vw 0 2.5vw;
 }
 .copy .label {

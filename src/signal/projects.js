@@ -1,6 +1,6 @@
 import { kamchatkaExample } from '../data/kamchatkaExample';
 import { section, reduced } from './opening.js';
-import { progressive } from './pacing.js';
+import { progressiveLoading } from './pacing.js';
 import { jump } from './chapters.js';
 import { ease, mix } from './interpolation.js';
 const one = (s) => document.querySelector(s);
@@ -38,7 +38,7 @@ planet.style.setProperty('--y', y * 100 + '%');
       .then((m) => m.drawEarth(planet.querySelector('canvas')))
       .catch(() => planet.classList.add('fallback'));
   // The 950 ms fallback can land inside the first shot on a fast device.
-  if (section || reduced.matches || progressive) paint();
+  if (section || reduced.matches || progressiveLoading) paint();
   else {
     const prefetch = () => {
       removeEventListener('scroll', prefetch);

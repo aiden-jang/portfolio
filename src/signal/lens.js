@@ -1,4 +1,4 @@
-import { checkpoint, preview, progressive } from './pacing.js';
+import { checkpoint, stagedMotion, progressiveLoading } from './pacing.js';
 // A ray through the plane tangent to the earthquake. The viewing axis pitches
 // toward the coast as the camera comes down from the old orthographic plate.
 const vertex = 'attribute vec2 pos;void main(){gl_Position=vec4(pos,0.,1.);}';
@@ -78,10 +78,10 @@ export async function makeLens(surface) {
   const maps = await Promise.all(
     ['/projects/satellite-terrain.webp', '/projects/satellite-lights.webp'].map(image),
   );
-  if (preview) {
+  if (stagedMotion) {
     // A continuous swipe may reach the globe without pausing at Selected Work.
     const work = surface.closest('.works');
-    await checkpoint(progressive && work ? () => !work.inert : undefined);
+    await checkpoint(progressiveLoading && work ? () => !work.inert : undefined);
   }
   const gl = canvas.getContext('webgl', {
     alpha: false,
@@ -102,7 +102,7 @@ export async function makeLens(surface) {
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
-  const parallel = progressive && gl.getExtension('KHR_parallel_shader_compile');
+  const parallel = progressiveLoading && gl.getExtension('KHR_parallel_shader_compile');
   if (parallel) {
     while (!gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR))
       await new Promise(requestAnimationFrame);

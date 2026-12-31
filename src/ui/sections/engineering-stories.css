@@ -61,19 +61,6 @@
   mask-image: radial-gradient(ellipse 75% 65% at 52% 32%, black, transparent);
 }
 
-.engineering-art {
-  position: relative;
-}
-
-.engineering-art img {
-  position: absolute;
-  inset: 2% 0 0;
-  width: 100%;
-  height: 97%;
-  object-fit: contain;
-  filter: drop-shadow(0 24px 20px #0004);
-}
-
 .engineering-stories {
   --story-rule: #28373e;
   --story-secondary: #a3b5bc;

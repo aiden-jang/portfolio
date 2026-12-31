@@ -1,4 +1,4 @@
-import { preview, safari } from './pacing.js';
+import { stagedMotion, frameContinuity } from './pacing.js';
 import { makeCar } from './car.js';
 import { framing } from './framing.js';
 import { heroGrade, sharePrograms } from './scene.js';
@@ -109,7 +109,7 @@ export function createWideShots(
   const variant =
     import.meta.env.MODE === 'production'
       ? 'night-plus'
-      : safari && new URLSearchParams(location.search).get('contact');
+      : frameContinuity && new URLSearchParams(location.search).get('contact');
   const animated = variant === 'river' || variant === 'night' || variant === 'night-plus';
   const rigs = new WeakMap();
   let alternate, harbor, pending, loading;
@@ -190,7 +190,7 @@ export function createWideShots(
     renderer.clear();
     renderer.render(scene, camera);
     // Start the download on the first real Garage frame, never during hero warmup.
-    if (safari && animated && !warming) {
+    if (frameContinuity && animated && !warming) {
       if (state.travel === 1) void settle(box);
       else if (!loading) void prepareHarbor();
     }
@@ -276,7 +276,7 @@ export function createWideShots(
     // Reference only drawable surfaces without changing the scene graph.
     const list = new T.Group();
     const roots = [fresh.car, rooftop.set];
-    if (preview) roots.push(waterfront.set);
+    if (stagedMotion) roots.push(waterfront.set);
     for (const root of roots) {
       root.traverse((o) => {
         if (!o.visible || !(o.isMesh || o.isSprite)) return;

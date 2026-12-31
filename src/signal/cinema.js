@@ -1,4 +1,4 @@
-import { checkpoint, preview, meter } from './pacing.js';
+import { checkpoint, stagedMotion, meter } from './pacing.js';
 import { reduced, section } from './opening.js';
 import * as surface from './surface.js';
 import { garageControls } from './garage.js';
@@ -31,7 +31,7 @@ export function captureReturn(target, visible) {
   surface.snapshot(
     target,
     final,
-    (!preview || visible) && final.classList.contains('ready') && !reduced.matches,
+    (!stagedMotion || visible) && final.classList.contains('ready') && !reduced.matches,
   );
   time = 0;
   last = 0;
@@ -57,7 +57,7 @@ function load() {
         last = 0;
         dirty = true;
         status3D('3D ready', true);
-        if (preview && !hero && !near) stageGarage();
+        if (stagedMotion && !hero && !near) stageGarage();
         else start();
         return engine;
       })
@@ -246,9 +246,9 @@ export function syncCinema(showHero, showFinal, progress, pose, approachingWork)
     garage.travel(progress) ||
     (surface.buffered && near && stageHeight !== final.parentElement.clientHeight);
   if (moved) dirty = true;
-  if (preview && !hero && !near) stageGarage();
+  if (stagedMotion && !hero && !near) stageGarage();
   ensureStudio();
-  if (((hero && pose) || (preview && near && moved)) && studio && active && !document.hidden) {
+  if (((hero && pose) || (stagedMotion && near && moved)) && studio && active && !document.hidden) {
     if (scheduled) cancelAnimationFrame(scheduled);
     paint(performance.now());
   } else if (hero || near) start();

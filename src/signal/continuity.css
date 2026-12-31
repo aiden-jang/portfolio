@@ -143,19 +143,8 @@
 .source .editor mark {
   position: relative;
 }
-.registration {
-  display: block;
-  position: absolute;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
 .source .editor.restored:not(.editing) .identifier {
   border-bottom: 1px solid #ff895a;
-}
-.edgeMark {
-  top: 0;
-  right: 2%;
 }
 #connections {
   position: absolute;

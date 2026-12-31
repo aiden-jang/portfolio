@@ -288,7 +288,6 @@ canvas.ready {
   position: relative;
   isolation: isolate;
   --dissolve: 0;
-  --reach: 0;
   --close: 0;
   --show: 1;
   background: #060b16;
@@ -515,125 +514,6 @@ dialog::backdrop {
   overflow-y: auto;
   background: radial-gradient(ellipse 54% 60% at 72% 28%, #142743, transparent), #050b17;
 }
-.storyBar {
-  position: sticky;
-  top: 0;
-  z-index: 4;
-  height: var(--nav);
-  background: linear-gradient(#050b17, #050b17cf 63%, transparent);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 var(--pad);
-  font-size: clamp(16px, 1.35vw, 22px);
-}
-.storyBar button {
-  height: 48px;
-}
-.storyBar span,
-.notes h3 {
-  font: 400 clamp(11px, 1vw, 16px) Mono;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-.storyHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 2vw var(--pad) 4vw;
-  min-height: 65svh;
-  position: relative;
-}
-.storyIntro {
-  width: 40vw;
-  z-index: 1;
-}
-.storyIntro h2,
-.storyArt h2 {
-  font: 460 7.6vw/1 Geist;
-  letter-spacing: -0.073em;
-  margin-bottom: 2.1vw;
-}
-.storyIntro h2 span,
-.storyArt i {
-  color: var(--hot);
-}
-.storyIntro p,
-.notes p {
-  color: #c3cfe0;
-  font: 410 clamp(18px, 1.65vw, 29px)/1.49 Geist;
-  letter-spacing: -0.028em;
-  text-wrap: pretty;
-}
-.storyArt {
-  position: relative;
-  width: 47vw;
-  display: grid;
-  place-items: center;
-  flex: none;
-}
-.storyArt .planet {
-  position: relative;
-  width: 47vw;
-  height: 47vw;
-  top: auto;
-  right: auto;
-  transform: none;
-  opacity: 1;
-}
-.storyArt .editor {
-  font-size: 1.47vw;
-  width: 46vw;
-  background: #0b1524;
-  rotate: none;
-  translate: none;
-  margin: 6vw 0;
-}
-.storyArt .stream {
-  width: 51vw;
-  position: relative;
-  inset: auto;
-  height: 14vw;
-}
-.storyArt h2 {
-  font-size: 10vw;
-  white-space: nowrap;
-  margin: 0;
-}
-.storyArt h2 i {
-  font-weight: 300;
-}
-.storyArt .stream path {
-  stroke-dashoffset: 0;
-}
-.storyArt .stream circle {
-  opacity: 1;
-}
-.notes {
-  margin: 0 var(--pad);
-  padding-bottom: 10svh;
-}
-.notes article {
-  border-top: 1px solid #bac8e039;
-  padding: 3.4vw 0;
-  display: grid;
-  grid-template-columns: 32% 1fr;
-}
-.notes h3 {
-  margin-top: 0.55em;
-  color: #ff856b;
-}
-.notes p {
-  max-width: 46em;
-}
-.storyFoot {
-  border-top: 1px solid #bac8e039;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 3.5vw;
-  font-size: clamp(16px, 1.45vw, 24px);
-}
 dialog a.line {
   text-decoration: none;
 }
@@ -795,50 +675,6 @@ dialog a.line {
   #bridge {
     background-image: linear-gradient(#0a1834b5, #060b16c9), var(--p0);
   }
-  .storyHead {
-    display: flex;
-    flex-direction: column;
-    align-items: start;
-    min-height: 0;
-    padding-block: 8vw;
-  }
-  .storyIntro {
-    width: 100%;
-  }
-  .storyIntro h2 {
-    font-size: 14.9vw;
-    margin-bottom: 5vw;
-  }
-  .storyArt {
-    width: 88vw;
-    margin-top: 6vw;
-  }
-  .storyArt .planet {
-    width: 88vw;
-    height: 88vw;
-  }
-  .storyArt .editor {
-    width: 90vw;
-    font-size: 3.06vw;
-  }
-  .storyArt h2 {
-    font-size: 19vw;
-  }
-  .storyArt .stream {
-    height: 26vw;
-    width: 90vw;
-  }
-  .notes article {
-    grid-template-columns: 1fr;
-    gap: 14px;
-    padding: 8vw 0;
-  }
-  .storyFoot {
-    padding-top: 7vw;
-    gap: 18px;
-    flex-wrap: wrap;
-    font-size: 15px;
-  }
 }
 @media (max-height: 570px) and (orientation: landscape) {
   :root {
@@ -937,12 +773,6 @@ dialog a.line {
 .aj {
   font-weight: 900;
 }
-.storyArt .linecode i {
-  color: #7ad7e1;
-}
-.storyIntro h2 {
-  font-size: 7.25vw;
-}
 .site .garage:not([data-car='0']) h2 {
   max-width: 41vw;
 }
@@ -950,9 +780,6 @@ dialog a.line {
   max-width: 49vw;
 }
 @media (max-width: 720px) {
-  .storyIntro h2 {
-    font-size: 14.8vw;
-  }
   .stage .wash {
     background: linear-gradient(
       #060b16 3%,

@@ -2,7 +2,7 @@ import { makeRail, harborWater, westEnd } from './pier.js';
 import skylineSource from './shaders/skyline.glsl?raw';
 import islandSource from './shaders/island.glsl?raw';
 import islandURL from './assets/liberty-harbor.webp';
-import { preview } from './pacing.js';
+import { stagedMotion } from './pacing.js';
 import pavementSource from './shaders/pavement.glsl?raw';
 import * as T from 'three';
 
@@ -166,7 +166,7 @@ const pavement = common + pavementSource;
 export function locationSet(isRiver, plate, sidePlate = plate) {
   const set = new T.Group();
   // Let depth testing reject the sky and pavement pixels hidden behind the car.
-  if (preview) set.renderOrder = 1;
+  if (stagedMotion) set.renderOrder = 1;
   set.rotation.y = Math.PI - ((isRiver ? 90 : 38.5) * Math.PI) / 180;
   set.updateMatrixWorld(true);
   const uniforms = {
@@ -216,7 +216,7 @@ export function locationSet(isRiver, plate, sidePlate = plate) {
       side: T.BackSide,
     }),
   );
-  if (preview) skyline.renderOrder = 1;
+  if (stagedMotion) skyline.renderOrder = 1;
   set.add(skyline);
   if (isRiver) {
     const boundary = 4.6;

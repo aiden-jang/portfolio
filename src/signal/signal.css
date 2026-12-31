@@ -1,9 +1,6 @@
 /* Keep the film and the first project in a common exposure. At the next cut
    both project compositions share one optical plane for exactly one scroll. */
-:root[data-cut='film'] {
-  --deep: #060d19;
-}
-[data-cut='film'] .site .openingTrack .works {
+[data-signal] .site .openingTrack .works {
   background: linear-gradient(transparent 0, transparent 14%, #060d19 58%, #060d19);
 }
 .passage {
@@ -147,7 +144,7 @@
   .tracking .passage .source {
     --readOn: 1;
   }
-  [data-look='c'] .site .works.tracking .passage .source {
+  [data-signal] .site .works.tracking .passage .source {
     position: absolute;
     inset: var(--inset) 0 auto;
     z-index: 3;
@@ -160,15 +157,15 @@
     isolation: isolate;
     visibility: hidden;
   }
-  [data-look='c'] .site .works.tracking .source .bench {
+  [data-signal] .site .works.tracking .source .bench {
     z-index: 2;
     perspective: none;
     transform-origin: 0 0;
   }
-  [data-look='c'] .site .works.tracking .source .editor .linecode {
+  [data-signal] .site .works.tracking .source .editor .linecode {
     padding-block: 1.1em;
   }
-  [data-look='c'] .site .works.tracking .source .editor {
+  [data-signal] .site .works.tracking .source .editor {
     font-size: min(2.64vw, 4.3svh);
     letter-spacing: -0.06em;
   }
@@ -184,7 +181,7 @@
       radial-gradient(ellipse 43% 23% at 47% 64%, #f65c3431, transparent),
       radial-gradient(ellipse 70% 46% at 34% 60%, #284a826b, transparent);
   }
-  [data-look='c'] .site .works.tracking .passage .orbit .planet {
+  [data-signal] .site .works.tracking .passage .orbit .planet {
     transform-origin: var(--x) var(--y);
   }
   .tracking .passage .source .editor.restored .status {
@@ -241,21 +238,21 @@
     outline: none;
   }
   @media (max-width: 720px) {
-    [data-look='c'] .site .works.tracking .passage .source {
+    [data-signal] .site .works.tracking .passage .source {
       gap: clamp(34px, 5.2svh, 62px);
       padding: clamp(28px, 7vw, 65px) 0 max(42px, 9svh);
     }
-    [data-look='c'] .site .works.tracking .source .editor {
+    [data-signal] .site .works.tracking .source .editor {
       font-size: 3.43vw;
     }
-    [data-look='c'] .site .works.tracking .source .editor .linecode {
+    [data-signal] .site .works.tracking .source .editor .linecode {
       padding: clamp(22px, 4.1svh, 53px) 0;
       line-height: 1.96;
     }
-    [data-look='c'] .site .works.tracking .source .editor .status {
+    [data-signal] .site .works.tracking .source .editor .status {
       font-size: clamp(12px, 3.3vw, 16px);
     }
-    [data-look='c'] .site .works.tracking .source .copy h2 {
+    [data-signal] .site .works.tracking .source .copy h2 {
       font-size: min(18.7vw, 11svh);
     }
     .site .works.tracking .passage .source .editor .editrow {
@@ -263,7 +260,7 @@
     }
   }
   @media (max-height: 700px) and (orientation: portrait) {
-    [data-look='c'] .site .works.tracking .passage .source {
+    [data-signal] .site .works.tracking .passage .source {
       padding: 25px 0 34px;
     }
   }
@@ -282,44 +279,44 @@
     font-size: clamp(9px, 1.28vw, 11px);
     letter-spacing: 0.025em;
   }
-  [data-look='c'] .site .works .passage .orbit {
+  [data-signal] .site .works .passage .orbit {
     --block: max(258px, calc(100svh - var(--nav) - var(--band)));
     display: block;
   }
-  [data-look='c'] .site .works .passage .orbit .copy {
+  [data-signal] .site .works .passage .orbit .copy {
     width: 100%;
     position: static;
   }
-  [data-look='c'] .site .works .passage .orbit .copy .label {
+  [data-signal] .site .works .passage .orbit .copy .label {
     top: 2%;
   }
-  [data-look='c'] .site .works .passage .orbit .copy h2 {
+  [data-signal] .site .works .passage .orbit .copy h2 {
     font-size: min(8.4vw, 16svh);
     top: 9.5%;
   }
-  [data-look='c'] .site .works .passage .orbit .detailLinks {
+  [data-signal] .site .works .passage .orbit .detailLinks {
     width: auto;
     bottom: 10%;
     font-size: 13px;
     gap: clamp(18px, 2.8vw, 36px);
   }
-  [data-look='c'] .site .works .passage .orbit .detailLinks > * {
+  [data-signal] .site .works .passage .orbit .detailLinks > * {
     min-height: 40px;
   }
-  [data-look='c'] .site .works .passage .planet {
+  [data-signal] .site .works .passage .planet {
     width: 100vw;
     right: calc(-1 * var(--pad));
     height: 45vw;
     top: 37%;
   }
-  [data-look='c'] .site .works .passage .planet:before {
+  [data-signal] .site .works .passage .planet:before {
     width: 150vw;
     height: 150vw;
   }
-  [data-look='c'] .site .works .passage .planet .geo {
+  [data-signal] .site .works .passage .planet .geo {
     translate: 5vw -50%;
   }
-  [data-look='c'] .site .works .passage .readings {
+  [data-signal] .site .works .passage .readings {
     position: absolute;
     inset: auto 0 9% auto;
     width: 42%;
@@ -345,37 +342,37 @@
   .site .works .passage .sounding {
     gap: 1.7vw;
   }
-  [data-look='c'] .site .works.tracking .passage .source {
+  [data-signal] .site .works.tracking .passage .source {
     display: grid;
     grid-template-columns: 41% 54%;
     align-items: center;
     gap: 5%;
     padding: 12px 0;
   }
-  [data-look='c'] .site .works .passage .source .copy {
+  [data-signal] .site .works .passage .source .copy {
     display: block;
   }
-  [data-look='c'] .site .works .passage .source .copy h2 {
+  [data-signal] .site .works .passage .source .copy h2 {
     font-size: 8vw;
     padding-top: 0;
   }
-  [data-look='c'] .site .works .passage .source .copy .label {
+  [data-signal] .site .works .passage .source .copy .label {
     margin: 0 0 10px;
   }
-  [data-look='c'] .site .works .passage .source .copy .detailLinks {
+  [data-signal] .site .works .passage .source .copy .detailLinks {
     font-size: 12px;
     gap: clamp(12px, 1.8vw, 21px);
     margin: 14px 0 0;
     justify-content: flex-start;
     flex-wrap: wrap;
   }
-  [data-look='c'] .site .works .passage .source .editor {
+  [data-signal] .site .works .passage .source .editor {
     font-size: 1.64vw;
   }
-  [data-look='c'] .site .works .passage .source .editor :is(.status, .file) {
+  [data-signal] .site .works .passage .source .editor :is(.status, .file) {
     font-size: 11px;
   }
-  [data-look='c'] .site .works .passage .source .editor .editrow {
+  [data-signal] .site .works .passage .source .editor .editrow {
     font-size: 1em;
     margin-left: 0;
   }
@@ -391,52 +388,52 @@
 }
 
 @media (min-aspect-ratio: 19/10) and (min-height: 551px) {
-  [data-look='c'] .site .works.tracking .passage .source {
+  [data-signal] .site .works.tracking .passage .source {
     gap: 4.3svh;
     padding-block: 4.2svh 5svh;
   }
-  [data-look='c'] .site .works.tracking .passage .source .copy h2 {
+  [data-signal] .site .works.tracking .passage .source .copy h2 {
     font-size: 15svh;
     padding-top: 4.7svh;
   }
-  [data-look='c'] .site .works.tracking .passage .source .editor {
+  [data-signal] .site .works.tracking .passage .source .editor {
     font-size: min(2.45vw, 4.05svh);
   }
-  [data-look='c'] .site .works.tracking .passage .source .editor .linecode {
+  [data-signal] .site .works.tracking .passage .source .editor .linecode {
     padding-block: 0.88em;
   }
-  [data-look='c'] .site .works.tracking .passage .source .editor :is(.file, .status) {
+  [data-signal] .site .works.tracking .passage .source .editor :is(.file, .status) {
     font-size: clamp(13px, 1.9svh, 23px);
   }
 }
 @media (min-width: 721px) and (max-aspect-ratio: 11/10) {
-  [data-look='c'] .site .works .passage .orbit {
+  [data-signal] .site .works .passage .orbit {
     --block: calc(99svh - var(--band) - var(--nav));
   }
-  [data-look='c'] .site .works .passage .orbit .copy h2 {
+  [data-signal] .site .works .passage .orbit .copy h2 {
     font-size: 15.4vw;
   }
-  [data-look='c'] .site .works .passage .source .copy {
+  [data-signal] .site .works .passage .source .copy {
     display: block;
     width: 100%;
   }
-  [data-look='c'] .site .works .passage .source .copy h2 {
+  [data-signal] .site .works .passage .source .copy h2 {
     font-size: 15.5vw;
     margin: 0.15em 0 0.23em;
     padding: 0;
   }
-  [data-look='c'] .site .works .passage .source .detailLinks {
+  [data-signal] .site .works .passage .source .detailLinks {
     font-size: 17px;
     justify-content: flex-start;
     justify-self: stretch;
   }
-  [data-look='c'] .site .works.tracking .passage .source {
+  [data-signal] .site .works.tracking .passage .source {
     gap: 7vw;
   }
-  [data-look='c'] .site .works.tracking .source .editor {
+  [data-signal] .site .works.tracking .source .editor {
     font-size: 3.05vw;
   }
-  [data-look='c'] .site .works.tracking .source .editor .linecode {
+  [data-signal] .site .works.tracking .source .editor .linecode {
     padding-block: 1.8em;
   }
 }

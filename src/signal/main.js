@@ -1,4 +1,4 @@
-import { navigation, preview, safari } from './pacing.js';
+import { navigation, stagedMotion, frameContinuity } from './pacing.js';
 import './portfolio';
 import { prepareStory } from './stories.js';
 import { dialogs } from './dialogs.js';
@@ -106,7 +106,7 @@ function scrollFrame() {
   const intro = onRail(clamp(scrollY / span), still);
   const tail = last.getBoundingClientRect();
   const raw = clamp(-tail.top / Math.max(1, tail.height - h));
-  const travel = safari && phone && !still ? waterfrontProgress(raw) : raw;
+  const travel = frameContinuity && phone && !still ? waterfrontProgress(raw) : raw;
   const current =
     travel > 0.56
       ? 'contact'
@@ -133,7 +133,7 @@ function scrollFrame() {
   }
 
   if (work.inert !== (!still && intro < 0.83)) work.inert = !still && intro < 0.83;
-  const atWater = safari && !still && tail.top <= 0 && intro === 1;
+  const atWater = frameContinuity && !still && tail.top <= 0 && intro === 1;
   let pose = null;
   // Settle the earlier sections once, then avoid measuring offscreen artwork on every swipe.
   if (!atWater || !waterfront) {
@@ -166,7 +166,7 @@ let anim = 0;
 function stop() {
   cancelAnimationFrame(anim);
   anim = 0;
-  if (preview) navigation(false);
+  if (stagedMotion) navigation(false);
   autoRail = false;
 }
 ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((type) =>
@@ -240,7 +240,7 @@ async function navigate(key) {
     cover.cancel();
     await clear.finished;
     bridge.classList.remove('crossing');
-    if (safari) stillFrame.width = 1;
+    if (frameContinuity) stillFrame.width = 1;
     await sky.finished;
     focus();
     return;
@@ -249,7 +249,7 @@ async function navigate(key) {
   const comingBack = key === 'home' && start > work.offsetTop * 0.58;
   const transfer = throughOpening || comingBack;
   autoRail = transfer;
-  if (preview) navigation(true);
+  if (stagedMotion) navigation(true);
   const pace = [2480, 2780, 2890, 2420, 2280][Number(open.dataset.cut)] || 2480;
   // Integrate a raised cosine at either end. The middle has a constant
   // velocity so the arc and the macro move do not speed up at the join.
@@ -285,7 +285,7 @@ async function navigate(key) {
     const eased = transfer ? cameraEase(p) : p < 0.5 ? 4 * p * p * p : 1 - 4 * (1 - p) ** 3;
     window.scrollTo(0, start + (end - start) * eased);
     if (p >= 1) {
-      if (preview) navigation(false);
+      if (stagedMotion) navigation(false);
       autoRail = false;
       requestAnimationFrame(focus);
     }

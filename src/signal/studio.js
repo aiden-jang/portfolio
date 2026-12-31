@@ -1,5 +1,5 @@
 import { offerFerrari } from './prepareGarage.js';
-import { checkpoint, preview, progressive } from './pacing.js';
+import { checkpoint, stagedMotion, progressiveLoading } from './pacing.js';
 import { buffered, fixedSurfaces } from './surface.js';
 import { takeModel, modelPath } from './opening.js';
 import { heroGrade, sharePrograms } from './scene.js';
@@ -22,14 +22,14 @@ export async function studio(canvas, onAssetsReady) {
       preserveDrawingBuffer: !buffered,
       powerPreference: 'high-performance',
     });
-  const initial = progressive ? null : buildRenderer();
+  const initial = progressiveLoading ? null : buildRenderer();
 
   const loader = new T.TextureLoader();
   const gltfLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const modelSource = takeModel();
   const [gltf, city, river, environment, renderer] = await Promise.all([
     Promise.resolve(modelSource).then(async (bytes) => {
-      if (preview) await checkpoint();
+      if (stagedMotion) await checkpoint();
       const source =
         bytes ?? (await new T.FileLoader().setResponseType('arraybuffer').loadAsync(modelPath));
       offerFerrari(modelPath, source);
@@ -46,7 +46,7 @@ export async function studio(canvas, onAssetsReady) {
   renderer.outputColorSpace = T.LinearSRGBColorSpace;
   renderer.autoClear = false;
   renderer.setClearColor(0, 0);
-  if (preview) await checkpoint();
+  if (stagedMotion) await checkpoint();
   for (const map of [city, river]) {
     map.colorSpace = T.SRGBColorSpace;
     map.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
@@ -86,7 +86,7 @@ export async function studio(canvas, onAssetsReady) {
     city,
     river,
     environment,
-    preview ? passes : undefined,
+    stagedMotion ? passes : undefined,
   );
   let polished;
   function closeUp() {
@@ -148,9 +148,9 @@ export async function studio(canvas, onAssetsReady) {
     });
     return (macroTask = renderer.compileAsync(visible, camera, scene));
   }
-  if (preview) await checkpoint();
+  if (stagedMotion) await checkpoint();
   const wideReady = wide.prepare();
-  if (progressive && renderer.extensions.has('KHR_parallel_shader_compile')) {
+  if (progressiveLoading && renderer.extensions.has('KHR_parallel_shader_compile')) {
     // Issue all program links together. Never draw an unprepared close-up over the film.
     await Promise.all([wideReady, prepareMacro(), passes[0].compile(renderer, camera)]);
   } else await wideReady;

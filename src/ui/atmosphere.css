@@ -31,9 +31,6 @@ body[data-theme='night'] {
 body[data-theme] :is(.index-page, .personal-project) {
   background: var(--project-paper, var(--pool) top/100% 100svh no-repeat, var(--room));
 }
-body[data-theme] .index-masthead .title-script {
-  color: var(--highlight);
-}
 :is(.personal-project, .index-page, .creative-case, .portfolio-chrome) :focus-visible {
   outline-color: var(--highlight);
 }
@@ -73,7 +70,7 @@ body[data-theme] .index-masthead .title-script {
       translate: none;
     }
   }
-  :is(.creative-case-heading, .pp-heading, .index-masthead) > * {
+  :is(.creative-case-heading, .pp-heading) > * {
     animation: title-arrival 0.6s cubic-bezier(0.22, 0.65, 0.26, 1) backwards;
   }
   :is(.creative-case-heading, .pp-heading) > p {

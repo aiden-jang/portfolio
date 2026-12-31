@@ -44,9 +44,6 @@
   #story .project-editor {
     font-size: 1.475vw;
   }
-  #story .project-moment {
-    font-size: 10px;
-  }
   #story .project-content {
     grid-template-columns: 44% 50%;
   }
