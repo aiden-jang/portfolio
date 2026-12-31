@@ -89,7 +89,7 @@ reportButtons.forEach((button, index) => {
   });
 });
 
-export function wireEditor(editor, invalidate) {
+export function wireEditor(editor, invalidate, repaint) {
   const mark = editor.querySelector('mark');
   const edit = mark.textContent;
   const button = editor.querySelector('.undo');
@@ -109,7 +109,10 @@ export function wireEditor(editor, invalidate) {
     editor.classList.add('editing');
     update(event, Math.abs(to - from) * 38, (t) => {
       const length = Math.round(mix(from, to, t));
-      if (length !== mark.textContent.length) mark.textContent = edit.slice(0, length);
+      if (length !== mark.textContent.length) {
+        mark.textContent = edit.slice(0, length);
+        if (t < 1) repaint();
+      }
       if (t < 1) return;
       editor.classList.remove('editing');
       badge.textContent = undo ? 'Restored' : 'Agent edit';

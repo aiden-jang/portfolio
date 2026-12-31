@@ -150,9 +150,8 @@
   height: 0;
   pointer-events: none;
 }
-.originMark {
-  bottom: -1px;
-  right: 0;
+.source .editor.restored:not(.editing) .identifier {
+  border-bottom: 1px solid #ff895a;
 }
 .edgeMark {
   top: 0;

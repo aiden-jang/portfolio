@@ -15,12 +15,12 @@ export function prepare(stream, metric, lead, exit, coord) {
   gradient.id = 'requestGlow';
   gradient.setAttribute('gradientUnits', 'userSpaceOnUse');
   gradient.setAttribute('x1', '-130');
-  gradient.setAttribute('x2', '7');
+  gradient.setAttribute('x2', '-1');
   for (const [offset, color, alpha] of [
     [0, '#ff6448', 0.64],
     [0.54, '#ff754d', 0.82],
     [0.93, '#ffcf97', 1],
-    [1, '#ff8661', 0.01],
+    [1, '#ff8661', 0],
   ]) {
     const stop = document.createElementNS(svg, 'stop');
     stop.setAttribute('offset', offset);
@@ -34,7 +34,7 @@ export function prepare(stream, metric, lead, exit, coord) {
     trail.id = path.id + 'Light';
     trail.setAttribute('gradientUnits', 'userSpaceOnUse');
     for (const [offset, color, alpha] of [
-      [0, '#ec442b', 0],
+      [0, '#ff7654', path === lead ? 1 : 0],
       [0.68, '#ff6848', 0.85],
       [1, '#ffb781', 1],
     ]) {

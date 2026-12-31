@@ -40,18 +40,34 @@ for (const kind of ['wheel', 'pointerdown', 'touchstart', 'keydown'])
 // Changing system motion adds or removes the camera travel above each chapter.
 // Use the last painted positions, before the media query changed the layout.
 let chapter, edge;
+let still = reduced.matches;
 function anchor(workTop, tail) {
   if (chapter === 'work') return workTop;
   return chapter === 'contact' ? tail.bottom : tail.top;
 }
 export function rememberChapter(key, workTop, tail) {
+  // A resize or scroll may run after the CSS switch but before its change event.
+  if (still !== reduced.matches) return;
   chapter = key;
   edge = anchor(workTop, tail);
+  if (key === 'work' && workTop < 0) {
+    const start = position('iodine');
+    if (scrollY >= start - 1) {
+      chapter = 'iodine';
+      edge = Math.max(0, scrollY - start) / Math.max(1, position('experience') - start);
+    }
+  }
 }
 reduced.addEventListener('change', () => {
   stop();
+  still = reduced.matches;
   if (!chapter || chapter === 'home') return;
-  targets();
+  const { end } = targets();
+  // The editor and its static version occupy different amounts of space.
+  if (chapter === 'iodine') {
+    scrollTo(0, end + edge * (position('experience') - end));
+    return;
+  }
   const next = anchor(one('.works').offsetTop - scrollY, one('.last').getBoundingClientRect());
   scrollTo(0, scrollY + next - edge);
 });

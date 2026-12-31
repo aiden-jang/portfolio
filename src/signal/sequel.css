@@ -1,4 +1,7 @@
 /* The burst of requests uses the same line weight and color as the edit. */
+.tracking .passage .source.on .bench {
+  transform: translateY(var(--carry, 0px));
+}
 .site .xp {
   --detail: clamp(11px, 0.87vw, 16px);
   --soft: #c1cee1;
@@ -43,6 +46,7 @@
 }
 .site .xp .metric h2 i {
   font-size: 0.78em;
+  opacity: var(--arrow, 1);
   font-weight: 300;
   transition: none;
 }
@@ -247,16 +251,18 @@
     font-size: clamp(14px, 3.85vw, 19px);
   }
   .site .xp .metric .stream {
-    width: 100%;
+    order: -1;
+    width: 96%;
     height: clamp(106px, 34vw, 225px);
-    margin: clamp(20px, 7vw, 50px) 0 0;
+    margin: 0 0 clamp(20px, 7vw, 50px) 4%;
     top: auto;
     right: auto;
     transform: none;
   }
   .site .xp .metric:before {
+    transform: translateZ(0);
     background:
-      radial-gradient(ellipse 70% 31% at 50% 73%, #9a44321c, transparent),
+      radial-gradient(ellipse 70% 31% at 50% 27%, #9a44321c, transparent),
       radial-gradient(ellipse 63% 65% at 50% 55%, #2c487427, transparent);
   }
   .xp .rows {
@@ -300,7 +306,7 @@
     padding: clamp(9px, 2.2svh, 16px) 0 3.5svh;
   }
   .site .xp .metric .stream {
-    margin-top: 2.8svh;
+    margin-bottom: 2.8svh;
     height: min(34vw, 20svh);
   }
   .xp .rows {
@@ -315,7 +321,7 @@
     margin: 10px 0 6px;
   }
   .site .xp .metric .stream {
-    margin-top: 2.4svh;
+    margin-bottom: 2.4svh;
     height: 18svh;
   }
   .xp .rows {
@@ -328,7 +334,7 @@
     padding-bottom: clamp(29px, calc(16svh - 23vw), 74px);
   }
   .site .xp .metric .stream {
-    margin-top: clamp(27px, calc(17svh - 25vw), 62px);
+    margin-bottom: clamp(27px, calc(17svh - 25vw), 62px);
   }
   .xp .rows {
     --row-pad: clamp(18px, 2.65svh, 31px);
@@ -376,7 +382,16 @@
     font-size: 21px;
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .site .xp .stream.waiting {
+    visibility: hidden;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  .site .xp .metric h2 i {
+    opacity: 1;
+    color: #ff7558;
+  }
   .site .xp .stream path {
     stroke: #d25b46;
   }

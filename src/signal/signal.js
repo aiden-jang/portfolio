@@ -51,7 +51,7 @@ new ResizeObserver(() => {
     invalidate();
 }).observe(source);
 media.addEventListener('change', invalidate);
-wireEditor(box, invalidate);
+wireEditor(box, invalidate, notify);
 const set = (node, key, v) => node.style.setProperty('--' + key, v);
 const fade = (node, n) => {
   const v = n.toFixed(4);
