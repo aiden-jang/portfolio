@@ -110,7 +110,7 @@ function scrollFrame() {
   const current =
     travel > 0.56
       ? 'contact'
-      : tail.top < h * 0.45
+      : tail.top < h * (still ? 0.45 : 0.27)
         ? 'garage'
         : xp.getBoundingClientRect().top < h * 0.37
           ? 'experience'
@@ -139,13 +139,11 @@ function scrollFrame() {
   if (!atWater || !waterfront) {
     pose = opening({ s, w, h, span, phone, still, intro });
     const bridge = signal(queue, autoRail || playingMove());
-    sequel({ w, h, phone, still, tail, active: bridge.active });
+    sequel({ w, h, still, tail, active: bridge.active, queue });
   }
   waterfront = atWater;
 
   const scene = still ? 0 : ramp(travel, 0.04, 0.97);
-  const approach = still ? 1 : clamp(1 - tail.top / h);
-  style(last, 'ignition', still ? 1 : 0.16 + 0.84 * ramp(approach, 0.23, 0.84));
   style(last, 'dissolve', ramp(scene, 0.02, 0.8));
   style(last, 'show', 1 - ramp(scene, 0.07, 0.43));
   q('.garage').inert = scene > 0.43;

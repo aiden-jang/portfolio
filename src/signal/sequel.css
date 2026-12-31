@@ -6,7 +6,9 @@
   --detail: clamp(11px, 0.87vw, 16px);
   --soft: #c1cee1;
   padding-bottom: clamp(58px, 7.5svh, 145px);
-  background: linear-gradient(180deg, #060d19, #060b16 90%);
+  background: linear-gradient(180deg, #060d19, #060b16 90%) no-repeat;
+  background-size: 100% var(--history, 100%);
+  z-index: 1;
 }
 .site .xp > .sectionLine {
   height: clamp(60px, 5vw, 90px);
@@ -90,9 +92,7 @@
   opacity: var(--meeting, 0);
 }
 .site .xp .stream line {
-  stroke-dasharray: 125;
-  stroke-dashoffset: calc(125 - 125 * var(--outbound, 0));
-  opacity: 0.61;
+  display: none;
 }
 .xp .rows {
   position: relative;
@@ -208,6 +208,36 @@
 #connections #rim,
 #connections #traveller {
   display: none;
+}
+#connections #lampTrace {
+  stroke-width: clamp(1.45px, 0.17vw, 2.7px);
+}
+#connections #head.toLamp {
+  r: clamp(3px, 0.35vw, 5px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .xp .rows:after {
+    content: '';
+    position: absolute;
+    inset: 100% calc(-1 * var(--pad)) auto;
+    height: 18svh;
+    background: linear-gradient(#060b16, transparent);
+    pointer-events: none;
+  }
+  .last .stage,
+  .last:after,
+  .site .garage > * {
+    translate: 0 var(--lift, 0px);
+  }
+  .site .garage:not(:has(:focus-visible)) > * {
+    opacity: var(--captionIn, 1);
+  }
+  .site .garage:not(:has(:focus-visible)) .picker {
+    opacity: var(--pickerIn, 1);
+  }
+  .site .garage.entering:not(:has(:focus-visible)) * {
+    pointer-events: none;
+  }
 }
 @media (min-height: 551px) {
   .site .xp {
@@ -399,6 +429,7 @@
     opacity: 1;
   }
   .site .xp .stream line {
-    stroke-dasharray: none;
+    display: inline;
+    opacity: 0.61;
   }
 }

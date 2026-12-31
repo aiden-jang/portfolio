@@ -7,7 +7,7 @@ import * as T from 'three';
 import { focusPass } from './finish.js';
 import { frontOptics } from './rosso.js';
 import { locationSet } from './location.js';
-import { fitLights, aimLights, prepareCar } from './waterfrontLights.js';
+import { fitLights, aimLights, prepareCar, rearLights } from './waterfrontLights.js';
 const angle = T.MathUtils.degToRad;
 const lerp = T.MathUtils.lerp;
 const point = new T.Vector3();
@@ -194,10 +194,7 @@ export function createWideShots(
       if (state.travel === 1) void settle(box);
       else if (!loading) void prepareHarbor();
     }
-    if (ferrari && state.travel === 0 && state.match === 0) {
-      point.set(0.55142, 0.6511, -2.18086).project(camera);
-      return { x: (point.x + 1) / 2, y: (1 - point.y) / 2 };
-    }
+    if (!warming && !state.travel && (ferrari || alternate)) return rearLights(camera, car);
   }
   function renderWide(id, t, boxes, orbit, pose) {
     rest();

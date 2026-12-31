@@ -2,6 +2,7 @@ import { checkpoint, preview, meter } from './pacing.js';
 import { reduced, section } from './opening.js';
 import * as surface from './surface.js';
 import { garageControls } from './garage.js';
+import { locateLights } from './arrival.js';
 import { loadStudio, setShot, status3D, frameSize, openingReady, prepareAhead } from './startup.js';
 import { playbackScale } from './playbackScale.js';
 import { timeline } from './edit.js';
@@ -192,11 +193,8 @@ function paint(now, stillFrame = false) {
     if (!matchPose) start();
   } else {
     stageHeight = h;
-    const lamp = studio.finale(box, garage.cam);
-    if (lamp) {
-      final.dataset.lampX = lamp.x;
-      final.dataset.lampY = lamp.y;
-    }
+    const lamps = studio.finale(box, garage.cam);
+    if (lamps) locateLights(garage.cam.car, lamps);
   }
   if (!primed) surface.publish(target, box.w, box.h);
   if (isOpening) prepareAhead(studio, time, matchPose);

@@ -34,6 +34,28 @@ const mount = [
   },
 ];
 
+// Follow the actual rear lens, then the GT3 RS light strip or the SL bumper.
+const accents = [
+  [[0.55142, 0.6511, -2.18086]],
+  [
+    [-0.627, 0.748, -1.942],
+    [0, 0.748, -2.06],
+    [0.715, 0.745, -1.78],
+  ],
+  [
+    [0.51, 0.416, -2.03],
+    [0.596, 0.356, -1.99],
+    [0.382, 0.356, -2.121],
+  ],
+];
+const lens = new T.Vector3();
+export function rearLights(camera, car) {
+  return accents[car].map((point) => {
+    lens.fromArray(point).project(camera);
+    return { x: (1 + lens.x) / 2, y: (1 - lens.y) / 2 };
+  });
+}
+
 let gradient;
 function glow(parent, point, color, w, h, opacity) {
   if (!gradient) {

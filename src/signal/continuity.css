@@ -266,19 +266,29 @@
     opacity: 1;
   }
 }
+.stage .wash:before,
 .stage .wash:after {
   content: '';
   position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    circle at var(--sparkX, 75%) var(--sparkY, 57%),
-    #fffbb6ad,
-    #ff573d72 3%,
-    #f537181c 11%,
-    transparent 23%
-  );
-  opacity: var(--spark, 0);
+  translate: -50% -50%;
+  pointer-events: none;
   mix-blend-mode: screen;
+}
+.stage .wash:after {
+  top: var(--sparkY);
+  left: var(--sparkX);
+  width: var(--lens, 0);
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, #ffe2a3e0, #ff612778 29%, #ff31092e 62%, transparent);
+  opacity: var(--spark, 0);
+}
+.stage .wash:before {
+  top: var(--glintY);
+  left: var(--glintX);
+  width: var(--strip, 0);
+  aspect-ratio: 10;
+  background: radial-gradient(closest-side, #fff9e9, #ffcc98a3 31%, transparent);
+  opacity: var(--glint, 0);
 }
 @media (prefers-reduced-motion: no-preference) {
   .openingTrack .open .controls {

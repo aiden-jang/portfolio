@@ -174,7 +174,7 @@ export function garageControls({ load, refresh, unavailable }) {
   for (const button of buttons) button.onclick = () => pick(+button.dataset.carPick);
 
   const params = new URLSearchParams(location.search);
-  const model = params.get('start') === 'garage' ? params.get('model') : null;
+  const model = ['garage', 'experience'].includes(params.get('start')) ? params.get('model') : null;
   const startCar = model === 'gt3rs' ? 18 : model === '300sl' ? 1 : 0;
   const selected = cars.findIndex((c) => c.id === (returnPoint()?.car ?? startCar));
   if (selected > 0) void pick(selected, true);
