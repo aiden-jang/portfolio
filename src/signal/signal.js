@@ -99,6 +99,8 @@ function measure(w, h, still) {
   );
   set(work, 'stick', px(stick));
   set(work, 'deck', px(deck));
+  const hold = Math.round(Math.max(160, Math.min(260, H * 0.25)));
+  set(work, 'hold', px(hold));
   set(work, 'ride', px(ride));
   const kept = bench.style.transform;
   bench.style.transform = 'none';
@@ -121,6 +123,7 @@ function measure(w, h, still) {
     sh,
     oh: orbit.offsetHeight,
     ride,
+    hold,
     stick,
     phone,
     restored,
@@ -162,7 +165,7 @@ export function stops() {
       start: first,
       end: scrollY + source.getBoundingClientRect().top - nav.offsetHeight,
     };
-  const start = work.offsetTop - d.stick;
+  const start = work.offsetTop - d.stick + d.hold;
   return { first, start, end: start + d.ride };
 }
 function settled(t) {
@@ -202,7 +205,7 @@ export function signal(queue, auto) {
     return { p: 0, active: true };
   }
   const { w, h, sy, sx, tx, ty, ride, stick, phone, radius } = g;
-  const raw = clip((scrollY - work.offsetTop + stick) / ride);
+  const raw = clip((scrollY - work.offsetTop + stick - g.hold) / ride);
   if (!tried && scrollY > work.offsetTop - h * 0.78) warmLens();
   const now = performance.now(),
     dt = Math.min(50, now - lastTime);
@@ -228,20 +231,18 @@ export function signal(queue, auto) {
     settled(p);
     return { p, active: p === 1 };
   }
-  gate(orbit, p > 0.14);
-  gate(band, p > 0.1);
   gate(source, p < 0.9);
   orbit.style.visibility = p > 0.695 ? 'hidden' : '';
   const exit = ease(p, 0.012, 0.208),
     lift = ease(p, 0, 0.31);
-  // Leave the expedition caption at the first focal plane.
+  gate(orbit, exit === 1);
+  gate(band, exit === 1);
   fade(band, 1 - exit);
   fade(copy, 1 - exit);
   fade(readings, 1 - exit);
   fade(geo, 1 - ease(p, 0.038, 0.242));
   fade(pin, 1 - ease(p, 0.02, 0.132));
   copy.style.setProperty('--lift', px(-lift * h * 0.14));
-  readings.style.translate = '0 ' + px(h * lift * 0.067);
   set(orbit, 'shadow', 1 - ease(p, 0, 0.2));
   set(orbit, 'stars', 1 - ease(p, 0.055, 0.34));
   const rise = ease(p, 0, 0.354),

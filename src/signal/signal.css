@@ -109,7 +109,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .site .works.tracking {
-    height: calc(var(--deck) + var(--ride));
+    height: calc(var(--deck) + var(--hold) + var(--ride));
     padding-block: 0;
     overflow: visible;
   }
@@ -204,7 +204,7 @@
   .tracking .passage .source .editor .editrow {
     filter: blur(var(--soften, 0px));
   }
-  .tracking .passage .orbit .copy > * {
+  .tracking .passage .orbit .copy > :is(h2, .label) {
     transform: translateY(var(--lift, 0px));
   }
   .tracking .passage .source .bench[style*='will-change'] {

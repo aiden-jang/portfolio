@@ -8,13 +8,14 @@ const mix = T.MathUtils.lerp;
 const ease = (t, a, b) => T.MathUtils.smoothstep(t, a, b);
 const aim = new T.Vector3();
 
-export async function loadCar(index, onProgress) {
+export async function loadCar(index, onProgress, selected) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const path = '/models/' + cars[index].model;
   const progress = (e) => {
     if (e.lengthComputable) onProgress(e.loaded / e.total);
   };
   const bytes = await new T.FileLoader().setResponseType('arraybuffer').loadAsync(path, progress);
+  if (!selected()) return null;
   saveSelection(path, bytes);
   const { scene } = await loader.parseAsync(bytes, '/models/');
   const bounds = new T.Box3().setFromObject(scene, true);

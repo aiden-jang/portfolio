@@ -11,41 +11,49 @@ const title = q('.carCopy h2'),
   status = q('#loading'),
   garage = q('.garage');
 const cam = { car: 0, model: null, travel: 0, match: 0 };
-let switching = false;
 const models = new Map();
 export function garageControls({ load, refresh, unavailable }) {
   const link = q('#inspect');
+  const last = q('.last');
+  const buttons = [...document.querySelectorAll('[data-car-pick]')];
+  const loading = new Map();
   let destination = 0;
+  let revision = 0;
+  let transition = Promise.resolve();
   const preload = prepareGarage(link, () => cars[destination].id);
+
   function target(n) {
     destination = n;
     preload.schedule();
     link.href = '/garage/?car=' + cars[n].id + '&light=blue';
-  }
-  async function move(duration, step) {
-    if (reduced.matches) {
-      step(1);
-      refresh();
-      return;
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(+button.dataset.carPick === n));
+      button.removeAttribute('aria-busy');
     }
-    const startTime = performance.now();
-    let t = 0;
-    while (t < 1) {
-      t = Math.min(1, ((await frame()) - startTime) / duration);
-      step(t * t * (3 - 2 * t));
+  }
+
+  async function frameFerrari(to) {
+    const from = cam.match;
+    const duration = Math.abs(to - from) * (to ? 610 : 680);
+    if (!duration) return;
+    const start = performance.now();
+    while (cam.match !== to) {
+      const now = await frame();
+      const t = Math.max(0, Math.min(1, (now - start) / duration));
+      cam.match =
+        reduced.matches || cam.travel >= 0.96 || t === 1
+          ? to
+          : from + (to - from) * t * t * (3 - 2 * t);
       refresh();
+      if (to && destination === 0) return;
     }
   }
   function makeSelection(n, animate = true) {
-    target(n);
     cam.car = n;
     cam.model = models.get(n) || null;
     title.textContent = names[n];
     garage.dataset.car = n;
 
-    document.querySelectorAll('[data-car-pick]').forEach((b) => {
-      b.setAttribute('aria-pressed', String(+b.dataset.carPick === n));
-    });
     if (animate && !reduced.matches)
       title.animate(
         [
@@ -55,57 +63,58 @@ export function garageControls({ load, refresh, unavailable }) {
         { duration: 420 },
       );
   }
+
   async function loadSelection(n) {
     if (!n || models.has(n) || unavailable()) return;
     const { loadCar } = await import('./tracking.js');
-    const model = await loadCar(n, (p) => {
-      status.textContent = 'Loading ' + names[n] + ' · ' + Math.round(p * 100) + '%';
-    });
-    models.set(n, model);
-  }
-  async function pick(n, button, restore = false) {
-    if (switching || (n === cam.car && !restore && !status.textContent)) return;
-    target(n);
-    if (restore || reduced.matches || unavailable()) {
-      makeSelection(n, false);
-      q('.last').dataset.poster = String(n);
-      if (reduced.matches || unavailable() || n === 0) return;
+    if (n !== destination) return;
+    if (!loading.has(n)) {
+      const pending = loadCar(
+        n,
+        (p) => {
+          if (destination === n)
+            status.textContent = 'Loading ' + names[n] + ' · ' + Math.round(p * 100) + '%';
+        },
+        () => destination === n,
+      )
+        .then((model) => {
+          if (model) models.set(n, model);
+        })
+        .finally(() => loading.delete(n));
+      loading.set(n, pending);
     }
-    switching = true;
-    const before = cam.car;
-    button.setAttribute('aria-busy', 'true');
-    status.textContent = 'Loading ' + names[n] + '…';
-    try {
-      // Returning from Explore Garage can require both the renderer and a second car.
-      await Promise.all([load(), loadSelection(n)]);
-      status.textContent = '';
-      if (unavailable() || reduced.matches) {
-        makeSelection(n);
-        q('.last').dataset.poster = String(n);
-        return;
-      }
-      if (restore) {
-        makeSelection(n, false);
-        refresh();
-        await frame();
-        delete q('.last').dataset.poster;
-        return;
-      }
-      delete q('.last').dataset.poster;
-      if (!before && cam.travel < 0.96) await move(610, (u) => (cam.match = u));
+    await loading.get(n);
+  }
+
+  async function show(n, ticket) {
+    if (ticket !== revision) return;
+    if (last.hasAttribute('data-poster') || currentSurface() !== final) {
+      makeSelection(n, false);
+      cam.match = 0;
+      refresh();
       await frame();
-      if (currentSurface() !== final) {
-        makeSelection(n);
-        cam.match = 0;
-        refresh();
-        return;
-      }
-      const source = buffered ? final : canvas;
-      const cover = source.cloneNode();
-      cover.removeAttribute('id');
-      cover.getContext('2d').drawImage(source, 0, 0);
-      if (fixedSurfaces) final.after(cover);
-      else canvas.after(cover);
+      if (ticket === revision) delete last.dataset.poster;
+      return;
+    }
+    if (n === cam.car) {
+      if (!n) await frameFerrari(0);
+      return;
+    }
+    if (!cam.car && cam.travel < 0.96) await frameFerrari(1);
+    await frame();
+    if (ticket !== revision) return;
+    if (currentSurface() !== final) {
+      makeSelection(n);
+      cam.match = 0;
+      refresh();
+      return;
+    }
+    const source = fixedSurfaces ? final : canvas;
+    const cover = source.cloneNode();
+    cover.removeAttribute('id');
+    cover.getContext('2d').drawImage(source, 0, 0);
+    source.after(cover);
+    try {
       makeSelection(n);
       cam.match = 1;
       refresh();
@@ -115,33 +124,61 @@ export function garageControls({ load, refresh, unavailable }) {
         duration: 570,
         easing: 'ease-in-out',
       }).finished;
+    } finally {
       cover.remove();
       if (buffered) cover.width = 1;
-      if (!n && cam.travel < 0.96) await move(680, (u) => (cam.match = 1 - u));
-      else cam.match = 0;
+    }
+    if (!n && destination === 0) await frameFerrari(0);
+    else if (n) cam.match = 0;
+  }
+
+  async function pick(n, restore = false) {
+    const button = buttons[n];
+    if (!restore && destination === n && (button.hasAttribute('aria-busy') || !status.textContent))
+      return;
+    const ticket = ++revision;
+    target(n);
+    status.textContent = '';
+    if (reduced.matches || unavailable() || restore) {
+      makeSelection(n, false);
+      cam.match = 0;
+      if (reduced.matches || unavailable() || n) last.dataset.poster = String(n);
+      else delete last.dataset.poster;
+      if (reduced.matches || unavailable() || !n) return;
+    }
+    button.setAttribute('aria-busy', 'true');
+    if (n && !models.has(n)) status.textContent = 'Loading ' + names[n] + '…';
+    try {
+      // Fetch immediately. Only the camera and the temporary crossfade surface are shared.
+      await Promise.all([load(), loadSelection(n)]);
+      if (ticket !== revision) return;
+      status.textContent = '';
+      if (unavailable() || reduced.matches) {
+        makeSelection(n, false);
+        last.dataset.poster = String(n);
+        return;
+      }
+      const change = transition.then(() => show(n, ticket));
+      transition = change.catch(() => {});
+      await change;
     } catch (error) {
+      if (ticket !== revision) return;
       target(cam.car);
+      if (!cam.car && cam.match) transition = transition.then(() => frameFerrari(0));
       status.textContent = 'Couldn’t load this car. Tap to retry.';
       console.warn(error);
     } finally {
-      switching = false;
-      button.removeAttribute('aria-busy');
+      if (ticket === revision) button.removeAttribute('aria-busy');
     }
   }
-  document
-    .querySelectorAll('[data-car-pick]')
-    .forEach((b) => (b.onclick = () => pick(+b.dataset.carPick, b)));
+  for (const button of buttons) button.onclick = () => pick(+button.dataset.carPick);
 
   const params = new URLSearchParams(location.search);
   const model = params.get('start') === 'garage' ? params.get('model') : null;
   const startCar = model === 'gt3rs' ? 18 : model === '300sl' ? 1 : 0;
   const selected = cars.findIndex((c) => c.id === (returnPoint()?.car ?? startCar));
-  if (selected > 0) void pick(selected, q('[data-car-pick="' + selected + '"]'), true);
-  reduced.addEventListener('change', () => {
-    if (reduced.matches) q('.last').dataset.poster = String(cam.car);
-    else if (cam.car) void pick(cam.car, q('[data-car-pick="' + cam.car + '"]'), true);
-    else delete q('.last').dataset.poster;
-  });
+  if (selected > 0) void pick(selected, true);
+  reduced.addEventListener('change', () => void pick(destination, true));
   link.addEventListener('click', (event) => {
     if (
       event.defaultPrevented ||

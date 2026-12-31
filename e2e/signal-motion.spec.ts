@@ -76,7 +76,10 @@ test('the illuminated globe remains visible between Meanwhile and Iodine', async
   // Wheel input ends the initial chapter alignment, which can outlive font loading.
   const distance = await work.evaluate((el: HTMLElement) => {
     const css = getComputedStyle(el);
-    const start = el.offsetTop - parseFloat(css.getPropertyValue('--stick'));
+    const start =
+      el.offsetTop -
+      parseFloat(css.getPropertyValue('--stick')) +
+      parseFloat(css.getPropertyValue('--hold'));
     return Math.round(start + parseFloat(css.getPropertyValue('--ride')) * 0.23 - scrollY);
   });
   await page.mouse.wheel(0, distance);

@@ -373,6 +373,9 @@ canvas.ready {
   max-width: 46vw;
   font-size: 5.5vw;
 }
+#inspect::after {
+  inset: min(-10px, 50% - 22px) 0;
+}
 #loading {
   font-variant-numeric: tabular-nums;
   display: block;
