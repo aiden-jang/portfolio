@@ -131,6 +131,18 @@ test('featured cases show their evidence on the first phone screen without JavaS
   await expect(undo).toBeDisabled();
 });
 
+test('unversioned public URLs return the original images', async ({ request }) => {
+  for (const [url, filename, mime] of [
+    ['/favicon.svg', 'favicon-after-hours.svg', 'image/svg+xml'],
+    ['/apple-touch-icon.png', 'apple-touch-icon-after-hours.png', 'image/png'],
+  ]) {
+    const response = await request.get(url);
+    expect(response.ok(), url).toBe(true);
+    expect(response.headers()['content-type'], url).toContain(mime);
+    expect((await response.body()).equals(readFileSync('public/' + filename)), url).toBe(true);
+  }
+});
+
 const iconLinks = [
   ['link[rel=icon][type="image/png"][sizes="32x32"]', 'favicon-32.png'],
   ['link[rel=icon][type="image/svg+xml"][sizes=any]', 'favicon-after-hours.svg'],

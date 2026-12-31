@@ -5,7 +5,7 @@ import { dirname, join, resolve, relative } from 'node:path';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const issues = [];
-const files = repositoryFiles(root).map((file) => join(root, file));
+const files = repositoryFiles(root);
 
 function requireFile(file, owner) {
   try {
@@ -17,7 +17,8 @@ function requireFile(file, owner) {
   return false;
 }
 
-for (const file of files.filter((file) => file.endsWith('.md'))) {
+for (const path of files.filter((file) => file.endsWith('.md'))) {
+  const file = join(root, path);
   const text = readFileSync(file, 'utf8').replace(/```[\s\S]*?```/g, '');
   for (const match of text.matchAll(/\]\((<[^>]+>|[^\s)]+)(?:\s+"[^"]*")?\)/g)) {
     const target = match[1].replace(/^<|>$/g, '');
@@ -38,12 +39,16 @@ for (const file of files.filter((file) => file.endsWith('.md'))) {
   }
 }
 
-for (const file of files.filter((file) => /\.(tsx?|css)$/.test(file) && file.includes('/src/'))) {
-  const text = readFileSync(file, 'utf8');
-  for (const match of text.matchAll(
-    /['"](\/(?:projects|fonts|cars|models|textures)\/[^'"${}]+)['"]/g,
-  )) {
-    requireFile(join(root, 'public', match[1]), file);
+// Match repository-relative names before join() introduces platform separators.
+// Only complete paths count. Asset families built at runtime have separate tests.
+const sources = files.filter((path) => /^(src|work)\/.*\.(?:[jt]sx?|css)$/.test(path));
+if (!sources.length) issues.push('No sources found for public asset checks');
+const assets =
+  /(?:["'`(]|\s)(\/(?:projects|fonts|cars|models|textures|showroom|dusk)\/[\w./-]+\.[\w-]+)(?=["'`),?#\s])/g;
+for (const path of sources) {
+  const file = join(root, path);
+  for (const [, asset] of readFileSync(file, 'utf8').matchAll(assets)) {
+    requireFile(join(root, 'public', asset), file);
   }
 }
 
@@ -93,5 +98,5 @@ if (issues.length) {
   process.exit(1);
 }
 console.log(
-  'check-content: local documentation links, public references and search metadata agree.',
+  `check-content: documentation links, public references in ${sources.length} sources and search metadata agree.`,
 );

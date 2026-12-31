@@ -73,6 +73,8 @@ for (const [width, height] of [
       const toggle = () => (phone ? undo.tap() : undo.click());
       await toggle();
       await expect(page.locator('.source .status')).toContainText('Agent notified');
+      // Undo updates the status synchronously and redraws the trace on the next frame.
+      await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => done())));
       await check();
       await toggle();
       await expect(page.locator('.source mark')).toHaveText('.trim()');

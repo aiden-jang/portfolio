@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { casePreviews } from './scripts/case-previews';
 import { projectPages } from './scripts/project-pages';
 import { garagePreload } from './scripts/garage-preload';
+import { publicAliases } from './scripts/public-aliases';
 import { portfolioIcons } from './scripts/portfolio-icons';
 
 function servePageAliases(server: ViteDevServer | PreviewServer) {
@@ -27,6 +28,7 @@ export default defineConfig({
     casePreviews(),
     projectPages(),
     portfolioIcons(),
+    publicAliases(),
     garagePreload(),
     {
       name: 'signal-page-transitions',

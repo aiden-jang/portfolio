@@ -56,5 +56,19 @@
   "preview-history.spec.ts": 0.745,
   "globe-arrival.spec.ts": 1.3,
   "publisher-rewrite.spec.ts": 0.6485,
-  "car-zoom.spec.ts": 0.788
+  "car-zoom.spec.ts": 0.788,
+  "dusk.spec.ts": 5.9212,
+  "engineering-scenes.spec.ts": 3.06,
+  "garage-collection.spec.ts": 91.5333,
+  "signal-approach.spec.ts": 9.6477,
+  "signal-arrival.spec.ts": 25.5,
+  "signal-collection.spec.ts": 1.7737,
+  "signal-garage.spec.ts": 21.9412,
+  "signal-handoff.spec.ts": 1.424,
+  "signal-input.spec.ts": 6.95,
+  "signal-interactions.spec.ts": 2.15,
+  "signal-motion.spec.ts": 11.05,
+  "signal-playback.spec.ts": 30.45,
+  "signal-return.spec.ts": 40.625,
+  "signal.spec.ts": 2.6762
 }
