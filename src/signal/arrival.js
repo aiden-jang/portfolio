@@ -19,24 +19,21 @@ export function locateLights(car, lights) {
 
 function poster(car, w, h) {
   const tall = matchMedia('(orientation: portrait)').matches;
-  const ratio = tall ? 560 / 1210 : 1440 / 864;
+  // The still is cropped about its lens on X and the camera's framing point on Y.
+  const ratio = tall ? 560 / 1344 : 1440 / 1000;
+  const anchor = tall ? 0.598 : car === 0 ? 0.588 : 0.56;
   const [x, y] = tall
     ? [
-        [0.694, 0.598],
-        [0.854, 0.594],
-        [0.648, 0.643],
+        [0.6956, 0.5979],
+        [0.8582, 0.5943],
+        [0.6423, 0.638],
       ][car]
     : [
-        [0.834, 0.588],
-        [0.896, 0.55],
-        [0.748, 0.67],
+        [0.8325, 0.5878],
+        [0.897, 0.551],
+        [0.7451, 0.6571],
       ][car];
-  return [
-    {
-      x: 0.5 + (x - 0.5) * Math.max(1, (ratio * h) / w),
-      y: 0.5 + (y - 0.5) * Math.max(1, w / (ratio * h)),
-    },
-  ];
+  return [{ x, y: anchor + (y - anchor) * Math.max(1, w / (ratio * h)) }];
 }
 
 // Grid cells stretch to fill the row. Only the actual text needs clearance.

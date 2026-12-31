@@ -310,11 +310,11 @@ canvas.ready {
   display: block;
 }
 .stage .still {
-  background: var(--garage-still) center/cover;
+  background: var(--garage-still) / cover;
   opacity: calc(1 - var(--dissolve));
 }
 .stage .horizon {
-  background: var(--contact-still) center/cover;
+  background: var(--contact-still) / cover;
   opacity: var(--dissolve);
 }
 .stage .wash {
@@ -902,12 +902,12 @@ dialog a.line {
   .last .garage {
     background:
       linear-gradient(90deg, #060b16d9, transparent),
-      var(--garage-still) center/cover;
+      var(--garage-still) / cover;
   }
   .last .end {
     background:
       linear-gradient(#060b16c9, transparent 65%, #060b16),
-      var(--contact-still) center/cover;
+      var(--contact-still) / cover;
     margin: 0;
   }
   .last .hello {
@@ -917,7 +917,7 @@ dialog a.line {
   .last .garage:not([data-car='0']) {
     background:
       linear-gradient(#060b16cf, transparent 48%, transparent 68%, #060b16d9),
-      var(--garage-still) 68% center/cover no-repeat;
+      var(--garage-still) / cover no-repeat;
   }
 }
 
@@ -983,12 +983,12 @@ dialog a.line {
   .last .garage {
     background:
       linear-gradient(#060b16b8 20%, transparent 58%, #060b16),
-      var(--garage-still) 50% 83% / cover;
+      var(--garage-still) / cover;
   }
   .last .end {
     background:
       linear-gradient(#060b16a6, transparent 65%, #060b16),
-      var(--contact-still) center/cover;
+      var(--contact-still) / cover;
   }
 }
 @media (max-width: 720px) and (orientation: landscape) {
@@ -1072,6 +1072,6 @@ dialog a.line {
   .last .garage:not([data-car='0']) {
     background:
       linear-gradient(90deg, #060b16dc, transparent 62%),
-      var(--garage-still) 77% center/cover no-repeat;
+      var(--garage-still) / cover no-repeat;
   }
 }

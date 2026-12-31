@@ -1,23 +1,22 @@
 /* The visitor can enter before the first 3D frame or with motion reduced. */
 [data-bay-model] .bay-loading[data-waterfront] {
-  background: #081422 var(--still) 77% center / cover no-repeat;
+  background: #081422 var(--still) / cover no-repeat;
 }
 [data-bay-model='0'] .bay-loading[data-waterfront] {
-  --still: url(../signal/assets/d4.webp);
-  --tall: url(../signal/assets/p4.webp);
+  --still: url(../signal/assets/d4.webp) 83.25% 58.8%;
+  --tall: url(../signal/assets/p4.webp) 69.56% 59.8%;
 }
 [data-bay-model='18'] .bay-loading[data-waterfront] {
-  --still: url(../signal/assets/roof-1-wide.webp);
-  --tall: url(../signal/assets/roof-1-tall.webp);
+  --still: url(../signal/assets/roof-1-wide.webp) 89.7% 56%;
+  --tall: url(../signal/assets/roof-1-tall.webp) 85.82% 59.8%;
 }
 [data-bay-model='1'] .bay-loading[data-waterfront] {
-  --still: url(../signal/assets/roof-2-wide.webp);
-  --tall: url(../signal/assets/roof-2-tall.webp);
+  --still: url(../signal/assets/roof-2-wide.webp) 74.51% 56%;
+  --tall: url(../signal/assets/roof-2-tall.webp) 64.23% 59.8%;
 }
 @media (orientation: portrait) {
   [data-bay-model] .bay-loading[data-waterfront] {
-    background-image: var(--tall);
-    background-position: 50% 83%;
+    background: #081422 var(--tall) / cover no-repeat;
   }
 }
 html[data-waterfront-entry] #root,
