@@ -759,28 +759,32 @@ dialog p {
 
 /* Crop each still around the rear light and the vertical camera anchor in tracking.js. */
 :root {
-  --garage-still: url(./assets/d4.webp) 83.25% 58.8%;
-  --contact-still: url(./assets/d5.webp) 50% 72.1%;
+  --garage-wide: url(./assets/d4.webp) 83.25% 58.8%;
+  --contact-wide: url(./assets/d5.webp) 50% 72.1%;
+  --garage-tall: url(./assets/p4.webp) 69.56% 59.8%;
+  --contact-tall: url(./assets/p5.webp) 50% 69.5%;
+  --garage-still: var(--garage-wide);
+  --contact-still: var(--contact-wide);
 }
 :root:has(.garage[data-car='1']) {
-  --garage-still: url(./assets/roof-1-wide.webp) 89.7% 56%;
-  --contact-still: url(./assets/contact-1-wide.webp) 50% 72.1%;
+  --garage-wide: url(./assets/roof-1-wide.webp) 89.7% 56%;
+  --contact-wide: url(./assets/contact-1-wide.webp) 50% 72.1%;
+  --garage-tall: url(./assets/roof-1-tall.webp) 85.82% 59.8%;
+  --contact-tall: url(./assets/contact-1-tall.webp) 50% 69.5%;
 }
 :root:has(.garage[data-car='2']) {
-  --garage-still: url(./assets/roof-2-wide.webp) 74.51% 56%;
-  --contact-still: url(./assets/contact-2-wide.webp) 50% 72.1%;
+  --garage-wide: url(./assets/roof-2-wide.webp) 74.51% 56%;
+  --contact-wide: url(./assets/contact-2-wide.webp) 50% 72.1%;
+  --garage-tall: url(./assets/roof-2-tall.webp) 64.23% 59.8%;
+  --contact-tall: url(./assets/contact-2-tall.webp) 50% 69.5%;
 }
 @media (orientation: portrait) {
-  :root {
-    --garage-still: url(./assets/p4.webp) 69.56% 59.8%;
-    --contact-still: url(./assets/p5.webp) 50% 69.5%;
+  :root:not([data-stills]) {
+    --garage-still: var(--garage-tall);
+    --contact-still: var(--contact-tall);
   }
-  :root:has(.garage[data-car='1']) {
-    --garage-still: url(./assets/roof-1-tall.webp) 85.82% 59.8%;
-    --contact-still: url(./assets/contact-1-tall.webp) 50% 69.5%;
-  }
-  :root:has(.garage[data-car='2']) {
-    --garage-still: url(./assets/roof-2-tall.webp) 64.23% 59.8%;
-    --contact-still: url(./assets/contact-2-tall.webp) 50% 69.5%;
-  }
+}
+:root[data-stills='tall'] {
+  --garage-still: var(--garage-tall);
+  --contact-still: var(--contact-tall);
 }

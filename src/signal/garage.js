@@ -12,6 +12,28 @@ const title = q('.carCopy h2'),
   garage = q('.garage');
 const cam = { car: 0, model: null, travel: 0, match: 0 };
 const models = new Map();
+const portrait = matchMedia('(orientation: portrait)');
+const layout = () => (portrait.matches ? 'tall' : 'wide');
+const stills = import.meta.glob('./assets/{d4,d5,p4,p5,roof-*,contact-*}.webp', {
+  eager: true,
+  import: 'default',
+});
+
+async function decodeStills(n, size) {
+  const pair = n
+    ? [`roof-${n}-${size}`, `contact-${n}-${size}`]
+    : size === 'tall'
+      ? ['p4', 'p5']
+      : ['d4', 'd5'];
+  await Promise.all(
+    pair.map((name) => {
+      const image = new Image();
+      image.src = stills[`./assets/${name}.webp`];
+      return image.decode();
+    }),
+  );
+}
+
 export function garageControls({ load, refresh, unavailable }) {
   const link = q('#inspect');
   const last = q('.last');
@@ -139,16 +161,23 @@ export function garageControls({ load, refresh, unavailable }) {
     const ticket = ++revision;
     target(n);
     status.textContent = '';
-    if (reduced.matches || unavailable() || restore) {
-      makeSelection(n, false);
-      cam.match = 0;
-      if (reduced.matches || unavailable() || n) last.dataset.poster = String(n);
-      else delete last.dataset.poster;
-      if (reduced.matches || unavailable() || !n) return;
-    }
-    button.setAttribute('aria-busy', 'true');
-    if (n && !models.has(n)) status.textContent = 'Loading ' + names[n] + '…';
     try {
+      if (reduced.matches) {
+        const size = layout();
+        button.setAttribute('aria-busy', 'true');
+        await decodeStills(n, size);
+        if (ticket !== revision || !reduced.matches || size !== layout()) return;
+        document.documentElement.dataset.stills = size;
+      }
+      if (reduced.matches || unavailable() || restore) {
+        makeSelection(n, false);
+        cam.match = 0;
+        if (reduced.matches || unavailable() || n) last.dataset.poster = String(n);
+        else delete last.dataset.poster;
+        if (reduced.matches || unavailable() || !n) return;
+      }
+      button.setAttribute('aria-busy', 'true');
+      if (n && !models.has(n)) status.textContent = 'Loading ' + names[n] + '…';
       // Fetch immediately. Only the camera and the temporary crossfade surface are shared.
       await Promise.all([load(), loadSelection(n)]);
       if (ticket !== revision) return;
@@ -164,7 +193,8 @@ export function garageControls({ load, refresh, unavailable }) {
     } catch (error) {
       if (ticket !== revision) return;
       target(cam.car);
-      if (!cam.car && cam.match) transition = transition.then(() => frameFerrari(0));
+      if (!reduced.matches && !cam.car && cam.match)
+        transition = transition.then(() => frameFerrari(0));
       status.textContent = 'Couldn’t load this car. Tap to retry.';
       console.warn(error);
     } finally {
@@ -177,8 +207,18 @@ export function garageControls({ load, refresh, unavailable }) {
   const model = ['garage', 'experience'].includes(params.get('start')) ? params.get('model') : null;
   const startCar = model === 'gt3rs' ? 18 : model === '300sl' ? 1 : 0;
   const selected = cars.findIndex((c) => c.id === (returnPoint()?.car ?? startCar));
+  // Hold the displayed pair through a rotation until both new crops are decoded.
+  const root = document.documentElement;
+  if (reduced.matches) root.dataset.stills = layout();
   if (selected > 0) void pick(selected, true);
-  reduced.addEventListener('change', () => void pick(destination, true));
+  portrait.addEventListener('change', () => {
+    if (reduced.matches) void pick(destination, true);
+  });
+  reduced.addEventListener('change', () => {
+    if (reduced.matches) root.dataset.stills = layout();
+    else delete root.dataset.stills;
+    void pick(destination, true);
+  });
   link.addEventListener('click', (event) => {
     if (
       event.defaultPrevented ||
