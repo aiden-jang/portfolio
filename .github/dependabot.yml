@@ -2,8 +2,10 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /
+    # Scope the exclusions below to routine updates. Security updates use the default branch.
+    target-branch: main
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 10
     groups:
       minor-and-patch:
@@ -11,13 +13,25 @@ updates:
           - minor
           - patch
 
-    # Major upgrades are reviewed manually, including security fixes available only in a new major.
+    # Review routine major upgrades manually.
     ignore:
       - dependency-name: '*'
         update-types:
           - version-update:semver-major
+      # Remove both ranges once the lockfile uses postprocessing 6.39.7 or later
+      # with peer support for Three.js 0.188.
+      - dependency-name: three
+        versions: ['>=0.187.0 <0.189.0']
+      - dependency-name: '@types/three'
+        versions: ['>=0.187.0 <0.189.0']
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    groups:
+      github-actions:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
