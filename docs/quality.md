@@ -27,8 +27,9 @@ npm run test:browser
 
 The browser suite builds the application and starts an isolated production preview
 on port 4175. It refuses to reuse another server, so development mode or a stale
-build cannot silently stand in for the current source. CI runs this suite after
-`npm run verify` and installs the browser system dependencies on its runner. It sets
+build cannot silently stand in for the current source. After `npm run verify`, each
+CI job uses the Playwright CLI installed by `npm ci` to install its browser and system
+dependencies. This keeps browser revisions in sync with `package-lock.json`. CI sets
 `PORTFOLIO_BUILD_READY=1` to test that verified build without building it again.
 The standalone browser command still builds by default. Use the flag locally only
 immediately after a successful verification, with no intervening source changes.
