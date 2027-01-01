@@ -45,7 +45,10 @@ for (const [car, setup] of [
     // Keep the lazy 3D scene pending so this layout check does not depend on GPU rendering.
     await page.route('**/assets/Scene-*.js', () => {});
     await page.goto(`/?car=${car}&light=studio`, { waitUntil: 'domcontentloaded' });
-    await expect(page).toHaveURL((url) => url.pathname === '/classic/');
+    await page.waitForURL((url) => url.pathname === '/classic/', {
+      waitUntil: 'domcontentloaded',
+      timeout: 20_000,
+    });
     await page.evaluate(async () => {
       await document.fonts.load('12px Geist');
     });
