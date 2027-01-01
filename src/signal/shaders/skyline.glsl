@@ -25,9 +25,9 @@ vec3 belowRoof(){
 }
 
 // Keep the defocus on the distant plate, leaving the car and parapet sharp.
-vec3 terraceSky(vec2 uv, vec3 col){
+vec3 gradeSky(vec2 uv, vec3 col){
   float sky=uv.y-.502;
-  vec2 st=vec2(mirrored(uv.x),clamp(uv.y,.505,1.));
+  vec2 st=vec2(mirrored(uv.x),min(uv.y,1.));
   vec3 soft=textureLod(plate,st,1.35+heroGrade*.38).rgb;
   vec3 medium=textureLod(plate,st,3.27+heroGrade*.5).rgb;
   float within=smoothstep(.01,.134,uv.x)*(1.-smoothstep(.88,1.,uv.x));
@@ -43,9 +43,14 @@ vec3 terraceSky(vec2 uv, vec3 col){
   evening+=vec3(.315,.166,.052)*specks*(.30+.70*diffuse.g);
   evening+=vec3(.12,.045,.005)*glint*within;
   evening+=heroGrade*(vec3(.0025,.006,.009)+vec3(.011,.029,.048)*smoothstep(.059,.345,sky));
-  vec3 graded=mix(col,evening,heroGrade);
-  // The overhead camera sees below the last row of the skyline photograph.
-  if(profile==7. && uv.y<.52)
-    return mix(belowRoof(),graded,smoothstep(.497,.52,uv.y));
-  return graded;
+  return mix(col,evening,heroGrade);
+}
+
+vec3 terraceSky(vec2 uv, vec3 col){
+  // Blend into the lower rooftops before the photo's last windows stretch down to the wall.
+  const float lastWindows=.505;
+  if(uv.y<=lastWindows) return belowRoof();
+  if(heroGrade>0.) col=gradeSky(uv,col);
+  if(uv.y<.52) return mix(belowRoof(),col,smoothstep(lastWindows,.52,uv.y));
+  return col;
 }

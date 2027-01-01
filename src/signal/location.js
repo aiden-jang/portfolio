@@ -102,7 +102,7 @@ const buildings =
       col=mix(col,vec3(.037,.053,.089),.115);
       col=mix(col,vec3(.006,.012,.032),.57*facing);
     }
-    if(river<.5 && heroGrade>0.)col=terraceSky(uv,col);
+    if(river<.5)col=terraceSky(uv,col);
     gl_FragColor=vec4(col,1.);
     #include <colorspace_fragment>
     if(river<.5 && finalDisplay>.5)gl_FragColor.rgb+=(hash(gl_FragCoord.xy)-.5)*(.037*heroGrade);
