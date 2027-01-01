@@ -92,7 +92,8 @@ const buildings =
     col=mix(col,vec3(.0026,.009,.030),smoothstep(.80,1.68,uv.y));
     if(river>.5){
       float angle=atan(place.x,-place.z);
-      float edge=smoothstep(.91,1.04,uv.x);
+      // Keep the stone bridge pier opaque through the edge of the photograph.
+      float edge=smoothstep(1.,1.09,uv.x);
       float facing=smoothstep(1.42,3.14159,abs(angle));
       float vCity=clamp(uv.y+.036*smoothstep(.22,.62,uv.y),.215,1.);
       float uCity=.046+.61*mirrored(.62*angle+.07);
@@ -133,9 +134,9 @@ const water = (glints = '') =>
       if(islandReady>.5){
         float x=islandU(u+.005*ripple);
         vec2 seaUV=vec2(x+.003*chop,.154-.130*pow(v,2.)+.004*chop);
-        vec3 sea=texture2D(sidePlate,seaUV).rgb*vec3(.88,.89,.93);
+        vec3 sea=harborSample(seaUV)*vec3(.88,.89,.93);
         col=mix(col,sea,weight);
-        reflected=mix(reflected,texture2D(sidePlate,vec2(x,.173+.027*abs(chop))).rgb,weight);
+        reflected=mix(reflected,harborSample(vec2(x,.173+.027*abs(chop))),weight);
       }else{
         col=mix(col,vec3(.042,.054,.097),weight*.82);
         reflected*=1.-weight;

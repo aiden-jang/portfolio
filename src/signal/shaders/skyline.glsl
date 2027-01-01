@@ -49,8 +49,7 @@ vec3 gradeSky(vec2 uv, vec3 col){
 vec3 terraceSky(vec2 uv, vec3 col){
   // Blend into the lower rooftops before the photo's last windows stretch down to the wall.
   const float lastWindows=.505;
-  if(uv.y<=lastWindows) return belowRoof();
-  if(heroGrade>0.) col=gradeSky(uv,col);
-  if(uv.y<.52) return mix(belowRoof(),col,smoothstep(lastWindows,.52,uv.y));
+  if(uv.y>lastWindows && heroGrade>0.) col=gradeSky(uv,col);
+  if(uv.y<.52) col=mix(belowRoof(),col,smoothstep(lastWindows,.52,uv.y));
   return col;
 }
