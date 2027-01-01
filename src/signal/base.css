@@ -249,7 +249,11 @@ dialog p {
   width: 0.56em;
   border-radius: 50%;
   background: var(--hot);
-  box-shadow: 0.87em 0 var(--hot);
+  --glow: 0.24em -0.025em color-mix(in srgb, var(--hot) 78%, transparent);
+  box-shadow:
+    0.87em 0 var(--hot),
+    0 0 var(--glow),
+    0.87em 0 var(--glow);
   margin-right: 1.52em;
 }
 .film,
