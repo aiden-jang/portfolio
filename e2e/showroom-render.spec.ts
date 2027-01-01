@@ -23,7 +23,7 @@ for (const viewport of [
         const gate = new Promise<void>((resolve) => {
           resume = resolve;
         });
-        const entry = '**/assets/classic-*.js';
+        const entry = '**/assets/saved-*.js';
         await page.route(entry, async (route) => {
           await gate;
           await route.continue();
@@ -36,7 +36,7 @@ for (const viewport of [
           // Prove the entry is blocked before comparing the poster with the hydrated app.
           await Promise.all([
             page.waitForRequest(entry),
-            page.goto('/classic/?car=20', { waitUntil: 'commit' }),
+            page.goto('/saved/?car=20', { waitUntil: 'commit' }),
           ]);
           await expect(initial).toBeVisible();
           await expect
@@ -100,7 +100,7 @@ for (const viewport of [
       await route.continue();
     });
     try {
-      await page.goto('/classic/?car=20', { waitUntil: 'domcontentloaded' });
+      await page.goto('/saved/?car=20', { waitUntil: 'domcontentloaded' });
       const title = page.getByRole('heading', { name: 'Aiden Jang', exact: true });
       await expect(title).toBeVisible();
       const art = page.locator('.opening-poster img');

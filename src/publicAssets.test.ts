@@ -25,9 +25,8 @@ it('ships each visible car in every collection lighting preset', () => {
   }
 });
 
-it('ships both sizes of the satellite terrain and rooftop and waterfront plates', () => {
+it('ships both terrain sizes and the rooftop and waterfront backgrounds', () => {
   for (const suffix of ['', '-small']) check('/projects/satellite-terrain' + suffix + '.webp');
-  for (const scene of ['roof', 'water']) {
-    for (const size of ['desktop', 'phone']) check('/dusk/' + scene + '-' + size + '.webp');
-  }
+  for (const scene of ['terrace', 'bank']) check('/dusk/' + scene + '.webp');
+  check('/showroom/studio/midtown.jpg');
 });

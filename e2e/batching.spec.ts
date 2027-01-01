@@ -22,7 +22,7 @@ for (const viewport of [
         return type.includes('webgl') ? null : Reflect.apply(get, this, [type, ...args]);
       } as typeof get;
     });
-    await page.goto(shortPhone ? '/classic/?car=20' : '/classic/#sec-work', {
+    await page.goto(shortPhone ? '/saved/?car=20' : '/saved/#sec-work', {
       waitUntil: 'domcontentloaded',
     });
     if (shortPhone) {

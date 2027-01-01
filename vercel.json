@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
+    { "source": "/classic", "destination": "/", "permanent": true },
+    { "source": "/classic/", "destination": "/", "permanent": true },
+    { "source": "/classic/index.html", "destination": "/", "permanent": true },
     {
       "source": "/projects/everythingisfine.jpg",
       "destination": "/projects/meanwhile.jpg",

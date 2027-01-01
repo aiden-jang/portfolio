@@ -10,8 +10,12 @@ import { publicAliases } from './scripts/public-aliases';
 import { portfolioIcons } from './scripts/portfolio-icons';
 
 function servePageAliases(server: ViteDevServer | PreviewServer) {
-  const pageAliases: Connect.NextHandleFunction = (request, _response, next) => {
+  const pageAliases: Connect.NextHandleFunction = (request, response, next) => {
     const url = new URL(request.url ?? '/', 'http://localhost');
+    if (['/classic', '/classic/', '/classic/index.html'].includes(url.pathname)) {
+      response.writeHead(308, { Location: '/' + url.search }).end();
+      return;
+    }
     if (/^\/work\/?$/.test(url.pathname) && url.searchParams.get('story') === 'dinner') {
       request.url = '/work/dinner/index.html' + url.search;
     }
@@ -53,7 +57,7 @@ export default defineConfig({
       input: {
         portfolio: resolve(__dirname, 'index.html'),
         garage: resolve(__dirname, 'garage/index.html'),
-        classic: resolve(__dirname, 'classic/index.html'),
+        saved: resolve(__dirname, 'saved/index.html'),
         signal: resolve(__dirname, 'signal/index.html'),
         cases: resolve(__dirname, 'case-template.html'),
         personal: resolve(__dirname, 'personal-template.html'),

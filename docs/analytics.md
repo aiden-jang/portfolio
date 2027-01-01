@@ -1,7 +1,7 @@
 # Analytics
 
-The classic React app (`src/App.tsx`) and its Dusk entry (`src/dusk/Dusk.tsx`)
-mount Vercel Web Analytics and Speed Insights. The Signal homepage and standalone
+The React app for saved links (`src/App.tsx`) mounts Vercel Web Analytics
+and Speed Insights. The Signal homepage and standalone
 Garage do not mount these components. The dashboard therefore covers only part
 of the site.
 

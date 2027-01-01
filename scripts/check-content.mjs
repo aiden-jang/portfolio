@@ -72,7 +72,7 @@ for (const match of html.matchAll(/(?:href|src)="(\/[^"#]+)"/g)) {
   if (/^\/cases\/[\w-]+\/$/.test(path)) {
     if (!sitemap.includes('<loc>' + new URL(path, canonical).href + '</loc>'))
       issues.push('Unknown case page ' + path);
-    requireFile(join(root, 'classic/index.html'), owner);
+    requireFile(join(root, 'saved/index.html'), owner);
     continue;
   }
   const file = path.endsWith('/')

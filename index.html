@@ -23,14 +23,14 @@
             return;
           }
           if (location.pathname === '/' && saved.test(location.hash))
-            location.replace('/classic/' + location.search + location.hash);
+            location.replace('/saved/' + location.search + location.hash);
         });
         if (
           saved.test(location.hash) ||
           scene.some((key) => params.has(key)) ||
           (params.has('preview') && params.get('preview') !== 'signal')
         )
-          location.replace('/classic/' + location.search + location.hash);
+          location.replace('/saved/' + location.search + location.hash);
       }
     </script>
     <meta name="theme-color" content="#060b16" />

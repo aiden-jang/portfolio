@@ -19,8 +19,6 @@ import './ui/atmosphere.css';
 import './ui/creative/feature-spreads.css';
 import './ui/showcase/feature-light.css';
 
-import { Dusk } from './dusk/Dusk';
-
 supportLegacyProjectLinks();
 const root = document.getElementById('root');
 if (!root) throw new Error('#root element not found');
@@ -37,10 +35,6 @@ if (!story && location.hash === '#sec-work')
 
 createRoot(root).render(
   <StrictMode>
-    {document.documentElement.hasAttribute('data-dusk') && !initialSection ? (
-      <Dusk />
-    ) : (
-      <EvidenceRoute initialStory={story}>{!story && <App />}</EvidenceRoute>
-    )}
+    <EvidenceRoute initialStory={story}>{!story && <App />}</EvidenceRoute>
   </StrictMode>,
 );

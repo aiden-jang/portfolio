@@ -98,7 +98,7 @@ test('the public homepage opens Signal and defers the collection to Explore Gara
   await expect(page.locator('meta[name=robots][content*=noindex]')).toHaveCount(0);
   await expect(page.locator('#inspect')).toHaveAttribute('href', /^\/garage\/\?car=0/);
   await expect(page.locator('.garage-studio')).toHaveCount(0);
-  expect(requests.filter((url) => /\/assets\/(?:GarageStudio|garage|classic)-/.test(url))).toEqual(
+  expect(requests.filter((url) => /\/assets\/(?:GarageStudio|garage|saved)-/.test(url))).toEqual(
     [],
   );
   await page.goto('/?preview=signal&start=garage');

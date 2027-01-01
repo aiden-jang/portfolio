@@ -14,8 +14,9 @@ focus to its launcher. Saved `/work/` bookmarks open the corresponding view or
 the Experience chapter. Both `/#about` and `/work/#about` lead to the homepage.
 The Markdown profile is available by direct link at `/work/#agent`. The Work
 entry also includes a directory of native links for browsers without JavaScript.
-Saved scene parameters, story links and older homepage anchors still open the
-reader at `/classic/`.
+Bookmarks for `/classic/` redirect to Signal, preserving the query and fragment.
+Saved scene parameters, story links and older homepage anchors open the
+compatibility reader at `/saved/`.
 
 The opening film uses the F40. The Garage chapter and Contact share one
 waterfront scene and a choice of three cars. The standalone viewer at
@@ -224,9 +225,9 @@ Use `--portfolio-header-height` for section offsets and preserve reduced motion.
 ## Initial HTML and search metadata
 
 `index.html` includes native navigation, work, résumé and contact links until
-Signal initializes. The classic React app and generated case pages use
-`classic/index.html` for their initial HTML. The case builder replaces the
-classic summary with the appropriate reader before writing the page.
+Signal initializes. Saved links and generated case pages use
+`saved/index.html` for their initial HTML. The case builder replaces the
+summary with the appropriate reader before writing the page.
 
 The HTML head owns canonical, social and structured profile metadata. Employer
 information is omitted from the structured profile and excluded from snippets with

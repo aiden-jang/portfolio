@@ -118,7 +118,7 @@ for (const [width, height] of [
     const current = progress.locator('[aria-current="step"]');
     await page.goto('/#project-mrrp');
     await expect(page).toHaveURL(
-      (url) => url.pathname === '/classic/' && url.hash === '#project-mrrp',
+      (url) => url.pathname === '/saved/' && url.hash === '#project-mrrp',
     );
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator('.studio-route')).toHaveAttribute('data-mode', 'room');
@@ -224,7 +224,7 @@ for (const [width, height] of [
     await expect(dinner).toHaveAttribute('data-phase', 'worth');
     await expect(dinner.getByRole('button', { name: 'Favorite', exact: true })).toBeInViewport();
     await expect(page).toHaveURL(
-      (url) => url.pathname === '/classic/' && url.hash === '#project-wherever',
+      (url) => url.pathname === '/saved/' && url.hash === '#project-wherever',
     );
   });
 }

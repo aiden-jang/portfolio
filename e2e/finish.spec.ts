@@ -45,7 +45,7 @@ for (const [car, setup] of [
     // Keep the lazy 3D scene pending so this layout check does not depend on GPU rendering.
     await page.route('**/assets/Scene-*.js', () => {});
     await page.goto(`/?car=${car}&light=studio`, { waitUntil: 'domcontentloaded' });
-    await page.waitForURL((url) => url.pathname === '/classic/', {
+    await page.waitForURL((url) => url.pathname === '/saved/', {
       waitUntil: 'domcontentloaded',
       timeout: 20_000,
     });
