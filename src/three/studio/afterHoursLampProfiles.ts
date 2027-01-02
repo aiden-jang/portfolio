@@ -150,6 +150,8 @@ export const additionalAfterHoursLamps: Partial<Record<string, LampProfile>> = {
     materials: {
       Wheel_Paint_Red: tail(),
       Wheel_Paint_Red_0: head(cool, '1.45'),
+      // The bumper strips share their silver finish with the headlamp bowls and rear reflectors.
+      Wheel_Paint_Red_48: head(cool, '1.2 * step(lampPosition.y, .5)'),
       Wheel_Paint_Red_4:
         projectorCover +
         `
