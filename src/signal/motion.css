@@ -376,12 +376,30 @@ canvas.ready {
   inset: min(-10px, 50% - 22px) 0;
 }
 #loading {
-  font-variant-numeric: tabular-nums;
   display: block;
   font: 12px Mono;
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;
   color: #e6e9f0;
   margin-top: 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .garage:has(.picker [aria-busy='true']) #loading:not(:empty)::before {
+    content: '';
+    display: inline-block;
+    width: 0.5em;
+    height: 0.5em;
+    margin-right: 0.7em;
+    vertical-align: 0.1em;
+    border-radius: 50%;
+    background: var(--hot);
+    animation: car-loading 900ms ease-in-out infinite alternate;
+  }
+  @keyframes car-loading {
+    to {
+      opacity: 0.35;
+    }
+  }
 }
 .picker {
   position: absolute;

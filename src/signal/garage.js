@@ -94,8 +94,9 @@ export function garageControls({ load, refresh, unavailable }) {
       const pending = loadCar(
         n,
         (p) => {
-          if (destination === n)
-            status.textContent = 'Loading ' + names[n] + ' · ' + Math.round(p * 100) + '%';
+          if (destination !== n) return;
+          status.textContent =
+            p >= 1 ? preparing(n) : 'Loading ' + names[n] + ' · ' + Math.floor(p * 100) + '%';
         },
         () => destination === n,
       )
@@ -154,17 +155,25 @@ export function garageControls({ load, refresh, unavailable }) {
     else if (n) cam.match = 0;
   }
 
+  function preparing(n) {
+    return 'Preparing ' + names[n] + '…';
+  }
+
   async function pick(n, restore = false) {
     const button = buttons[n];
     if (!restore && destination === n && (button.hasAttribute('aria-busy') || !status.textContent))
       return;
     const ticket = ++revision;
+    let failure = '';
     target(n);
-    status.textContent = '';
+    button.setAttribute('aria-busy', 'true');
+    status.textContent =
+      n && !reduced.matches && !unavailable() && !models.has(n)
+        ? 'Loading ' + names[n] + '…'
+        : preparing(n);
     try {
       if (reduced.matches) {
         const size = layout();
-        button.setAttribute('aria-busy', 'true');
         await decodeStills(n, size);
         if (ticket !== revision || !reduced.matches || size !== layout()) return;
         document.documentElement.dataset.stills = size;
@@ -176,12 +185,10 @@ export function garageControls({ load, refresh, unavailable }) {
         else delete last.dataset.poster;
         if (reduced.matches || unavailable() || !n) return;
       }
-      button.setAttribute('aria-busy', 'true');
-      if (n && !models.has(n)) status.textContent = 'Loading ' + names[n] + '…';
       // Fetch immediately. Only the camera and the temporary crossfade surface are shared.
       await Promise.all([load(), loadSelection(n)]);
       if (ticket !== revision) return;
-      status.textContent = '';
+      status.textContent = preparing(n);
       if (unavailable() || reduced.matches) {
         makeSelection(n, false);
         last.dataset.poster = String(n);
@@ -195,10 +202,13 @@ export function garageControls({ load, refresh, unavailable }) {
       target(cam.car);
       if (!reduced.matches && !cam.car && cam.match)
         transition = transition.then(() => frameFerrari(0));
-      status.textContent = 'Couldn’t load this car. Tap to retry.';
+      failure = 'Couldn’t load this car. Tap to retry.';
       console.warn(error);
     } finally {
-      if (ticket === revision) button.removeAttribute('aria-busy');
+      if (ticket === revision) {
+        button.removeAttribute('aria-busy');
+        status.textContent = failure;
+      }
     }
   }
   for (const button of buttons) button.onclick = () => pick(+button.dataset.carPick);

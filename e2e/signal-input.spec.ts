@@ -72,15 +72,28 @@ for (const phone of [false, true]) {
       await page.goto('/?start=garage');
       const link = page.locator('#inspect');
       const sl = page.locator('[data-car-pick="2"]');
+      // Sample the handoff before the old canvas fades, even on a fast cached load.
+      const handoff = await page.evaluateHandle(() => {
+        const garage = document.querySelector('.garage')!;
+        const status = document.querySelector('#loading')!;
+        const stages: string[] = [];
+        const watch = new MutationObserver(() => {
+          if (garage.getAttribute('data-car') === '2') stages.push(status.textContent || '');
+        });
+        watch.observe(garage, { attributes: true, attributeFilter: ['data-car'] });
+        return stages;
+      });
       const request = page.waitForRequest(porsche);
       try {
         await select(1);
         await request;
+        await expect(page.locator('#loading')).toContainText('Porsche');
         await select(2);
         await expect(link).toHaveAttribute('href', '/garage/?car=1&light=blue', { timeout: 3000 });
         await expect(sl).toHaveAttribute('aria-pressed', 'true');
         await expect(page.locator('.carCopy h2')).toHaveText('Mercedes 300 SL', { timeout: 60000 });
         await expect(sl).not.toHaveAttribute('aria-busy', 'true');
+        expect(await handoff.jsonValue()).toEqual(['Preparing Mercedes 300 SL…']);
       } finally {
         release();
       }

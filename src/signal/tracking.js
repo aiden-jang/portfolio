@@ -12,10 +12,11 @@ export async function loadCar(index, onProgress, selected) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const path = '/models/' + cars[index].model;
   const progress = (e) => {
-    if (e.lengthComputable) onProgress(e.loaded / e.total);
+    if (e.lengthComputable && e.loaded < e.total) onProgress(e.loaded / e.total);
   };
   const bytes = await new T.FileLoader().setResponseType('arraybuffer').loadAsync(path, progress);
   if (!selected()) return null;
+  onProgress(1);
   saveSelection(path, bytes);
   const { scene } = await loader.parseAsync(bytes, '/models/');
   const bounds = new T.Box3().setFromObject(scene, true);
