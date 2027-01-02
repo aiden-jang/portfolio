@@ -152,9 +152,16 @@ export const additionalAfterHoursLamps: Partial<Record<string, LampProfile>> = {
       Wheel_Paint_Red_0: head(cool, '1.45'),
       // The bumper strips share their silver finish with the headlamp bowls and rear reflectors.
       Wheel_Paint_Red_48: head(cool, '1.2 * step(lampPosition.y, .5)'),
-      Wheel_Paint_Red_4:
-        projectorCover +
-        `
+      Wheel_Paint_Red_4: `
+        // Mirror the four LED inserts about each 992 projector in the model's 4.5 m frame.
+        vec2 lens = vec2(abs(lampPosition.x)-.6883, lampPosition.y-.666);
+        vec2 corner = abs(lens)-vec2(.059,.033);
+        float diode = 1.-smoothstep(.008,.017,length(corner));
+        float halo = exp(-dot(corner,corner)*1350.);
+        float mainBeam = exp(-dot(lens,lens)*1950.);
+        float beam = .47*mainBeam + 3.4*diode + .20*halo;
+        outgoingLight += ${cool}*beam*front*lightView;
+        diffuseColor.a = mix(diffuseColor.a,.86,max(mainBeam,diode)*front*lampLevel);
         // This glass wraps around the thin light bar as well as both headlamps.
         float strip = exp(-abs(lampPosition.y-.751)*78.) * back;
         outgoingLight += vec3(1.6,.038,.011)*strip*lampLevel;
